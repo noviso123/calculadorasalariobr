@@ -1,38 +1,31 @@
-
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import App from './App';
 import './index.css';
 
 const container = document.getElementById('root');
-if (!container) throw new Error("Root element not found");
+if (!container) throw new Error('Root element not found');
 
-// Check if we have pre-rendered content (Server Side Generated)
-// If root has children, it means we are hydrating static HTML
 const hasStaticContent = container.hasChildNodes();
 
+const appTree = (
+  <React.StrictMode>
+    <HelmetProvider>
+      <BrowserRouter>
+        <App />
+        <Analytics />
+        <SpeedInsights />
+      </BrowserRouter>
+    </HelmetProvider>
+  </React.StrictMode>
+);
+
 if (hasStaticContent) {
-    ReactDOM.hydrateRoot(
-        container,
-        <React.StrictMode>
-            <HelmetProvider>
-                <BrowserRouter>
-                    <App />
-                </BrowserRouter>
-            </HelmetProvider>
-        </React.StrictMode>
-    );
+  ReactDOM.hydrateRoot(container, appTree);
 } else {
-    // Fallback for dev mode or if HTML is empty
-    ReactDOM.createRoot(container).render(
-        <React.StrictMode>
-            <HelmetProvider>
-                <BrowserRouter>
-                    <App />
-                </BrowserRouter>
-            </HelmetProvider>
-        </React.StrictMode>
-    );
+  ReactDOM.createRoot(container).render(appTree);
 }

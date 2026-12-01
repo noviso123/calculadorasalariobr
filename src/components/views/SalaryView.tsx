@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { SalaryInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
+import { SalaryInput, ExtrasInput, ConsignedInput, AIContext, InsalubrityGrade } from '../../types';
 import { calculateSalary } from '../../services/taxService';
 import { MINIMUM_WAGE_2026 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
@@ -22,6 +22,7 @@ const initialExtras: ExtrasInput = {
   hoursStandby: 0,
   hoursInterjornada: 0,
   includeDsr: true,
+  applyNightHourReduction: true,
 };
 const initialConsigned: ConsignedInput = {
   monthlyInstallment: 0,
@@ -40,6 +41,7 @@ const SALARY_PRESETS = [
 
 const SalaryView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
+  const [showHazardAndAlimony, setShowHazardAndAlimony] = useState(false);
 
   const [data, setData] = useState<SalaryInput>({
     grossSalary: 0,
@@ -51,6 +53,9 @@ const SalaryView: React.FC = () => {
     includeTransportVoucher: false,
     transportDailyCost: 0,
     workDays: 22,
+    insalubrityGrade: 'none',
+    hasDangerousness: false,
+    alimony: 0,
     includeExtras: false,
     extras: initialExtras,
     includeConsigned: false,
@@ -78,6 +83,9 @@ const SalaryView: React.FC = () => {
       includeTransportVoucher: false,
       transportDailyCost: 0,
       workDays: 22,
+      insalubrityGrade: 'none',
+      hasDangerousness: false,
+      alimony: 0,
       includeExtras: false,
       extras: initialExtras,
       includeConsigned: false,
@@ -85,11 +93,11 @@ const SalaryView: React.FC = () => {
     });
   };
 
-  const aiContext: AIContext | null = React.useMemo(() => {
+  const aiContext: AIContext | null = useMemo(() => {
     if (!result) return null;
     return {
       type: 'salary' as const,
-      gross: result.grossSalary,
+      gross: result.grossSalary + result.insalubrityValue + result.dangerousnessValue,
       net: result.finalNetSalary,
       discounts: result.totalDiscounts + result.consignedDiscount,
       inss: result.inss,
@@ -109,12 +117,12 @@ const SalaryView: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto pb-24">
+    <div className="w-full max-w-7xl mx-auto pb-12">
       <Helmet>
         <title>Calculadora Salário Líquido 2026 | Simulação CLT Oficial</title>
         <meta
           name="description"
-          content="Calcule seu salário líquido 2026 com as novas tabelas de INSS e IRRF (isenção até R$ 5.000). Simule horas extras, consignado e benefícios CLT. Grátis e 100% atualizada."
+          content="Calcule seu salário líquido 2026 com as novas tabelas de INSS e IRRF (isenção até R$ 5.000). Simule horas extras, insalubridade, periculosidade e consignado CLT."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/" />
         <meta property="og:title" content="Calculadora Salário Líquido 2026 | Simulação CLT Oficial" />
@@ -124,7 +132,7 @@ const SalaryView: React.FC = () => {
 
       <Schema data={salarySchema} />
 
-      <header className="mb-12 md:mb-16">
+      <header className="mb-10 md:mb-14">
         <h1 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight leading-tight">
           Salário Líquido <span className="text-blue-600">2026</span>
         </h1>
@@ -134,7 +142,6 @@ const SalaryView: React.FC = () => {
       </header>
 
       <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start w-full relative">
-        {/* FORMULÁRIO */}
         <section className="w-full lg:w-5/12 glass-card p-6 md:p-10 rounded-[2.5rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-6 pl-1 flex items-center justify-between gap-2">
             <div>
@@ -204,6 +211,65 @@ const SalaryView: React.FC = () => {
               )}
             </div>
 
+            {/* Adicionais CLT (Insalubridade / Periculosidade) e Pensão Alimentícia */}
+            <div className={`rounded-3xl border-2 transition-all ${showHazardAndAlimony ? 'bg-indigo-50/50 border-indigo-100' : 'bg-slate-50/50 border-slate-100'}`}>
+              <label className="flex items-center gap-4 p-5 cursor-pointer select-none">
+                <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center transition-all ${showHazardAndAlimony ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-slate-200'}`}>
+                  {showHazardAndAlimony && <Check size={14} strokeWidth={3} />}
+                </div>
+                <input
+                  type="checkbox"
+                  className="hidden"
+                  checked={showHazardAndAlimony}
+                  onChange={(e) => setShowHazardAndAlimony(e.target.checked)}
+                />
+                <span className="text-sm font-bold text-slate-700">Insalubridade, Periculosidade e Pensão</span>
+              </label>
+              {showHazardAndAlimony && (
+                <div className="p-5 pt-0 space-y-4 border-t border-indigo-100/50 mt-1 animate-fade-in">
+                  <div className="pt-3">
+                    <label htmlFor="insalubrityGrade" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2">
+                      Insalubridade (sobre Mínimo R$ 1.621)
+                    </label>
+                    <select
+                      id="insalubrityGrade"
+                      value={data.insalubrityGrade || 'none'}
+                      onChange={(e) => setData({ ...data, insalubrityGrade: e.target.value as InsalubrityGrade })}
+                      className="w-full p-3 rounded-2xl bg-white border border-indigo-100 text-sm font-bold text-slate-700 outline-none"
+                    >
+                      <option value="none">Não recebe</option>
+                      <option value="min">Grau Mínimo (10% — R$ 162,10)</option>
+                      <option value="medium">Grau Médio (20% — R$ 324,20)</option>
+                      <option value="max">Grau Máximo (40% — R$ 648,40)</option>
+                    </select>
+                  </div>
+
+                  <label className="flex items-center gap-3 p-3 rounded-2xl bg-white border border-indigo-100 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(data.hasDangerousness)}
+                      onChange={(e) => setData({ ...data, hasDangerousness: e.target.checked })}
+                      className="h-4 w-4 accent-indigo-600 rounded"
+                    />
+                    <span className="text-xs font-bold text-slate-700">Periculosidade (30% sobre salário base)</span>
+                  </label>
+                  {data.hasDangerousness && (data.insalubrityGrade ?? 'none') !== 'none' && (
+                    <p className="text-[11px] text-indigo-700 font-medium leading-tight">
+                      Art. 193 §2º CLT: não acumulam; será aplicado automaticamente o adicional mais vantajoso.
+                    </p>
+                  )}
+
+                  <InputGroup
+                    label="Pensão Alimentícia Judicial (R$)"
+                    value={data.alimony || 0}
+                    onChange={(v) => setData({ ...data, alimony: Math.max(0, Number(v)) })}
+                    isSmall
+                    isCurrency
+                  />
+                </div>
+              )}
+            </div>
+
             <ExtrasSection
               isActive={data.includeExtras}
               onToggle={(v) => setData({ ...data, includeExtras: v })}
@@ -267,12 +333,14 @@ const SalaryView: React.FC = () => {
           </form>
         </section>
 
-        {/* RESULTADOS FINANCEIROS */}
         <section className="w-full lg:w-7/12 relative z-10">
           {result && (
             <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <ResultCard label="Salário Bruto" value={result.grossSalary} />
+                <ResultCard
+                  label="Salário Bruto Total"
+                  value={result.grossSalary + result.insalubrityValue + result.dangerousnessValue + result.totalExtras}
+                />
                 <ResultCard label="Salário Líquido" value={result.finalNetSalary} isMain />
 
                 {result.consignedDiscount > 0 ? (
@@ -287,6 +355,8 @@ const SalaryView: React.FC = () => {
                 <PayslipTable
                   earnings={[
                     { label: 'Salário Base', value: result.grossSalary, type: 'earning' },
+                    ...(result.insalubrityValue > 0 ? [{ label: 'Adicional de Insalubridade', value: result.insalubrityValue, type: 'earning' } as PayslipItem] : []),
+                    ...(result.dangerousnessValue > 0 ? [{ label: 'Adicional de Periculosidade (30%)', value: result.dangerousnessValue, type: 'earning' } as PayslipItem] : []),
                     ...(result.familySalary > 0 ? [{ label: 'Salário-Família', value: result.familySalary, type: 'earning' } as PayslipItem] : []),
                     ...(result.extrasBreakdown.value50 > 0 ? [{ label: 'Hora Extra 50%', value: result.extrasBreakdown.value50, type: 'earning' } as PayslipItem] : []),
                     ...(result.extrasBreakdown.value100 > 0 ? [{ label: 'Hora Extra 100%', value: result.extrasBreakdown.value100, type: 'earning' } as PayslipItem] : []),
@@ -297,13 +367,14 @@ const SalaryView: React.FC = () => {
                   ]}
                   discounts={[
                     { label: 'INSS', value: result.inss, type: 'discount' },
-                    { label: 'Imposto de Renda (IRRF)', value: result.irpf, type: 'discount' },
+                    { label: 'Imposto de Renda (IRPF)', value: result.irpf, type: 'discount' },
+                    ...(result.alimonyDiscount > 0 ? [{ label: 'Pensão Alimentícia', value: result.alimonyDiscount, type: 'discount' } as PayslipItem] : []),
                     ...(result.transportVoucher > 0 ? [{ label: 'Vale Transporte', value: result.transportVoucher, type: 'discount' } as PayslipItem] : []),
                     ...(result.healthInsurance > 0 ? [{ label: 'Plano de Saúde', value: result.healthInsurance, type: 'discount' } as PayslipItem] : []),
                     ...(result.otherDiscounts > 0 ? [{ label: 'Outros Descontos', value: result.otherDiscounts, type: 'discount' } as PayslipItem] : []),
                     ...(result.consignedDiscount > 0 ? [{ label: 'Empréstimo Consignado', value: result.consignedDiscount, type: 'discount' } as PayslipItem] : []),
                   ]}
-                  totalGross={result.grossSalary + result.totalExtras + result.familySalary}
+                  totalGross={result.grossSalary + result.insalubrityValue + result.dangerousnessValue + result.totalExtras + result.familySalary}
                   totalDiscounts={result.totalDiscounts + result.consignedDiscount}
                   netValue={result.finalNetSalary}
                   footerNote={
@@ -342,10 +413,8 @@ const SalaryView: React.FC = () => {
         </section>
       </div>
 
-      {result && <div className="w-full h-12 bg-transparent pointer-events-none" aria-hidden="true"></div>}
-
       {result && (
-        <section className="w-full relative z-0 block mt-8">
+        <section className="w-full relative z-0 block mt-10">
           <div className="w-full bg-white p-6 md:p-8 rounded-3xl border border-blue-100 shadow-lg relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-indigo-600"></div>
             <div className="flex items-center gap-4 mb-6">
@@ -364,13 +433,9 @@ const SalaryView: React.FC = () => {
         </section>
       )}
 
-      {result && <div className="w-full h-12 bg-transparent pointer-events-none" aria-hidden="true"></div>}
-
       {result && (
         <section className="w-full relative z-0 block mt-8">
-          <div className="w-full bg-slate-50 border border-slate-200 border-dashed rounded-xl p-6 flex justify-center">
-            <AdUnit slotId="7977197949" />
-          </div>
+          <AdUnit slotId="7977197949" />
         </section>
       )}
     </div>

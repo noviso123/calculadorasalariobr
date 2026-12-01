@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus } from '../../types';
 import { calculateTermination } from '../../services/taxService';
@@ -30,6 +31,7 @@ const initialExtras: ExtrasInput = {
   hoursStandby: 0,
   hoursInterjornada: 0,
   includeDsr: true,
+  applyNightHourReduction: true,
 };
 const initialConsigned: ConsignedInput = {
   monthlyInstallment: 0,
@@ -47,7 +49,7 @@ const TerminationView: React.FC = () => {
     name: 'Calculadora de Rescisão de Contrato 2026',
     operatingSystem: 'Web',
     applicationCategory: 'FinanceApplication',
-    description: 'Simulador completo de rescisão trabalhista 2026. Calcule FGTS, aviso prévio, férias e 13º proporcional.',
+    description: 'Simulador completo de rescisão trabalhista 2026. Calcule FGTS, aviso prévio, férias e 13º proporcional e Seguro-Desemprego.',
   };
 
   const [data, setData] = useState<TerminationInput>({
@@ -57,6 +59,7 @@ const TerminationView: React.FC = () => {
     reason: 'dismissal_no_cause',
     noticeStatus: 'indemnified',
     hasExpiredVacation: false,
+    expiredVacationDouble: false,
     thirteenthAdvancePaid: false,
     includeDependents: false,
     dependents: 0,
@@ -81,7 +84,7 @@ const TerminationView: React.FC = () => {
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const aiContext: AIContext | null = React.useMemo(() => {
+  const aiContext: AIContext | null = useMemo(() => {
     if (!result) return null;
     return {
       type: 'termination' as const,
@@ -107,12 +110,12 @@ const TerminationView: React.FC = () => {
       : 'Saldo retido na conta FGTS (sem saque nesta modalidade)';
 
   return (
-    <div className="w-full max-w-7xl mx-auto pb-24">
+    <div className="w-full max-w-7xl mx-auto pb-12">
       <Helmet>
         <title>Calculadora de Rescisão 2026 | Simulação de Contrato CLT</title>
         <meta
           name="description"
-          content="Simulador de Rescisão 2026 (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais, multa de 40% do FGTS e descontos oficiais. Preciso e atualizado."
+          content="Simulador de Rescisão 2026 (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais, multa de 40% do FGTS e Seguro-Desemprego."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/rescisao" />
         <meta property="og:title" content="Calculadora de Rescisão 2026 | Simulação de Contrato CLT" />
@@ -132,7 +135,6 @@ const TerminationView: React.FC = () => {
       </header>
 
       <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start w-full relative">
-        {/* FORMULÁRIO */}
         <section className="w-full lg:w-5/12 glass-card p-6 md:p-10 rounded-[2.5rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Dados do Contrato</h2>
@@ -297,25 +299,43 @@ const TerminationView: React.FC = () => {
                   <input
                     type="checkbox"
                     checked={data.hasExpiredVacation}
-                    onChange={(e) => setData({ ...data, hasExpiredVacation: e.target.checked, expiredVacationCount: e.target.checked ? 1 : 0 })}
+                    onChange={(e) =>
+                      setData({
+                        ...data,
+                        hasExpiredVacation: e.target.checked,
+                        expiredVacationCount: e.target.checked ? 1 : 0,
+                        expiredVacationDouble: e.target.checked ? data.expiredVacationDouble : false,
+                      })
+                    }
                     className="h-5 w-5 accent-amber-600 rounded"
                   />
                   <span className="text-sm font-semibold text-slate-700">Possui Férias Vencidas?</span>
                 </label>
                 {data.hasExpiredVacation && (
-                  <div className="mt-3 animate-fade-in pl-8">
-                    <label htmlFor="expiredVacationCount" className="block text-xs font-bold text-amber-800 mb-1">
-                      Quantas vencidas?
+                  <div className="mt-3 space-y-3 animate-fade-in pl-8">
+                    <div>
+                      <label htmlFor="expiredVacationCount" className="block text-xs font-bold text-amber-800 mb-1">
+                        Quantas vencidas?
+                      </label>
+                      <input
+                        id="expiredVacationCount"
+                        type="number"
+                        min="1"
+                        max="5"
+                        value={data.expiredVacationCount || 1}
+                        onChange={(e) => setData({ ...data, expiredVacationCount: Math.max(1, Math.min(5, Number(e.target.value))) })}
+                        className="w-24 p-2 text-sm border border-amber-300 rounded-lg text-amber-900 bg-white outline-none focus:ring-2 focus:ring-amber-500"
+                      />
+                    </div>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(data.expiredVacationDouble)}
+                        onChange={(e) => setData({ ...data, expiredVacationDouble: e.target.checked })}
+                        className="h-4 w-4 accent-amber-600 rounded"
+                      />
+                      <span className="text-xs font-bold text-amber-900">Pagamento em dobro (Art. 137 CLT)</span>
                     </label>
-                    <input
-                      id="expiredVacationCount"
-                      type="number"
-                      min="1"
-                      max="5"
-                      value={data.expiredVacationCount || 1}
-                      onChange={(e) => setData({ ...data, expiredVacationCount: Math.max(1, Math.min(5, Number(e.target.value))) })}
-                      className="w-24 p-2 text-sm border border-amber-300 rounded-lg text-amber-900 bg-white outline-none focus:ring-2 focus:ring-amber-500"
-                    />
                   </div>
                 )}
               </div>
@@ -344,7 +364,6 @@ const TerminationView: React.FC = () => {
           </form>
         </section>
 
-        {/* RESULTADOS */}
         <section className="w-full lg:w-7/12 relative z-10">
           {result && (
             <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6">
@@ -370,13 +389,36 @@ const TerminationView: React.FC = () => {
                 </div>
               </div>
 
+              {result.unemploymentEstimate && (
+                <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-blue-700">
+                      Estimativa Seguro-Desemprego 2026 (1ª Solicitação)
+                    </span>
+                    <p className="text-sm font-bold text-slate-800 mt-1">
+                      {result.unemploymentEstimate.eligible
+                        ? `Direito estimado a ${result.unemploymentEstimate.estimatedParcels} parcelas de ${formatCurrency(result.unemploymentEstimate.estimatedInstallment)}`
+                        : 'Tempo de vínculo inferior a 12 meses para 1ª solicitação.'}
+                    </p>
+                  </div>
+                  <Link
+                    to="/seguro-desemprego"
+                    className="text-xs font-black text-white bg-blue-600 hover:bg-blue-700 px-4 py-2.5 rounded-xl shrink-0"
+                  >
+                    Simular Completo →
+                  </Link>
+                </div>
+              )}
+
               <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 mt-4">
                 <h3 className="font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">Detalhamento TRCT</h3>
 
                 <Row label="Saldo de Salário" value={result.balanceSalary} />
                 {result.noticeWarning > 0 && <Row label="Aviso Prévio Indenizado (Isento IR/INSS)" value={result.noticeWarning} />}
                 <Row label={`Férias Proporcionais (${result.vacationMonths}/12)`} value={result.vacationProportional} />
-                {result.vacationExpired > 0 && <Row label="Férias Vencidas" value={result.vacationExpired} />}
+                {result.vacationExpired > 0 && (
+                  <Row label={data.expiredVacationDouble ? 'Férias Vencidas (Em Dobro - Art. 137)' : 'Férias Vencidas'} value={result.vacationExpired} />
+                )}
                 <Row label="1/3 Férias (Isento IR/INSS)" value={result.vacationThird} />
                 <Row label={`13º Proporcional (${result.thirteenthMonths}/12)`} value={result.thirteenthProportional} />
 
@@ -440,10 +482,6 @@ const TerminationView: React.FC = () => {
               )}
 
               <div className="bg-[#ecfdf5] p-6 rounded-2xl border border-emerald-200 mt-6 shadow-sm relative overflow-hidden">
-                <div className="absolute -right-6 -top-6 text-emerald-100 opacity-50 pointer-events-none">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="currentColor"><path d="M2 9h20v13H2V9zm2 2v9h16v-9H4zm14-5v2H6V6h12zM8 3v2h8V3H8z" /></svg>
-                </div>
-
                 <div className="relative z-10">
                   <div className="flex justify-between items-center mb-4 border-b border-emerald-200/60 pb-3">
                     <div className="flex items-center gap-2">
@@ -495,10 +533,8 @@ const TerminationView: React.FC = () => {
         </section>
       </div>
 
-      {result && <div className="w-full h-12 bg-transparent pointer-events-none" aria-hidden="true"></div>}
-
       {result && (
-        <section className="w-full relative z-0 block mt-8">
+        <section className="w-full relative z-0 block mt-10">
           <div className="w-full bg-white p-6 md:p-8 rounded-3xl border border-blue-100 shadow-lg relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-indigo-600"></div>
             <div className="flex items-center gap-4 mb-6">
@@ -517,13 +553,9 @@ const TerminationView: React.FC = () => {
         </section>
       )}
 
-      {result && <div className="w-full h-12 bg-transparent pointer-events-none" aria-hidden="true"></div>}
-
       {result && (
         <section className="w-full relative z-0 block mt-8">
-          <div className="w-full bg-slate-50 border border-slate-200 border-dashed rounded-xl p-6 flex justify-center">
-            <AdUnit slotId="7977197949" />
-          </div>
+          <AdUnit slotId="7977197949" />
         </section>
       )}
     </div>

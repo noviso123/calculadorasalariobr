@@ -1,6 +1,8 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+}
 
 @layer base {
   :root {
@@ -60,7 +62,14 @@
   }
 
   .nav-active-pill {
-    @apply absolute left-0 top-1/4 bottom-1/4 w-1 bg-white rounded-full shadow-[0_0_12px_rgba(255,255,255,0.8)];
+    position: absolute;
+    left: 0;
+    top: 25%;
+    bottom: 25%;
+    width: 0.25rem;
+    background-color: #ffffff;
+    border-radius: 9999px;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
   }
 
   .shimmer {
@@ -71,11 +80,22 @@
   .shimmer::after {
     content: '';
     position: absolute;
-    top: 0; left: -100%;
-    width: 200%; height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    top: 0;
+    left: -100%;
+    width: 200%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
     animation: shimmer 3s infinite;
   }
+}
+
+/* Google AdSense unfilled slot graceful collapse */
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}
+
+.ad-slot-wrapper:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none !important;
 }
 
 @keyframes shimmer {

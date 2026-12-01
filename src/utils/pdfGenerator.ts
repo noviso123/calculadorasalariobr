@@ -7,6 +7,7 @@ import {
   VacationResult,
   IrpfResult,
   PjResult,
+  UnemploymentResult,
 } from '../types';
 import { formatCurrency } from './formatters';
 
@@ -20,9 +21,9 @@ interface JsPDFWithAutoTable extends jsPDF {
   };
 }
 
-const BRAND_PRIMARY: [number, number, number] = [30, 58, 138]; // #1e3a8a (Blue 900)
-const BRAND_ACCENT: [number, number, number] = [30, 64, 175];  // #1e40af (Blue 800)
-const TEXT_SLATE: [number, number, number] = [71, 85, 105];    // #475569
+const BRAND_PRIMARY: [number, number, number] = [30, 58, 138];
+const BRAND_ACCENT: [number, number, number] = [30, 64, 175];
+const TEXT_SLATE: [number, number, number] = [71, 85, 105];
 
 const drawHeader = (doc: jsPDF, title: string) => {
   doc.setFillColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
@@ -65,10 +66,13 @@ export const generatePayslipPdf = (result: CalculationResult) => {
 
   const tableBody = [
     ['Salário Base', formatCurrency(result.grossSalary), '-'],
+    ...(result.insalubrityValue > 0 ? [['Adicional de Insalubridade', formatCurrency(result.insalubrityValue), '-']] : []),
+    ...(result.dangerousnessValue > 0 ? [['Adicional de Periculosidade (30%)', formatCurrency(result.dangerousnessValue), '-']] : []),
     ...(result.familySalary > 0 ? [['Salário-Família', formatCurrency(result.familySalary), '-']] : []),
     ...(result.totalExtras > 0 ? [['Horas Extras / Adicionais', formatCurrency(result.totalExtras), '-']] : []),
     ['INSS', '-', formatCurrency(result.inss)],
     ['IRRF (Imposto de Renda)', '-', formatCurrency(result.irpf)],
+    ...(result.alimonyDiscount > 0 ? [['Pensão Alimentícia', '-', formatCurrency(result.alimonyDiscount)]] : []),
     ...(result.transportVoucher > 0 ? [['Vale-Transporte', '-', formatCurrency(result.transportVoucher)]] : []),
     ...(result.healthInsurance > 0 ? [['Plano de Saúde', '-', formatCurrency(result.healthInsurance)]] : []),
     ...(result.otherDiscounts > 0 ? [['Outros Descontos', '-', formatCurrency(result.otherDiscounts)]] : []),
@@ -143,13 +147,13 @@ export const generateVacationPdf = (result: VacationResult) => {
   drawHeader(doc, 'RECIBO DE FÉRIAS 2026');
 
   const tableBody = [
-    ['Férias Brutas', formatCurrency(result.vacationGross), '-'],
+    [`Férias Brutas (${result.effectiveDaysTaken} dias)`, formatCurrency(result.vacationGross), '-'],
     ['1/3 Constitucional', formatCurrency(result.vacationThird), '-'],
-    ...(result.allowanceGross > 0 ? [['Abono Pecuniário', formatCurrency(result.allowanceGross), '-']] : []),
+    ...(result.allowanceGross > 0 ? [[`Abono Pecuniário (${result.effectiveDaysSold} dias)`, formatCurrency(result.allowanceGross), '-']] : []),
     ...(result.allowanceThird > 0 ? [['1/3 Abono Pecuniário', formatCurrency(result.allowanceThird), '-']] : []),
     ...(result.advanceThirteenth > 0 ? [['Adiantamento 13º', formatCurrency(result.advanceThirteenth), '-']] : []),
     ['Desconto INSS', '-', formatCurrency(result.discountInss)],
-    ['Desconto IRRF', '-', formatCurrency(result.discountIr)],
+    ['Desconto IRPF', '-', formatCurrency(result.discountIr)],
     ...(result.consignedDiscount > 0 ? [['Empréstimo Consignado', '-', formatCurrency(result.consignedDiscount)]] : []),
   ];
 
@@ -275,6 +279,10 @@ export const generateComparePdf = (params: {
 
   const tableBody = [
     ['Bruto Mensal', formatCurrency(grossClt), formatCurrency(grossPj)],
+    ['Impostos Mensais', formatCurrency(resultClt.inss + resultClt.irpf), formatCurrency(resultPj.taxValue)],
+    ...(resultPj.proLaboreGross > 0
+      ? [['Pró-Labore (28% Fator R)', '-', `${formatCurrency(resultPj.proLaboreGross)} (INSS ${formatCurrency(resultPj.proLaboreInss)})`]]
+      : []),
     ['Líquido Mensal Base', formatCurrency(resultClt.finalNetSalary), formatCurrency(resultPj.netMonthly)],
     ['Benefícios + FGTS (Mensal)', formatCurrency(resultClt.fgtsMonthly + cltBenefits), formatCurrency(0)],
     ['Média Líquida Mensal Real (c/ 13º e férias)', formatCurrency(cltAnnualTotal / 12), formatCurrency(resultPj.monthlyAverageReal)],
@@ -306,4 +314,35 @@ export const generateComparePdf = (params: {
 
   drawFooter(doc);
   doc.save(`Comparativo_CLT_PJ_2026_${grossClt}.pdf`);
+};
+
+// 7. SEGURO-DESEMPREGO 2026
+export const generateUnemploymentPdf = (result: UnemploymentResult) => {
+  const doc = new jsPDF();
+  drawHeader(doc, 'SEGURO-DESEMPREGO 2026');
+
+  const tableBody = [
+    ['Média dos Últimos Salários', formatCurrency(result.averageSalary)],
+    ['Situação de Elegibilidade', result.eligible ? 'Elegível' : 'Não Elegível'],
+    ['Quantidade de Parcelas', `${result.parcelsCount} parcelas`],
+    ['Valor de Cada Parcela (Tabela 2026)', formatCurrency(result.installmentValue)],
+    ['Total Estimado do Benefício', formatCurrency(result.totalBenefit)],
+  ];
+
+  autoTable(doc, {
+    startY: 45,
+    head: [['Descrição', 'Resultado']],
+    body: tableBody,
+    theme: 'striped',
+    headStyles: { fillColor: BRAND_PRIMARY },
+    columnStyles: { 1: { halign: 'right' } },
+  });
+
+  const finalY = getFinalY(doc) + 14;
+  doc.setFontSize(10);
+  doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
+  doc.text(result.reasonMessage, 14, finalY, { maxWidth: 182 });
+
+  drawFooter(doc);
+  doc.save('Seguro_Desemprego_2026.pdf');
 };

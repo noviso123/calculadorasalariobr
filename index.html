@@ -5,13 +5,45 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Performance Optimizations -->
+    <!-- DNS Prefetch & Preconnects (Fonts + Google AdSense) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
+    <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
+    <link rel="dns-prefetch" href="https://tpc.googlesyndication.com">
     <link rel="preload" as="style"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Outfit:wght@700;900&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Outfit:wght@700;900&display=swap"
       rel="stylesheet">
+
+    <!-- Google Consent Mode v2 (Antes do script do AdSense) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { window.dataLayer.push(arguments); }
+      window.gtag = gtag;
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('cookie_consent_2026_v2'); } catch (e) {}
+        var state = saved === 'denied' ? 'denied' : 'granted';
+        gtag('consent', 'default', {
+          ad_storage: state,
+          ad_user_data: state,
+          ad_personalization: state,
+          analytics_storage: state,
+          wait_for_update: 500
+        });
+        if (!saved) {
+          gtag('consent', 'default', {
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            analytics_storage: 'denied',
+            region: ['AT','BE','BG','CH','CY','CZ','DE','DK','EE','ES','FI','FR','GB','GR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK'],
+            wait_for_update: 500
+          });
+        }
+      })();
+    </script>
 
     <!-- Configuração Google AdSense -->
     <meta name="google-adsense-account" content="ca-pub-9013233807727287">
@@ -29,7 +61,7 @@
 
     <!--app-head-start-->
     <title>Calculadora Salário BR 2026 | Simulador Oficial</title>
-    <meta name="description" content="Simule seu Salário Líquido 2026, Férias, 13º, Rescisão, IRPF e CLT vs PJ com as tabelas oficiais de 2026." />
+    <meta name="description" content="Simule seu Salário Líquido 2026, Férias, 13º, Rescisão, Seguro-Desemprego, IRPF e CLT vs PJ com as tabelas oficiais de 2026." />
     <!--app-head-end-->
     <meta name="theme-color" content="#1e3a8a" />
 

@@ -2,7 +2,6 @@ import React, { memo, useId } from 'react';
 import { ExtrasInput } from '../types';
 import { formatCurrency } from '../utils/formatters';
 
-// --- INPUT GROUP ---
 interface InputGroupProps {
   label: string;
   name?: string;
@@ -59,7 +58,6 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
   );
 });
 
-// --- EXTRAS SECTION ---
 interface ExtrasSectionProps {
   isActive: boolean;
   onToggle: (v: boolean) => void;
@@ -98,7 +96,7 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = memo(({ isActive, onT
         <InputGroup label="Sobreaviso (h)" value={data.hoursStandby} onChange={(v) => onChange({ ...data, hoursStandby: Math.max(0, Number(v)) })} isSmall />
         <InputGroup label="Interjornada 50% (h)" value={data.hoursInterjornada} onChange={(v) => onChange({ ...data, hoursInterjornada: Math.max(0, Number(v)) })} isSmall />
 
-        <div className="col-span-1 sm:col-span-2 pt-1">
+        <div className="col-span-1 sm:col-span-2 space-y-2 pt-1">
           <label className="flex items-center gap-3 p-3 rounded-2xl bg-white/80 border border-orange-100 cursor-pointer select-none">
             <input
               type="checkbox"
@@ -108,13 +106,21 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = memo(({ isActive, onT
             />
             <span className="text-xs font-bold text-slate-700">Incluir reflexo automático de DSR (20%)</span>
           </label>
+          <label className="flex items-center gap-3 p-3 rounded-2xl bg-white/80 border border-orange-100 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={data.applyNightHourReduction ?? true}
+              onChange={(e) => onChange({ ...data, applyNightHourReduction: e.target.checked })}
+              className="h-4 w-4 accent-orange-600 rounded"
+            />
+            <span className="text-xs font-bold text-slate-700">Hora noturna reduzida (52m30s — Art. 73 §1º CLT)</span>
+          </label>
         </div>
       </div>
     )}
   </div>
 ));
 
-// --- RESULT CARD ---
 interface ResultCardProps {
   label: string;
   value: number;
@@ -152,7 +158,6 @@ export const ResultCard: React.FC<ResultCardProps> = memo(({ label, value, isMai
   );
 });
 
-// --- ROW ---
 interface RowProps {
   label: string;
   value: number;

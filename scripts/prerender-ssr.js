@@ -13,6 +13,7 @@ const routesToPrerender = [
   '/ferias',
   '/decimo-terceiro',
   '/rescisao',
+  '/seguro-desemprego',
   '/consignado',
   '/comparar',
   '/irpf-simulador',
@@ -29,9 +30,16 @@ const headBlockRegex = /<!--app-head-start-->[\s\S]*?<!--app-head-end-->/;
   for (const url of routesToPrerender) {
     console.log(`⚡ Prerendering: ${url}`);
 
-    const { html: appHtml, helmet } = render(url);
+    const { html: rawAppHtml, helmet } = render(url);
 
-    const headTags = helmet
+    // React 19 + react-helmet-async v3 emits <title>, <meta>, and <link> tags at the start of
+    // the rendered string when rendering #root rather than the full <html> document.
+    // Move them into <head> and replace the fallback tags so every route has exactly one <title>.
+    const rootShellIndex = rawAppHtml.indexOf('<div ');
+    const hoistedHeadTags = rootShellIndex > 0 ? rawAppHtml.slice(0, rootShellIndex).trim() : '';
+    const appHtml = rootShellIndex > 0 ? rawAppHtml.slice(rootShellIndex) : rawAppHtml;
+
+    const helmetHeadTags = helmet
       ? [
           helmet.title?.toString() || '',
           helmet.meta?.toString() || '',
@@ -41,6 +49,8 @@ const headBlockRegex = /<!--app-head-start-->[\s\S]*?<!--app-head-end-->/;
           .filter(Boolean)
           .join('\n    ')
       : '';
+
+    const headTags = helmetHeadTags || hoistedHeadTags;
 
     let finalHtml = template.replace('<!--app-html-->', appHtml);
 

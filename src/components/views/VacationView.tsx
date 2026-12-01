@@ -1,7 +1,7 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { VacationInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
-import { calculateVacation } from '../../services/taxService';
+import { calculateVacation, getVacationEntitledDays } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, ExtrasSection, Row } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
@@ -18,6 +18,7 @@ const initialExtras: ExtrasInput = {
   hoursStandby: 0,
   hoursInterjornada: 0,
   includeDsr: true,
+  applyNightHourReduction: true,
 };
 const initialConsigned: ConsignedInput = {
   monthlyInstallment: 0,
@@ -37,7 +38,7 @@ const VacationView: React.FC = () => {
     applicationCategory: 'FinanceApplication',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
     description:
-      'Simulador completo de férias CLT 2026. Calcule 1/3 constitucional, abono pecuniário (venda de férias) e descontos de INSS/IRPF.',
+      'Simulador completo de férias CLT 2026. Calcule 1/3 constitucional, abono pecuniário (venda de férias), faltas Art. 130 CLT e descontos de INSS/IRPF.',
   };
 
   const [data, setData] = useState<VacationInput>({
@@ -48,11 +49,15 @@ const VacationView: React.FC = () => {
     sellDays: false,
     daysSold: 10,
     advanceThirteenth: false,
+    unjustifiedAbsences: 0,
     includeExtras: false,
     extras: initialExtras,
     includeConsigned: false,
     consigned: initialConsigned,
   });
+
+  const entitledDays = useMemo(() => getVacationEntitledDays(data.unjustifiedAbsences), [data.unjustifiedAbsences]);
+  const maxDaysSold = Math.floor(entitledDays / 3);
 
   const result = useMemo(
     () => (data.grossSalary > 0 ? calculateVacation(data) : null),
@@ -65,9 +70,9 @@ const VacationView: React.FC = () => {
   };
 
   const handleToggleSellDays = (checked: boolean) => {
-    if (checked) {
-      const validSold = Math.min(10, Math.max(1, data.daysSold || 10));
-      const clampedTaken = Math.min(data.daysTaken, 30 - validSold);
+    if (checked && maxDaysSold > 0) {
+      const validSold = Math.min(maxDaysSold, Math.max(1, data.daysSold || maxDaysSold));
+      const clampedTaken = Math.min(data.daysTaken, entitledDays - validSold);
       setData({ ...data, sellDays: true, daysSold: validSold, daysTaken: clampedTaken });
     } else {
       setData({ ...data, sellDays: false });
@@ -75,21 +80,22 @@ const VacationView: React.FC = () => {
   };
 
   const handleDaysTakenChange = (newDaysTaken: number) => {
+    const safeTaken = Math.min(entitledDays, Math.max(1, newDaysTaken));
     if (data.sellDays) {
-      const maxSold = Math.max(0, 30 - newDaysTaken);
-      if (maxSold === 0) {
-        setData({ ...data, daysTaken: newDaysTaken, sellDays: false, daysSold: 0 });
+      const allowedSold = Math.min(maxDaysSold, Math.max(0, entitledDays - safeTaken));
+      if (allowedSold === 0) {
+        setData({ ...data, daysTaken: safeTaken, sellDays: false, daysSold: 0 });
       } else {
-        setData({ ...data, daysTaken: newDaysTaken, daysSold: Math.min(data.daysSold, maxSold) });
+        setData({ ...data, daysTaken: safeTaken, daysSold: Math.min(data.daysSold, allowedSold) });
       }
     } else {
-      setData({ ...data, daysTaken: newDaysTaken });
+      setData({ ...data, daysTaken: safeTaken });
     }
   };
 
   const handleDaysSoldChange = (rawValue: string) => {
-    const parsed = Math.min(10, Math.max(1, Number(rawValue) || 1));
-    const maxTaken = 30 - parsed;
+    const parsed = Math.min(maxDaysSold, Math.max(1, Number(rawValue) || 1));
+    const maxTaken = entitledDays - parsed;
     setData({
       ...data,
       daysSold: parsed,
@@ -106,17 +112,17 @@ const VacationView: React.FC = () => {
       discounts: result.totalDiscounts + result.consignedDiscount,
       inss: result.discountInss,
       extras: result.extrasBreakdown.total,
-      daysTaken: data.daysTaken,
+      daysTaken: result.effectiveDaysTaken,
     };
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto pb-24">
+    <div className="w-full max-w-5xl mx-auto pb-12">
       <Helmet>
         <title>Calculadora de Férias 2026 | Simulação CLT Completa</title>
         <meta
           name="description"
-          content="Calcule o valor exato das suas férias em 2026. Simule abono pecuniário, 1/3 constitucional e adiantamento do 13º com as novas regras de 2026."
+          content="Calcule o valor exato das suas férias em 2026. Simule abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/ferias" />
         <meta property="og:title" content="Calculadora de Férias 2026 | Simule seu Recibo CLT" />
@@ -130,7 +136,7 @@ const VacationView: React.FC = () => {
         <h1 className="text-3xl md:text-4xl font-black text-slate-800 tracking-tight">
           Calculadora de <span className="text-blue-600">Férias 2026</span>
         </h1>
-        <p className="text-slate-500 mt-2">Simule o valor exato a receber nas suas férias CLT.</p>
+        <p className="text-slate-500 mt-2">Simule o valor exato a receber nas suas férias CLT, incluindo redução por faltas (Art. 130).</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start w-full relative">
@@ -147,6 +153,33 @@ const VacationView: React.FC = () => {
               onChange={(v) => setData({ ...data, grossSalary: Math.max(0, Number(v)) })}
               required
             />
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <InputGroup
+                label="Faltas Injustificadas no Período (Art. 130 CLT)"
+                value={data.unjustifiedAbsences || 0}
+                onChange={(v) => {
+                  const absences = Math.max(0, Math.floor(Number(v)));
+                  const newEntitled = getVacationEntitledDays(absences);
+                  const newMaxSold = Math.floor(newEntitled / 3);
+                  const nextSold = data.sellDays ? Math.min(data.daysSold, newMaxSold) : data.daysSold;
+                  const nextTaken = Math.min(data.daysTaken, Math.max(0, newEntitled - (data.sellDays ? nextSold : 0)));
+                  setData({
+                    ...data,
+                    unjustifiedAbsences: absences,
+                    daysSold: nextSold,
+                    daysTaken: nextTaken || newEntitled,
+                    sellDays: newMaxSold > 0 ? data.sellDays : false,
+                  });
+                }}
+                isSmall
+              />
+              <p className={`text-[11px] font-bold ${entitledDays === 0 ? 'text-red-600' : 'text-slate-500'}`}>
+                {entitledDays === 0
+                  ? 'Acima de 32 faltas injustificadas, perde-se o direito às férias do período (Art. 130, IV CLT).'
+                  : `Direito adquirido: ${entitledDays} dias corridos (abono máx: ${maxDaysSold} dias).`}
+              </p>
+            </div>
 
             <div className={`p-4 rounded-xl border transition-all ${data.includeDependents ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
               <label className="flex items-center gap-3 cursor-pointer select-none">
@@ -171,53 +204,57 @@ const VacationView: React.FC = () => {
               )}
             </div>
 
-            <div>
-              <label htmlFor="daysTaken" className="block text-xs font-bold text-slate-500 mb-1 uppercase">
-                Dias de Descanso
-              </label>
-              <select
-                id="daysTaken"
-                value={data.daysTaken}
-                onChange={(e) => handleDaysTakenChange(Number(e.target.value))}
-                className="w-full p-3 border rounded-xl bg-slate-50 font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-600 transition-all cursor-pointer"
-              >
-                <option value="30">30 dias</option>
-                <option value="20">20 dias</option>
-                <option value="15">15 dias</option>
-                <option value="10">10 dias</option>
-              </select>
-            </div>
-
-            <div className={`p-4 rounded-xl border transition-all ${data.sellDays ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
-              <label className="flex items-center gap-3 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={data.sellDays}
-                  onChange={(e) => handleToggleSellDays(e.target.checked)}
-                  className="h-5 w-5 accent-blue-600 rounded"
-                />
-                <span className="text-sm font-semibold text-slate-700">Vender Férias (Abono Pecuniário)?</span>
-              </label>
-              {data.sellDays && (
-                <div className="mt-3 animate-fade-in">
-                  <label htmlFor="daysSold" className="block text-[10px] font-bold text-blue-700 mb-1 uppercase">
-                    Dias para Vender (Máx 10 — total gozo + venda até 30 dias)
+            {entitledDays > 0 && (
+              <>
+                <div>
+                  <label htmlFor="daysTaken" className="block text-xs font-bold text-slate-500 mb-1 uppercase">
+                    Dias de Descanso (até {entitledDays} dias)
                   </label>
-                  <input
-                    id="daysSold"
-                    type="number"
-                    max="10"
-                    min="1"
-                    value={data.daysSold}
-                    onChange={(e) => handleDaysSoldChange(e.target.value)}
-                    className="w-full p-2 text-sm rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-400 outline-none"
-                  />
-                  <p className="text-[11px] text-blue-700 mt-1.5 font-medium">
-                    Configuração atual: {data.daysTaken} dias de descanso + {data.daysSold} dias vendidos.
-                  </p>
+                  <select
+                    id="daysTaken"
+                    value={Math.min(data.daysTaken, entitledDays)}
+                    onChange={(e) => handleDaysTakenChange(Number(e.target.value))}
+                    className="w-full p-3 border rounded-xl bg-slate-50 font-medium text-slate-700 outline-none focus:ring-2 focus:ring-blue-600 transition-all cursor-pointer"
+                  >
+                    {[30, 24, 20, 18, 15, 12, 10, 8].filter((d) => d <= entitledDays).map((d) => (
+                      <option key={d} value={d}>{d} dias</option>
+                    ))}
+                  </select>
                 </div>
-              )}
-            </div>
+
+                <div className={`p-4 rounded-xl border transition-all ${data.sellDays ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
+                  <label className="flex items-center gap-3 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={data.sellDays}
+                      disabled={maxDaysSold === 0}
+                      onChange={(e) => handleToggleSellDays(e.target.checked)}
+                      className="h-5 w-5 accent-blue-600 rounded"
+                    />
+                    <span className="text-sm font-semibold text-slate-700">Vender Férias (Abono Pecuniário)?</span>
+                  </label>
+                  {data.sellDays && maxDaysSold > 0 && (
+                    <div className="mt-3 animate-fade-in">
+                      <label htmlFor="daysSold" className="block text-[10px] font-bold text-blue-700 mb-1 uppercase">
+                        Dias para Vender (Máx {maxDaysSold} — gozo + venda até {entitledDays} dias)
+                      </label>
+                      <input
+                        id="daysSold"
+                        type="number"
+                        max={maxDaysSold}
+                        min="1"
+                        value={data.daysSold}
+                        onChange={(e) => handleDaysSoldChange(e.target.value)}
+                        className="w-full p-2 text-sm rounded-lg border border-blue-200 focus:ring-2 focus:ring-blue-400 outline-none"
+                      />
+                      <p className="text-[11px] text-blue-700 mt-1.5 font-medium">
+                        Configuração atual: {Math.min(data.daysTaken, entitledDays - data.daysSold)} dias de descanso + {data.daysSold} dias vendidos.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
 
             <label className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg cursor-pointer hover:bg-slate-100 transition-colors">
               <input
@@ -257,7 +294,9 @@ const VacationView: React.FC = () => {
           {result && (
             <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6">
               <div className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-6 md:p-8 rounded-2xl shadow-xl border-t-4 border-yellow-400 flex flex-col items-center justify-center transform hover:scale-[1.01] transition-transform">
-                <p className="text-blue-200 text-xs font-bold uppercase tracking-widest text-center mb-1">Total Líquido a Receber</p>
+                <p className="text-blue-200 text-xs font-bold uppercase tracking-widest text-center mb-1">
+                  Total Líquido a Receber ({result.effectiveDaysTaken}d gozo{result.effectiveDaysSold > 0 ? ` + ${result.effectiveDaysSold}d abono` : ''})
+                </p>
                 <p className="text-4xl md:text-5xl font-black text-center tracking-tight drop-shadow-sm">
                   {formatCurrency(result.finalNetVacation)}
                 </p>
@@ -266,9 +305,9 @@ const VacationView: React.FC = () => {
               <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 mt-4">
                 <h3 className="font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">Detalhamento</h3>
 
-                <Row label="Férias (Bruto)" value={result.vacationGross} />
+                <Row label={`Férias Brutas (${result.effectiveDaysTaken} dias)`} value={result.vacationGross} />
                 <Row label="1/3 Constitucional" value={result.vacationThird} />
-                {result.allowanceGross > 0 && <Row label="Abono Pecuniário (Isento)" value={result.allowanceGross} />}
+                {result.allowanceGross > 0 && <Row label={`Abono Pecuniário (${result.effectiveDaysSold}d - Isento)`} value={result.allowanceGross} />}
                 {result.allowanceThird > 0 && <Row label="1/3 Abono Pecuniário (Isento)" value={result.allowanceThird} />}
                 {result.advanceThirteenth > 0 && <Row label="Adiantamento 13º" value={result.advanceThirteenth} />}
                 {result.extrasBreakdown.total > 0 && (
@@ -303,10 +342,8 @@ const VacationView: React.FC = () => {
         </section>
       </div>
 
-      {result && <div className="w-full h-12 bg-transparent pointer-events-none" aria-hidden="true"></div>}
-
       {result && (
-        <section className="w-full relative z-0 block mt-8">
+        <section className="w-full relative z-0 block mt-10">
           <div className="w-full bg-white p-6 md:p-8 rounded-3xl border border-blue-100 shadow-lg relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-indigo-600"></div>
             <div className="flex items-center gap-4 mb-6">
@@ -325,13 +362,9 @@ const VacationView: React.FC = () => {
         </section>
       )}
 
-      {result && <div className="w-full h-12 bg-transparent pointer-events-none" aria-hidden="true"></div>}
-
       {result && (
         <section className="w-full relative z-0 block mt-8">
-          <div className="w-full bg-slate-50 border border-slate-200 border-dashed rounded-xl p-6 flex justify-center">
-            <AdUnit slotId="7977197949" />
-          </div>
+          <AdUnit slotId="7977197949" />
         </section>
       )}
     </div>

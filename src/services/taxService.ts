@@ -15,9 +15,13 @@ import {
   IrpfInput,
   IrpfResult,
   EmployerCost,
+  UnemploymentInput,
+  UnemploymentResult,
 } from '../types';
 import {
+  MINIMUM_WAGE_2026,
   INSS_BRACKETS,
+  INSS_CEILING,
   DEDUCTION_PER_DEPENDENT,
   FAMILY_SALARY_THRESHOLD,
   FAMILY_SALARY_VALUE,
@@ -28,6 +32,16 @@ import {
   IR_MAX_REDUTOR,
   IR_REDUTOR_CONSTANT,
   IR_REDUTOR_FACTOR,
+  UNEMPLOYMENT_MIN_VALUE,
+  UNEMPLOYMENT_BRACKET_1_LIMIT,
+  UNEMPLOYMENT_BRACKET_1_RATE,
+  UNEMPLOYMENT_BRACKET_2_LIMIT,
+  UNEMPLOYMENT_BRACKET_2_BASE,
+  UNEMPLOYMENT_BRACKET_2_EXCESS_RATE,
+  UNEMPLOYMENT_MAX_VALUE,
+  INSALUBRITY_RATES,
+  DANGEROUSNESS_RATE,
+  NIGHT_HOUR_REDUCTION_FACTOR,
   MEI_DAS_SERVICES_2026,
   MEI_ANNUAL_LIMIT,
   SIMPLES_ANEXO_III_BRACKETS,
@@ -124,7 +138,7 @@ export const calculateInssOnly = (value: number): number => {
 };
 
 // ============================================================================
-// HORAS EXTRAS → VALOR MONETÁRIO
+// HORAS EXTRAS E ADICIONAIS NOTURNOS → VALOR MONETÁRIO
 // ============================================================================
 const calculateExtrasValue = (grossSalary: number, extras: ExtrasInput): ExtrasBreakdown => {
   const safeSalary = nonNegative(grossSalary);
@@ -137,7 +151,11 @@ const calculateExtrasValue = (grossSalary: number, extras: ExtrasInput): ExtrasB
 
   const val50 = hourlyRate * 1.5 * nonNegative(extras.hours50);
   const val100 = hourlyRate * 2.0 * nonNegative(extras.hours100);
-  const valNight = hourlyRate * 0.2 * nonNegative(extras.hoursNight);
+  const nightHoursEffective =
+    (extras.applyNightHourReduction ?? true)
+      ? nonNegative(extras.hoursNight) * NIGHT_HOUR_REDUCTION_FACTOR
+      : nonNegative(extras.hoursNight);
+  const valNight = hourlyRate * 0.2 * nightHoursEffective;
   const valStandby = hourlyRate * (1 / 3) * nonNegative(extras.hoursStandby);
   const valInterjornada = hourlyRate * 1.5 * nonNegative(extras.hoursInterjornada);
 
@@ -186,28 +204,47 @@ const calculateConsignedValues = (netBase: number, consigned: ConsignedInput, is
 };
 
 // ============================================================================
-// SALÁRIO LÍQUIDO MENSAL
+// SALÁRIO LÍQUIDO MENSAL (Com Insalubridade, Periculosidade e Pensão)
 // ============================================================================
 export const calculateSalary = (data: SalaryInput): CalculationResult => {
   const grossSalary = nonNegative(data.grossSalary);
   const otherDiscounts = nonNegative(data.otherDiscounts);
   const healthInsurance = nonNegative(data.healthInsurance);
+  const alimonyDiscount = nonNegative(data.alimony);
   const transportVoucherPercent = nonNegative(data.transportVoucherPercent);
   const transportDailyCost = nonNegative(data.transportDailyCost);
   const workDays = nonNegative(data.workDays ?? 22);
   const dependents = Math.floor(nonNegative(data.dependents));
 
+  // Adicionais CLT: Art. 193 §2º proíbe acumulação simultânea (prevalece o maior)
+  const grade = data.insalubrityGrade ?? 'none';
+  const rawInsalubrity = grossSalary > 0 ? roundHelper(MINIMUM_WAGE_2026 * INSALUBRITY_RATES[grade]) : 0;
+  const rawDangerousness = data.hasDangerousness && grossSalary > 0 ? roundHelper(grossSalary * DANGEROUSNESS_RATE) : 0;
+
+  let insalubrityValue = 0;
+  let dangerousnessValue = 0;
+  let appliedHazardType: 'none' | 'insalubrity' | 'dangerousness' = 'none';
+
+  if (rawDangerousness > 0 && rawDangerousness >= rawInsalubrity) {
+    dangerousnessValue = rawDangerousness;
+    appliedHazardType = 'dangerousness';
+  } else if (rawInsalubrity > 0) {
+    insalubrityValue = rawInsalubrity;
+    appliedHazardType = 'insalubrity';
+  }
+
   let extrasBreakdown: ExtrasBreakdown = { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
   if (data.includeExtras && data.extras) {
     extrasBreakdown = calculateExtrasValue(grossSalary, data.extras);
   }
-  const totalGrossForTax = grossSalary + extrasBreakdown.total;
+
+  const totalGrossForTax = grossSalary + insalubrityValue + dangerousnessValue + extrasBreakdown.total;
 
   const inss = calculateInssOnly(totalGrossForTax);
   const fgtsMonthly = roundHelper(totalGrossForTax * 0.08);
 
   const deductionVal = data.includeDependents ? dependents * DEDUCTION_PER_DEPENDENT : 0;
-  const irBase = Math.max(0, totalGrossForTax - inss - deductionVal);
+  const irBase = Math.max(0, totalGrossForTax - inss - deductionVal - alimonyDiscount);
   const irpf = calculateIrpfOnly(irBase, totalGrossForTax);
 
   let transportVoucher = 0;
@@ -221,7 +258,7 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
     }
   }
 
-  const totalDiscounts = roundHelper(inss + irpf + otherDiscounts + transportVoucher + healthInsurance);
+  const totalDiscounts = roundHelper(inss + irpf + alimonyDiscount + otherDiscounts + transportVoucher + healthInsurance);
 
   let familySalary = 0;
   if (data.includeDependents && dependents > 0 && totalGrossForTax > 0 && totalGrossForTax <= FAMILY_SALARY_THRESHOLD) {
@@ -231,7 +268,7 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
   const netSalaryBase = totalGrossForTax - totalDiscounts + familySalary;
   const netSalary = Math.max(0, roundHelper(netSalaryBase));
 
-  const netForConsigned = Math.max(0, totalGrossForTax - inss - irpf);
+  const netForConsigned = Math.max(0, totalGrossForTax - inss - irpf - alimonyDiscount);
   const { totalMargin, availableMargin, cardMargin, discount: consignedDiscount } = calculateConsignedValues(
     netForConsigned,
     data.consigned,
@@ -242,6 +279,10 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
 
   return {
     grossSalary,
+    insalubrityValue,
+    dangerousnessValue,
+    appliedHazardType,
+    alimonyDiscount,
     totalExtras: roundHelper(extrasBreakdown.total),
     extrasBreakdown,
     inss,
@@ -317,6 +358,92 @@ export const calculateThirteenth = (data: ThirteenthInput): ThirteenthResult => 
       finalValue: secondInstallmentFinal,
     },
     finalTotalNet: Math.max(0, roundHelper(firstInstallmentValue + secondInstallmentNetFixed - consignedDiscount)),
+  };
+};
+
+// ============================================================================
+// SEGURO-DESEMPREGO 2026 (MTE — INPC 3,90% + Piso R$ 1.621,00 | Teto R$ 2.518,65)
+// ============================================================================
+export const calculateUnemploymentBenefit = (input: UnemploymentInput): UnemploymentResult => {
+  const salaries = [nonNegative(input.salary1), nonNegative(input.salary2), nonNegative(input.salary3)].filter((s) => s > 0);
+  const averageSalary = salaries.length > 0 ? roundHelper(salaries.reduce((a, b) => a + b, 0) / salaries.length) : 0;
+  const monthsWorked = Math.floor(nonNegative(input.monthsWorked));
+  const requestNumber = input.requestNumber;
+
+  if (averageSalary <= 0) {
+    return {
+      eligible: false,
+      reasonMessage: 'Informe ao menos o último salário bruto para simular o benefício.',
+      averageSalary: 0,
+      installmentValue: 0,
+      parcelsCount: 0,
+      totalBenefit: 0,
+    };
+  }
+
+  let eligible = false;
+  let parcelsCount = 0;
+  let reasonMessage: string;
+
+  if (requestNumber === 1) {
+    if (monthsWorked < 12) {
+      reasonMessage = 'Na 1ª solicitação, são exigidos pelo menos 12 meses trabalhados nos últimos 18 meses.';
+    } else {
+      eligible = true;
+      parcelsCount = monthsWorked >= 24 ? 5 : 4;
+      reasonMessage = `Elegível na 1ª solicitação (${parcelsCount} parcelas para ${monthsWorked} meses trabalhados).`;
+    }
+  } else if (requestNumber === 2) {
+    if (monthsWorked < 9) {
+      reasonMessage = 'Na 2ª solicitação, são exigidos pelo menos 9 meses trabalhados nos últimos 12 meses.';
+    } else {
+      eligible = true;
+      if (monthsWorked <= 11) parcelsCount = 3;
+      else if (monthsWorked <= 23) parcelsCount = 4;
+      else parcelsCount = 5;
+      reasonMessage = `Elegível na 2ª solicitação (${parcelsCount} parcelas para ${monthsWorked} meses trabalhados).`;
+    }
+  } else {
+    if (monthsWorked < 6) {
+      reasonMessage = 'A partir da 3ª solicitação, são exigidos pelo menos 6 meses trabalhados imediatamente anteriores à dispensa.';
+    } else {
+      eligible = true;
+      if (monthsWorked <= 11) parcelsCount = 3;
+      else if (monthsWorked <= 23) parcelsCount = 4;
+      else parcelsCount = 5;
+      reasonMessage = `Elegível a partir da 3ª solicitação (${parcelsCount} parcelas para ${monthsWorked} meses trabalhados).`;
+    }
+  }
+
+  if (!eligible) {
+    return {
+      eligible: false,
+      reasonMessage,
+      averageSalary,
+      installmentValue: 0,
+      parcelsCount: 0,
+      totalBenefit: 0,
+    };
+  }
+
+  let rawInstallment: number;
+  if (averageSalary <= UNEMPLOYMENT_BRACKET_1_LIMIT) {
+    rawInstallment = averageSalary * UNEMPLOYMENT_BRACKET_1_RATE;
+  } else if (averageSalary <= UNEMPLOYMENT_BRACKET_2_LIMIT) {
+    rawInstallment = UNEMPLOYMENT_BRACKET_2_BASE + (averageSalary - UNEMPLOYMENT_BRACKET_1_LIMIT) * UNEMPLOYMENT_BRACKET_2_EXCESS_RATE;
+  } else {
+    rawInstallment = UNEMPLOYMENT_MAX_VALUE;
+  }
+
+  const installmentValue = roundHelper(Math.min(UNEMPLOYMENT_MAX_VALUE, Math.max(UNEMPLOYMENT_MIN_VALUE, rawInstallment)));
+
+  return {
+    eligible: true,
+    reasonMessage,
+    averageSalary,
+    installmentValue,
+    parcelsCount,
+    totalBenefit: roundHelper(installmentValue * parcelsCount),
   };
 };
 
@@ -415,7 +542,6 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   const diffDaysTotal = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   const yearsWorked = Math.floor(diffDaysTotal / 365);
 
-  // Dias trabalhados no último mês (considerando admissão no mesmo mês e mês completo)
   const lastMonthStart = new Date(end.getFullYear(), end.getMonth(), 1, 12, 0, 0);
   const lastMonthEndDay = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
   const effectiveMonthStart = start > lastMonthStart ? start : lastMonthStart;
@@ -496,7 +622,6 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   }
 
   // ========== FÉRIAS ==========
-  // Súmula 171 TST: Na justa causa não há férias proporcionais, apenas vencidas + 1/3
   let vacationMonths = 0;
   let vacationProportional = 0;
   let vacationPeriodLabel = 'Não devidas (Justa Causa)';
@@ -518,7 +643,8 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   }
 
   const expiredCount = data.hasExpiredVacation ? Math.max(1, Math.min(5, data.expiredVacationCount || 1)) : 0;
-  const vacationExpired = remunerationBase * expiredCount;
+  const expiredMultiplier = data.expiredVacationDouble ? 2 : 1;
+  const vacationExpired = remunerationBase * expiredCount * expiredMultiplier;
   const vacationThird = (vacationProportional + vacationExpired) / 3;
   const vacationTotal = vacationProportional + vacationExpired + vacationThird;
 
@@ -537,7 +663,7 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   } else if (data.reason === 'agreement') {
     fgtsFineRate = 0.20;
     canWithdrawFgts = true;
-    fgtsWithdrawRate = 0.80; // Art. 484-A CLT / Lei 8.036/90 art. 20, I-A
+    fgtsWithdrawRate = 0.80;
   }
 
   const fgtsFine = roundHelper(estimatedFgtsBalance * fgtsFineRate);
@@ -555,8 +681,7 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   const irBase13 = Math.max(0, thirteenthProportional - inss13 - deductionVal);
   const ir13 = calculateIrpfOnly(irBase13, thirteenthProportional);
 
-  const irVacation = 0; // Súmula 386 STJ
-  const discountIr = roundHelper(irSalary + ir13 + irVacation);
+  const discountIr = roundHelper(irSalary + ir13);
 
   // ========== TOTAIS TRCT ==========
   const totalGross = balanceSalary + noticeWarning + vacationTotal + thirteenthProportional;
@@ -632,6 +757,22 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
     }
   }
 
+  let unemploymentEstimate: TerminationResult['unemploymentEstimate'];
+  if (data.reason === 'dismissal_no_cause' && remunerationBase > 0) {
+    const est = calculateUnemploymentBenefit({
+      salary1: remunerationBase,
+      salary2: remunerationBase,
+      salary3: remunerationBase,
+      monthsWorked: totalMonthsWorked,
+      requestNumber: 1,
+    });
+    unemploymentEstimate = {
+      eligible: est.eligible,
+      estimatedInstallment: est.installmentValue,
+      estimatedParcels: est.parcelsCount,
+    };
+  }
+
   return {
     balanceSalary: roundHelper(balanceSalary),
     noticeWarning: roundHelper(noticeWarning),
@@ -674,18 +815,27 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
     totalFgtsDeduction,
     finalFgtsToWithdraw,
     finalNetTermination,
+    unemploymentEstimate,
   };
 };
 
 // ============================================================================
-// FÉRIAS — CLT 2026
+// FÉRIAS — CLT 2026 (Com tabela Art. 130 CLT de faltas injustificadas)
 // ============================================================================
+export const getVacationEntitledDays = (absences: number | undefined): number => {
+  const safeAbsences = Math.floor(nonNegative(absences));
+  if (safeAbsences <= 5) return 30;
+  if (safeAbsences <= 14) return 24;
+  if (safeAbsences <= 23) return 18;
+  if (safeAbsences <= 32) return 12;
+  return 0;
+};
+
 export const calculateVacation = (data: VacationInput): VacationResult => {
   const grossSalary = nonNegative(data.grossSalary);
   const dependents = Math.floor(nonNegative(data.dependents));
-  const effectiveDaysSold = data.sellDays ? Math.min(10, Math.max(0, Math.floor(nonNegative(data.daysSold)))) : 0;
-  const maxDaysTaken = 30 - effectiveDaysSold;
-  const effectiveDaysTaken = Math.min(maxDaysTaken, Math.max(1, Math.floor(nonNegative(data.daysTaken || 30))));
+  const entitledDays = getVacationEntitledDays(data.unjustifiedAbsences);
+  const maxDaysSold = Math.floor(entitledDays / 3);
 
   let extrasBreakdown: ExtrasBreakdown = { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
   if (data.includeExtras && data.extras) {
@@ -693,6 +843,37 @@ export const calculateVacation = (data: VacationInput): VacationResult => {
   }
 
   const remunerationBase = grossSalary + extrasBreakdown.total;
+
+  if (entitledDays === 0) {
+    return {
+      baseSalary: roundHelper(remunerationBase),
+      entitledDays: 0,
+      maxDaysSold: 0,
+      effectiveDaysTaken: 0,
+      effectiveDaysSold: 0,
+      vacationGross: 0,
+      vacationThird: 0,
+      allowanceGross: 0,
+      allowanceThird: 0,
+      advanceThirteenth: 0,
+      totalGross: 0,
+      extrasBreakdown,
+      discountInss: 0,
+      discountIr: 0,
+      totalDiscounts: 0,
+      totalNet: 0,
+      totalConsignableMargin: 0,
+      availableConsignableMargin: 0,
+      cardMargin: 0,
+      consignedDiscount: 0,
+      finalNetVacation: 0,
+    };
+  }
+
+  const effectiveDaysSold = data.sellDays ? Math.min(maxDaysSold, Math.max(0, Math.floor(nonNegative(data.daysSold)))) : 0;
+  const maxDaysTaken = entitledDays - effectiveDaysSold;
+  const requestedDaysTaken = Math.floor(nonNegative(data.daysTaken || entitledDays));
+  const effectiveDaysTaken = Math.min(maxDaysTaken, Math.max(1, requestedDaysTaken));
 
   const vacationGross = (remunerationBase / 30) * effectiveDaysTaken;
   const vacationThird = vacationGross / 3;
@@ -711,7 +892,6 @@ export const calculateVacation = (data: VacationInput): VacationResult => {
 
   const totalGross = vacationGross + vacationThird + allowanceGross + allowanceThird + advanceThirteenth;
 
-  // Abono pecuniário e adiantamento de 13º não sofrem desconto de INSS/IR aqui
   const taxableBase = vacationGross + vacationThird;
   const discountInss = calculateInssOnly(taxableBase);
 
@@ -732,6 +912,10 @@ export const calculateVacation = (data: VacationInput): VacationResult => {
 
   return {
     baseSalary: roundHelper(remunerationBase),
+    entitledDays,
+    maxDaysSold,
+    effectiveDaysTaken,
+    effectiveDaysSold,
     vacationGross: roundHelper(vacationGross),
     vacationThird: roundHelper(vacationThird),
     allowanceGross: roundHelper(allowanceGross),
@@ -778,7 +962,6 @@ export const calculateIrpfSimulated = (data: IrpfInput): IrpfResult => {
   const chosen = isSimplifiedBest ? progSimplified : progLegal;
   const appliedBase = isSimplifiedBest ? simplifiedBase : legalBase;
 
-  // Composição por faixa progressiva da base escolhida
   const bracketsBreakdown = IRPF_BRACKETS.map((bracket, index) => {
     const prevLimit = index === 0 ? 0 : IRPF_BRACKETS[index - 1].limit;
     const slice = Math.max(0, Math.min(appliedBase, bracket.limit) - prevLimit);
@@ -815,7 +998,7 @@ export const calculateIrpfSimulated = (data: IrpfInput): IrpfResult => {
 };
 
 // ============================================================================
-// PJ CALCULATOR (2026)
+// PJ CALCULATOR (2026 — Com Fator R e Pró-Labore opcional)
 // ============================================================================
 const calculateSimplesEffectiveRate = (rbt12: number, brackets: SimplesBracket[]): number => {
   if (rbt12 <= 0) return brackets[0].rate * 100;
@@ -842,7 +1025,7 @@ export const calculatePjTax = (data: PjInput): PjResult => {
       break;
     case 'simples_nacional_3':
       taxRate = calculateSimplesEffectiveRate(annualGrossProjected, SIMPLES_ANEXO_III_BRACKETS);
-      regimeLabel = 'Simples Nacional (Anexo III)';
+      regimeLabel = data.useFactorR ? 'Simples Nacional (Anexo III c/ Fator R)' : 'Simples Nacional (Anexo III)';
       break;
     case 'simples_nacional_5':
       taxRate = calculateSimplesEffectiveRate(annualGrossProjected, SIMPLES_ANEXO_V_BRACKETS);
@@ -854,12 +1037,23 @@ export const calculatePjTax = (data: PjInput): PjResult => {
       break;
   }
 
-  let taxValueMonthly = 0;
+  let proLaboreGross = 0;
+  let proLaboreInss = 0;
+  let proLaboreIrpf = 0;
+
+  if (data.regime === 'simples_nacional_3' && data.useFactorR && grossMonthly > 0) {
+    proLaboreGross = roundHelper(Math.max(MINIMUM_WAGE_2026, grossMonthly * 0.28));
+    proLaboreInss = roundHelper(Math.min(proLaboreGross, INSS_CEILING) * 0.11);
+    proLaboreIrpf = calculateIrpfOnly(Math.max(0, proLaboreGross - proLaboreInss), proLaboreGross);
+  }
+
+  let taxValueMonthly: number;
   if (data.regime === 'mei') {
     taxValueMonthly = grossMonthly > 0 ? MEI_DAS_SERVICES_2026 : 0;
     taxRate = grossMonthly > 0 ? (taxValueMonthly / grossMonthly) * 100 : 0;
   } else {
-    taxValueMonthly = grossMonthly * (taxRate / 100);
+    const companyTax = grossMonthly * (taxRate / 100);
+    taxValueMonthly = companyTax + proLaboreInss + proLaboreIrpf;
   }
 
   const totalMonthlyExpenses = accountantCost + otherMonthlyExpenses;
@@ -884,6 +1078,9 @@ export const calculatePjTax = (data: PjInput): PjResult => {
     annualExpenses: roundHelper(annualExpenses),
     monthlyAverageReal: roundHelper(monthlyAverageReal),
     meiLimitExceeded,
+    proLaboreGross,
+    proLaboreInss,
+    proLaboreIrpf,
   };
 };
 

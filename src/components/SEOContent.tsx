@@ -1,20 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ViewType } from '../types';
 import Schema from './Schema';
-import {
-  Check,
-  HelpCircle,
-  Lightbulb,
-  ShieldCheck,
-  Zap,
-  Info,
-  ChevronRight,
-  AlertTriangle,
-  ChevronDown,
-  FileText,
-  LucideIcon,
-} from 'lucide-react';
+import { ShieldCheck, ChevronRight, FileText, HelpCircle } from 'lucide-react';
 
 const InternalLink = ({ to, label }: { to: string; label: string }) => (
   <Link
@@ -26,50 +14,30 @@ const InternalLink = ({ to, label }: { to: string; label: string }) => (
   </Link>
 );
 
-const AccordionItem = ({
+const FaqDetails = ({
   title,
-  icon: Icon,
   children,
-  defaultOpen = false,
 }: {
   title: string;
-  icon: LucideIcon;
   children: React.ReactNode;
-  defaultOpen?: boolean;
-}) => {
-  const [isOpen, setIsOpen] = useState(defaultOpen);
-
-  return (
-    <div className="border-b border-slate-100 last:border-0">
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        aria-expanded={isOpen}
-        className="w-full flex items-center justify-between p-5 md:p-6 text-left hover:bg-slate-50 transition-colors group"
-      >
-        <div className="flex items-center gap-4">
-          <div className={`p-2 rounded-lg transition-colors ${isOpen ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-500 group-hover:bg-blue-50 group-hover:text-blue-500'}`}>
-            <Icon size={20} />
-          </div>
-          <span className={`font-bold transition-colors ${isOpen ? 'text-blue-700' : 'text-slate-700'}`}>{title}</span>
-        </div>
-        <ChevronDown size={20} className={`text-slate-400 transition-transform duration-300 ${isOpen ? 'rotate-180 text-blue-500' : ''}`} />
-      </button>
-
-      <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? 'max-h-[1200px] opacity-100' : 'max-h-0 opacity-0'}`}>
-        <div className="p-6 pt-0 ml-14 text-slate-600 prose prose-blue prose-sm max-w-none">
-          {children}
-        </div>
-      </div>
-    </div>
-  );
-};
+}) => (
+  <details className="group border-t border-slate-100 py-4">
+    <summary className="flex items-center justify-between cursor-pointer list-none font-bold text-slate-700 hover:text-blue-700 transition-colors">
+      <span className="flex items-center gap-2.5 text-sm md:text-base">
+        <HelpCircle size={18} className="text-blue-500 shrink-0" />
+        {title}
+      </span>
+      <span className="text-slate-400 text-xs font-black group-open:rotate-180 transition-transform">▼</span>
+    </summary>
+    <div className="mt-3 pl-7 text-sm text-slate-600 leading-relaxed space-y-2">{children}</div>
+  </details>
+);
 
 const MethodologyFooter = () => (
   <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500 bg-slate-50 p-4 rounded-lg flex items-start gap-3">
     <ShieldCheck size={16} className="text-slate-400 mt-0.5 shrink-0" />
     <p className="leading-relaxed">
-      <strong>Metodologia e Fontes Legais:</strong> Os cálculos utilizam a CLT (Decreto-lei nº 5.452/1943), a Portaria Interministerial MPS/MF nº 13/2026 (INSS, teto de R$ 8.475,55 e salário-família de R$ 67,54), o Decreto nº 12.797/2025 (salário mínimo de R$ 1.621,00) e a Lei nº 15.270/2025 (tabela e redutor do IRRF 2026).
+      <strong>Metodologia e Fontes Legais:</strong> Os cálculos utilizam a CLT (Decreto-lei nº 5.452/1943), a Portaria Interministerial MPS/MF nº 13/2026 (INSS, teto de R$ 8.475,55 e salário-família de R$ 67,54), o Decreto nº 12.797/2025 (salário mínimo de R$ 1.621,00), a Lei nº 15.270/2025 (tabela e redutor do IRRF 2026) e a tabela oficial 2026 do Seguro-Desemprego (MTE).
     </p>
   </div>
 );
@@ -97,8 +65,8 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           a: 'O pagamento das férias deve ser feito obrigatoriamente até 2 dias antes do início do descanso.',
         },
         {
-          q: 'Posso vender 10 dias de férias?',
-          a: 'Sim, o trabalhador tem o direito de converter até 1/3 do seu período de férias em abono pecuniário (máximo de 10 dias), sem desconto de INSS ou IRRF sobre o abono.',
+          q: 'Faltas injustificadas reduzem os dias de férias?',
+          a: 'Sim. Conforme o Art. 130 da CLT, até 5 faltas garantem 30 dias; de 6 a 14 faltas reduzem para 24 dias; de 15 a 23 para 18 dias; de 24 a 32 para 12 dias; e acima de 32 faltas perde-se o direito às férias.',
         },
       ],
       thirteenth: [
@@ -135,6 +103,16 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           a: 'Primeiro calcula-se o imposto pela tabela progressiva (usando deduções legais ou o desconto simplificado de R$ 607,20). Em seguida, aplica-se o redutor de até R$ 312,89 para rendas até R$ 5.000,00 ou a fórmula 978,62 - (0,133145 × rendimento bruto) entre R$ 5.000,01 e R$ 7.350,00.',
         },
       ],
+      unemployment: [
+        {
+          q: 'Qual o piso e o teto do Seguro-Desemprego em 2026?',
+          a: 'Em 2026, nenhuma parcela pode ser inferior ao salário mínimo de R$ 1.621,00, e o valor máximo (teto) do benefício é de R$ 2.518,65 para médias salariais acima de R$ 3.703,99.',
+        },
+        {
+          q: 'Quantos meses preciso ter trabalhado para pedir Seguro-Desemprego?',
+          a: 'São necessários pelo menos 12 meses nos últimos 18 meses na 1ª solicitação, 9 meses nos últimos 12 meses na 2ª solicitação, e 6 meses imediatamente anteriores à dispensa a partir da 3ª solicitação.',
+        },
+      ],
     };
 
     return {
@@ -150,231 +128,176 @@ const SEOContent: React.FC<Props> = ({ view }) => {
 
   const contentMap: Record<ViewType, React.ReactNode> = {
     salary: (
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <h2 className="sr-only">Dúvidas sobre Salário Líquido 2026</h2>
-        <AccordionItem title="Como Funciona o Cálculo do Salário Líquido em 2026?" icon={HelpCircle} defaultOpen={true}>
-          <p>
-            O <strong>Salário Líquido</strong> é o valor final que o trabalhador recebe após todos os descontos obrigatórios em folha de pagamento. Com as tabelas vigentes de 2026, entender cada rubrica é essencial para o planejamento financeiro.
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">Como Funciona o Cálculo do Salário Líquido em 2026</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            O <strong>Salário Líquido</strong> corresponde à remuneração que efetivamente cai na conta do trabalhador CLT após os descontos oficiais de <strong>INSS</strong> e <strong>IRRF</strong>, além de eventuais benefícios ou pensão alimentícia. Em 2026, vigoram o salário mínimo de <strong>R$ 1.621,00</strong>, o teto previdenciário de <strong>R$ 8.475,55</strong> e a nova isenção do Imposto de Renda até <strong>R$ 5.000,00</strong> (Lei nº 15.270/2025).
           </p>
-          <p className="mt-4">
-            Nosso simulador processa automaticamente as faixas do INSS (Portaria MPS/MF nº 13/2026) e do IRRF (Lei nº 15.270/2025), considerando também o Salário-Família (R$ 67,54 por dependente até R$ 1.980,38). Para uma visão completa, simule também suas <InternalLink to="/ferias" label="Férias" /> e o impacto do <InternalLink to="/decimo-terceiro" label="13º Salário" />.
-          </p>
-        </AccordionItem>
+        </header>
 
-        <AccordionItem title="Tabela Progressiva do INSS 2026" icon={ShieldCheck}>
-          <p>
-            A Previdência Social utiliza alíquotas progressivas de 7,5% a 14% aplicadas fatia por fatia até o teto de <strong>R$ 8.475,55</strong> (contribuição máxima de <strong>R$ 988,09</strong>):
-          </p>
-          <div className="bg-blue-50/50 p-6 rounded-2xl my-4 border border-blue-100">
-            <h5 className="font-bold text-blue-800 text-sm mb-4 uppercase tracking-tighter">Faixas Oficiais 2026:</h5>
-            <ul className="list-disc pl-4 space-y-2 text-sm leading-relaxed">
-              <li><strong>Até R$ 1.621,00:</strong> 7,5%</li>
-              <li><strong>De R$ 1.621,01 até R$ 2.902,84:</strong> 9,0%</li>
-              <li><strong>De R$ 2.902,85 até R$ 4.354,27:</strong> 12,0%</li>
-              <li><strong>De R$ 4.354,28 até R$ 8.475,55:</strong> 14,0%</li>
-            </ul>
-          </div>
-        </AccordionItem>
+        <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <table className="w-full text-xs md:text-sm text-left">
+            <thead className="bg-slate-50 text-slate-500 uppercase text-[11px]">
+              <tr>
+                <th className="px-4 py-3">Faixa Salarial INSS 2026</th>
+                <th className="px-4 py-3 text-right">Alíquota Progressiva</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tr><td className="px-4 py-2.5">Até R$ 1.621,00</td><td className="px-4 py-2.5 text-right font-bold">7,5%</td></tr>
+              <tr><td className="px-4 py-2.5">De R$ 1.621,01 até R$ 2.902,84</td><td className="px-4 py-2.5 text-right font-bold">9,0%</td></tr>
+              <tr><td className="px-4 py-2.5">De R$ 2.902,85 até R$ 4.354,27</td><td className="px-4 py-2.5 text-right font-bold">12,0%</td></tr>
+              <tr><td className="px-4 py-2.5">De R$ 4.354,28 até R$ 8.475,55 (teto R$ 988,09)</td><td className="px-4 py-2.5 text-right font-bold">14,0%</td></tr>
+            </tbody>
+          </table>
+        </div>
 
-        <AccordionItem title="Imposto de Renda (IRPF) 2026: Isenção de 5k e Redutor até 7.35k" icon={FileText}>
-          <p>
-            Com a <strong>Lei nº 15.270/2025</strong>, quem possui rendimento tributável bruto de até <strong>R$ 5.000,00</strong> fica totalmente isento de IRRF na fonte. Entre <strong>R$ 5.000,01 e R$ 7.350,00</strong>, aplica-se o redutor linear decrescente (<code>978,62 - 0,133145 × rendimento</code>).
-          </p>
-          <div className="grid md:grid-cols-2 gap-4 mt-6">
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span className="font-bold text-slate-800 text-xs block mb-2 uppercase tracking-widest">Desconto Simplificado</span>
-              <p className="text-xs">Abatimento padrão mensal de <strong>R$ 607,20</strong>, aplicado automaticamente quando supera as deduções legais.</p>
-            </div>
-            <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-              <span className="font-bold text-slate-800 text-xs block mb-2 uppercase tracking-widest">Deduções Legais</span>
-              <p className="text-xs">Considera INSS oficial, dependentes (<strong>R$ 189,59/mês</strong> cada), pensão alimentícia e previdência complementar.</p>
-            </div>
-          </div>
-        </AccordionItem>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Para um planejamento financeiro completo, confira também nossas calculadoras de <InternalLink to="/ferias" label="Férias" />, <InternalLink to="/decimo-terceiro" label="13º Salário" />, <InternalLink to="/rescisao" label="Rescisão" /> e <InternalLink to="/seguro-desemprego" label="Seguro-Desemprego" />.
+        </p>
 
-        <AccordionItem title="Vale Transporte e Descontos Facultativos" icon={Zap}>
-          <p>
-            O Vale Transporte tem um teto de desconto de 6% sobre o salário base. Contudo, se o custo real gasto pela empresa com o seu transporte for inferior a esses 6%, o desconto deve ser limitado ao custo real.
-          </p>
-          <div className="mt-4 p-5 bg-indigo-50 border border-indigo-100 rounded-2xl flex gap-4">
-            <AlertTriangle className="text-indigo-500 shrink-0 mt-1" size={18} />
-            <p className="text-xs text-indigo-900 leading-relaxed font-medium">
-              <strong>Importante:</strong> Outros descontos como plano de saúde, seguro de vida e vale alimentação (PAT) dependem de acordos coletivos e contratos individuais de trabalho.
+        <div>
+          <FaqDetails title="Como funciona a isenção de R$ 5.000 e o redutor até R$ 7.350?">
+            <p>
+              Rendimentos tributáveis até R$ 5.000,00 têm o IRRF zerado por meio de um redutor de até R$ 312,89. Entre R$ 5.000,01 e R$ 7.350,00, aplica-se o redutor linear <code>978,62 - (0,133145 × rendimento bruto)</code> sobre o imposto apurado na tabela progressiva.
             </p>
-          </div>
-        </AccordionItem>
-      </div>
+          </FaqDetails>
+          <FaqDetails title="Insalubridade e periculosidade podem ser recebidas juntas?">
+            <p>
+              Não. O Art. 193 §2º da CLT proíbe a acumulação dos dois adicionais: o trabalhador opta pelo mais vantajoso (10%/20%/40% do salário mínimo na insalubridade ou 30% do salário base na periculosidade).
+            </p>
+          </FaqDetails>
+        </div>
+      </article>
     ),
     vacation: (
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <AccordionItem title="Guia Completo de Férias: Prazos e Direitos" icon={HelpCircle} defaultOpen={true}>
-          <p>
-            As férias são o período de descanso anual remunerado concedido após cada 12 meses de vigência do contrato de trabalho (período aquisitivo). O pagamento deve ocorrer até <strong>2 dias antes</strong> do início do descanso.
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">Regras Oficiais das Férias CLT em 2026</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            Após 12 meses de contrato (período aquisitivo), o trabalhador adquire o direito a férias remuneradas acrescidas do <strong>terço constitucional (+33,33%)</strong>. O pagamento deve ocorrer até 2 dias antes do início do descanso, e até 1/3 dos dias pode ser convertido em abono pecuniário (isento de INSS e IRRF).
           </p>
-        </AccordionItem>
-
-        <AccordionItem title="O Terço Constitucional e Verbas Variáveis" icon={Info}>
-          <p>O cálculo básico das férias é: Salário Bruto + 1/3 Constitucional (33,33% do valor do salário).</p>
-          <p className="mt-4">
-            <strong>Atenção às Médias:</strong> Verbas variáveis como horas extras, adicional noturno e sobreaviso recebidos habitualmente integram a base de cálculo para evitar perda salarial no período de descanso.
-          </p>
-        </AccordionItem>
-
-        <AccordionItem title="Venda de Férias (Abono Pecuniário)" icon={Zap}>
-          <p>
-            O trabalhador tem o direito facultativo de converter até 1/3 do seu período de férias em dinheiro (máximo 10 dias), ficando os demais dias (ex: 20 dias) para descanso.
-          </p>
-          <div className="mt-6 p-6 bg-emerald-50 rounded-2xl border border-emerald-100 shadow-inner">
-            <h5 className="text-emerald-900 font-black text-xs uppercase mb-3 tracking-widest leading-none">Vantagem Financeira:</h5>
-            <p className="text-emerald-800 text-sm leading-relaxed italic">
-              O Abono Pecuniário tem natureza indenizatória: <strong>não há desconto de INSS nem de Imposto de Renda</strong> sobre os dias vendidos e seu respectivo 1/3.
-            </p>
-          </div>
-        </AccordionItem>
-      </div>
+        </header>
+        <FaqDetails title="Como funcionam as faltas injustificadas do Art. 130 da CLT?">
+          <p>Até 5 faltas garantem 30 dias; de 6 a 14 faltas reduzem para 24 dias; de 15 a 23 para 18 dias; de 24 a 32 para 12 dias; e acima de 32 faltas injustificadas perde-se o direito às férias do período.</p>
+        </FaqDetails>
+        <FaqDetails title="O abono pecuniário (venda de férias) sofre descontos?">
+          <p>Não. Por possuir natureza indenizatória, os dias vendidos e o respectivo 1/3 do abono são isentos de INSS e Imposto de Renda.</p>
+        </FaqDetails>
+      </article>
     ),
     thirteenth: (
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <AccordionItem title="Funcionamento da Gratificação Natalina (13º)" icon={HelpCircle} defaultOpen={true}>
-          <p>
-            Instituído pela Lei 4.090/62, o 13º salário é devido a todo trabalhador CLT que tenha trabalhado pelo menos 15 dias no mês, calculado na proporção de 1/12 por mês trabalhado.
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">Como Calcular a 1ª e a 2ª Parcela do 13º Salário 2026</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            Instituído pela Lei nº 4.090/62, o 13º salário corresponde a 1/12 da remuneração por mês com pelo menos 15 dias trabalhados. A <strong>1ª parcela</strong> (paga até 30 de novembro) equivale a 50% do valor bruto sem nenhum desconto; na <strong>2ª parcela</strong> (até 20 de dezembro) incidem o INSS e o IRRF 2026 de forma exclusiva na fonte, subtraindo-se o adiantamento.
           </p>
-        </AccordionItem>
-
-        <AccordionItem title="1ª Parcela (Adiantamento): Sem Impostos" icon={Zap}>
-          <p>
-            Deve ser paga entre 1º de fevereiro e 30 de novembro e corresponde a 50% da remuneração proporcional. Nesta parcela <strong>não incide nenhum desconto fiscal</strong> (INSS/IRRF).
-          </p>
-        </AccordionItem>
-
-        <AccordionItem title="2ª Parcela: Ajuste e Tributação Exclusiva 2026" icon={ShieldCheck}>
-          <p>Ocorre até 20 de dezembro, aplicando INSS e IRRF 2026 (incluindo o redutor da Lei nº 15.270/2025) de forma exclusiva na fonte:</p>
-          <ul className="list-disc pl-4 space-y-3 text-sm mt-4 text-slate-500">
-            <li><strong>Tributação Exclusiva:</strong> O imposto do 13º não se soma ao salário mensal do mês.</li>
-            <li><strong>Desconto da 1ª Parcela:</strong> Os encargos incidem sobre o total bruto do 13º e o adiantamento já recebido é subtraído na 2ª parcela.</li>
-          </ul>
-        </AccordionItem>
-      </div>
+        </header>
+        <FaqDetails title="Horas extras e adicional noturno entram no cálculo do 13º?">
+          <p>Sim. A média anual das verbas variáveis habituais (horas extras, adicional noturno, sobreaviso e DSR) integra a base de cálculo das duas parcelas do 13º.</p>
+        </FaqDetails>
+      </article>
     ),
     termination: (
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <AccordionItem title="Entendendo as Modalidades de Rescisão" icon={HelpCircle} defaultOpen={true}>
-          <p>As verbas devidas variam conforme o motivo do desligamento:</p>
-          <div className="space-y-4 mt-6">
-            <div className="p-4 bg-slate-50 rounded-xl border-l-4 border-blue-500">
-              <span className="font-bold text-slate-800 block text-sm">Sem Justa Causa</span>
-              <p className="text-xs text-slate-500 mt-1">Saldo de salário, aviso prévio (com projeção proporcional até 90 dias), férias + 1/3, 13º proporcional, saque integral do FGTS + multa de 40% e Seguro-Desemprego.</p>
-            </div>
-            <div className="p-4 bg-slate-50 rounded-xl border-l-4 border-indigo-500">
-              <span className="font-bold text-slate-800 block text-sm">Acordo Comum (Art. 484-A CLT)</span>
-              <p className="text-xs text-slate-500 mt-1">50% do aviso prévio indenizado, multa de 20% sobre o FGTS e saque de até 80% do saldo do FGTS (sem Seguro-Desemprego).</p>
-            </div>
-            <div className="p-4 bg-slate-50 rounded-xl border-l-4 border-orange-500">
-              <span className="font-bold text-slate-800 block text-sm">Pedido de Demissão</span>
-              <p className="text-xs text-slate-500 mt-1">Recebe saldo de salário, 13º e férias + 1/3, mas não saca o FGTS nem recebe multa de 40% ou Seguro-Desemprego.</p>
-            </div>
-          </div>
-        </AccordionItem>
-
-        <AccordionItem title="FGTS e Isenções Tributárias na Rescisão" icon={ShieldCheck}>
-          <p>
-            Pela <strong>Súmula 386 do STJ</strong> e legislação vigente, férias indenizadas (proporcionais e vencidas + 1/3) e aviso prévio indenizado são <strong>isentos de IRRF e INSS</strong>. A tributação incide em separado apenas sobre o saldo de salário e o 13º proporcional.
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">Guia da Rescisão Trabalhista (TRCT) em 2026</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            As verbas rescisórias dependem da modalidade de desligamento: na <strong>demissão sem justa causa</strong>, há aviso prévio proporcional (30 a 90 dias), saldo de salário, férias + 1/3, 13º proporcional, multa de 40% e saque integral do FGTS, além de eventual <InternalLink to="/seguro-desemprego" label="Seguro-Desemprego" />. No <strong>Acordo Comum (Art. 484-A CLT)</strong>, o aviso indenizado cai para 50%, a multa do FGTS para 20% e o saque para 80%.
           </p>
-        </AccordionItem>
-
-        <AccordionItem title="Prazos de Pagamento e Quitação" icon={Zap}>
-          <p>
-            Independentemente do tipo de aviso prévio, a empresa tem o prazo legal de <strong>10 dias corridos</strong> após o término do contrato para efetuar o pagamento (Art. 477 da CLT).
+        </header>
+        <FaqDetails title="Quais verbas da rescisão são isentas de INSS e IRRF?">
+          <p>Aviso prévio indenizado, férias indenizadas (proporcionais ou vencidas + 1/3, conforme Súmula 386 do STJ) e a multa rescisória do FGTS são isentos de IRRF e INSS.</p>
+        </FaqDetails>
+        <FaqDetails title="Qual o prazo para a empresa pagar a rescisão?">
+          <p>A empresa tem até 10 dias corridos após o término do contrato para quitar todas as verbas (Art. 477 §6º da CLT), sob pena de multa equivalente a um salário nominal.</p>
+        </FaqDetails>
+      </article>
+    ),
+    unemployment: (
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">Tabela Oficial do Seguro-Desemprego 2026 (MTE)</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            Atualizada pelo INPC e pelo salário mínimo nacional de <strong>R$ 1.621,00</strong>, a tabela de 2026 define o valor da parcela com base na média dos últimos 3 salários anteriores à dispensa sem justa causa, respeitando o <strong>piso de R$ 1.621,00</strong> e o <strong>teto de R$ 2.518,65</strong>.
           </p>
-        </AccordionItem>
-      </div>
+        </header>
+
+        <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <table className="w-full text-xs md:text-sm text-left">
+            <thead className="bg-slate-50 text-slate-500 uppercase text-[11px]">
+              <tr>
+                <th className="px-4 py-3">Média dos Últimos 3 Salários</th>
+                <th className="px-4 py-3">Regra de Cálculo 2026</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tr><td className="px-4 py-2.5">Até R$ 2.222,17</td><td className="px-4 py-2.5">Multiplica-se por 0,8 (piso R$ 1.621,00)</td></tr>
+              <tr><td className="px-4 py-2.5">De R$ 2.222,18 até R$ 3.703,99</td><td className="px-4 py-2.5">R$ 1.777,74 + 50% do que exceder R$ 2.222,17</td></tr>
+              <tr><td className="px-4 py-2.5">Acima de R$ 3.703,99</td><td className="px-4 py-2.5 font-bold">Valor fixo no teto: R$ 2.518,65</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <FaqDetails title="Como é definida a quantidade de parcelas (3, 4 ou 5)?">
+          <p>
+            Na 1ª solicitação: 4 parcelas (12 a 23 meses) ou 5 parcelas (24+ meses). Na 2ª solicitação: 3 parcelas (9 a 11 meses), 4 (12 a 23) ou 5 (24+). A partir da 3ª solicitação: 3 parcelas (6 a 11 meses), 4 (12 a 23) ou 5 (24+ meses).
+          </p>
+        </FaqDetails>
+      </article>
     ),
     consigned: (
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <AccordionItem title="Margem Consignável: Conceito e Limites" icon={ShieldCheck} defaultOpen={true}>
-          <p>
-            O empréstimo consignado desconta as parcelas diretamente em folha. Para proteção do trabalhador, a Lei nº 14.431/2022 define a <strong>Margem Consignável</strong> máxima sobre a renda líquida:
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">Margem Consignável CLT em 2026 (Lei nº 14.431/2022)</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            O crédito consignado permite descontar parcelas diretamente do contracheque com taxas menores. Pela legislação vigente, o trabalhador pode comprometer até <strong>35% da remuneração líquida</strong> em empréstimos pessoais consignados e mais <strong>5% exclusivos</strong> para cartão de crédito consignado, totalizando 40% de margem.
           </p>
-          <div className="mt-6 p-6 bg-slate-50 rounded-2xl border border-slate-200">
-            <h5 className="font-bold text-slate-700 text-xs uppercase mb-3 tracking-widest">Divisão da Margem:</h5>
-            <ul className="space-y-2 text-sm">
-              <li className="flex justify-between"><span>Empréstimo Consignado:</span> <span className="font-bold">35%</span></li>
-              <li className="flex justify-between"><span>Cartão Consignado / Benefício:</span> <span className="font-bold">5%</span></li>
-              <li className="flex justify-between border-t border-slate-300 pt-2 mt-2"><span>Total Permitido:</span> <span className="font-bold text-blue-700">40%</span></li>
-            </ul>
-          </div>
-        </AccordionItem>
-
-        <AccordionItem title="Garantia de FGTS na Rescisão" icon={Zap}>
-          <p>
-            Em contratos com garantia de FGTS vinculados ao consignado, até 10% do saldo do FGTS e até 100% da multa rescisória (40%) podem ser utilizados para abater o saldo devedor caso a margem de 35% das verbas rescisórias não seja suficiente.
-          </p>
-        </AccordionItem>
-      </div>
+        </header>
+        <FaqDetails title="O que acontece com o consignado em caso de demissão?">
+          <p>Na rescisão contratual, até 35% das verbas rescisórias líquidas e eventuais garantias vinculadas de FGTS (10% do saldo + multa de 40%) podem ser usadas para amortizar o saldo devedor.</p>
+        </FaqDetails>
+      </article>
     ),
     compare: (
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <AccordionItem title="Análise Estratégica: CLT ou PJ em 2026?" icon={HelpCircle} defaultOpen={true}>
-          <p>
-            A decisão entre CLT e PJ compara pacote total de remuneração (salário líquido, 13º, 1/3 de férias, FGTS e benefícios) versus faturamento líquido com provisão para descanso anual.
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">Comparativo CLT vs PJ em 2026: Como Tomar a Melhor Decisão</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            Comparar apenas o salário bruto CLT com a Nota Fiscal PJ é um erro comum. A CLT inclui 13º salário, férias remuneradas + 1/3, depósitos de 8% no FGTS, multa rescisória e benefícios. Já o PJ no <strong>MEI 2026 (DAS R$ 86,05/mês até R$ 81 mil/ano)</strong> ou no <strong>Simples Nacional Anexo III (com Fator R)</strong> oferece maior liquidez imediata, exigindo provisão própria para férias e previdência.
           </p>
-          <div className="grid md:grid-cols-2 gap-6 mt-8">
-            <div className="bg-blue-50/50 p-6 rounded-2xl border border-blue-100 ring-1 ring-blue-200">
-              <h5 className="text-blue-700 font-black text-xs uppercase mb-4 tracking-widest pl-2">Vantagens CLT</h5>
-              <ul className="text-xs space-y-3">
-                <li className="flex gap-3"><Check size={14} className="text-blue-500 mt-0.5" /> Segurança previdenciária e auxílio-doença</li>
-                <li className="flex gap-3"><Check size={14} className="text-blue-500 mt-0.5" /> Férias remuneradas + 1/3 e 13º garantido</li>
-                <li className="flex gap-3"><Check size={14} className="text-blue-500 mt-0.5" /> FGTS (8% ao mês) + Multa 40%</li>
-                <li className="flex gap-3"><Check size={14} className="text-blue-500 mt-0.5" /> Seguro-Desemprego</li>
-              </ul>
-            </div>
-            <div className="bg-indigo-50/50 p-6 rounded-2xl border border-indigo-100 ring-1 ring-indigo-200">
-              <h5 className="text-indigo-700 font-black text-xs uppercase mb-4 tracking-widest pl-2">Vantagens PJ</h5>
-              <ul className="text-xs space-y-3">
-                <li className="flex gap-3"><Check size={14} className="text-indigo-500 mt-0.5" /> MEI (DAS R$ 86,05/mês até R$ 81 mil/ano) ou Simples Nacional progressivo</li>
-                <li className="flex gap-3"><Check size={14} className="text-indigo-500 mt-0.5" /> Maior liquidez mensal imediata</li>
-                <li className="flex gap-3"><Check size={14} className="text-indigo-500 mt-0.5" /> Flexibilidade de contratos</li>
-              </ul>
-            </div>
-          </div>
-        </AccordionItem>
-
-        <AccordionItem title="O Coeficiente de Conversão (Regra de Ouro)" icon={Lightbulb}>
-          <p>
-            Para compensar férias não remuneradas, 13º, FGTS e benefícios perdidos, o valor da Nota Fiscal PJ costuma precisar ser de <strong>1,4x a 1,6x</strong> o salário bruto CLT.
-          </p>
-        </AccordionItem>
-      </div>
+        </header>
+        <FaqDetails title="Como funciona o Fator R no Simples Nacional (Anexo III vs V)?">
+          <p>Empresas de prestação de serviços intelectuais (como TI e consultoria) cujo pró-labore + folha represente ao menos 28% do faturamento tributam pelo Anexo III (alíquota inicial de 6%) em vez do Anexo V (15,5%), gerando grande economia tributária.</p>
+        </FaqDetails>
+      </article>
     ),
     irpf: (
-      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
-        <AccordionItem title="O que Mudou no IRPF em 2026 (Lei nº 15.270/2025)?" icon={HelpCircle} defaultOpen={true}>
-          <p>
-            Em 2026, o cálculo passa por duas etapas: apura-se o imposto preliminar pela tabela progressiva (com faixa isenta até <strong>R$ 2.428,80</strong> e desconto simplificado de <strong>R$ 607,20</strong>) e aplica-se o <strong>redutor oficial</strong>: isenção total até <strong>R$ 5.000,00</strong> e redução linear gradual até <strong>R$ 7.350,00</strong>.
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">IRPF 2026: Tabela Progressiva e Redutor da Lei nº 15.270/2025</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            Em 2026, o IRRF combina a tabela progressiva tradicional (faixa isenta até <strong>R$ 2.428,80</strong> e desconto simplificado mensal de <strong>R$ 607,20</strong>) com o redutor oficial da Lei nº 15.270/2025, garantindo <strong>imposto zero até R$ 5.000,00</strong> e redução linear gradual para rendimentos entre <strong>R$ 5.000,01 e R$ 7.350,00</strong>.
           </p>
-        </AccordionItem>
-
-        <AccordionItem title="Como Funciona a Alíquota Efetiva?" icon={Info}>
-          <p>
-            Mesmo na faixa máxima (alíquota <strong>nominal</strong> de 27,5%), você não paga 27,5% sobre todo o salário.
-          </p>
-          <p className="mt-3">
-            A <strong>Alíquota Efetiva</strong> representa o percentual real retido após a progressividade das faixas, a parcela a deduzir (até R$ 908,73) e o redutor da Lei nº 15.270/2025.
-          </p>
-        </AccordionItem>
-      </div>
+        </header>
+        <FaqDetails title="Qual a diferença entre alíquota nominal e alíquota efetiva?">
+          <p>A alíquota nominal (até 27,5%) aplica-se apenas à parcela da base de cálculo que supera R$ 4.664,68. Já a alíquota efetiva representa o percentual real do imposto pago dividido pelo rendimento bruto total.</p>
+        </FaqDetails>
+      </article>
     ),
   };
 
   return (
-    <div className="mt-12 max-w-4xl mx-auto animate-fade-in px-4">
-      <div className="flex items-center gap-4 mb-10 pl-2">
+    <div className="mt-12 max-w-4xl mx-auto animate-fade-in px-2 sm:px-4">
+      <div className="flex items-center gap-4 mb-6 pl-2">
         <div className="bg-blue-600 p-3 rounded-2xl shadow-xl shadow-blue-500/20 ring-4 ring-blue-50">
-          <FileText className="text-white" size={26} />
+          <FileText className="text-white" size={24} />
         </div>
         <div>
           <h3 className="text-2xl font-black text-slate-800 tracking-tight leading-none">Central de Conhecimento 2026</h3>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Dúvidas Frequentes & Base Legal</p>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Guia Prático & Base Legal</p>
         </div>
       </div>
 

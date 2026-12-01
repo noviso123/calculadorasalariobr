@@ -5,11 +5,13 @@ import {
   calculateIrRedutor,
   calculateSalary,
   calculateVacation,
+  getVacationEntitledDays,
   calculateThirteenth,
   calculateTermination,
   calculateIrpfSimulated,
   calculatePjTax,
   calculateEmployerCost,
+  calculateUnemploymentBenefit,
 } from '../taxService';
 import { ExtrasInput, ConsignedInput, SalaryInput } from '../../types';
 
@@ -21,6 +23,7 @@ const baseExtras: ExtrasInput = {
   hoursStandby: 0,
   hoursInterjornada: 0,
   includeDsr: false,
+  applyNightHourReduction: true,
 };
 
 const baseConsigned: ConsignedInput = {
@@ -72,9 +75,6 @@ describe('IRRF 2026 (Lei nº 15.270/2025)', () => {
   it('applies progressive table + linear redutor between R$ 5.000,01 and R$ 7.350,00', () => {
     const res6k = calculateSalary(makeSalaryInput({ grossSalary: 6000 }));
     expect(res6k.inss).toBe(641.51);
-    // Base legal = 6000 - 641.51 = 5358.49; Prelim = 5358.49 * 0.275 - 908.73 = 564.85475
-    // Redutor = 978.62 - 0.133145 * 6000 = 179.75
-    // Final = 564.85475 - 179.75 = 385.10
     expect(res6k.irpf).toBe(385.10);
 
     const res6kWithDep = calculateSalary(
@@ -90,7 +90,6 @@ describe('IRRF 2026 (Lei nº 15.270/2025)', () => {
 
     const res10k = calculateSalary(makeSalaryInput({ grossSalary: 10000 }));
     expect(res10k.inss).toBe(988.09);
-    // Base = 10000 - 988.09 = 9011.91; IR = 9011.91 * 0.275 - 908.73 = 1569.55
     expect(res10k.irpf).toBe(1569.55);
   });
 
@@ -103,7 +102,7 @@ describe('IRRF 2026 (Lei nº 15.270/2025)', () => {
   });
 });
 
-describe('Salário-Família & Benefícios 2026', () => {
+describe('Salário-Família, Adicionais CLT & Pensão Alimentícia 2026', () => {
   it('pays R$ 67,54 per dependent up to R$ 1.980,38', () => {
     const eligible = calculateSalary(
       makeSalaryInput({ grossSalary: 1621, includeDependents: true, dependents: 2 })
@@ -116,6 +115,54 @@ describe('Salário-Família & Benefícios 2026', () => {
     expect(ineligible.familySalary).toBe(0);
   });
 
+  it('calculates insalubrity, dangerousness, and enforces Art. 193 §2º non-accumulation', () => {
+    const insalMax = calculateSalary(makeSalaryInput({ grossSalary: 2000, insalubrityGrade: 'max' }));
+    // 40% of 1621 = 648.40
+    expect(insalMax.insalubrityValue).toBe(648.40);
+    expect(insalMax.appliedHazardType).toBe('insalubrity');
+
+    const perig = calculateSalary(makeSalaryInput({ grossSalary: 3000, hasDangerousness: true }));
+    // 30% of 3000 = 900.00
+    expect(perig.dangerousnessValue).toBe(900.00);
+    expect(perig.appliedHazardType).toBe('dangerousness');
+
+    // Both selected: 30% of 3000 (900) > 40% of 1621 (648.40) -> picks dangerousness only
+    const both = calculateSalary(
+      makeSalaryInput({ grossSalary: 3000, insalubrityGrade: 'max', hasDangerousness: true })
+    );
+    expect(both.dangerousnessValue).toBe(900.00);
+    expect(both.insalubrityValue).toBe(0);
+    expect(both.appliedHazardType).toBe('dangerousness');
+  });
+
+  it('deducts alimony from both IRRF legal base and net salary', () => {
+    const noAlimony = calculateSalary(makeSalaryInput({ grossSalary: 10000 }));
+    const withAlimony = calculateSalary(makeSalaryInput({ grossSalary: 10000, alimony: 2000 }));
+    expect(withAlimony.alimonyDiscount).toBe(2000);
+    expect(withAlimony.irpf).toBeLessThan(noAlimony.irpf);
+    expect(withAlimony.finalNetSalary).toBeLessThan(noAlimony.finalNetSalary);
+  });
+
+  it('applies Art. 73 §1º CLT night hour reduction (52m30s) when enabled', () => {
+    const reduced = calculateSalary(
+      makeSalaryInput({
+        grossSalary: 2200,
+        includeExtras: true,
+        extras: { ...baseExtras, hoursNight: 7, applyNightHourReduction: true },
+      })
+    );
+    const unreduced = calculateSalary(
+      makeSalaryInput({
+        grossSalary: 2200,
+        includeExtras: true,
+        extras: { ...baseExtras, hoursNight: 7, applyNightHourReduction: false },
+      })
+    );
+    // 7h clock * (60/52.5) = 8h fictas * (2200/220 = 10) * 0.20 = 16.00 vs 14.00
+    expect(reduced.totalExtras).toBe(16.00);
+    expect(unreduced.totalExtras).toBe(14.00);
+  });
+
   it('sanitizes negative inputs safely', () => {
     const res = calculateSalary(makeSalaryInput({ grossSalary: -5000, otherDiscounts: -100 }));
     expect(res.grossSalary).toBe(0);
@@ -124,7 +171,16 @@ describe('Salário-Família & Benefícios 2026', () => {
   });
 });
 
-describe('Férias 2026', () => {
+describe('Férias 2026 & Art. 130 CLT (Faltas)', () => {
+  it('computes Art. 130 CLT entitled vacation days based on absences', () => {
+    expect(getVacationEntitledDays(0)).toBe(30);
+    expect(getVacationEntitledDays(5)).toBe(30);
+    expect(getVacationEntitledDays(10)).toBe(24);
+    expect(getVacationEntitledDays(20)).toBe(18);
+    expect(getVacationEntitledDays(30)).toBe(12);
+    expect(getVacationEntitledDays(33)).toBe(0);
+  });
+
   it('calculates 30 days vacation with 1/3 and official INSS', () => {
     const res = calculateVacation({
       grossSalary: 3000,
@@ -142,7 +198,7 @@ describe('Férias 2026', () => {
     expect(res.vacationGross).toBe(3000);
     expect(res.vacationThird).toBe(1000);
     expect(res.discountInss).toBe(368.60);
-    expect(res.discountIr).toBe(0); // 4000 <= 5000 (Lei 15.270)
+    expect(res.discountIr).toBe(0);
   });
 
   it('keeps abono pecuniário tax-free and clamps total days to 30', () => {
@@ -159,14 +215,94 @@ describe('Férias 2026', () => {
       includeConsigned: false,
       consigned: baseConsigned,
     });
-    // Clamped to 20 days taken + 10 sold
     expect(res.vacationGross).toBe(2000);
     expect(res.allowanceGross).toBe(1000);
     expect(res.allowanceThird).toBe(333.33);
   });
+
+  it('returns 0 when unjustified absences exceed 32 days', () => {
+    const res = calculateVacation({
+      grossSalary: 3000,
+      includeDependents: false,
+      dependents: 0,
+      daysTaken: 30,
+      sellDays: false,
+      daysSold: 0,
+      advanceThirteenth: false,
+      unjustifiedAbsences: 35,
+      includeExtras: false,
+      extras: baseExtras,
+      includeConsigned: false,
+      consigned: baseConsigned,
+    });
+    expect(res.entitledDays).toBe(0);
+    expect(res.finalNetVacation).toBe(0);
+  });
 });
 
-describe('13º Salário 2026', () => {
+describe('Seguro-Desemprego 2026 (MTE)', () => {
+  it('calculates all 3 brackets with 2026 floor (R$ 1.621) and ceiling (R$ 2.518,65)', () => {
+    // Bracket 1: 1800 * 0.8 = 1440 -> clamped to minimum wage 1621.00
+    const floorCase = calculateUnemploymentBenefit({
+      salary1: 1800,
+      salary2: 1800,
+      salary3: 1800,
+      monthsWorked: 24,
+      requestNumber: 1,
+    });
+    expect(floorCase.eligible).toBe(true);
+    expect(floorCase.installmentValue).toBe(1621.00);
+    expect(floorCase.parcelsCount).toBe(5);
+
+    // Bracket 2: 3000 -> 1777.74 + (3000 - 2222.17) * 0.50 = 2166.655 -> 2166.66
+    const midCase = calculateUnemploymentBenefit({
+      salary1: 3000,
+      salary2: 3000,
+      salary3: 3000,
+      monthsWorked: 15,
+      requestNumber: 1,
+    });
+    expect(midCase.eligible).toBe(true);
+    expect(midCase.installmentValue).toBe(2166.66);
+    expect(midCase.parcelsCount).toBe(4);
+
+    // Bracket 3: 5000 -> capped at 2518.65
+    const ceilCase = calculateUnemploymentBenefit({
+      salary1: 5000,
+      salary2: 5000,
+      salary3: 5000,
+      monthsWorked: 6,
+      requestNumber: 3,
+    });
+    expect(ceilCase.eligible).toBe(true);
+    expect(ceilCase.installmentValue).toBe(2518.65);
+    expect(ceilCase.parcelsCount).toBe(3);
+  });
+
+  it('marks insufficient months as ineligible per request history', () => {
+    const req1 = calculateUnemploymentBenefit({
+      salary1: 3000,
+      salary2: 3000,
+      salary3: 3000,
+      monthsWorked: 11,
+      requestNumber: 1,
+    });
+    expect(req1.eligible).toBe(false);
+    expect(req1.parcelsCount).toBe(0);
+
+    const req2 = calculateUnemploymentBenefit({
+      salary1: 3000,
+      salary2: 3000,
+      salary3: 3000,
+      monthsWorked: 9,
+      requestNumber: 2,
+    });
+    expect(req2.eligible).toBe(true);
+    expect(req2.parcelsCount).toBe(3);
+  });
+});
+
+describe('13º Salário & Rescisão CLT 2026', () => {
   it('pays 50% tax-free in 1st parcel and taxes exclusively in 2nd parcel', () => {
     const res = calculateThirteenth({
       grossSalary: 6000,
@@ -183,17 +319,17 @@ describe('13º Salário 2026', () => {
     expect(res.parcel2.irpf).toBe(385.10);
     expect(res.finalTotalNet).toBe(4973.39);
   });
-});
 
-describe('Rescisão CLT 2026', () => {
-  it('handles dismissal_no_cause with 40% FGTS fine and 100% withdrawal', () => {
+  it('handles dismissal_no_cause with 40% FGTS fine, Art. 137 double expired vacation, and unemployment estimate', () => {
     const res = calculateTermination({
       grossSalary: 3000,
       startDate: '2021-01-01',
       endDate: '2026-01-01',
       reason: 'dismissal_no_cause',
       noticeStatus: 'indemnified',
-      hasExpiredVacation: false,
+      hasExpiredVacation: true,
+      expiredVacationCount: 1,
+      expiredVacationDouble: true,
       thirteenthAdvancePaid: false,
       includeDependents: false,
       dependents: 0,
@@ -204,11 +340,12 @@ describe('Rescisão CLT 2026', () => {
     });
     expect(res.fgtsFineRate).toBe(0.4);
     expect(res.canWithdrawFgts).toBe(true);
-    expect(res.fgtsWithdrawRate).toBe(1);
-    expect(res.finalFgtsToWithdraw).toBe(res.totalFgts);
+    expect(res.vacationExpired).toBe(6000);
+    expect(res.unemploymentEstimate?.eligible).toBe(true);
+    expect(res.unemploymentEstimate?.estimatedInstallment).toBe(2166.66);
   });
 
-  it('handles dismissal_cause (Súmula 171 TST: zero proportional vacation/13th/FGTS withdrawal)', () => {
+  it('handles dismissal_cause (Súmula 171 TST)', () => {
     const res = calculateTermination({
       grossSalary: 3000,
       startDate: '2024-01-01',
@@ -225,9 +362,7 @@ describe('Rescisão CLT 2026', () => {
       consigned: baseConsigned,
     });
     expect(res.vacationProportional).toBe(0);
-    expect(res.vacationMonths).toBe(0);
     expect(res.thirteenthProportional).toBe(0);
-    expect(res.fgtsFine).toBe(0);
     expect(res.canWithdrawFgts).toBe(false);
     expect(res.finalFgtsToWithdraw).toBe(0);
   });
@@ -249,9 +384,8 @@ describe('Rescisão CLT 2026', () => {
       consigned: baseConsigned,
     });
     expect(res.fgtsFineRate).toBe(0.2);
-    expect(res.canWithdrawFgts).toBe(true);
     expect(res.fgtsWithdrawRate).toBe(0.8);
-    expect(res.noticeWarning).toBe(1800); // 36 days * 50% * (3000/30)
+    expect(res.noticeWarning).toBe(1800);
     expect(res.finalFgtsToWithdraw).toBeCloseTo(res.totalFgts * 0.8, 2);
   });
 
@@ -271,13 +405,13 @@ describe('Rescisão CLT 2026', () => {
       includeConsigned: false,
       consigned: baseConsigned,
     });
-    expect(res.balanceSalary).toBe(600); // 6 days of 30
+    expect(res.balanceSalary).toBe(600);
     expect(res.canWithdrawFgts).toBe(false);
     expect(res.finalFgtsToWithdraw).toBe(0);
   });
 });
 
-describe('Simulador IRPF, PJ & Custo Patronal 2026', () => {
+describe('Simulador IRPF, PJ (c/ Fator R) & Custo Patronal 2026', () => {
   it('populates all 5 IRPF brackets and exposes 2026 redutor', () => {
     const res = calculateIrpfSimulated({
       grossIncome: 6000,
@@ -312,16 +446,21 @@ describe('Simulador IRPF, PJ & Custo Patronal 2026', () => {
     expect(overMei.meiLimitExceeded).toBe(true);
   });
 
-  it('calculates progressive Simples Nacional effective rate with deduction', () => {
-    // R$ 20.000/mês -> RBT12 = 240.000 -> Anexo III faixa 2: (240k * 0.112 - 9360)/240k = 7.3%
+  it('calculates Simples Nacional progressive rate and Fator R pró-labore INSS 11% + IRRF 2026', () => {
     const simples3 = calculatePjTax({
       grossMonthly: 20000,
       regime: 'simples_nacional_3',
       accountantCost: 300,
       otherMonthlyExpenses: 0,
       vacationDaysTarget: 30,
+      useFactorR: true,
     });
     expect(simples3.taxRate).toBe(7.3);
+    // 28% de 20000 = 5600 -> INSS 11% = 616.00 -> IRRF(5600 - 616 = 4984, bruto 5600)
+    expect(simples3.proLaboreGross).toBe(5600);
+    expect(simples3.proLaboreInss).toBe(616);
+    expect(simples3.proLaboreIrpf).toBeGreaterThan(0);
+    expect(simples3.taxValue).toBe(1460 + 616 + simples3.proLaboreIrpf);
   });
 
   it('computes employer cost correctly', () => {

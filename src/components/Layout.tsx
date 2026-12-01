@@ -76,6 +76,12 @@ const BankIcon = () => (
   </svg>
 );
 
+const ShieldIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+  </svg>
+);
+
 const NavItem = ({
   to,
   icon,
@@ -97,7 +103,7 @@ const NavItem = ({
       aria-current={isActive ? 'page' : undefined}
       className={`w-full flex items-center gap-4 px-5 py-3.5 rounded-2xl transition-all duration-300 font-bold group relative overflow-hidden ${isActive ? 'bg-white/15 text-white shadow-xl shadow-black/10' : 'text-blue-100 hover:bg-white/5 hover:text-white'}`}
     >
-      {isActive && <div className="absolute left-0 top-1/4 bottom-1/4 w-1 bg-white rounded-full"></div>}
+      {isActive && <div className="nav-active-pill"></div>}
       <div className={`transition-transform duration-500 ${isActive ? 'scale-110' : 'group-hover:scale-110 group-hover:-rotate-6'}`}>{icon}</div>
       <span className={`tracking-tight whitespace-nowrap ${isActive ? 'translate-x-1' : 'group-hover:translate-x-1'} transition-transform duration-300`}>{label}</span>
     </Link>
@@ -178,7 +184,7 @@ const Layout: React.FC = () => {
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
         <div className="p-8 border-b border-white/10 flex items-center justify-between md:justify-start gap-3">
-          <Link to="/" className="flex items-center gap-4 group">
+          <Link to="/" onClick={closeMobileMenu} className="flex items-center gap-4 group">
             <div className="bg-white/10 p-2.5 rounded-2xl hidden md:block backdrop-blur-xl ring-1 ring-white/20 group-hover:bg-white/20 transition-colors">
               <CalculatorIcon />
             </div>
@@ -197,11 +203,12 @@ const Layout: React.FC = () => {
           </button>
         </div>
 
-        <nav className="flex-1 p-6 space-y-2.5">
+        <nav className="flex-1 p-6 space-y-2">
           <NavItem to="/" icon={<CalculatorIcon />} label="Salário Líquido" currentPath={location.pathname} onSelect={closeMobileMenu} />
           <NavItem to="/ferias" icon={<SunIcon />} label="Férias" currentPath={location.pathname} onSelect={closeMobileMenu} />
           <NavItem to="/decimo-terceiro" icon={<CoinsIcon />} label="Décimo Terceiro" currentPath={location.pathname} onSelect={closeMobileMenu} />
           <NavItem to="/rescisao" icon={<BriefcaseIcon />} label="Rescisão" currentPath={location.pathname} onSelect={closeMobileMenu} />
+          <NavItem to="/seguro-desemprego" icon={<ShieldIcon />} label="Seguro-Desemprego" currentPath={location.pathname} onSelect={closeMobileMenu} />
           <NavItem to="/consignado" icon={<BankIcon />} label="Simular Consignado" currentPath={location.pathname} onSelect={closeMobileMenu} />
           <NavItem
             to="/comparar"
@@ -219,9 +226,9 @@ const Layout: React.FC = () => {
           />
         </nav>
 
-        <div className="p-6">
-          <div className="bg-white/5 p-5 rounded-3xl border border-white/10 backdrop-blur-md">
-            <AdUnit slotId="7977197949" format="rectangle" label="Anúncio" />
+        <div className="p-6 hidden md:block">
+          <div className="bg-white/5 p-4 rounded-3xl border border-white/10 backdrop-blur-md">
+            <AdUnit key={`sidebar-${location.pathname}`} slotId="7977197949" format="rectangle" label="Publicidade" desktopOnly />
           </div>
         </div>
 
@@ -234,9 +241,9 @@ const Layout: React.FC = () => {
             <p className="flex justify-between py-1"><span>Isenção IR:</span> <span className="text-white font-bold">Até R$ 5.000</span></p>
           </div>
           <div className="mt-6 text-center flex justify-center gap-4">
-            <Link to="/sobre" className="text-[10px] text-blue-300 hover:text-white underline transition-colors">Sobre</Link>
+            <Link to="/sobre" onClick={closeMobileMenu} className="text-[10px] text-blue-300 hover:text-white underline transition-colors">Sobre</Link>
             <span className="text-white/20 text-[10px]">|</span>
-            <Link to="/politica-privacidade" className="text-[10px] text-blue-300 hover:text-white underline transition-colors">Privacidade</Link>
+            <Link to="/politica-privacidade" onClick={closeMobileMenu} className="text-[10px] text-blue-300 hover:text-white underline transition-colors">Privacidade</Link>
           </div>
         </div>
       </aside>
@@ -244,8 +251,9 @@ const Layout: React.FC = () => {
       {/* MAIN CONTENT AREA */}
       <main className="flex-1 p-4 md:p-12 lg:p-16 w-full max-w-full flex flex-col pb-24 relative z-0 overflow-x-hidden">
         <div className="max-w-6xl mx-auto w-full">
-          <AdUnit slotId="7977197949" className="mb-12" />
+          <AdUnit key={`top-${location.pathname}`} slotId="7977197949" format="auto" className="mb-8" />
           <Outlet />
+          <AdUnit key={`bottom-${location.pathname}`} slotId="7977197949" format="auto" className="mt-8" />
         </div>
 
         {/* SITE FOOTER */}

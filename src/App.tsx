@@ -9,6 +9,7 @@ import SalaryView from './components/views/SalaryView';
 import VacationView from './components/views/VacationView';
 import ThirteenthView from './components/views/ThirteenthView';
 import TerminationView from './components/views/TerminationView';
+import UnemploymentView from './components/views/UnemploymentView';
 import ConsignedView from './components/views/ConsignedView';
 import CompareView from './components/views/CompareView';
 import IrpfView from './components/views/IrpfView';
@@ -61,6 +62,15 @@ const App: React.FC = () => {
               <>
                 <div className="flex-1"><TerminationView /></div>
                 <SEOContent view="termination" />
+              </>
+            }
+          />
+          <Route
+            path="seguro-desemprego"
+            element={
+              <>
+                <div className="flex-1"><UnemploymentView /></div>
+                <SEOContent view="unemployment" />
               </>
             }
           />

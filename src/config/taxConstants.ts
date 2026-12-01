@@ -4,6 +4,8 @@
  *  - Portaria Interministerial MPS/MF nº 13, de 9 de janeiro de 2026 (INSS, Teto e Salário-Família)
  *  - Decreto nº 12.797/2025 (Salário Mínimo Nacional 2026: R$ 1.621,00)
  *  - Lei nº 15.270/2025 (Tabela IRRF 2026, Isenção até R$ 5.000 e Redutor Linear até R$ 7.350)
+ *  - MTE 2026 / INPC 3,90% (Tabela Oficial do Seguro-Desemprego 2026)
+ *  - CLT (Decreto-lei nº 5.452/1943 — Art. 73, 130, 137, 192, 193)
  *  - Lei Complementar nº 123/2006 (Simples Nacional Anexos III e V)
  */
 
@@ -40,6 +42,26 @@ export const IR_TRANSITION_CEILING = 7350.00;
 export const IR_MAX_REDUTOR = 312.89;
 export const IR_REDUTOR_CONSTANT = 978.62;
 export const IR_REDUTOR_FACTOR = 0.133145;
+
+// Seguro-Desemprego 2026 (MTE — Piso R$ 1.621,00 | Teto R$ 2.518,65)
+export const UNEMPLOYMENT_MIN_VALUE = 1621.00;
+export const UNEMPLOYMENT_BRACKET_1_LIMIT = 2222.17;
+export const UNEMPLOYMENT_BRACKET_1_RATE = 0.80;
+export const UNEMPLOYMENT_BRACKET_2_LIMIT = 3703.99;
+export const UNEMPLOYMENT_BRACKET_2_BASE = 1777.74;
+export const UNEMPLOYMENT_BRACKET_2_EXCESS_RATE = 0.50;
+export const UNEMPLOYMENT_MAX_VALUE = 2518.65;
+
+// Adicionais CLT (Insalubridade, Periculosidade e Hora Noturna Reduzida)
+export const INSALUBRITY_RATES = {
+  none: 0,
+  min: 0.10,
+  medium: 0.20,
+  max: 0.40,
+} as const;
+
+export const DANGEROUSNESS_RATE = 0.30;
+export const NIGHT_HOUR_REDUCTION_FACTOR = 60 / 52.5; // Art. 73 §1º CLT
 
 // PJ 2026
 export const MEI_DAS_SERVICES_2026 = 86.05; // 5% de R$ 1.621,00 (R$ 81,05 INSS) + R$ 5,00 ISS

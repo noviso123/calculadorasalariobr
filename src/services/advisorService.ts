@@ -51,6 +51,8 @@ export const getFinancialAdvice = async (context: AIContext): Promise<string> =>
     advice += `> **Gestão de Rescisão:** Priorize liquidez imediata (Tesouro Selic / CDB 100% CDI com resgate diário). Evite imobilizar o capital até estabilizar sua próxima fonte de renda.\n\n`;
   } else if (type === 'irpf') {
     advice += `> **Otimização IRPF 2026:** Compare sempre o Desconto Simplificado (R$ 607,20) com as Deduções Legais (INSS + Dependentes + Pensão) somados ao redutor da Lei nº 15.270/2025.\n\n`;
+  } else if (type === 'unemployment') {
+    advice += `> **Gestão do Seguro-Desemprego:** Ajuste seus custos fixos ao valor da parcela mensal imediatamente para preservar sua reserva de emergência enquanto busca recolocação.\n\n`;
   }
 
   advice += `---\n*Esta análise utiliza princípios educacionais de planejamento financeiro. Não constitui recomendação direta de compra ou venda de ativos.*`;

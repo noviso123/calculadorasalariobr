@@ -1,14 +1,25 @@
-export type ViewType = 'salary' | 'thirteenth' | 'termination' | 'vacation' | 'consigned' | 'compare' | 'irpf';
+export type ViewType =
+  | 'salary'
+  | 'thirteenth'
+  | 'termination'
+  | 'vacation'
+  | 'consigned'
+  | 'compare'
+  | 'irpf'
+  | 'unemployment';
+
 export type NoticeStatus = 'worked' | 'indemnified' | 'not_fulfilled' | 'waived';
+export type InsalubrityGrade = 'none' | 'min' | 'medium' | 'max';
 
 export interface ExtrasInput {
-  workload: number;          // Carga Horária Mensal (ex: 220, 200, 180)
-  hours50: number;           // Horas Extras 50%
-  hours100: number;          // Horas Extras 100%
-  hoursNight: number;        // Adicional Noturno (20%)
-  hoursStandby: number;      // Sobreaviso (1/3)
-  hoursInterjornada: number; // Interjornada (Supressão intervalo - 50%)
-  includeDsr: boolean;       // Calcular DSR automático?
+  workload: number;               // Carga Horária Mensal (ex: 220, 200, 180)
+  hours50: number;                // Horas Extras 50%
+  hours100: number;               // Horas Extras 100%
+  hoursNight: number;             // Adicional Noturno (20%)
+  hoursStandby: number;           // Sobreaviso (1/3)
+  hoursInterjornada: number;      // Interjornada (Supressão intervalo - 50%)
+  includeDsr: boolean;            // Calcular DSR automático?
+  applyNightHourReduction?: boolean; // Redução da hora noturna urbana (52m30s - Art. 73 CLT)
 }
 
 export interface ExtrasBreakdown {
@@ -38,6 +49,9 @@ export interface SalaryInput {
   includeTransportVoucher: boolean;
   transportDailyCost?: number;
   workDays?: number;
+  insalubrityGrade?: InsalubrityGrade;
+  hasDangerousness?: boolean;
+  alimony?: number;
   includeExtras: boolean;
   extras: ExtrasInput;
   includeConsigned: boolean;
@@ -63,6 +77,7 @@ export interface TerminationInput {
   noticeStatus: NoticeStatus;
   hasExpiredVacation: boolean;
   expiredVacationCount?: number;
+  expiredVacationDouble?: boolean; // Art. 137 CLT (férias vencidas em dobro)
   thirteenthAdvancePaid: boolean;
   includeDependents: boolean;
   dependents: number;
@@ -80,10 +95,28 @@ export interface VacationInput {
   sellDays: boolean;
   daysSold: number;
   advanceThirteenth: boolean;
+  unjustifiedAbsences?: number; // Art. 130 CLT
   includeExtras: boolean;
   extras: ExtrasInput;
   includeConsigned: boolean;
   consigned: ConsignedInput;
+}
+
+export interface UnemploymentInput {
+  salary1: number;
+  salary2: number;
+  salary3: number;
+  monthsWorked: number;
+  requestNumber: 1 | 2 | 3;
+}
+
+export interface UnemploymentResult {
+  eligible: boolean;
+  reasonMessage: string;
+  averageSalary: number;
+  installmentValue: number;
+  parcelsCount: number;
+  totalBenefit: number;
 }
 
 export interface TaxBracket {
@@ -101,6 +134,10 @@ export interface IrBreakdown {
 
 export interface CalculationResult {
   grossSalary: number;
+  insalubrityValue: number;
+  dangerousnessValue: number;
+  appliedHazardType: 'none' | 'insalubrity' | 'dangerousness';
+  alimonyDiscount: number;
   totalExtras: number;
   extrasBreakdown: ExtrasBreakdown;
   inss: number;
@@ -109,15 +146,14 @@ export interface CalculationResult {
   transportVoucher: number;
   healthInsurance: number;
   otherDiscounts: number;
-  familySalary: number; // Salário-família 2026
+  familySalary: number;
   netSalary: number; // Líquido Base (Antes do Consignado)
   totalDiscounts: number;
   effectiveRate: number;
   fgtsMonthly: number;
-  // Consigned Margin Details (CLT 2026 Rules)
-  totalConsignableMargin: number;     // 35% do líquido para empréstimo
-  availableConsignableMargin: number; // 35% - parcela atual
-  cardMargin: number;                 // 5% exclusivo para cartão
+  totalConsignableMargin: number;
+  availableConsignableMargin: number;
+  cardMargin: number;
   consignedDiscount: number;
   finalNetSalary: number; // Líquido Final (Pós Consignado)
 }
@@ -126,7 +162,7 @@ export interface ThirteenthResult {
   totalGross: number;
   totalExtrasAverage: number;
   extrasBreakdown: ExtrasBreakdown;
-  totalNet: number; // Líquido Base
+  totalNet: number;
   parcel1: {
     value: number;
   };
@@ -136,14 +172,13 @@ export interface ThirteenthResult {
     irpf: number;
     discountAdvance: number;
     value: number;
-    // Consignado
     totalConsignableMargin: number;
     availableConsignableMargin: number;
     cardMargin: number;
     consignedDiscount: number;
     finalValue: number;
   };
-  finalTotalNet: number; // Total final após descontos de consignado
+  finalTotalNet: number;
 }
 
 export interface TerminationResult {
@@ -170,29 +205,32 @@ export interface TerminationResult {
   extrasBreakdown: ExtrasBreakdown;
   discountInss: number;
   discountIr: number;
-  irBreakdown: IrBreakdown; // Detalhamento do IR (Salário, 13º, Férias)
+  irBreakdown: IrBreakdown;
   totalDiscounts: number;
-  totalNet: number; // Líquido Base da Rescisão (TRCT)
-
-  // Consigned Fields for Termination
-  totalConsignableMargin: number; // 35% das verbas rescisórias líquidas
+  totalNet: number;
+  totalConsignableMargin: number;
   availableConsignableMargin: number;
   cardMargin: number;
-  consignedDiscount: number;    // Valor abatido na rescisão (TRCT)
-
-  remainingLoanBalance: number; // Saldo devedor restante (após TRCT e FGTS)
-
-  // Detailed FGTS Execution
-  warrantyUsed: number;         // Valor da Garantia (10%) usado
-  fineUsed: number;             // Valor da Multa (40%) usado
-  totalFgtsDeduction: number;   // Total abatido do FGTS
-
-  finalFgtsToWithdraw: number;  // Valor final de FGTS para sacar
-  finalNetTermination: number;  // Valor a receber em mãos (TRCT Líquido Final)
+  consignedDiscount: number;
+  remainingLoanBalance: number;
+  warrantyUsed: number;
+  fineUsed: number;
+  totalFgtsDeduction: number;
+  finalFgtsToWithdraw: number;
+  finalNetTermination: number;
+  unemploymentEstimate?: {
+    eligible: boolean;
+    estimatedInstallment: number;
+    estimatedParcels: number;
+  };
 }
 
 export interface VacationResult {
   baseSalary: number;
+  entitledDays: number;
+  maxDaysSold: number;
+  effectiveDaysTaken: number;
+  effectiveDaysSold: number;
   vacationGross: number;
   vacationThird: number;
   allowanceGross: number;
@@ -203,8 +241,7 @@ export interface VacationResult {
   discountInss: number;
   discountIr: number;
   totalDiscounts: number;
-  totalNet: number; // Base
-  // Consigned
+  totalNet: number;
   totalConsignableMargin: number;
   availableConsignableMargin: number;
   cardMargin: number;
@@ -215,28 +252,27 @@ export interface VacationResult {
 export enum CalculationStatus {
   IDLE = 'IDLE',
   CALCULATING = 'CALCULATING',
-  SUCCESS = 'SUCCESS'
+  SUCCESS = 'SUCCESS',
 }
 
 export interface AIContext {
-  type: 'salary' | 'vacation' | 'thirteenth' | 'termination' | 'irpf';
+  type: 'salary' | 'vacation' | 'thirteenth' | 'termination' | 'irpf' | 'unemployment';
   gross: number;
   net: number;
   discounts: number;
   inss: number;
   extras?: number;
-  // Specific fields
-  monthsWorked?: number; // 13th
-  daysTaken?: number; // Vacation
-  terminationReason?: string; // Termination
+  monthsWorked?: number;
+  daysTaken?: number;
+  terminationReason?: string;
 }
 
 export interface IrpfInput {
   grossIncome: number;
   dependents: number;
-  alimony: number; // Pensão Alimentícia
-  otherDeductions: number; // Previdência Privada, etc
-  officialPension: number; // INSS Oficial (se calculado a parte)
+  alimony: number;
+  otherDeductions: number;
+  officialPension: number;
 }
 
 export type PjRegime = 'mei' | 'simples_nacional_3' | 'simples_nacional_5' | 'lucro_presumido';
@@ -245,9 +281,10 @@ export interface PjInput {
   grossMonthly: number;
   regime: PjRegime;
   accountantCost: number;
-  otherMonthlyExpenses: number; // Plano de saúde PJ, impostos extras, etc.
+  otherMonthlyExpenses: number;
   taxRate?: number;
-  vacationDaysTarget: number; // Quantos dias pretende parar no ano (sem faturar)
+  vacationDaysTarget: number;
+  useFactorR?: boolean;
 }
 
 export interface PjResult {
@@ -259,8 +296,11 @@ export interface PjResult {
   annualNet: number;
   annualTax: number;
   annualExpenses: number;
-  monthlyAverageReal: number; // Média mensal descontando as férias não pagas
+  monthlyAverageReal: number;
   meiLimitExceeded: boolean;
+  proLaboreGross: number;
+  proLaboreInss: number;
+  proLaboreIrpf: number;
 }
 
 export interface IrpfResult {
@@ -268,11 +308,9 @@ export interface IrpfResult {
   inssDeduction: number;
   dependentsDeduction: number;
   otherDeductionsTotal: number;
-  standardDeduction: number; // Simplificado
-  legalBase: number; // Base Legal (Com todas deduções)
-  simplifiedBase: number; // Base Simplificada
-
-  // Best Option
+  standardDeduction: number;
+  legalBase: number;
+  simplifiedBase: number;
   appliedBase: number;
   isSimplifiedBest: boolean;
   deductibleAmount: number;
@@ -281,7 +319,6 @@ export interface IrpfResult {
   taxValue: number;
   nominalRate: number;
   effectiveRate: number;
-
   brackets: {
     limit: number;
     rate: number;

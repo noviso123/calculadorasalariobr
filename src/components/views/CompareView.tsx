@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { TrendingUp, ShieldCheck, Download, AlertTriangle } from 'lucide-react';
 import { InputGroup } from '../Shared';
 import Schema from '../Schema';
 import { calculateSalary, calculatePjTax, calculateEmployerCost } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { SalaryInput, PjInput, PjRegime, ComparisonChartData } from '../../types';
+
+const CompareChart = React.lazy(() => import('../CompareChart'));
 
 const CompareView: React.FC = () => {
   const [cltData, setCltData] = useState<SalaryInput>({
@@ -31,29 +32,18 @@ const CompareView: React.FC = () => {
     accountantCost: 300,
     otherMonthlyExpenses: 0,
     vacationDaysTarget: 30,
+    useFactorR: true,
   });
 
   const [showAnnual, setShowAnnual] = useState(false);
 
   const hasBothInputs = cltData.grossSalary > 0 && pjData.grossMonthly > 0;
-  const resultClt = useMemo(
-    () => (hasBothInputs ? calculateSalary(cltData) : null),
-    [hasBothInputs, cltData]
-  );
-  const resultPj = useMemo(
-    () => (hasBothInputs ? calculatePjTax(pjData) : null),
-    [hasBothInputs, pjData]
-  );
+  const resultClt = useMemo(() => (hasBothInputs ? calculateSalary(cltData) : null), [hasBothInputs, cltData]);
+  const resultPj = useMemo(() => (hasBothInputs ? calculatePjTax(pjData) : null), [hasBothInputs, pjData]);
 
-  // Pacote anual real da CLT: 12 salários líquidos + 13º líquido (aprox. 1 salário líquido) + 1/3 férias + 12 meses de benefícios + 12 meses de FGTS
   const cltAnnualTotal = useMemo(() => {
     if (!resultClt) return 0;
-    return (
-      resultClt.finalNetSalary * 13 +
-      resultClt.grossSalary / 3 +
-      cltBenefits * 12 +
-      resultClt.fgtsMonthly * 12
-    );
+    return resultClt.finalNetSalary * 13 + resultClt.grossSalary / 3 + cltBenefits * 12 + resultClt.fgtsMonthly * 12;
   }, [resultClt, cltBenefits]);
 
   const cltMonthlyAverage = useMemo(() => cltAnnualTotal / 12, [cltAnnualTotal]);
@@ -113,16 +103,16 @@ const CompareView: React.FC = () => {
     operatingSystem: 'Web',
     applicationCategory: 'FinanceApplication',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-    description: 'Compare salário CLT (com 13º, férias, FGTS e benefícios) contra faturamento PJ (MEI, Simples Nacional e Lucro Presumido) em 2026.',
+    description: 'Compare salário CLT (com 13º, férias, FGTS e benefícios) contra faturamento PJ (MEI, Simples Nacional com Fator R e Lucro Presumido) em 2026.',
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto pb-24">
+    <div className="w-full max-w-7xl mx-auto pb-12">
       <Helmet>
         <title>Comparador CLT x PJ 2026 | Cálculo Anual Completo</title>
         <meta
           name="description"
-          content="Descubra qual regime vale mais a pena em 2026. Comparação real entre CLT e PJ (MEI/Simples), incluindo 13º, férias, FGTS, benefícios e ponto de equilíbrio."
+          content="Descubra qual regime vale mais a pena em 2026. Comparação real entre CLT e PJ (MEI/Simples com Fator R), incluindo 13º, férias, FGTS, benefícios e break-even."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/comparar" />
         <meta property="og:title" content="Comparador CLT vs PJ 2026 | Simulador Anual e Mensal" />
@@ -138,7 +128,7 @@ const CompareView: React.FC = () => {
         </h1>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-3">
           <p className="text-slate-500 text-lg md:text-xl max-w-2xl leading-relaxed">
-            Simulação comparativa profunda considerando faturamento, impostos, FGTS e benefícios anuais.
+            Simulação comparativa profunda considerando faturamento, impostos, pró-labore (Fator R), FGTS e benefícios anuais.
           </p>
 
           <div className="flex bg-slate-100 p-1.5 rounded-2xl w-fit border border-slate-200 shadow-inner">
@@ -161,7 +151,6 @@ const CompareView: React.FC = () => {
       </header>
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">
-        {/* INPUTS */}
         <section className="w-full lg:w-4/12 glass-card p-6 md:p-8 rounded-3xl animate-fade-in-up relative z-10 transition-all border-none shadow-2xl">
           <h2 className="text-xl font-bold text-slate-700 mb-6 flex items-center gap-2">Configurar Valores</h2>
 
@@ -219,6 +208,20 @@ const CompareView: React.FC = () => {
                   </select>
                 </div>
 
+                {pjData.regime === 'simples_nacional_3' && (
+                  <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-indigo-100 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(pjData.useFactorR)}
+                      onChange={(e) => setPjData({ ...pjData, useFactorR: e.target.checked })}
+                      className="h-4 w-4 accent-indigo-600 rounded mt-0.5"
+                    />
+                    <span className="text-xs font-bold text-slate-700 leading-snug">
+                      Aplicar Fator R (Pró-Labore de 28% + INSS 11% + IRRF 2026)
+                    </span>
+                  </label>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <InputGroup
                     label="Contador (Mensal)"
@@ -263,7 +266,6 @@ const CompareView: React.FC = () => {
           </form>
         </section>
 
-        {/* DASHBOARD */}
         <section className="w-full lg:w-8/12 relative z-10">
           {resultClt && resultPj ? (
             <div className="animate-fade-in-up space-y-8">
@@ -332,6 +334,19 @@ const CompareView: React.FC = () => {
                 })()}
               </div>
 
+              {resultPj.proLaboreGross > 0 && (
+                <div className="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-5 text-xs text-indigo-900 flex flex-wrap gap-6 justify-between items-center">
+                  <div>
+                    <span className="font-black uppercase tracking-widest text-[10px] text-indigo-600 block">Detalhamento Fator R (28%)</span>
+                    <p className="mt-1">
+                      Pró-Labore: <strong>{formatCurrency(resultPj.proLaboreGross)}</strong> | INSS Sócio (11%):{' '}
+                      <strong>{formatCurrency(resultPj.proLaboreInss)}</strong> | IRRF Pró-Labore:{' '}
+                      <strong>{formatCurrency(resultPj.proLaboreIrpf)}</strong>
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div className="bg-white p-8 rounded-[2.5rem] border border-slate-200 shadow-xl overflow-hidden animate-fade-in">
                 <div className="flex items-center justify-between mb-8">
                   <div>
@@ -352,37 +367,9 @@ const CompareView: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="h-[300px] w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="colorClt" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.1} />
-                          <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                        </linearGradient>
-                        <linearGradient id="colorPj" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#6366f1" stopOpacity={0.1} />
-                          <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                      <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 10, fontWeight: 700, fill: '#94a3b8' }} dy={10} />
-                      <YAxis
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fontSize: 10, fontWeight: 700, fill: '#94a3b8' }}
-                        tickFormatter={(v) => `R$ ${Math.round(v / 1000)}k`}
-                      />
-                      <Tooltip
-                        contentStyle={{ borderRadius: '24px', border: 'none', boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)', padding: '16px' }}
-                        formatter={(v: number) => [formatCurrency(v), '']}
-                      />
-                      <Legend verticalAlign="top" height={36} />
-                      <Area name="Acumulado CLT" type="monotone" dataKey="cltCumulative" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorClt)" />
-                      <Area name="Acumulado PJ" type="monotone" dataKey="pjCumulative" stroke="#6366f1" strokeWidth={3} fillOpacity={1} fill="url(#colorPj)" />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
+                <React.Suspense fallback={<div className="h-[300px] w-full bg-slate-50 animate-pulse rounded-2xl"></div>}>
+                  <CompareChart data={chartData} />
+                </React.Suspense>
               </div>
 
               {employerCost && (
@@ -469,7 +456,7 @@ const CompareView: React.FC = () => {
                       <tr>
                         <td className="px-8 py-5">
                           <p className="font-bold text-slate-800">Carga Tributária (Impostos)</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">CLT: INSS+IRPF | PJ: DAS/Simples/Presumido.</p>
+                          <p className="text-[10px] text-slate-400 mt-0.5">CLT: INSS+IRPF | PJ: DAS/Simples/Pró-Labore.</p>
                         </td>
                         <td className="px-8 py-5 text-center text-red-500 bg-blue-50/10">
                           -{formatCurrency(showAnnual ? (resultClt.inss + resultClt.irpf) * 13 : resultClt.inss + resultClt.irpf)}
@@ -522,18 +509,15 @@ const CompareView: React.FC = () => {
                 const pjIsBetter = pjValue > cltValue;
 
                 const annualIncomesForPj = Math.max(1, (360 - pjData.vacationDaysTarget) / 30);
+                const fixedProLaboreTaxAnnual = (resultPj.proLaboreInss + resultPj.proLaboreIrpf) * annualIncomesForPj;
                 const estimatedBreakEven =
                   pjData.regime === 'mei'
                     ? (cltAnnualTotal + resultPj.annualExpenses + resultPj.annualTax) / annualIncomesForPj
-                    : (cltAnnualTotal + resultPj.annualExpenses) /
+                    : (cltAnnualTotal + resultPj.annualExpenses + fixedProLaboreTaxAnnual) /
                       (annualIncomesForPj * Math.max(0.05, 1 - resultPj.taxRate / 100));
 
                 return (
                   <div className={`p-10 rounded-[3rem] border-2 shadow-2xl relative overflow-hidden transition-all ${pjIsBetter ? 'bg-[#f0fdf4] border-emerald-200' : 'bg-blue-50 border-blue-200'}`}>
-                    <div className="absolute top-0 right-0 p-8 opacity-10 text-slate-800">
-                      <svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" /></svg>
-                    </div>
-
                     <div className="relative z-10 flex flex-col md:flex-row gap-8 items-center">
                       <div className={`h-24 w-24 rounded-3xl flex items-center justify-center shrink-0 shadow-2xl animate-bounce-subtle ${pjIsBetter ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'}`}>
                         {pjIsBetter ? (
