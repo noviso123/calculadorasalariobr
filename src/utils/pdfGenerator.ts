@@ -451,3 +451,67 @@ export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
   drawFooter(doc);
   doc.save('Custo_Funcionario_CLT_2027.pdf');
 };
+
+export interface WorkSchedule6x1PdfPayload {
+  employees: number;
+  avgSalary: number;
+  scaleLabel: string;
+  suggestedShift: string;
+  lunchMinutes: number;
+  companyOpenDays: number;
+  totalWeeklyDemand: number;
+  newWeeklyCapacity: number;
+  weeklyGapHours: number;
+  extraEmployeesNeeded: number;
+  currentTeamMonthlyCost: number;
+  extraHiringMonthlyCost: number;
+  monthlyOvertimeCost: number;
+  unitMonthlyCost: number;
+  weeklyRows: { group: string; days: string[] }[];
+}
+
+export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
+  const doc = new jsPDF();
+  drawHeader(doc, `SIMULADOR ESCALA 6x1 (${ACTIVE_YEAR})`);
+
+  autoTable(doc, {
+    startY: 45,
+    head: [['Indicador da Simulação', 'Valor / Resultado']],
+    body: [
+      ['Funcionários na Escala', `${data.employees} colaboradores`],
+      ['Salário Médio Bruto', formatCurrency(data.avgSalary)],
+      ['Nova Escala Simulada', data.scaleLabel],
+      ['Jornada Diária Sugerida', `${data.suggestedShift} (Almoço: ${data.lunchMinutes} min)`],
+      ['Abertura da Empresa', `${data.companyOpenDays} dias/semana`],
+      ['Demanda Semanal Atual (6x1)', `${data.totalWeeklyDemand}h/semana`],
+      ['Capacidade na Nova Escala', `${data.newWeeklyCapacity}h/semana`],
+      ['Déficit Semanal de Horas', `${data.weeklyGapHours}h/semana`],
+      ['Reforço Necessário (Contratação)', `${data.extraEmployeesNeeded} vaga(s) (+${formatCurrency(data.extraHiringMonthlyCost)}/mês)`],
+      ['Alternativa: Hora Extra 50%', `+${formatCurrency(data.monthlyOvertimeCost)}/mês`],
+      ['Custo Unitário com Encargos', formatCurrency(data.unitMonthlyCost)],
+      ['Custo Atual da Equipe / Mês', formatCurrency(data.currentTeamMonthlyCost)],
+      ['Novo Custo Total com Reforço / Mês', formatCurrency(data.currentTeamMonthlyCost + data.extraHiringMonthlyCost)],
+    ],
+    theme: 'grid',
+    headStyles: { fillColor: BRAND_PRIMARY },
+    columnStyles: { 1: { halign: 'right' } },
+  });
+
+  const nextY = getFinalY(doc, 140) + 10;
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(30, 58, 138);
+  doc.text('Calendário Semanal Sugerido por Turmas (Seg a Dom)', 14, nextY);
+
+  autoTable(doc, {
+    startY: nextY + 4,
+    head: [['Turma', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']],
+    body: data.weeklyRows.map((r) => [r.group, ...r.days]),
+    theme: 'grid',
+    headStyles: { fillColor: BRAND_PRIMARY },
+    styles: { fontSize: 7.5, cellPadding: 2 },
+  });
+
+  drawFooter(doc);
+  doc.save(`Simulacao_Escala_6x1_${ACTIVE_YEAR}.pdf`);
+};

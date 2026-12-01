@@ -5,7 +5,7 @@ import { calculateEmployerCostDetailed } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock, Download } from 'lucide-react';
 
 type TargetScale = '5x2_40h' | '5x2_44h_comp' | '4x3_36h';
 
@@ -49,6 +49,7 @@ const WorkSchedule6x1View: React.FC = () => {
   const [targetScale, setTargetScale] = useState<TargetScale>('5x2_40h');
   const [lunchMinutes, setLunchMinutes] = useState<number>(60);
   const [companyOpenDays, setCompanyOpenDays] = useState<6 | 7>(6);
+  const [startHour, setStartHour] = useState<number>(8);
 
   const sim = useMemo(() => {
     const scale = SCALE_CONFIG[targetScale];
@@ -77,11 +78,42 @@ const WorkSchedule6x1View: React.FC = () => {
     const overtimeHourlyWithCharges = hourlyRate * 1.5 * (regime === 'simples_i_iii_v' ? 1.28 : 1.58);
     const monthlyOvertimeCost = weeklyGapHours * 4.33 * overtimeHourlyWithCharges;
 
-    // Sugestão de jornada diária (início padrão 08:00)
-    const startMin = 8 * 60;
+    // Sugestão de jornada diária (início configurável)
+    const startMin = startHour * 60;
     const workMin = Math.round(scale.dailyHours * 60);
     const endMin = startMin + workMin + lunchMinutes;
-    const suggestedShift = `08:00 às ${formatTimeFromMinutes(endMin)} (com ${lunchMinutes} min de almoço)`;
+    const shiftWindow = `${formatTimeFromMinutes(startMin)}–${formatTimeFromMinutes(endMin)}`;
+    const suggestedShift = `${formatTimeFromMinutes(startMin)} às ${formatTimeFromMinutes(endMin)} (com ${lunchMinutes} min de almoço)`;
+
+    // Calendário semanal por turmas (Seg=0 .. Dom=6)
+    const weeklyRows: { group: string; days: string[] }[] =
+      targetScale === '4x3_36h'
+        ? [
+            {
+              group: 'Turma A',
+              days: [0, 1, 2, 3, 4, 5, 6].map((d) => (d < 4 ? shiftWindow : 'Folga')),
+            },
+            {
+              group: 'Turma B',
+              days: [0, 1, 2, 3, 4, 5, 6].map((d) =>
+                d >= 2 && d <= (companyOpenDays === 7 ? 6 : 5) ? shiftWindow : 'Folga'
+              ),
+            },
+          ]
+        : [
+            {
+              group: 'Turma A',
+              days: [0, 1, 2, 3, 4, 5, 6].map((d) => (d < 5 ? shiftWindow : 'Folga')),
+            },
+            {
+              group: 'Turma B',
+              days: [0, 1, 2, 3, 4, 5, 6].map((d) =>
+                d >= 1 && d <= (companyOpenDays === 7 ? 6 : 5) && (companyOpenDays === 7 ? d !== 3 : true)
+                  ? shiftWindow
+                  : 'Folga'
+              ),
+            },
+          ];
 
     return {
       scale,
@@ -93,13 +125,14 @@ const WorkSchedule6x1View: React.FC = () => {
       extraHiringMonthlyCost,
       monthlyOvertimeCost,
       suggestedShift,
+      weeklyRows,
       unitMonthlyCost: unitCost.totalMonthlyCost,
       openDaysNote:
         companyOpenDays === 7
           ? 'Operação 7 dias/semana exige revezamento em grupos (folgas alternadas) para cobrir sábado e domingo.'
           : 'Operação 6 dias/semana exige escala alternada (ex.: Grupo A folga sábado, Grupo B folga segunda).',
     };
-  }, [employees, avgSalary, regime, targetScale, lunchMinutes, companyOpenDays]);
+  }, [employees, avgSalary, regime, targetScale, lunchMinutes, companyOpenDays, startHour]);
 
   const pageTitle = `Simulador Fim da Escala 6x1 para Empresários ${ACTIVE_YEAR} | 5x2, 4x3 e Almoço`;
   const pageDesc = `Simule a troca da escala 6x1 para 5x2 (40h ou 44h) ou 4x3 (36h): calcule necessidade de contratações, horas extras, intervalo de almoço e custo mensal com encargos em ${ACTIVE_YEAR}.`;
@@ -182,6 +215,28 @@ const WorkSchedule6x1View: React.FC = () => {
                   }`}
                 >
                   {SCALE_CONFIG[key].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
+              Horário de Entrada Padrão
+            </span>
+            <div className="grid grid-cols-4 gap-2">
+              {[7, 8, 9, 10].map((hr) => (
+                <button
+                  key={hr}
+                  type="button"
+                  onClick={() => setStartHour(hr)}
+                  className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all ${
+                    startHour === hr
+                      ? 'bg-blue-600 text-white border-blue-600'
+                      : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                >
+                  {String(hr).padStart(2, '0')}:00
                 </button>
               ))}
             </div>
@@ -281,6 +336,73 @@ const WorkSchedule6x1View: React.FC = () => {
             <Row label="Alternativa: Cobrir com Hora Extra 50%" value={sim.monthlyOvertimeCost} isNegative />
             <Row label="Custo Unitário por Funcionário (com encargos)" value={sim.unitMonthlyCost} />
             <Row label="Custo Total Mensal com Reforço" value={sim.currentTeamMonthlyCost + sim.extraHiringMonthlyCost} highlight />
+          </div>
+
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
+            <h2 className="text-base font-black text-slate-800">Calendário Semanal Sugerido por Turmas</h2>
+            <div className="responsive-table-wrap">
+              <table className="w-full text-xs text-center">
+                <thead>
+                  <tr className="bg-slate-50 text-slate-500 uppercase text-[10px] font-black">
+                    <th className="px-2 py-2.5 text-left">Turma</th>
+                    {['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'].map((d) => (
+                      <th key={d} className="px-2 py-2.5">{d}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {sim.weeklyRows.map((row) => (
+                    <tr key={row.group}>
+                      <td className="px-2 py-2.5 text-left font-black text-slate-800 whitespace-nowrap">{row.group}</td>
+                      {row.days.map((cell, idx) => (
+                        <td key={idx} className="px-1.5 py-2.5 whitespace-nowrap">
+                          <span
+                            className={`inline-block px-2 py-1 rounded-lg font-bold text-[10px] tabular-nums ${
+                              cell === 'Folga'
+                                ? 'bg-slate-100 text-slate-500'
+                                : 'bg-indigo-50 text-indigo-700'
+                            }`}
+                          >
+                            {cell}
+                          </span>
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() =>
+                  import('../../utils/pdfGenerator').then((mod) =>
+                    mod.generateWorkSchedule6x1Pdf({
+                      employees,
+                      avgSalary,
+                      scaleLabel: sim.scale.label,
+                      suggestedShift: sim.suggestedShift,
+                      lunchMinutes,
+                      companyOpenDays,
+                      totalWeeklyDemand: sim.totalWeeklyDemand,
+                      newWeeklyCapacity: sim.newWeeklyCapacity,
+                      weeklyGapHours: sim.weeklyGapHours,
+                      extraEmployeesNeeded: sim.extraEmployeesNeeded,
+                      currentTeamMonthlyCost: sim.currentTeamMonthlyCost,
+                      extraHiringMonthlyCost: sim.extraHiringMonthlyCost,
+                      monthlyOvertimeCost: sim.monthlyOvertimeCost,
+                      unitMonthlyCost: sim.unitMonthlyCost,
+                      weeklyRows: sim.weeklyRows,
+                    })
+                  )
+                }
+                className="touch-target flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95"
+              >
+                <Download size={18} />
+                Baixar Escala &amp; Simulação Completa (PDF)
+              </button>
+            </div>
           </div>
         </section>
       </div>
