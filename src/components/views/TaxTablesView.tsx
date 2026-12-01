@@ -25,7 +25,7 @@ import {
 } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
-import { PresetChips } from '../Shared';
+import { PresetChips, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 
 const TaxTablesView: React.FC = () => {
@@ -139,6 +139,12 @@ const TaxTablesView: React.FC = () => {
               <span className="text-base sm:text-lg font-black tabular-nums break-words">{formatCurrency(quickResult.finalNetSalary)}</span>
             </div>
           </div>
+        </div>
+        <div className="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+          <ShareResultActions
+            summaryText={`Tabela INSS e IRRF 2027 (Bruto ${formatCurrency(quickGross)}): INSS ${formatCurrency(quickResult.inss)} | IRRF ${formatCurrency(quickResult.irpf)} | FGTS ${formatCurrency(quickResult.fgtsMonthly)} | Líquido ${formatCurrency(quickResult.finalNetSalary)}`}
+            shareUrl="https://calculadorasalariobr.com.br/tabela-inss-irrf"
+          />
         </div>
       </section>
 
