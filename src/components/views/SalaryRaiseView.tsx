@@ -3,16 +3,13 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
+import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 import { TrendingUp } from 'lucide-react';
 
 const SalaryRaiseView: React.FC = () => {
-  const [currentSalary, setCurrentSalary] = useState<number>(() =>
-    typeof window !== 'undefined'
-      ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 3500)
-      : 3500
-  );
+  const [currentSalary, setCurrentSalary] = useState<number>(() => getSavedSalary() || 3500);
   const [mode, setMode] = useState<'percent' | 'fixed'>('percent');
   const [raiseValue, setRaiseValue] = useState<number>(8);
 
@@ -102,7 +99,11 @@ const SalaryRaiseView: React.FC = () => {
           <InputGroup
             label="Salário Bruto Atual (R$)"
             value={currentSalary}
-            onChange={(v) => setCurrentSalary(Math.max(0, Number(v)))}
+            onChange={(v) => {
+              const next = Math.max(0, Number(v));
+              setCurrentSalary(next);
+              saveSalaryLocally(next);
+            }}
             isCurrency
           />
           <PresetChips

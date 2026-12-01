@@ -2,16 +2,13 @@ import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 import { Moon } from 'lucide-react';
 
 const NightHazardView: React.FC = () => {
-  const [baseSalary, setBaseSalary] = useState<number>(() =>
-    typeof window !== 'undefined'
-      ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 3000)
-      : 3000
-  );
+  const [baseSalary, setBaseSalary] = useState<number>(() => getSavedSalary() || 3000);
   const [nightHours, setNightHours] = useState<number>(40);
   const [insalubrity, setInsalubrity] = useState<0 | 10 | 20 | 40>(20);
   const [dangerousness, setDangerousness] = useState<boolean>(false);
@@ -76,7 +73,11 @@ const NightHazardView: React.FC = () => {
           <InputGroup
             label="Salário Base (R$)"
             value={baseSalary}
-            onChange={(v) => setBaseSalary(Math.max(0, Number(v)))}
+            onChange={(v) => {
+              const next = Math.max(0, Number(v));
+              setBaseSalary(next);
+              saveSalaryLocally(next);
+            }}
             isCurrency
           />
           <PresetChips

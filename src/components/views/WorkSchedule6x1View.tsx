@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { calculateEmployerCostDetailed } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
+import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 import { CalendarClock, Download } from 'lucide-react';
@@ -44,7 +45,7 @@ function formatTimeFromMinutes(totalMinutes: number): string {
 
 const WorkSchedule6x1View: React.FC = () => {
   const [employees, setEmployees] = useState<number>(10);
-  const [avgSalary, setAvgSalary] = useState<number>(2500);
+  const [avgSalary, setAvgSalary] = useState<number>(() => getSavedSalary() || 2500);
   const [regime, setRegime] = useState<'simples_i_iii_v' | 'lucro_presumido_real'>('simples_i_iii_v');
   const [targetScale, setTargetScale] = useState<TargetScale>('5x2_40h');
   const [lunchMinutes, setLunchMinutes] = useState<number>(60);
@@ -187,7 +188,11 @@ const WorkSchedule6x1View: React.FC = () => {
           <InputGroup
             label="Salário Médio Bruto (R$)"
             value={avgSalary}
-            onChange={(v) => setAvgSalary(Math.max(0, Number(v)))}
+            onChange={(v) => {
+              const next = Math.max(0, Number(v));
+              setAvgSalary(next);
+              saveSalaryLocally(next);
+            }}
             isCurrency
           />
           <PresetChips
