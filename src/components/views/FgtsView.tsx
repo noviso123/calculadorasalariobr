@@ -5,7 +5,7 @@ import { AIContext, FgtsInput } from '../../types';
 import { calculateFgts } from '../../services/taxService';
 import { ACTIVE_YEAR, FGTS_BIRTHDAY_BRACKETS, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, PresetChips, Row } from '../Shared';
+import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -219,7 +219,11 @@ const FgtsView: React.FC = () => {
                   <strong>Atenção à regra:</strong> Quem opta pelo Saque-Aniversário perde o direito de sacar o saldo integral na demissão sem justa causa (recebe apenas a multa de 40%), e o retorno ao Saque-Rescisão tem carência de 25 meses.
                 </div>
 
-                <div className="flex justify-center pt-4">
+                <div className="flex flex-col items-center gap-3 pt-4">
+                  <ShareResultActions
+                    summaryText={`FGTS ${ACTIVE_YEAR}: Depósito Mensal ${formatCurrency(result.monthlyDeposit)} | Saque-Aniversário: ${formatCurrency(result.birthdayWithdrawalCurrent)} | Multa 40%: ${formatCurrency(result.fine40Current)}`}
+                    shareUrl="https://calculadorasalariobr.com.br/fgts"
+                  />
                   <button
                     type="button"
                     onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateFgtsPdf(result))}

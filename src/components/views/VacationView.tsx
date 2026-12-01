@@ -4,7 +4,7 @@ import { VacationInput, ExtrasInput, ConsignedInput, AIContext } from '../../typ
 import { calculateVacation, getVacationEntitledDays } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, ExtrasSection, PresetChips, Row } from '../Shared';
+import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
 
@@ -373,7 +373,11 @@ const VacationView: React.FC = () => {
                   <span className="text-red-600">{formatCurrency(result.totalDiscounts + result.consignedDiscount)}</span>
                 </div>
 
-                <div className="flex justify-center mt-6">
+                <div className="flex flex-col items-center gap-3 mt-6">
+                  <ShareResultActions
+                    summaryText={`Férias ${ACTIVE_YEAR}: Salário Férias ${formatCurrency(result.vacationGross)} + 1/3 Constitucional ${formatCurrency(result.vacationThird)} | Total Bruto: ${formatCurrency(result.totalGross)}`}
+                    shareUrl={`https://calculadorasalariobr.com.br/ferias?salario=${data.grossSalary}`}
+                  />
                   <button
                     type="button"
                     onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateVacationPdf(result))}

@@ -5,7 +5,7 @@ import { UnemploymentInput, AIContext } from '../../types';
 import { calculateUnemploymentBenefit } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, PresetChips, Row } from '../Shared';
+import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -238,7 +238,11 @@ const UnemploymentView: React.FC = () => {
                 <Row label="Total Estimado a Receber" value={result.totalBenefit} highlight />
 
                 {result.eligible && (
-                  <div className="flex justify-center pt-4">
+                  <div className="flex flex-col items-center gap-3 pt-4">
+                    <ShareResultActions
+                      summaryText={`Seguro-Desemprego ${ACTIVE_YEAR}: ${result.parcelsCount} parcelas de ${formatCurrency(result.installmentValue)} | Total: ${formatCurrency(result.totalBenefit)}`}
+                      shareUrl="https://calculadorasalariobr.com.br/seguro-desemprego"
+                    />
                     <button
                       type="button"
                       onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateUnemploymentPdf(result))}

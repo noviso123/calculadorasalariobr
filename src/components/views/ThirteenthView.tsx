@@ -4,7 +4,7 @@ import { ThirteenthInput, ExtrasInput, ConsignedInput, AIContext } from '../../t
 import { calculateThirteenth } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, ExtrasSection, PresetChips, Row } from '../Shared';
+import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
 
@@ -259,7 +259,11 @@ const ThirteenthView: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex justify-center mt-6">
+              <div className="flex flex-col items-center gap-3 mt-6">
+                <ShareResultActions
+                  summaryText={`13º Salário ${ACTIVE_YEAR}: Bruto ${formatCurrency(result.totalGross)} | 1ª Parcela: ${formatCurrency(result.parcel1.value)} | Total Líquido: ${formatCurrency(result.totalNet)}`}
+                  shareUrl={`https://calculadorasalariobr.com.br/decimo-terceiro?salario=${data.grossSalary}`}
+                />
                 <button
                   type="button"
                   onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateThirteenthPdf(result))}

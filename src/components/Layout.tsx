@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Home,
   Search,
+  Download,
 } from 'lucide-react';
 import AdUnit from './AdUnit';
 import CookieConsent from './CookieConsent';
@@ -139,6 +140,22 @@ const Layout: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [menuSearch, setMenuSearch] = useState('');
+  const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as unknown as { prompt: () => Promise<void> });
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    setInstallPrompt(null);
+  };
   const location = useLocation();
   const { isDesktop } = useViewport();
 
@@ -371,6 +388,15 @@ const Layout: React.FC = () => {
           <div className="p-5 border-t border-white/10">
             <div className="bg-white/5 p-4 rounded-3xl text-xs text-blue-200 border border-white/10 backdrop-blur-3xl relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-transparent opacity-50" />
+              {installPrompt && (
+                <button
+                  type="button"
+                  onClick={handleInstallApp}
+                  className="w-full mb-3 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all shadow-md"
+                >
+                  <Download size={14} /> Instalar App (PC / Celular)
+                </button>
+              )}
               <p className="font-black text-white mb-2 text-xs tracking-tight uppercase">Base Legal & Projeção {ACTIVE_YEAR}</p>
               <p className="flex justify-between py-0.5"><span>Salário Mínimo:</span> <span className="text-white font-bold">R$ 1.741,00</span></p>
               <p className="flex justify-between py-0.5"><span>Teto INSS:</span> <span className="text-white font-bold">R$ 8.933,23</span></p>

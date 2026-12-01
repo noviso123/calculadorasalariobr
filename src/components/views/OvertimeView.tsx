@@ -5,7 +5,7 @@ import { AIContext, OvertimeInput } from '../../types';
 import { calculateOvertime } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, PresetChips, Row } from '../Shared';
+import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -301,7 +301,11 @@ const OvertimeView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex justify-center pt-5">
+                <div className="flex flex-col items-center gap-3 pt-5">
+                  <ShareResultActions
+                    summaryText={`Horas Extras ${ACTIVE_YEAR}: Valor Hora ${formatCurrency(result.hourlyRate)} | Total Bruto Extras: ${formatCurrency(result.totalGrossExtras)} | DSR: ${formatCurrency(result.dsrValue)}`}
+                    shareUrl={`https://calculadorasalariobr.com.br/horas-extras?salario=${data.grossSalary}`}
+                  />
                   <button
                     type="button"
                     onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateOvertimePdf(result))}

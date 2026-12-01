@@ -5,7 +5,7 @@ import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus 
 import { calculateTermination } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, ExtrasSection, PresetChips, Row } from '../Shared';
+import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
 
@@ -585,7 +585,11 @@ const TerminationView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex justify-center mt-8">
+                <div className="flex flex-col items-center gap-3 mt-8">
+                  <ShareResultActions
+                    summaryText={`Rescisão CLT ${ACTIVE_YEAR}: Saldo de Salário ${formatCurrency(result.balanceSalary)} | Férias Prop. ${formatCurrency(result.vacationProportional)} | 13º Prop. ${formatCurrency(result.thirteenthProportional)} | FGTS + Multa: ${formatCurrency(result.fgtsFine)}`}
+                    shareUrl={`https://calculadorasalariobr.com.br/rescisao?salario=${data.grossSalary}`}
+                  />
                   <button
                     type="button"
                     onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateTerminationPdf(result))}
