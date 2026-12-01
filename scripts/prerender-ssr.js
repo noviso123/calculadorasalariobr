@@ -27,6 +27,7 @@ const routesToPrerender = [
   '/inss-autonomo-mei',
   '/calendario-trabalhista',
   '/trocar-emprego',
+  '/escala-6x1',
   '/politica-privacidade',
   '/termos',
   '/sobre',

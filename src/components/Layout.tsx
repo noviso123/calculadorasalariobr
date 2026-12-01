@@ -48,6 +48,7 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/inss-autonomo-mei': { category: 'Previdência', title: `INSS Autônomo e MEI ${ACTIVE_YEAR}` },
   '/calendario-trabalhista': { category: 'Calendário', title: `Calendário Trabalhista ${ACTIVE_YEAR}` },
   '/trocar-emprego': { category: 'Comparador', title: `Vale a Pena Trocar de Emprego ${ACTIVE_YEAR}` },
+  '/escala-6x1': { category: 'Empresas', title: `Simulador Escala 6x1 ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -80,6 +81,7 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/inss-autonomo-mei', label: 'INSS Autônomo/MEI', shortLabel: 'INSS MEI', icon: <Shield size={19} />, group: 'tools' },
   { to: '/calendario-trabalhista', label: `Calendário ${ACTIVE_YEAR}`, shortLabel: 'Calendário', icon: <Landmark size={19} />, group: 'tools' },
   { to: '/trocar-emprego', label: 'Trocar de Emprego', shortLabel: 'Trocar Empr.', icon: <ArrowLeftRight size={19} />, group: 'tools' },
+  { to: '/escala-6x1', label: 'Simulador Escala 6x1', shortLabel: 'Escala 6x1', icon: <Building2 size={19} />, group: 'tools' },
 ];
 
 const NavItem = ({

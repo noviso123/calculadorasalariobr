@@ -1,0 +1,291 @@
+import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { calculateEmployerCostDetailed } from '../../services/taxService';
+import { formatCurrency } from '../../utils/formatters';
+import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import Schema from '../Schema';
+import { CalendarClock } from 'lucide-react';
+
+type TargetScale = '5x2_40h' | '5x2_44h_comp' | '4x3_36h';
+
+const SCALE_CONFIG: Record<
+  TargetScale,
+  { label: string; weeklyHours: number; workDays: number; dailyHours: number; note: string }
+> = {
+  '5x2_40h': {
+    label: '5x2 — 40h semanais (8h/dia)',
+    weeklyHours: 40,
+    workDays: 5,
+    dailyHours: 8,
+    note: 'Reduz 4h/semana por colaborador (8h/dia + intervalo). Exige escala ou reforço se a empresa abre 6 ou 7 dias.',
+  },
+  '5x2_44h_comp': {
+    label: '5x2 — 44h compensadas (8h48/dia)',
+    weeklyHours: 44,
+    workDays: 5,
+    dailyHours: 8.8,
+    note: 'Mantém 44h semanais em 5 dias úteis (8h48/dia + almoço), eliminando o sábado sem reduzir carga horária.',
+  },
+  '4x3_36h': {
+    label: '4x3 — 36h semanais (9h/dia)',
+    weeklyHours: 36,
+    workDays: 4,
+    dailyHours: 9,
+    note: 'Reduz 8h/semana por colaborador (4 dias de 9h + almoço), com 3 folgas semanais.',
+  },
+};
+
+function formatTimeFromMinutes(totalMinutes: number): string {
+  const h = Math.floor(totalMinutes / 60) % 24;
+  const m = Math.round(totalMinutes % 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+const WorkSchedule6x1View: React.FC = () => {
+  const [employees, setEmployees] = useState<number>(10);
+  const [avgSalary, setAvgSalary] = useState<number>(2500);
+  const [regime, setRegime] = useState<'simples_i_iii_v' | 'lucro_presumido_real'>('simples_i_iii_v');
+  const [targetScale, setTargetScale] = useState<TargetScale>('5x2_40h');
+  const [lunchMinutes, setLunchMinutes] = useState<number>(60);
+  const [companyOpenDays, setCompanyOpenDays] = useState<6 | 7>(6);
+
+  const sim = useMemo(() => {
+    const scale = SCALE_CONFIG[targetScale];
+    const currentWeeklyPerEmp = 44;
+    const totalWeeklyDemand = employees * currentWeeklyPerEmp;
+    const newWeeklyCapacity = employees * scale.weeklyHours;
+    const weeklyGapHours = Math.max(0, totalWeeklyDemand - newWeeklyCapacity);
+
+    // Custo patronal unitário atual (base 2027)
+    const unitCost = calculateEmployerCostDetailed({
+      grossSalary: avgSalary,
+      regime,
+      ratPercent: 2,
+      transportVoucherCompanyCost: 0,
+      mealVoucherMonthly: 0,
+      healthPlanMonthly: 0,
+      otherBenefitsMonthly: 0,
+    });
+
+    const currentTeamMonthlyCost = unitCost.totalMonthlyCost * employees;
+    const extraEmployeesNeeded = scale.weeklyHours > 0 ? Math.ceil(weeklyGapHours / scale.weeklyHours) : 0;
+    const extraHiringMonthlyCost = extraEmployeesNeeded * unitCost.totalMonthlyCost;
+
+    // Cenário B: cobrir gap com horas extras 50% (4.33 semanas/mês)
+    const hourlyRate = avgSalary / 220;
+    const overtimeHourlyWithCharges = hourlyRate * 1.5 * (regime === 'simples_i_iii_v' ? 1.28 : 1.58);
+    const monthlyOvertimeCost = weeklyGapHours * 4.33 * overtimeHourlyWithCharges;
+
+    // Sugestão de jornada diária (início padrão 08:00)
+    const startMin = 8 * 60;
+    const workMin = Math.round(scale.dailyHours * 60);
+    const endMin = startMin + workMin + lunchMinutes;
+    const suggestedShift = `08:00 às ${formatTimeFromMinutes(endMin)} (com ${lunchMinutes} min de almoço)`;
+
+    return {
+      scale,
+      totalWeeklyDemand,
+      newWeeklyCapacity,
+      weeklyGapHours,
+      currentTeamMonthlyCost,
+      extraEmployeesNeeded,
+      extraHiringMonthlyCost,
+      monthlyOvertimeCost,
+      suggestedShift,
+      unitMonthlyCost: unitCost.totalMonthlyCost,
+      openDaysNote:
+        companyOpenDays === 7
+          ? 'Operação 7 dias/semana exige revezamento em grupos (folgas alternadas) para cobrir sábado e domingo.'
+          : 'Operação 6 dias/semana exige escala alternada (ex.: Grupo A folga sábado, Grupo B folga segunda).',
+    };
+  }, [employees, avgSalary, regime, targetScale, lunchMinutes, companyOpenDays]);
+
+  const pageTitle = `Simulador Fim da Escala 6x1 para Empresários ${ACTIVE_YEAR} | 5x2, 4x3 e Almoço`;
+  const pageDesc = `Simule a troca da escala 6x1 para 5x2 (40h ou 44h) ou 4x3 (36h): calcule necessidade de contratações, horas extras, intervalo de almoço e custo mensal com encargos em ${ACTIVE_YEAR}.`;
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/escala-6x1" />
+      </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: pageTitle,
+          description: pageDesc,
+          url: 'https://calculadorasalariobr.com.br/escala-6x1',
+          applicationCategory: 'BusinessApplication',
+          operatingSystem: 'All',
+        }}
+      />
+
+      <header className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-black uppercase tracking-wider">
+          <CalendarClock size={14} /> Simulador Empresarial {ACTIVE_YEAR}
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          Simulador Substituição da Escala 6x1 ({ACTIVE_YEAR})
+        </h1>
+        <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
+          Simule a transição da escala 6x1 (44h) para 5x2 ou 4x3: distribua o horário de trabalho, ajuste o intervalo de almoço e compare o custo entre contratar reforço ou pagar horas extras.
+        </p>
+      </header>
+
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
+          <InputGroup
+            label="Quantidade de Funcionários na Escala"
+            value={employees}
+            onChange={(v) => setEmployees(Math.max(1, Math.round(Number(v))))}
+          />
+          <PresetChips
+            items={[1, 5, 10, 25, 50].map((val) => ({
+              label: `${val} func.`,
+              active: employees === val,
+              onClick: () => setEmployees(val),
+            }))}
+          />
+
+          <InputGroup
+            label="Salário Médio Bruto (R$)"
+            value={avgSalary}
+            onChange={(v) => setAvgSalary(Math.max(0, Number(v)))}
+            isCurrency
+          />
+          <PresetChips
+            items={[MINIMUM_WAGE_2027, 2500, 3500, 5000].map((val) => ({
+              label: formatCurrency(val),
+              active: avgSalary === val,
+              onClick: () => setAvgSalary(val),
+            }))}
+          />
+
+          <div className="space-y-2">
+            <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
+              Nova Escala Pretendida
+            </span>
+            <div className="grid grid-cols-1 gap-2">
+              {(Object.keys(SCALE_CONFIG) as TargetScale[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setTargetScale(key)}
+                  className={`py-2.5 px-3.5 rounded-xl text-xs font-bold border text-left transition-all ${
+                    targetScale === key
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                >
+                  {SCALE_CONFIG[key].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
+              Intervalo de Almoço (Intrajornada)
+            </span>
+            <div className="grid grid-cols-4 gap-2">
+              {[30, 60, 90, 120].map((min) => (
+                <button
+                  key={min}
+                  type="button"
+                  onClick={() => setLunchMinutes(min)}
+                  className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all ${
+                    lunchMinutes === min
+                      ? 'bg-blue-600 text-white border-blue-600'
+                      : 'bg-white text-slate-700 border-slate-200'
+                  }`}
+                >
+                  {min >= 60 ? `${min / 60}h${min % 60 ? '30' : ''}` : `${min}m`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <span className="block text-[11px] font-black uppercase text-slate-500">Abertura da Empresa</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {([6, 7] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setCompanyOpenDays(d)}
+                    className={`py-2 rounded-xl text-xs font-bold border ${
+                      companyOpenDays === d ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {d} dias
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <span className="block text-[11px] font-black uppercase text-slate-500">Regime Tributário</span>
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  { id: 'simples_i_iii_v', label: 'Simples' },
+                  { id: 'lucro_presumido_real', label: 'Pres./Real' },
+                ].map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setRegime(r.id as 'simples_i_iii_v' | 'lucro_presumido_real')}
+                    className={`py-2 rounded-xl text-xs font-bold border ${
+                      regime === r.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="w-full lg:w-7/12 space-y-6 min-w-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <ResultCard label="Custo Atual da Equipe / Mês" value={sim.currentTeamMonthlyCost} />
+            <ResultCard label="Custo Extra (Contratação)" value={sim.extraHiringMonthlyCost} isMain />
+            <ResultCard label="Custo Extra (Horas Extras 50%)" value={sim.monthlyOvertimeCost} isDanger />
+            <ResultCard label="Novo Custo Total (Com Reforço)" value={sim.currentTeamMonthlyCost + sim.extraHiringMonthlyCost} />
+          </div>
+
+          <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-xs text-indigo-950 space-y-1">
+            <p className="font-black uppercase tracking-wider text-indigo-700">
+              Jornada Diária Sugerida: {sim.suggestedShift}
+            </p>
+            <p>{sim.scale.note}</p>
+            <p className="font-semibold">{sim.openDaysNote}</p>
+          </div>
+
+          <ShareResultActions
+            summaryText={`Simulação Escala 6x1 -> ${sim.scale.label}: ${employees} func. (média ${formatCurrency(avgSalary)}) | Déficit: ${sim.weeklyGapHours}h/sem | Reforço: +${sim.extraEmployeesNeeded} vaga(s) (+${formatCurrency(sim.extraHiringMonthlyCost)}/mês) ou Horas Extras (+${formatCurrency(sim.monthlyOvertimeCost)}/mês)`}
+            shareUrl="https://calculadorasalariobr.com.br/escala-6x1"
+          />
+
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
+            <h2 className="text-base font-black text-slate-800 mb-3">Detalhamento Operacional e Financeiro</h2>
+            <Row label={`Demanda Semanal Atual (${employees} x 44h)`} value={sim.totalWeeklyDemand} informational />
+            <Row label="Capacidade na Nova Escala" value={sim.newWeeklyCapacity} informational />
+            <Row label="Horas Faltantes na Semana" value={sim.weeklyGapHours} informational />
+            <Row label={`Contratações Extras Necessárias (${sim.extraEmployeesNeeded} vagas)`} value={sim.extraHiringMonthlyCost} isNegative />
+            <Row label="Alternativa: Cobrir com Hora Extra 50%" value={sim.monthlyOvertimeCost} isNegative />
+            <Row label="Custo Unitário por Funcionário (com encargos)" value={sim.unitMonthlyCost} />
+            <Row label="Custo Total Mensal com Reforço" value={sim.currentTeamMonthlyCost + sim.extraHiringMonthlyCost} highlight />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default WorkSchedule6x1View;
