@@ -19,11 +19,31 @@ import {
   X,
   PanelLeftClose,
   PanelLeftOpen,
+  ChevronRight,
+  Home,
 } from 'lucide-react';
 import AdUnit from './AdUnit';
 import CookieConsent from './CookieConsent';
 import { useViewport } from '../hooks/useViewport';
 import { ACTIVE_YEAR } from '../config/taxConstants';
+
+const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
+  '/ferias': { category: 'Trabalhista', title: `Férias ${ACTIVE_YEAR}` },
+  '/decimo-terceiro': { category: 'Trabalhista', title: `13º Salário ${ACTIVE_YEAR}` },
+  '/rescisao': { category: 'Trabalhista', title: `Rescisão CLT ${ACTIVE_YEAR}` },
+  '/horas-extras': { category: 'Trabalhista', title: `Horas Extras e Adicionais ${ACTIVE_YEAR}` },
+  '/seguro-desemprego': { category: 'Benefícios', title: `Seguro-Desemprego ${ACTIVE_YEAR}` },
+  '/fgts': { category: 'Benefícios', title: `FGTS e Saque-Aniversário ${ACTIVE_YEAR}` },
+  '/pis-pasep': { category: 'Benefícios', title: `Abono PIS/PASEP ${ACTIVE_YEAR}` },
+  '/consignado': { category: 'Crédito', title: `Consignado CLT ${ACTIVE_YEAR}` },
+  '/comparar': { category: 'Comparador', title: `CLT vs PJ ${ACTIVE_YEAR}` },
+  '/irpf-simulador': { category: 'Impostos', title: `Simulador IRPF ${ACTIVE_YEAR}` },
+  '/custo-funcionario': { category: 'Empresas', title: `Custo de Funcionário ${ACTIVE_YEAR}` },
+  '/tabela-inss-irrf': { category: 'Tabelas', title: `Tabelas INSS e IRRF ${ACTIVE_YEAR}` },
+  '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
+  '/termos': { category: 'Institucional', title: 'Termos de Uso' },
+  '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
+};
 
 interface NavEntry {
   to: string;
@@ -148,6 +168,28 @@ const Layout: React.FC = () => {
         <meta name="twitter:site" content="@calc_salariobr" />
         <meta name="twitter:image" content="https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png" />
         <script type="application/ld+json">{JSON.stringify(GLOBAL_ORG_SCHEMA)}</script>
+        {location.pathname !== '/' && ROUTE_BREADCRUMBS[location.pathname] && (
+          <script type="application/ld+json">
+            {JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: 'Início',
+                  item: 'https://calculadorasalariobr.com.br/',
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: ROUTE_BREADCRUMBS[location.pathname].title,
+                  item: `https://calculadorasalariobr.com.br${location.pathname}`,
+                },
+              ],
+            })}
+          </script>
+        )}
       </Helmet>
 
       {/* MOBILE & TABLET COMPACT HEADER (< 1024px) */}
@@ -317,6 +359,17 @@ const Layout: React.FC = () => {
       {/* MAIN CONTENT FLUIDO AUTO-REDIMENSIONÁVEL */}
       <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 lg:p-10 xl:p-14 w-full flex flex-col pb-24 relative z-0 overflow-x-clip">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full min-w-0">
+          {location.pathname !== '/' && ROUTE_BREADCRUMBS[location.pathname] && (
+            <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500">
+              <Link to="/" className="inline-flex items-center gap-1 hover:text-blue-700 transition-colors">
+                <Home size={13} /> Início
+              </Link>
+              <ChevronRight size={13} className="text-slate-300 shrink-0" />
+              <span className="text-slate-400">{ROUTE_BREADCRUMBS[location.pathname].category}</span>
+              <ChevronRight size={13} className="text-slate-300 shrink-0" />
+              <span className="text-slate-700 font-bold truncate">{ROUTE_BREADCRUMBS[location.pathname].title}</span>
+            </nav>
+          )}
           <Outlet />
           <AdUnit
             key={`footer-${location.pathname}`}

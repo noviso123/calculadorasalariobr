@@ -4,7 +4,7 @@ import { SalaryInput, ExtrasInput, ConsignedInput, AIContext, InsalubrityGrade }
 import { calculateSalary } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, ExtrasSection, ResultCard } from '../Shared';
+import { InputGroup, ExtrasSection, ResultCard, ShareResultActions } from '../Shared';
 import { Check } from 'lucide-react';
 import ConsignedSection from '../ConsignedSection';
 import PayslipTable, { PayslipItem } from '../PayslipTable';
@@ -43,8 +43,13 @@ const SalaryView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
   const [showHazardAndAlimony, setShowHazardAndAlimony] = useState(false);
 
-  const [data, setData] = useState<SalaryInput>({
-    grossSalary: 0,
+  const [data, setData] = useState<SalaryInput>(() => {
+    const initialSalary =
+      typeof window !== 'undefined'
+        ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 0)
+        : 0;
+    return {
+      grossSalary: initialSalary,
     includeDependents: false,
     dependents: 0,
     otherDiscounts: 0,
@@ -60,6 +65,7 @@ const SalaryView: React.FC = () => {
     extras: initialExtras,
     includeConsigned: false,
     consigned: initialConsigned,
+    };
   });
 
   const result = useMemo(
@@ -361,6 +367,11 @@ const SalaryView: React.FC = () => {
                 )}
                 <ResultCard label="Total Descontos" value={result.totalDiscounts + result.consignedDiscount} isDanger />
               </div>
+
+              <ShareResultActions
+                summaryText={`Salário Bruto: ${formatCurrency(result.grossSalary)} | INSS: ${formatCurrency(result.inss)} | IRPF: ${formatCurrency(result.irpf)} | Salário Líquido (${ACTIVE_YEAR}): ${formatCurrency(result.finalNetSalary)}`}
+                shareUrl={`https://calculadorasalariobr.com.br/?salario=${data.grossSalary}`}
+              />
 
               <div className="mt-4">
                 <PayslipTable

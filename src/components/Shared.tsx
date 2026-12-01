@@ -1,4 +1,5 @@
-import React, { memo, useId } from 'react';
+import React, { memo, useId, useState } from 'react';
+import { Copy, Check, Share2 } from 'lucide-react';
 import { ExtrasInput } from '../types';
 import { formatCurrency } from '../utils/formatters';
 
@@ -243,3 +244,53 @@ export const Row: React.FC<RowProps> = memo(({ label, value, isPositive, isNegat
     </span>
   </div>
 ));
+
+interface ShareResultActionsProps {
+  summaryText: string;
+  shareUrl?: string;
+}
+
+export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ summaryText, shareUrl }) => {
+  const [copied, setCopied] = useState(false);
+
+  const getUrl = () => {
+    if (shareUrl) return shareUrl;
+    if (typeof window !== 'undefined') return window.location.href;
+    return 'https://calculadorasalariobr.com.br/';
+  };
+
+  const handleCopy = async () => {
+    const fullText = `${summaryText}\n\nSimule grátis: ${getUrl()}`;
+    try {
+      await navigator.clipboard.writeText(fullText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback ignored on restricted contexts
+    }
+  };
+
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${summaryText}\n\nSimule grátis: ${getUrl()}`)}`;
+
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <button
+        type="button"
+        onClick={handleCopy}
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all active:scale-95 shadow-xs"
+      >
+        {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} className="text-slate-500" />}
+        {copied ? 'Copiado!' : 'Copiar Resumo'}
+      </button>
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 shadow-sm shadow-emerald-600/20"
+      >
+        <Share2 size={14} />
+        Compartilhar no WhatsApp
+      </a>
+    </div>
+  );
+});
