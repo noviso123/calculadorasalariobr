@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { TrendingUp, ShieldCheck, Download, AlertTriangle } from 'lucide-react';
-import { InputGroup, PresetChips } from '../Shared';
+import { InputGroup, PresetChips, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { calculateSalary, calculatePjTax, calculateEmployerCost } from '../../services/taxService';
@@ -566,6 +566,13 @@ const CompareView: React.FC = () => {
                     </tbody>
                   </table>
                 </div>
+              </div>
+
+              <div className="flex justify-center">
+                <ShareResultActions
+                  summaryText={`Comparador CLT vs PJ ${ACTIVE_YEAR}: CLT (${formatCurrency(resultClt.grossSalary)}) = ${formatCurrency(resultClt.finalNetSalary)}/mês | PJ = ${formatCurrency(resultPj.netMonthly)}/mês`}
+                  shareUrl="https://calculadorasalariobr.com.br/comparar"
+                />
               </div>
 
               {(() => {
