@@ -1,12 +1,23 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { ExternalLink } from 'lucide-react';
 import { UnemploymentInput, AIContext } from '../../types';
 import { calculateUnemploymentBenefit } from '../../services/taxService';
+import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, Row } from '../Shared';
+import { InputGroup, PresetChips, Row } from '../Shared';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
+
+const UNEMPLOYMENT_SALARY_PRESETS = [
+  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+  { label: 'R$ 2.342', value: 2342 },
+  { label: 'R$ 3.500', value: 3500 },
+  { label: 'R$ 4.500', value: 4500 },
+];
+
+const MONTHS_PRESETS = [6, 9, 12, 18, 24, 36];
 
 const UnemploymentView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -28,9 +39,10 @@ const UnemploymentView: React.FC = () => {
   );
 
   const result = useMemo(
-    () => (effectiveInput.salary1 > 0 || effectiveInput.salary2 > 0 || effectiveInput.salary3 > 0
-      ? calculateUnemploymentBenefit(effectiveInput)
-      : null),
+    () =>
+      effectiveInput.salary1 > 0 || effectiveInput.salary2 > 0 || effectiveInput.salary3 > 0
+        ? calculateUnemploymentBenefit(effectiveInput)
+        : null,
     [effectiveInput]
   );
 
@@ -53,45 +65,55 @@ const UnemploymentView: React.FC = () => {
 
   const unemploymentSchema = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Calculadora de Seguro-Desemprego 2026',
-    operatingSystem: 'Web',
-    applicationCategory: 'FinanceApplication',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-    description:
-      'Simulador oficial de Seguro-Desemprego 2026 com a tabela atualizada do MTE (piso R$ 1.621,00 e teto R$ 2.518,65) e cálculo de parcelas.',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: `Calculadora de Seguro-Desemprego ${ACTIVE_YEAR}`,
+        operatingSystem: 'Web',
+        applicationCategory: 'FinanceApplication',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+        description: `Simulador oficial do Seguro-Desemprego ${ACTIVE_YEAR} conforme regras do MTE (3 a 5 parcelas, carência por solicitação, piso R$ 1.741,00 e teto projetado R$ 2.654,66).`,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
+          { '@type': 'ListItem', position: 2, name: `Seguro-Desemprego ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/seguro-desemprego' },
+        ],
+      },
+    ],
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto pb-24">
+    <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Calculadora Seguro-Desemprego 2026 | Valor e Parcelas MTE</title>
+        <title>{`Calculadora Seguro-Desemprego ${ACTIVE_YEAR} | Valor e Parcelas MTE`}</title>
         <meta
           name="description"
-          content="Calcule quantas parcelas e o valor exato do seu Seguro-Desemprego em 2026 com a tabela oficial do MTE (piso R$ 1.621,00 e teto R$ 2.518,65)."
+          content={`Calcule de 3 a 5 parcelas e o valor exato do seu Seguro-Desemprego em ${ACTIVE_YEAR} conforme regras oficiais do Ministério do Trabalho (piso R$ 1.741,00 e teto estimado R$ 2.654,66).`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/seguro-desemprego" />
-        <meta property="og:title" content="Calculadora Seguro-Desemprego 2026 | Simulador Oficial" />
-        <meta property="og:description" content="Descubra elegibilidade, número de parcelas e valor mensal do Seguro-Desemprego 2026." />
+        <meta property="og:title" content={`Calculadora Seguro-Desemprego ${ACTIVE_YEAR} | Regras MTE`} />
+        <meta property="og:description" content={`Descubra elegibilidade, número de parcelas (3, 4 ou 5) e valor mensal do Seguro-Desemprego ${ACTIVE_YEAR}.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/seguro-desemprego" />
       </Helmet>
 
       <Schema data={unemploymentSchema} />
 
-      <header className="mb-10 md:mb-14">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight leading-tight">
-          Seguro-Desemprego <span className="text-blue-600">2026</span>
+      <header className="mb-8 lg:mb-12">
+        <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
+          Seguro-Desemprego <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
-        <p className="text-slate-500 text-lg md:text-xl mt-3 max-w-2xl leading-relaxed">
-          Simule elegibilidade, quantidade de parcelas e o valor exato pela tabela oficial de 2026 do MTE.
+        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+          O trabalhador formal recebe de <strong>3 a 5 parcelas</strong> conforme meses trabalhados nos últimos 36 meses e o número da solicitação (MTE / Gov.br).
         </p>
       </header>
 
-      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
-        <section className="w-full lg:w-5/12 glass-card p-6 md:p-10 rounded-[2.5rem] relative z-10 border-none shadow-2xl">
+      <div className="flex flex-col lg:flex-row gap-6 xl:gap-10 items-start">
+        <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 border-none shadow-2xl min-w-0">
           <div className="mb-6 pl-1">
-            <h2 className="text-xl font-black text-slate-800">Dados para Análise</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Tabela Oficial 2026</p>
+            <h2 className="text-xl font-black text-slate-800">Dados para Análise MTE</h2>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Tabela {ACTIVE_YEAR} (Piso R$ 1.741)</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">
@@ -106,12 +128,22 @@ const UnemploymentView: React.FC = () => {
             </label>
 
             {useSingleSalary ? (
-              <InputGroup
-                label="Média / Último Salário Bruto"
-                value={data.salary1}
-                onChange={(v) => setData({ ...data, salary1: Math.max(0, Number(v)) })}
-                required
-              />
+              <div className="space-y-2.5">
+                <InputGroup
+                  label="Média / Último Salário Bruto"
+                  value={data.salary1}
+                  onChange={(v) => setData({ ...data, salary1: Math.max(0, Number(v)) })}
+                  required
+                />
+                <PresetChips
+                  title="Sugestões de Salário"
+                  items={UNEMPLOYMENT_SALARY_PRESETS.map((p) => ({
+                    label: p.label,
+                    active: data.salary1 === p.value,
+                    onClick: () => setData({ ...data, salary1: p.value }),
+                  }))}
+                />
+              </div>
             ) : (
               <div className="space-y-4">
                 <InputGroup
@@ -133,12 +165,22 @@ const UnemploymentView: React.FC = () => {
               </div>
             )}
 
-            <InputGroup
-              label="Meses Trabalhados no Período de Referência"
-              value={data.monthsWorked}
-              onChange={(v) => setData({ ...data, monthsWorked: Math.max(0, Math.floor(Number(v))) })}
-              isSmall
-            />
+            <div className="space-y-2.5">
+              <InputGroup
+                label="Meses Trabalhados nos Últimos 36 Meses"
+                value={data.monthsWorked}
+                onChange={(v) => setData({ ...data, monthsWorked: Math.min(36, Math.max(0, Math.floor(Number(v)))) })}
+                isSmall
+              />
+              <PresetChips
+                title="Atalho de Meses Trabalhados"
+                items={MONTHS_PRESETS.map((m) => ({
+                  label: `${m}m`,
+                  active: data.monthsWorked === m,
+                  onClick: () => setData({ ...data, monthsWorked: m }),
+                }))}
+              />
+            </div>
 
             <div>
               <label htmlFor="requestNumber" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2 ml-1">
@@ -148,28 +190,28 @@ const UnemploymentView: React.FC = () => {
                 id="requestNumber"
                 value={data.requestNumber}
                 onChange={(e) => setData({ ...data, requestNumber: Number(e.target.value) as 1 | 2 | 3 })}
-                className="w-full p-3.5 border border-slate-200 rounded-2xl bg-white font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full p-3.5 border border-slate-200 rounded-2xl bg-white font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 text-sm"
               >
-                <option value={1}>1ª Solicitação (Mínimo 12 meses nos últimos 18)</option>
-                <option value={2}>2ª Solicitação (Mínimo 9 meses nos últimos 12)</option>
-                <option value={3}>3ª ou mais Solicitações (Mínimo 6 meses)</option>
+                <option value={1}>1ª Solicitação (Mín. 12 meses nos últimos 18 meses)</option>
+                <option value={2}>2ª Solicitação (Mín. 9 meses nos últimos 12 meses)</option>
+                <option value={3}>3ª ou mais Solicitações (Mín. 6 meses imediatamente anteriores)</option>
               </select>
             </div>
 
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 rounded-2xl shadow-xl shadow-blue-500/20 transition-all text-lg"
+              className="w-full touch-target bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-4 rounded-2xl shadow-xl shadow-blue-500/20 transition-all text-base sm:text-lg"
             >
               Simular Benefício
             </button>
           </form>
         </section>
 
-        <section className="w-full lg:w-7/12 relative z-10" ref={resultsRef}>
+        <section className="w-full lg:w-7/12 relative z-10 min-w-0 space-y-6" ref={resultsRef}>
           {result && (
             <div className="space-y-6 animate-fade-in">
               <div
-                className={`p-8 rounded-[2.5rem] text-white shadow-2xl ${
+                className={`p-6 sm:p-8 rounded-[2rem] text-white shadow-2xl min-w-0 overflow-hidden ${
                   result.eligible
                     ? 'bg-gradient-to-br from-blue-700 to-indigo-800'
                     : 'bg-gradient-to-br from-slate-700 to-slate-900'
@@ -178,19 +220,19 @@ const UnemploymentView: React.FC = () => {
                 <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-white/15 px-3 py-1 rounded-full">
                   {result.eligible ? 'Elegível ao Benefício' : 'Carência Não Atingida'}
                 </span>
-                <p className="text-4xl md:text-5xl font-black mt-4 tracking-tight">
+                <p className="fluid-metric font-black mt-4 tracking-tight tabular-nums break-words">
                   {result.eligible ? `${result.parcelsCount}× de ${formatCurrency(result.installmentValue)}` : 'R$ 0,00'}
                 </p>
                 <p className="text-sm text-blue-100 mt-3 leading-relaxed">{result.reasonMessage}</p>
               </div>
 
-              <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-                <h3 className="font-bold text-slate-800 mb-3 pb-2 border-b border-slate-100">Resumo do Benefício (Tabela 2026)</h3>
+              <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm space-y-2 min-w-0">
+                <h3 className="font-bold text-slate-800 mb-3 pb-2 border-b border-slate-100">Resumo do Benefício (Tabela {ACTIVE_YEAR})</h3>
                 <Row label="Média Salarial Calculada" value={result.averageSalary} />
                 <Row label="Valor da Parcela Mensal" value={result.installmentValue} isPositive={result.eligible} />
                 <div className="flex justify-between items-center py-2 text-sm">
                   <span className="text-slate-500 font-bold">Quantidade de Parcelas</span>
-                  <span className="font-black text-slate-800">{result.parcelsCount} parcelas</span>
+                  <span className="font-black text-slate-800 tabular-nums">{result.parcelsCount} parcelas (3 a 5 pela regra MTE)</span>
                 </div>
                 <div className="border-t border-slate-100 my-2"></div>
                 <Row label="Total Estimado a Receber" value={result.totalBenefit} highlight />
@@ -200,7 +242,7 @@ const UnemploymentView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateUnemploymentPdf(result))}
-                      className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95"
+                      className="touch-target flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95"
                     >
                       Baixar Simulação (PDF)
                     </button>
@@ -209,12 +251,41 @@ const UnemploymentView: React.FC = () => {
               </div>
 
               {aiContext && (
-                <React.Suspense fallback={<div className="h-32 bg-slate-50 animate-pulse rounded-2xl border border-slate-100"></div>}>
+                <React.Suspense fallback={<div className="h-32 bg-slate-50 animate-pulse rounded-2xl border border-slate-100" />}>
                   <AIAdvisor context={aiContext} />
                 </React.Suspense>
               )}
             </div>
           )}
+
+          {/* QUADRO DE REGRAS OFICIAIS MTE / GOV.BR */}
+          <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h3 className="font-black text-slate-800 text-sm sm:text-base">Regras Oficiais do MTE (3 a 5 Parcelas)</h3>
+              <a
+                href="https://www.gov.br/trabalho-e-emprego/pt-br/servicos/trabalhador/seguro-desemprego/seguro-desemprego-formal"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1"
+              >
+                Fonte oficial Gov.br / MTE <ExternalLink size={12} />
+              </a>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 bg-blue-50/60 border border-blue-100 rounded-2xl space-y-1.5">
+                <p className="font-black text-blue-900 uppercase tracking-wider text-[10px]">Parcelas por Tempo Trabalhado</p>
+                <p className="text-slate-700">• <strong>3 parcelas:</strong> de 6 a 11 meses trabalhados</p>
+                <p className="text-slate-700">• <strong>4 parcelas:</strong> de 12 a 23 meses trabalhados</p>
+                <p className="text-slate-700">• <strong>5 parcelas:</strong> 24 meses ou mais trabalhados</p>
+              </div>
+              <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-1.5">
+                <p className="font-black text-slate-700 uppercase tracking-wider text-[10px]">Carência Mínima por Solicitação</p>
+                <p className="text-slate-700">• <strong>1ª solicitação:</strong> mín. 12 meses nos últimos 18 meses</p>
+                <p className="text-slate-700">• <strong>2ª solicitação:</strong> mín. 9 meses nos últimos 12 meses</p>
+                <p className="text-slate-700">• <strong>3ª+ solicitação:</strong> mín. 6 meses imediatamente anteriores</p>
+              </div>
+            </div>
+          </div>
         </section>
       </div>
     </div>

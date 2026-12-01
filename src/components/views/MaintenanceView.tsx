@@ -1,4 +1,5 @@
 import React from 'react';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 
 const MaintenanceView: React.FC = () => {
   return (
@@ -12,7 +13,7 @@ const MaintenanceView: React.FC = () => {
 
         <h1 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tighter mb-6">Em Manutenção</h1>
         <p className="text-lg text-slate-500 leading-relaxed mb-10 max-w-md mx-auto">
-          Estamos aprimorando nossas ferramentas para garantir o cálculo mais preciso de 2026. Voltaremos em instantes!
+          Estamos aprimorando nossas ferramentas para garantir o cálculo mais preciso de {ACTIVE_YEAR}. Voltaremos em instantes!
         </p>
 
         <div className="flex flex-col md:flex-row items-center justify-center gap-4 text-sm font-bold">
@@ -23,7 +24,7 @@ const MaintenanceView: React.FC = () => {
         </div>
 
         <div className="mt-12 pt-8 border-t border-slate-100 flex flex-col items-center">
-          <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.3em] mb-4">Calculadora Salário 2026</p>
+          <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.3em] mb-4">Calculadora Salário {ACTIVE_YEAR}</p>
           <div className="flex gap-4">
             <div className="h-1.5 w-1.5 rounded-full bg-slate-200"></div>
             <div className="h-1.5 w-1.5 rounded-full bg-blue-400"></div>

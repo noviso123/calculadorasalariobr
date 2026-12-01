@@ -17,9 +17,17 @@ import {
   EmployerCost,
   UnemploymentInput,
   UnemploymentResult,
+  OvertimeInput,
+  OvertimeResult,
+  FgtsInput,
+  FgtsResult,
+  PisPasepInput,
+  PisPasepResult,
+  EmployerCostInput,
+  EmployerCostDetailedResult,
 } from '../types';
 import {
-  MINIMUM_WAGE_2026,
+  MINIMUM_WAGE_2027,
   INSS_BRACKETS,
   INSS_CEILING,
   DEDUCTION_PER_DEPENDENT,
@@ -32,6 +40,9 @@ import {
   IR_MAX_REDUTOR,
   IR_REDUTOR_CONSTANT,
   IR_REDUTOR_FACTOR,
+  IR_HIGH_INCOME_FLOOR_ANNUAL,
+  IR_HIGH_INCOME_CEILING_ANNUAL,
+  IR_HIGH_INCOME_MAX_RATE,
   UNEMPLOYMENT_MIN_VALUE,
   UNEMPLOYMENT_BRACKET_1_LIMIT,
   UNEMPLOYMENT_BRACKET_1_RATE,
@@ -39,10 +50,14 @@ import {
   UNEMPLOYMENT_BRACKET_2_BASE,
   UNEMPLOYMENT_BRACKET_2_EXCESS_RATE,
   UNEMPLOYMENT_MAX_VALUE,
+  PIS_INCOME_LIMIT_2027,
+  PIS_MAX_VALUE_2027,
+  PIS_PAYMENT_CALENDAR_2027,
+  FGTS_BIRTHDAY_BRACKETS,
   INSALUBRITY_RATES,
   DANGEROUSNESS_RATE,
   NIGHT_HOUR_REDUCTION_FACTOR,
-  MEI_DAS_SERVICES_2026,
+  MEI_DAS_SERVICES_2027,
   MEI_ANNUAL_LIMIT,
   SIMPLES_ANEXO_III_BRACKETS,
   SIMPLES_ANEXO_V_BRACKETS,
@@ -57,7 +72,7 @@ const roundHelper = (value: number): number => {
 };
 
 // ============================================================================
-// IRPF UNIFICADO 2026 — Lei nº 15.270/2025 (Tabela Progressiva + Redutor)
+// IRPF UNIFICADO 2027 — Lei nº 15.270/2025 (Tabela Progressiva + Redutor)
 // ============================================================================
 const calculateProgressiveIr = (base: number): { tax: number; rate: number; deduction: number } => {
   const safeBase = nonNegative(base);
@@ -109,7 +124,7 @@ export const calculateIrpfOnly = (taxableBase: number, grossForTransition: numbe
 };
 
 // ============================================================================
-// INSS PROGRESSIVO (Portaria MPS/MF nº 13/2026)
+// INSS PROGRESSIVO 2027 (Base PLOA / INPC 5,40%)
 // ============================================================================
 export const calculateInssOnly = (value: number): number => {
   const safeValue = nonNegative(value);
@@ -218,7 +233,7 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
 
   // Adicionais CLT: Art. 193 §2º proíbe acumulação simultânea (prevalece o maior)
   const grade = data.insalubrityGrade ?? 'none';
-  const rawInsalubrity = grossSalary > 0 ? roundHelper(MINIMUM_WAGE_2026 * INSALUBRITY_RATES[grade]) : 0;
+  const rawInsalubrity = grossSalary > 0 ? roundHelper(MINIMUM_WAGE_2027 * INSALUBRITY_RATES[grade]) : 0;
   const rawDangerousness = data.hasDangerousness && grossSalary > 0 ? roundHelper(grossSalary * DANGEROUSNESS_RATE) : 0;
 
   let insalubrityValue = 0;
@@ -362,7 +377,7 @@ export const calculateThirteenth = (data: ThirteenthInput): ThirteenthResult => 
 };
 
 // ============================================================================
-// SEGURO-DESEMPREGO 2026 (MTE — INPC 3,90% + Piso R$ 1.621,00 | Teto R$ 2.518,65)
+// SEGURO-DESEMPREGO 2027 (MTE — 3 a 5 parcelas | Piso R$ 1.741 | Teto R$ 2.654,66)
 // ============================================================================
 export const calculateUnemploymentBenefit = (input: UnemploymentInput): UnemploymentResult => {
   const salaries = [nonNegative(input.salary1), nonNegative(input.salary2), nonNegative(input.salary3)].filter((s) => s > 0);
@@ -487,7 +502,7 @@ const calculateAvos = (start: Date, end: Date): number => {
 const formatDate = (date: Date): string => date.toLocaleDateString('pt-BR');
 
 // ============================================================================
-// RESCISÃO DE CONTRATO — CLT 2026
+// RESCISÃO DE CONTRATO — CLT 2027
 // ============================================================================
 export const calculateTermination = (data: TerminationInput): TerminationResult => {
   const grossSalary = nonNegative(data.grossSalary);
@@ -759,17 +774,20 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
 
   let unemploymentEstimate: TerminationResult['unemploymentEstimate'];
   if (data.reason === 'dismissal_no_cause' && remunerationBase > 0) {
+    const reqNumber = data.unemploymentRequestNumber ?? 1;
     const est = calculateUnemploymentBenefit({
       salary1: remunerationBase,
       salary2: remunerationBase,
       salary3: remunerationBase,
       monthsWorked: totalMonthsWorked,
-      requestNumber: 1,
+      requestNumber: reqNumber,
     });
     unemploymentEstimate = {
       eligible: est.eligible,
       estimatedInstallment: est.installmentValue,
       estimatedParcels: est.parcelsCount,
+      requestNumber: reqNumber,
+      reasonMessage: est.reasonMessage,
     };
   }
 
@@ -820,7 +838,7 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
 };
 
 // ============================================================================
-// FÉRIAS — CLT 2026 (Com tabela Art. 130 CLT de faltas injustificadas)
+// FÉRIAS — CLT 2027 (Com tabela Art. 130 CLT de faltas injustificadas)
 // ============================================================================
 export const getVacationEntitledDays = (absences: number | undefined): number => {
   const safeAbsences = Math.floor(nonNegative(absences));
@@ -977,6 +995,18 @@ export const calculateIrpfSimulated = (data: IrpfInput): IrpfResult => {
   const taxValue = roundHelper(Math.max(0, preliminaryTax - redutor2026));
   const effectiveRate = grossIncome > 0 ? roundHelper((taxValue / grossIncome) * 100) : 0;
 
+  // Regra Alta Renda (Lei nº 15.270/2025): alíquota mínima progressiva até 10% acima de R$ 600 mil/ano
+  const annualProjected = grossIncome * 12;
+  let highIncomeEffectiveRate = 0;
+  let highIncomeMinimumTaxAnnual = 0;
+  if (annualProjected > IR_HIGH_INCOME_FLOOR_ANNUAL) {
+    const ratio =
+      (annualProjected - IR_HIGH_INCOME_FLOOR_ANNUAL) /
+      (IR_HIGH_INCOME_CEILING_ANNUAL - IR_HIGH_INCOME_FLOOR_ANNUAL);
+    highIncomeEffectiveRate = roundHelper(Math.min(IR_HIGH_INCOME_MAX_RATE, Math.max(0, ratio) * IR_HIGH_INCOME_MAX_RATE) * 100);
+    highIncomeMinimumTaxAnnual = roundHelper(annualProjected * (highIncomeEffectiveRate / 100));
+  }
+
   return {
     baseSalary: grossIncome,
     inssDeduction: roundHelper(inssValue),
@@ -993,12 +1023,14 @@ export const calculateIrpfSimulated = (data: IrpfInput): IrpfResult => {
     taxValue,
     nominalRate: roundHelper(chosen.rate * 100),
     effectiveRate,
+    highIncomeMinimumTaxAnnual,
+    highIncomeEffectiveRate,
     brackets: bracketsBreakdown,
   };
 };
 
 // ============================================================================
-// PJ CALCULATOR (2026 — Com Fator R e Pró-Labore opcional)
+// PJ CALCULATOR (2027 — Com Fator R e Pró-Labore opcional)
 // ============================================================================
 const calculateSimplesEffectiveRate = (rbt12: number, brackets: SimplesBracket[]): number => {
   if (rbt12 <= 0) return brackets[0].rate * 100;
@@ -1021,7 +1053,7 @@ export const calculatePjTax = (data: PjInput): PjResult => {
 
   switch (data.regime) {
     case 'mei':
-      regimeLabel = 'MEI (Serviços 2026)';
+      regimeLabel = 'MEI (Serviços 2027)';
       break;
     case 'simples_nacional_3':
       taxRate = calculateSimplesEffectiveRate(annualGrossProjected, SIMPLES_ANEXO_III_BRACKETS);
@@ -1042,14 +1074,14 @@ export const calculatePjTax = (data: PjInput): PjResult => {
   let proLaboreIrpf = 0;
 
   if (data.regime === 'simples_nacional_3' && data.useFactorR && grossMonthly > 0) {
-    proLaboreGross = roundHelper(Math.max(MINIMUM_WAGE_2026, grossMonthly * 0.28));
+    proLaboreGross = roundHelper(Math.max(MINIMUM_WAGE_2027, grossMonthly * 0.28));
     proLaboreInss = roundHelper(Math.min(proLaboreGross, INSS_CEILING) * 0.11);
     proLaboreIrpf = calculateIrpfOnly(Math.max(0, proLaboreGross - proLaboreInss), proLaboreGross);
   }
 
   let taxValueMonthly: number;
   if (data.regime === 'mei') {
-    taxValueMonthly = grossMonthly > 0 ? MEI_DAS_SERVICES_2026 : 0;
+    taxValueMonthly = grossMonthly > 0 ? MEI_DAS_SERVICES_2027 : 0;
     taxRate = grossMonthly > 0 ? (taxValueMonthly / grossMonthly) * 100 : 0;
   } else {
     const companyTax = grossMonthly * (taxRate / 100);
@@ -1085,7 +1117,7 @@ export const calculatePjTax = (data: PjInput): PjResult => {
 };
 
 // ============================================================================
-// EMPLOYER COST CALCULATOR
+// EMPLOYER COST CALCULATOR (Legado + Versão Completa 2027)
 // ============================================================================
 export const calculateEmployerCost = (
   grossSalaryInput: number,
@@ -1115,5 +1147,265 @@ export const calculateEmployerCost = (
     provisionVacation: roundHelper(provisionVacation),
     totalCostMonthly: roundHelper(totalCostMonthly),
     totalCostAnnual: roundHelper(totalCostMonthly * 12),
+  };
+};
+
+export const calculateEmployerCostDetailed = (input: EmployerCostInput): EmployerCostDetailedResult => {
+  const grossSalary = nonNegative(input.grossSalary);
+  const ratRate = input.regime === 'simples_i_iii_v' ? 0 : Math.min(0.06, Math.max(0.01, nonNegative(input.ratPercent) / 100));
+  const inssPatronalRate = input.regime === 'simples_i_iii_v' ? 0 : 0.20;
+  const terceirosRate = input.regime === 'lucro_presumido_real' ? 0.058 : 0;
+
+  const inssPatronal = roundHelper(grossSalary * inssPatronalRate);
+  const ratValue = roundHelper(grossSalary * ratRate);
+  const terceirosValue = roundHelper(grossSalary * terceirosRate);
+  const fgtsMonthly = roundHelper(grossSalary * 0.08);
+
+  const provision13th = roundHelper(grossSalary / 12);
+  const provisionVacationThird = roundHelper((grossSalary * (4 / 3)) / 12);
+  const provisionsBase = provision13th + provisionVacationThird;
+
+  // Encargos mensais incidentes sobre provisões de 13º e férias
+  const provisionTaxRate = inssPatronalRate + ratRate + terceirosRate + 0.08;
+  const chargesOnProvisions = roundHelper(provisionsBase * provisionTaxRate);
+
+  // Reserva para multa rescisória de 40% do FGTS sobre depósitos mensais e provisões
+  const fgtsFineReserve = roundHelper((fgtsMonthly + provisionsBase * 0.08) * 0.40);
+
+  const benefitsTotal = roundHelper(
+    nonNegative(input.transportVoucherCompanyCost) +
+      nonNegative(input.mealVoucherMonthly) +
+      nonNegative(input.healthPlanMonthly) +
+      nonNegative(input.otherBenefitsMonthly)
+  );
+
+  const totalChargesAndProvisions = roundHelper(
+    inssPatronal +
+      ratValue +
+      terceirosValue +
+      fgtsMonthly +
+      provision13th +
+      provisionVacationThird +
+      chargesOnProvisions +
+      fgtsFineReserve
+  );
+
+  const totalMonthlyCost = roundHelper(grossSalary + totalChargesAndProvisions + benefitsTotal);
+  const totalAnnualCost = roundHelper(totalMonthlyCost * 12);
+  const costMultiplier = grossSalary > 0 ? roundHelper(totalMonthlyCost / grossSalary) : 0;
+  const overheadPercent = grossSalary > 0 ? roundHelper(((totalMonthlyCost - grossSalary) / grossSalary) * 100) : 0;
+
+  return {
+    grossSalary,
+    inssPatronal,
+    ratValue,
+    terceirosValue,
+    fgtsMonthly,
+    provision13th,
+    provisionVacationThird,
+    chargesOnProvisions,
+    fgtsFineReserve,
+    benefitsTotal,
+    totalChargesAndProvisions,
+    totalMonthlyCost,
+    totalAnnualCost,
+    costMultiplier,
+    overheadPercent,
+  };
+};
+
+// ============================================================================
+// HORAS EXTRAS, ADICIONAL NOTURNO (52m30s) & DSR 2027 (CLT Art. 59 / Art. 73)
+// ============================================================================
+export const calculateOvertime = (input: OvertimeInput): OvertimeResult => {
+  const grossSalary = nonNegative(input.grossSalary);
+  const workload = input.workload > 0 ? input.workload : 220;
+  const dependents = Math.floor(nonNegative(input.dependents));
+
+  if (grossSalary <= 0) {
+    return {
+      hourlyRate: 0,
+      value50: 0,
+      value100: 0,
+      valueNight: 0,
+      effectiveNightHours: 0,
+      valueStandby: 0,
+      valueInterjornada: 0,
+      subtotalExtras: 0,
+      dsrValue: 0,
+      totalGrossExtras: 0,
+      additionalInss: 0,
+      additionalIrpf: 0,
+      netExtras: 0,
+      fgtsReflection: 0,
+      vacationThirdReflection: 0,
+      thirteenthReflection: 0,
+      totalLaborImpact: 0,
+    };
+  }
+
+  const hourlyRate = grossSalary / workload;
+  const value50 = roundHelper(hourlyRate * 1.5 * nonNegative(input.hours50));
+  const value100 = roundHelper(hourlyRate * 2.0 * nonNegative(input.hours100));
+  const effectiveNightHours = roundHelper(
+    input.applyNightHourReduction
+      ? nonNegative(input.hoursNight) * NIGHT_HOUR_REDUCTION_FACTOR
+      : nonNegative(input.hoursNight)
+  );
+  const valueNight = roundHelper(hourlyRate * 0.2 * effectiveNightHours);
+  const valueStandby = roundHelper(hourlyRate * (1 / 3) * nonNegative(input.hoursStandby));
+  const valueInterjornada = roundHelper(hourlyRate * 1.5 * nonNegative(input.hoursInterjornada));
+
+  const subtotalExtras = roundHelper(value50 + value100 + valueNight + valueStandby + valueInterjornada);
+
+  const safeBusinessDays = Math.max(1, Math.floor(nonNegative(input.businessDays || 25)));
+  const safeRestDays = Math.max(0, Math.floor(nonNegative(input.restDays || 5)));
+  const dsrValue = input.includeDsr ? roundHelper((subtotalExtras / safeBusinessDays) * safeRestDays) : 0;
+  const totalGrossExtras = roundHelper(subtotalExtras + dsrValue);
+
+  const inssWithoutExtras = calculateInssOnly(grossSalary);
+  const inssWithExtras = calculateInssOnly(grossSalary + totalGrossExtras);
+  const additionalInss = roundHelper(Math.max(0, inssWithExtras - inssWithoutExtras));
+
+  const depDeduction = dependents * DEDUCTION_PER_DEPENDENT;
+  const irWithoutExtras = calculateIrpfOnly(Math.max(0, grossSalary - inssWithoutExtras - depDeduction), grossSalary);
+  const irWithExtras = calculateIrpfOnly(
+    Math.max(0, grossSalary + totalGrossExtras - inssWithExtras - depDeduction),
+    grossSalary + totalGrossExtras
+  );
+  const additionalIrpf = roundHelper(Math.max(0, irWithExtras - irWithoutExtras));
+
+  const netExtras = roundHelper(Math.max(0, totalGrossExtras - additionalInss - additionalIrpf));
+
+  const fgtsReflection = roundHelper(totalGrossExtras * 0.08);
+  const vacationThirdReflection = roundHelper((totalGrossExtras / 12) * (4 / 3));
+  const thirteenthReflection = roundHelper(totalGrossExtras / 12);
+  const totalLaborImpact = roundHelper(totalGrossExtras + fgtsReflection + vacationThirdReflection + thirteenthReflection);
+
+  return {
+    hourlyRate: roundHelper(hourlyRate),
+    value50,
+    value100,
+    valueNight,
+    effectiveNightHours,
+    valueStandby,
+    valueInterjornada,
+    subtotalExtras,
+    dsrValue,
+    totalGrossExtras,
+    additionalInss,
+    additionalIrpf,
+    netExtras,
+    fgtsReflection,
+    vacationThirdReflection,
+    thirteenthReflection,
+    totalLaborImpact,
+  };
+};
+
+// ============================================================================
+// SIMULADOR DE FGTS & SAQUE-ANIVERSÁRIO 2027 (Lei nº 13.932/2019)
+// ============================================================================
+const computeBirthdayWithdrawal = (balance: number) => {
+  const safeBalance = nonNegative(balance);
+  if (safeBalance <= 0) {
+    return {
+      amount: 0,
+      bracket: FGTS_BIRTHDAY_BRACKETS[0],
+    };
+  }
+  const bracket = FGTS_BIRTHDAY_BRACKETS.find((b) => safeBalance <= b.limit) ?? FGTS_BIRTHDAY_BRACKETS[FGTS_BIRTHDAY_BRACKETS.length - 1];
+  const amount = roundHelper(safeBalance * bracket.rate + bracket.additionalParcel);
+  return { amount, bracket };
+};
+
+export const calculateFgts = (input: FgtsInput): FgtsResult => {
+  const grossSalary = nonNegative(input.grossSalary);
+  const currentBalance = nonNegative(input.currentBalance);
+  const months = Math.min(480, Math.floor(nonNegative(input.months)));
+  const annualRate = Math.min(30, nonNegative(input.annualInterestPercent)) / 100;
+  const depositRate = input.isApprentice ? 0.02 : 0.08;
+
+  const monthlyDeposit = roundHelper(grossSalary * depositRate);
+  const monthlyRate = annualRate > 0 ? Math.pow(1 + annualRate, 1 / 12) - 1 : 0;
+
+  let projected = currentBalance;
+  for (let i = 0; i < months; i++) {
+    projected = projected * (1 + monthlyRate) + monthlyDeposit;
+  }
+
+  const projectedBalance = roundHelper(projected);
+  const totalDeposited = roundHelper(currentBalance + monthlyDeposit * months);
+  const totalInterestEarned = roundHelper(Math.max(0, projectedBalance - totalDeposited));
+
+  const currentBirthday = computeBirthdayWithdrawal(currentBalance);
+  const projectedBirthday = computeBirthdayWithdrawal(projectedBalance);
+
+  const fine40Current = roundHelper(currentBalance * 0.40);
+  const fine20Current = roundHelper(currentBalance * 0.20);
+
+  return {
+    monthlyDeposit,
+    projectedBalance,
+    totalDeposited,
+    totalInterestEarned,
+    birthdayBracketLabel: projectedBirthday.bracket.label,
+    birthdayRatePercent: roundHelper(projectedBirthday.bracket.rate * 100),
+    birthdayAdditionalParcel: projectedBirthday.bracket.additionalParcel,
+    birthdayWithdrawalCurrent: currentBirthday.amount,
+    birthdayWithdrawalProjected: projectedBirthday.amount,
+    fine40Current,
+    fine20Current,
+    terminationTotalWithdraw40: roundHelper(currentBalance + fine40Current),
+    terminationTotalWithdraw20: roundHelper(currentBalance * 0.80 + fine20Current),
+  };
+};
+
+// ============================================================================
+// ABONO SALARIAL PIS/PASEP 2027 (EC nº 135/2024 — Ano-Base 2025)
+// ============================================================================
+const findPaymentMonthByBirth = (birthMonth: number): string => {
+  const m = Math.min(12, Math.max(1, Math.floor(birthMonth)));
+  if (m === 1) return PIS_PAYMENT_CALENDAR_2027[0].paymentMonth;
+  if (m === 2) return PIS_PAYMENT_CALENDAR_2027[1].paymentMonth;
+  if (m <= 4) return PIS_PAYMENT_CALENDAR_2027[2].paymentMonth;
+  if (m <= 6) return PIS_PAYMENT_CALENDAR_2027[3].paymentMonth;
+  if (m <= 8) return PIS_PAYMENT_CALENDAR_2027[4].paymentMonth;
+  if (m <= 10) return PIS_PAYMENT_CALENDAR_2027[5].paymentMonth;
+  return PIS_PAYMENT_CALENDAR_2027[6].paymentMonth;
+};
+
+export const calculatePisPasep = (input: PisPasepInput): PisPasepResult => {
+  const avgSalary = nonNegative(input.averageMonthlySalary);
+  const monthsWorked = Math.min(12, Math.max(0, Math.floor(nonNegative(input.monthsWorkedInBaseYear))));
+  const yearsRegistered = nonNegative(input.yearsRegistered);
+  const failingReasons: string[] = [];
+
+  if (yearsRegistered < 5) {
+    failingReasons.push('Cadastro no PIS/PASEP há menos de 5 anos.');
+  }
+  if (monthsWorked < 1) {
+    failingReasons.push('Mínimo exigido de 30 dias (1 mês) trabalhados com carteira assinada em 2025.');
+  }
+  if (avgSalary <= 0) {
+    failingReasons.push('Informe a remuneração média mensal recebida no ano-base 2025.');
+  } else if (avgSalary > PIS_INCOME_LIMIT_2027) {
+    failingReasons.push(`Média mensal acima do teto da EC nº 135/2024 para 2027 (R$ ${PIS_INCOME_LIMIT_2027.toFixed(2).replace('.', ',')}).`);
+  }
+  if (!input.employerReportedEsocial) {
+    failingReasons.push('Dados não declarados/atualizados pelo empregador no eSocial / RAIS.');
+  }
+
+  const eligible = failingReasons.length === 0;
+  const benefitValue = eligible
+    ? roundHelper(Math.min(PIS_MAX_VALUE_2027, (PIS_MAX_VALUE_2027 / 12) * monthsWorked))
+    : 0;
+
+  return {
+    eligible,
+    failingReasons,
+    benefitValue,
+    parcelsRatioLabel: `${monthsWorked}/12 avos`,
+    paymentMonthLabel: findPaymentMonthByBirth(input.birthMonth),
   };
 };

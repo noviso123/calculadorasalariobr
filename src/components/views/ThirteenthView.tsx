@@ -2,10 +2,10 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ThirteenthInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateThirteenth } from '../../services/taxService';
+import { MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, ExtrasSection, Row } from '../Shared';
+import { InputGroup, ExtrasSection, PresetChips, Row } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
-import AdUnit from '../AdUnit';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -38,11 +38,23 @@ const ThirteenthView: React.FC = () => {
 
   const thirteenthSchema = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Calculadora de 13º Salário 2026',
-    operatingSystem: 'Web',
-    applicationCategory: 'FinanceApplication',
-    description: 'Calcule as parcelas do décimo terceiro salário 2026 com descontos oficiais de INSS e IRRF.',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Calculadora de 13º Salário 2027',
+        operatingSystem: 'Web',
+        applicationCategory: 'FinanceApplication',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+        description: 'Calcule as parcelas do décimo terceiro salário 2027 com descontos oficiais de INSS e IRRF (Lei nº 15.270/2025).',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
+          { '@type': 'ListItem', position: 2, name: 'Décimo Terceiro 2027', item: 'https://calculadorasalariobr.com.br/decimo-terceiro' },
+        ],
+      },
+    ],
   };
 
   const [data, setData] = useState<ThirteenthInput>({
@@ -79,50 +91,77 @@ const ThirteenthView: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto pb-24">
+    <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Calculadora de 13º Salário 2026 | Simule Suas Parcelas</title>
+        <title>Calculadora de 13º Salário 2027 | Simule Suas Parcelas</title>
         <meta
           name="description"
-          content="Calcule seu décimo terceiro salário para 2026. Simule a 1ª e 2ª parcela com descontos de INSS e IRPF atualizados. Grátis e preciso."
+          content="Calcule seu décimo terceiro salário para 2027. Simule a 1ª e 2ª parcela com descontos de INSS e IRPF atualizados (isenção até R$ 5.000). Grátis e preciso."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/decimo-terceiro" />
-        <meta property="og:title" content="Calculadora Décimo Terceiro 2026 | Simular Parcelas" />
-        <meta property="og:description" content="Veja o valor da sua 1ª e 2ª parcela do 13º 2026 em segundos." />
+        <meta property="og:title" content="Calculadora Décimo Terceiro 2027 | Simular Parcelas" />
+        <meta property="og:description" content="Veja o valor da sua 1ª e 2ª parcela do 13º 2027 em segundos." />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/decimo-terceiro" />
       </Helmet>
 
       <Schema data={thirteenthSchema} />
 
-      <header className="mb-12 md:mb-16">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight leading-tight">
-          Décimo Terceiro <span className="text-blue-600">2026</span>
+      <header className="mb-8 lg:mb-12">
+        <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
+          Décimo Terceiro <span className="text-blue-600">2027</span>
         </h1>
-        <p className="text-slate-500 text-lg md:text-xl mt-3 max-w-2xl leading-relaxed">
-          Simule a Gratificação Natalina com o cálculo exato das parcelas e descontos de fim de ano.
+        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+          Simule a Gratificação Natalina 2027 com o cálculo exato das parcelas e descontos de fim de ano.
         </p>
       </header>
 
-      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start w-full relative">
-        <section className="w-full lg:w-5/12 glass-card p-6 md:p-10 rounded-[2.5rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
+      <div className="flex flex-col lg:flex-row gap-6 xl:gap-10 items-start w-full relative">
+        <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Configurar Gratificação</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Base oficial 2026</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Base 2027</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-6">
-            <InputGroup
-              label="Salário Bruto"
-              value={data.grossSalary}
-              onChange={(v) => setData({ ...data, grossSalary: Math.max(0, Number(v)) })}
-              required
-            />
-            <InputGroup
-              label="Meses Trabalhados no Ano (1 a 12)"
-              value={data.monthsWorked}
-              onChange={(v) => setData({ ...data, monthsWorked: Math.min(12, Math.max(1, Math.floor(Number(v) || 1))) })}
-              isSmall
-            />
+            <div className="space-y-2.5">
+              <InputGroup
+                label="Salário Bruto"
+                value={data.grossSalary}
+                onChange={(v) => setData({ ...data, grossSalary: Math.max(0, Number(v)) })}
+                required
+              />
+              <PresetChips
+                title="Sugestões de Salário"
+                items={[
+                  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+                  { label: 'R$ 2.500', value: 2500 },
+                  { label: 'R$ 3.500', value: 3500 },
+                  { label: 'R$ 5.000', value: 5000 },
+                  { label: 'R$ 8.000', value: 8000 },
+                ].map((p) => ({
+                  label: p.label,
+                  active: data.grossSalary === p.value,
+                  onClick: () => setData({ ...data, grossSalary: p.value }),
+                }))}
+              />
+            </div>
+
+            <div className="space-y-2.5">
+              <InputGroup
+                label="Meses Trabalhados no Ano (1 a 12)"
+                value={data.monthsWorked}
+                onChange={(v) => setData({ ...data, monthsWorked: Math.min(12, Math.max(1, Math.floor(Number(v) || 1))) })}
+                isSmall
+              />
+              <PresetChips
+                title="Meses Trabalhados"
+                items={[3, 6, 9, 12].map((m) => ({
+                  label: `${m} meses`,
+                  active: data.monthsWorked === m,
+                  onClick: () => setData({ ...data, monthsWorked: m }),
+                }))}
+              />
+            </div>
 
             <div className={`p-4 rounded-xl border transition-all ${data.includeDependents ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
               <label className="flex items-center gap-3 cursor-pointer select-none">
@@ -171,18 +210,18 @@ const ThirteenthView: React.FC = () => {
           </form>
         </section>
 
-        <section className="w-full lg:w-7/12 relative z-10">
+        <section className="w-full lg:w-7/12 relative z-10 min-w-0">
           {result && (
-            <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6">
+            <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6 min-w-0">
               <h3 className="font-bold text-slate-700 md:text-lg">Fluxo de Recebimento</h3>
 
-              <div className="bg-emerald-50 border border-emerald-100 p-6 rounded-2xl relative overflow-hidden shadow-sm">
+              <div className="bg-emerald-50 border border-emerald-100 p-5 sm:p-6 rounded-2xl relative overflow-hidden shadow-sm min-w-0">
                 <div className="flex flex-col sm:flex-row justify-between sm:items-end gap-2 mb-2">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-emerald-700 text-xs font-bold uppercase tracking-wider">1ª Parcela (Nov)</p>
-                    <p className="text-3xl md:text-4xl font-extrabold text-emerald-800 mt-1">{formatCurrency(result.parcel1.value)}</p>
+                    <p className="fluid-metric font-extrabold text-emerald-800 mt-1 tabular-nums break-words">{formatCurrency(result.parcel1.value)}</p>
                   </div>
-                  <span className="bg-emerald-200 text-emerald-800 text-[10px] font-bold px-2 py-1 rounded-full w-fit">SEM DESCONTOS</span>
+                  <span className="bg-emerald-200 text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-full w-fit shrink-0">SEM DESCONTOS</span>
                 </div>
               </div>
 
@@ -190,11 +229,11 @@ const ThirteenthView: React.FC = () => {
                 <ArrowIcon />
               </div>
 
-              <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-sm">
+              <div className="bg-white border border-slate-200 p-5 sm:p-6 rounded-2xl shadow-sm min-w-0 overflow-hidden">
                 <div className="flex justify-between items-end mb-4">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">2ª Parcela (Dez) - Líquida</p>
-                    <p className="text-3xl md:text-4xl font-extrabold text-slate-800 mt-1">{formatCurrency(result.parcel2.finalValue)}</p>
+                    <p className="fluid-metric font-extrabold text-slate-800 mt-1 tabular-nums break-words">{formatCurrency(result.parcel2.finalValue)}</p>
                   </div>
                 </div>
 
@@ -213,9 +252,9 @@ const ThirteenthView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-6 bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-6 md:p-8 rounded-2xl shadow-xl border-t-4 border-blue-400 flex flex-col items-center justify-center transform hover:scale-[1.01] transition-transform">
+              <div className="mt-6 bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-5 sm:p-7 rounded-2xl shadow-xl border-t-4 border-blue-400 flex flex-col items-center justify-center min-w-0 overflow-hidden">
                 <p className="text-blue-200 text-xs font-bold uppercase tracking-widest text-center mb-1">Total Líquido (Soma das Parcelas)</p>
-                <p className="text-4xl md:text-5xl font-black text-center tracking-tight drop-shadow-sm">
+                <p className="fluid-metric font-black text-center tracking-tight drop-shadow-sm tabular-nums break-words">
                   {formatCurrency(result.finalTotalNet)}
                 </p>
               </div>
@@ -246,23 +285,13 @@ const ThirteenthView: React.FC = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2026</h3>
+                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2027</h3>
                 <p className="text-sm text-slate-500">Receba insights financeiros baseados no seu cálculo.</p>
               </div>
             </div>
             <React.Suspense fallback={<div className="h-32 bg-slate-50 animate-pulse rounded-2xl border border-slate-100"></div>}>
               <AIAdvisor context={getAIContext()} />
             </React.Suspense>
-          </div>
-        </section>
-      )}
-
-      {result && <div className="w-full h-12 bg-transparent pointer-events-none" aria-hidden="true"></div>}
-
-      {result && (
-        <section className="w-full relative z-0 block mt-8">
-          <div className="w-full bg-slate-50 border border-slate-200 border-dashed rounded-xl p-6 flex justify-center">
-            <AdUnit slotId="7977197949" />
           </div>
         </section>
       )}

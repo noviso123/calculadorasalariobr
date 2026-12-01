@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AIContext } from '../types';
 import { getFinancialAdvice } from '../services/advisorService';
+import { ACTIVE_YEAR } from '../config/taxConstants';
 import ReactMarkdown from 'react-markdown';
 
 interface Props {
@@ -54,7 +55,7 @@ const AIAdvisor: React.FC<Props> = ({ context }) => {
             <div className="flex items-center gap-2 mt-0.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                Atualizado: 2026
+                Atualizado: {ACTIVE_YEAR}
               </span>
             </div>
           </div>

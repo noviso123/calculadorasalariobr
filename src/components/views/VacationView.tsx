@@ -2,10 +2,10 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { VacationInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateVacation, getVacationEntitledDays } from '../../services/taxService';
+import { MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, ExtrasSection, Row } from '../Shared';
+import { InputGroup, ExtrasSection, PresetChips, Row } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
-import AdUnit from '../AdUnit';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -32,13 +32,24 @@ const VacationView: React.FC = () => {
 
   const vacationSchema = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Calculadora de Férias 2026',
-    operatingSystem: 'Web',
-    applicationCategory: 'FinanceApplication',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-    description:
-      'Simulador completo de férias CLT 2026. Calcule 1/3 constitucional, abono pecuniário (venda de férias), faltas Art. 130 CLT e descontos de INSS/IRPF.',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Calculadora de Férias 2027',
+        operatingSystem: 'Web',
+        applicationCategory: 'FinanceApplication',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+        description:
+          'Simulador completo de férias CLT 2027. Calcule 1/3 constitucional, abono pecuniário (venda de férias), faltas Art. 130 CLT e descontos de INSS/IRPF.',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
+          { '@type': 'ListItem', position: 2, name: 'Férias 2027', item: 'https://calculadorasalariobr.com.br/ferias' },
+        ],
+      },
+    ],
   };
 
   const [data, setData] = useState<VacationInput>({
@@ -117,42 +128,78 @@ const VacationView: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto pb-12">
+    <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>Calculadora de Férias 2026 | Simulação CLT Completa</title>
+        <title>Calculadora de Férias 2027 | Simulação CLT Completa</title>
         <meta
           name="description"
-          content="Calcule o valor exato das suas férias em 2026. Simule abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º."
+          content="Calcule o valor exato das suas férias em 2027. Simule abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/ferias" />
-        <meta property="og:title" content="Calculadora de Férias 2026 | Simule seu Recibo CLT" />
-        <meta property="og:description" content="Simulador completo de férias 2026 com abono e descontos oficiais." />
+        <meta property="og:title" content="Calculadora de Férias 2027 | Simule seu Recibo CLT" />
+        <meta property="og:description" content="Simulador completo de férias 2027 com abono e descontos oficiais." />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/ferias" />
       </Helmet>
 
       <Schema data={vacationSchema} />
 
-      <header className="mb-8 md:mb-12">
-        <h1 className="text-3xl md:text-4xl font-black text-slate-800 tracking-tight">
-          Calculadora de <span className="text-blue-600">Férias 2026</span>
+      <header className="mb-8 lg:mb-12">
+        <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
+          Calculadora de <span className="text-blue-600">Férias 2027</span>
         </h1>
-        <p className="text-slate-500 mt-2">Simule o valor exato a receber nas suas férias CLT, incluindo redução por faltas (Art. 130).</p>
+        <p className="fluid-subtitle text-slate-500 mt-2">Simule o valor exato a receber nas suas férias CLT 2027, incluindo redução por faltas (Art. 130).</p>
       </header>
 
-      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start w-full relative">
-        <section className="w-full lg:w-5/12 glass-card p-6 md:p-10 rounded-[2.5rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
+      <div className="flex flex-col lg:flex-row gap-6 xl:gap-10 items-start w-full relative">
+        <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Parâmetros das Férias</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Regras oficiais 2026</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Regras oficiais 2027</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-6">
-            <InputGroup
-              label="Salário Bruto"
-              value={data.grossSalary}
-              onChange={(v) => setData({ ...data, grossSalary: Math.max(0, Number(v)) })}
-              required
-            />
+            <div className="space-y-2.5">
+              <InputGroup
+                label="Salário Bruto"
+                value={data.grossSalary}
+                onChange={(v) => setData({ ...data, grossSalary: Math.max(0, Number(v)) })}
+                required
+              />
+              <PresetChips
+                title="Sugestões de Salário"
+                items={[
+                  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+                  { label: 'R$ 2.500', value: 2500 },
+                  { label: 'R$ 3.500', value: 3500 },
+                  { label: 'R$ 5.000', value: 5000 },
+                  { label: 'R$ 8.000', value: 8000 },
+                ].map((p) => ({
+                  label: p.label,
+                  active: data.grossSalary === p.value,
+                  onClick: () => setData({ ...data, grossSalary: p.value }),
+                }))}
+              />
+              <PresetChips
+                title="Cenários de Férias"
+                items={[
+                  {
+                    label: '30 dias completos',
+                    active: !data.sellDays && data.daysTaken === 30,
+                    onClick: () => setData({ ...data, sellDays: false, daysSold: 0, daysTaken: Math.min(30, entitledDays) }),
+                  },
+                  {
+                    label: '20d + 10d vendidos',
+                    active: data.sellDays && data.daysSold === 10 && data.daysTaken === 20,
+                    onClick: () => setData({ ...data, sellDays: maxDaysSold >= 10, daysSold: Math.min(10, maxDaysSold), daysTaken: Math.min(20, entitledDays) }),
+                  },
+                  {
+                    label: '15 dias',
+                    active: !data.sellDays && data.daysTaken === 15,
+                    onClick: () => setData({ ...data, sellDays: false, daysSold: 0, daysTaken: Math.min(15, entitledDays) }),
+                  },
+                ]}
+              />
+            </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
               <InputGroup
@@ -290,14 +337,14 @@ const VacationView: React.FC = () => {
           </form>
         </section>
 
-        <section className="w-full lg:w-7/12 relative z-10">
+        <section className="w-full lg:w-7/12 relative z-10 min-w-0">
           {result && (
-            <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6">
-              <div className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-6 md:p-8 rounded-2xl shadow-xl border-t-4 border-yellow-400 flex flex-col items-center justify-center transform hover:scale-[1.01] transition-transform">
+            <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6 min-w-0">
+              <div className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-5 sm:p-7 rounded-2xl shadow-xl border-t-4 border-yellow-400 flex flex-col items-center justify-center min-w-0 overflow-hidden">
                 <p className="text-blue-200 text-xs font-bold uppercase tracking-widest text-center mb-1">
                   Total Líquido a Receber ({result.effectiveDaysTaken}d gozo{result.effectiveDaysSold > 0 ? ` + ${result.effectiveDaysSold}d abono` : ''})
                 </p>
-                <p className="text-4xl md:text-5xl font-black text-center tracking-tight drop-shadow-sm">
+                <p className="fluid-metric font-black text-center tracking-tight drop-shadow-sm tabular-nums break-words">
                   {formatCurrency(result.finalNetVacation)}
                 </p>
               </div>
@@ -351,7 +398,7 @@ const VacationView: React.FC = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2026</h3>
+                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2027</h3>
                 <p className="text-sm text-slate-500">Receba insights financeiros baseados no seu cálculo.</p>
               </div>
             </div>
@@ -359,12 +406,6 @@ const VacationView: React.FC = () => {
               <AIAdvisor context={getAIContext()} />
             </React.Suspense>
           </div>
-        </section>
-      )}
-
-      {result && (
-        <section className="w-full relative z-0 block mt-8">
-          <AdUnit slotId="7977197949" />
         </section>
       )}
     </div>

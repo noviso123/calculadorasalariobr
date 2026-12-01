@@ -1,273 +1,381 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
+import {
+  Calculator,
+  Sun,
+  Coins,
+  Briefcase,
+  Shield,
+  Landmark,
+  ArrowLeftRight,
+  FileSpreadsheet,
+  Clock,
+  PiggyBank,
+  Award,
+  Building2,
+  Table2,
+  Menu,
+  X,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 import AdUnit from './AdUnit';
 import CookieConsent from './CookieConsent';
+import { useViewport } from '../hooks/useViewport';
+import { ACTIVE_YEAR } from '../config/taxConstants';
 
-const MenuIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <line x1="4" x2="20" y1="12" y2="12" />
-    <line x1="4" x2="20" y1="6" y2="6" />
-    <line x1="4" x2="20" y1="18" y2="18" />
-  </svg>
-);
+interface NavEntry {
+  to: string;
+  label: string;
+  shortLabel: string;
+  icon: React.ReactNode;
+  group: 'clt' | 'tools';
+}
 
-const CloseIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M18 6 6 18" />
-    <path d="m6 6 18 12" />
-  </svg>
-);
-
-const CalculatorIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect width="16" height="20" x="4" y="2" rx="2" />
-    <line x1="8" x2="16" y1="6" y2="6" />
-    <line x1="16" x2="16" y1="14" y2="18" />
-    <path d="M16 10h.01" />
-    <path d="M12 10h.01" />
-    <path d="M8 10h.01" />
-    <path d="M12 14h.01" />
-    <path d="M8 14h.01" />
-    <path d="M12 18h.01" />
-    <path d="M8 18h.01" />
-  </svg>
-);
-
-const CoinsIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="8" cy="8" r="6" />
-    <path d="M18.09 10.37A6 6 0 1 1 10.34 18" />
-    <path d="M7 6h1v4" />
-    <path d="m16.71 13.88.7 .71-2.82 2.82" />
-  </svg>
-);
-
-const BriefcaseIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
-    <rect width="20" height="14" x="2" y="6" rx="2" />
-  </svg>
-);
-
-const SunIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2v2" />
-    <path d="M12 20v2" />
-    <path d="m4.93 4.93 1.41 1.41" />
-    <path d="m17.66 17.66 1.41 1.41" />
-    <path d="M2 12h2" />
-    <path d="M20 12h2" />
-    <path d="m6.34 17.66-1.41 1.41" />
-    <path d="m19.07 4.93-1.41 1.41" />
-  </svg>
-);
-
-const BankIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="3" y="21" width="18" height="2" rx="1" />
-    <rect x="5" y="3" width="14" height="14" rx="2" />
-    <path d="M12 11h.01" />
-    <path d="M12 7h.01" />
-    <path d="M9 11h.01" />
-    <path d="M15 11h.01" />
-    <path d="M12 15h.01" />
-  </svg>
-);
-
-const ShieldIcon = () => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-  </svg>
-);
+const NAV_ENTRIES: NavEntry[] = [
+  { to: '/', label: 'Salário Líquido', shortLabel: 'Salário', icon: <Calculator size={19} />, group: 'clt' },
+  { to: '/ferias', label: 'Férias', shortLabel: 'Férias', icon: <Sun size={19} />, group: 'clt' },
+  { to: '/decimo-terceiro', label: 'Décimo Terceiro', shortLabel: '13º Salário', icon: <Coins size={19} />, group: 'clt' },
+  { to: '/rescisao', label: 'Rescisão CLT', shortLabel: 'Rescisão', icon: <Briefcase size={19} />, group: 'clt' },
+  { to: '/horas-extras', label: 'Horas Extras & DSR', shortLabel: 'Horas Extras', icon: <Clock size={19} />, group: 'clt' },
+  { to: '/seguro-desemprego', label: 'Seguro-Desemprego', shortLabel: 'Seguro-Des.', icon: <Shield size={19} />, group: 'clt' },
+  { to: '/fgts', label: 'FGTS & Aniversário', shortLabel: 'FGTS', icon: <PiggyBank size={19} />, group: 'tools' },
+  { to: '/pis-pasep', label: 'PIS / PASEP 2027', shortLabel: 'PIS/PASEP', icon: <Award size={19} />, group: 'tools' },
+  { to: '/consignado', label: 'Margem Consignado', shortLabel: 'Consignado', icon: <Landmark size={19} />, group: 'tools' },
+  { to: '/comparar', label: 'CLT vs PJ', shortLabel: 'CLT x PJ', icon: <ArrowLeftRight size={19} />, group: 'tools' },
+  { to: '/irpf-simulador', label: 'Simulador IRPF', shortLabel: 'IRPF 2027', icon: <FileSpreadsheet size={19} />, group: 'tools' },
+  { to: '/custo-funcionario', label: 'Custo Funcionário', shortLabel: 'Custo CLT', icon: <Building2 size={19} />, group: 'tools' },
+  { to: '/tabela-inss-irrf', label: 'Tabelas 2027', shortLabel: 'Tabelas 2027', icon: <Table2 size={19} />, group: 'tools' },
+];
 
 const NavItem = ({
-  to,
-  icon,
-  label,
+  entry,
   currentPath,
+  collapsed,
   onSelect,
 }: {
-  to: string;
-  icon: React.ReactNode;
-  label: string;
+  entry: NavEntry;
   currentPath: string;
+  collapsed: boolean;
   onSelect?: () => void;
 }) => {
-  const isActive = currentPath === to || (to !== '/' && currentPath.startsWith(to));
+  const isActive = currentPath === entry.to || (entry.to !== '/' && currentPath.startsWith(entry.to));
   return (
     <Link
-      to={to}
+      to={entry.to}
       onClick={onSelect}
+      title={collapsed ? entry.label : undefined}
       aria-current={isActive ? 'page' : undefined}
-      className={`w-full flex items-center gap-4 px-5 py-3.5 rounded-2xl transition-all duration-300 font-bold group relative overflow-hidden ${isActive ? 'bg-white/15 text-white shadow-xl shadow-black/10' : 'text-blue-100 hover:bg-white/5 hover:text-white'}`}
+      className={`w-full flex items-center ${collapsed ? 'justify-center px-3 py-3' : 'gap-3.5 px-4 py-2.5'} rounded-2xl transition-all duration-300 font-bold group relative overflow-hidden ${
+        isActive ? 'bg-white/15 text-white shadow-xl shadow-black/10' : 'text-blue-100 hover:bg-white/10 hover:text-white'
+      }`}
     >
-      {isActive && <div className="nav-active-pill"></div>}
-      <div className={`transition-transform duration-500 ${isActive ? 'scale-110' : 'group-hover:scale-110 group-hover:-rotate-6'}`}>{icon}</div>
-      <span className={`tracking-tight whitespace-nowrap ${isActive ? 'translate-x-1' : 'group-hover:translate-x-1'} transition-transform duration-300`}>{label}</span>
+      {isActive && <div className="nav-active-pill" />}
+      <div className={`shrink-0 transition-transform duration-300 ${isActive ? 'scale-110' : 'group-hover:scale-110'}`}>
+        {entry.icon}
+      </div>
+      {!collapsed && (
+        <span className={`text-sm tracking-tight truncate ${isActive ? 'translate-x-0.5' : 'group-hover:translate-x-0.5'} transition-transform duration-300`}>
+          {entry.label}
+        </span>
+      )}
     </Link>
   );
 };
 
-const Layout: React.FC = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
-  const location = useLocation();
-  const closeMobileMenu = React.useCallback(() => setIsMobileMenuOpen(false), []);
+const GLOBAL_ORG_SCHEMA = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: `Calculadora Salário BR ${ACTIVE_YEAR}`,
+      url: 'https://calculadorasalariobr.com.br/',
+      inLanguage: 'pt-BR',
+      description: `Portal completo de simuladores trabalhistas e tributários ${ACTIVE_YEAR}: Salário Líquido, INSS, IRRF Lei 15.270, Férias, 13º, Rescisão, FGTS, Horas Extras, PIS/PASEP e CLT vs PJ.`,
+    },
+    {
+      '@type': 'Organization',
+      name: 'Calculadora Salário BR',
+      url: 'https://calculadorasalariobr.com.br/',
+      logo: 'https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png',
+    },
+  ],
+};
 
-  React.useEffect(() => {
+const Layout: React.FC = () => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const location = useLocation();
+  const { isDesktop } = useViewport();
+
+  const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
+
+  const isDrawerOpen = !isDesktop && isMobileMenuOpen;
+
+  useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [location.pathname]);
 
-  React.useEffect(() => {
-    if (window.innerWidth < 768) {
-      if (isMobileMenuOpen) {
-        document.documentElement.style.overflow = 'hidden';
-        document.body.style.overflow = 'hidden';
-      } else {
-        document.documentElement.style.overflow = '';
-        document.body.style.overflow = '';
-      }
+  useEffect(() => {
+    if (isDrawerOpen) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
     }
     return () => {
       document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
     };
-  }, [isMobileMenuOpen]);
+  }, [isDrawerOpen]);
+
+  const cltNav = NAV_ENTRIES.filter((n) => n.group === 'clt');
+  const toolsNav = NAV_ENTRIES.filter((n) => n.group === 'tools');
 
   return (
-    <div className="min-h-screen bg-[#F0F4F8] text-slate-800 font-sans flex flex-col md:flex-row">
+    <div className="min-h-screen bg-[#F0F4F8] text-slate-800 font-sans flex flex-col lg:flex-row">
       <Helmet>
         <html lang="pt-BR" />
         <meta name="robots" content="index, follow" />
         <meta property="og:type" content="website" />
-        <meta property="og:site_name" content="calculadorasalariobr" />
+        <meta property="og:site_name" content={`Calculadora Salário BR ${ACTIVE_YEAR}`} />
         <meta property="og:locale" content="pt_BR" />
+        <meta property="og:image" content="https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png" />
+        <meta property="og:image:alt" content={`Calculadora Salário BR ${ACTIVE_YEAR} — Simuladores Trabalhistas Oficiais`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@calc_salariobr" />
+        <meta name="twitter:image" content="https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png" />
+        <script type="application/ld+json">{JSON.stringify(GLOBAL_ORG_SCHEMA)}</script>
       </Helmet>
 
-      {/* MOBILE HEADER */}
-      <div className="md:hidden bg-[#1e3a8a] text-white p-4 flex items-center justify-between sticky top-0 z-50 shadow-[0_4px_12px_rgba(0,0,0,0.1)] h-16 px-6">
-        <Link to="/" className="font-bold text-lg flex items-center gap-3">
-          <CalculatorIcon />
-          <div className="flex flex-col leading-tight">
-            <span className="text-xs font-black uppercase tracking-tighter text-white">Calculadora</span>
-            <span className="text-indigo-300 font-black text-[10px] uppercase whitespace-nowrap">Salário BR 2026</span>
-          </div>
-        </Link>
-        <button
-          type="button"
-          onClick={() => setIsMobileMenuOpen(true)}
-          aria-label="Abrir menu de navegação"
-          aria-expanded={isMobileMenuOpen}
-          className="p-2 hover:bg-white/10 rounded-xl transition-colors"
-        >
-          <MenuIcon />
-        </button>
-      </div>
-
-      {/* MOBILE MENU BACKDROP */}
-      {isMobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-md md:hidden transition-opacity"
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
-      )}
-
-      {/* SIDEBAR */}
-      <aside
-        aria-label="Navegação principal"
-        className={`fixed inset-y-0 left-0 z-[9999] w-80 bg-gradient-to-b from-[#1e3a8a] to-[#172554] text-white transform transition-transform duration-500 cubic-bezier(0.16, 1, 0.3, 1) shadow-2xl overflow-y-auto max-h-[100dvh] overscroll-contain pb-20 md:pb-0
-        ${isMobileMenuOpen ? 'translate-x-0 touch-pan-y' : '-translate-x-full'}
-        md:translate-x-0 md:relative md:sticky md:top-0 md:h-screen md:overflow-y-auto md:flex md:w-72 md:flex-col md:shadow-none lg:w-80 md:shrink-0`}
-        style={{ WebkitOverflowScrolling: 'touch' }}
-      >
-        <div className="p-8 border-b border-white/10 flex items-center justify-between md:justify-start gap-3">
-          <Link to="/" onClick={closeMobileMenu} className="flex items-center gap-4 group">
-            <div className="bg-white/10 p-2.5 rounded-2xl hidden md:block backdrop-blur-xl ring-1 ring-white/20 group-hover:bg-white/20 transition-colors">
-              <CalculatorIcon />
-            </div>
-            <div className="flex flex-col leading-tight">
-              <span className="text-sm font-black tracking-tight uppercase text-white">Calculadora</span>
-              <span className="text-blue-300 font-black text-xs uppercase tracking-widest whitespace-nowrap">Salário BR 2026</span>
+      {/* MOBILE & TABLET COMPACT HEADER (< 1024px) */}
+      <header className="lg:hidden bg-[#1e3a8a] text-white sticky top-0 z-50 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
+        <div className="h-14 px-4 sm:px-6 flex items-center justify-between">
+          <Link to="/" className="font-bold flex items-center gap-2.5 min-w-0">
+            <Calculator size={20} className="shrink-0 text-blue-300" />
+            <div className="flex items-baseline gap-1.5 truncate">
+              <span className="text-xs sm:text-sm font-black uppercase tracking-tight text-white">Calculadora</span>
+              <span className="text-blue-300 font-black text-[11px] uppercase whitespace-nowrap">Salário BR {ACTIVE_YEAR}</span>
             </div>
           </Link>
           <button
             type="button"
-            onClick={() => setIsMobileMenuOpen(false)}
-            aria-label="Fechar menu de navegação"
-            className="md:hidden text-white/60 hover:text-white transition-colors p-2"
+            onClick={() => setIsMobileMenuOpen(true)}
+            aria-label="Abrir menu de navegação"
+            aria-expanded={isDrawerOpen}
+            className="touch-target flex items-center justify-center hover:bg-white/10 rounded-xl transition-colors"
           >
-            <CloseIcon />
+            <Menu size={22} />
           </button>
         </div>
 
-        <nav className="flex-1 p-6 space-y-2">
-          <NavItem to="/" icon={<CalculatorIcon />} label="Salário Líquido" currentPath={location.pathname} onSelect={closeMobileMenu} />
-          <NavItem to="/ferias" icon={<SunIcon />} label="Férias" currentPath={location.pathname} onSelect={closeMobileMenu} />
-          <NavItem to="/decimo-terceiro" icon={<CoinsIcon />} label="Décimo Terceiro" currentPath={location.pathname} onSelect={closeMobileMenu} />
-          <NavItem to="/rescisao" icon={<BriefcaseIcon />} label="Rescisão" currentPath={location.pathname} onSelect={closeMobileMenu} />
-          <NavItem to="/seguro-desemprego" icon={<ShieldIcon />} label="Seguro-Desemprego" currentPath={location.pathname} onSelect={closeMobileMenu} />
-          <NavItem to="/consignado" icon={<BankIcon />} label="Simular Consignado" currentPath={location.pathname} onSelect={closeMobileMenu} />
-          <NavItem
-            to="/comparar"
-            icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16 3h5v5" /><path d="M21 3 9 15" /><path d="M21 13v8h-8" /><path d="M13 21 3 9" /></svg>}
-            label="CLT vs PJ"
-            currentPath={location.pathname}
-            onSelect={closeMobileMenu}
-          />
-          <NavItem
-            to="/irpf-simulador"
-            icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="12" y1="18" x2="12" y2="12" /><line x1="9" y1="15" x2="15" y2="15" /></svg>}
-            label="Simulador IRPF"
-            currentPath={location.pathname}
-            onSelect={closeMobileMenu}
-          />
+        {/* BARRA DE ATALHO HORIZONTAL DINÂMICA PARA CELULAR/TABLET */}
+        <nav
+          aria-label="Atalho rápido de calculadoras"
+          className="flex items-center gap-2 px-4 sm:px-6 pb-2.5 overflow-x-auto no-scrollbar border-t border-white/10 pt-2"
+        >
+          {NAV_ENTRIES.map((entry) => {
+            const active = location.pathname === entry.to;
+            return (
+              <Link
+                key={entry.to}
+                to={entry.to}
+                className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+                  active
+                    ? 'bg-white text-blue-900 shadow-sm'
+                    : 'bg-white/10 text-blue-100 hover:bg-white/20 hover:text-white'
+                }`}
+              >
+                {entry.shortLabel}
+              </Link>
+            );
+          })}
+        </nav>
+      </header>
+
+      {/* BACKDROP DO DRAWER MOBILE/TABLET */}
+      {isDrawerOpen && (
+        <div
+          className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-md lg:hidden transition-opacity"
+          onClick={closeMobileMenu}
+        />
+      )}
+
+      {/* SIDEBAR RESPONSIVA (DRAWER < 1024px | FIXA RETRÁTIL >= 1024px) */}
+      <aside
+        aria-label="Navegação principal"
+        className={`fixed inset-y-0 left-0 z-[9999] w-72 sm:w-80 bg-gradient-to-b from-[#1e3a8a] to-[#172554] text-white transform transition-all duration-300 shadow-2xl overflow-y-auto max-h-[100dvh] overscroll-contain safe-bottom
+        ${isDrawerOpen ? 'translate-x-0 touch-pan-y' : '-translate-x-full'}
+        lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:flex lg:flex-col lg:shadow-none lg:shrink-0 ${
+          isSidebarCollapsed ? 'lg:w-20' : 'lg:w-64 xl:w-72'
+        }`}
+        style={{ WebkitOverflowScrolling: 'touch' }}
+      >
+        <div className={`p-5 ${isSidebarCollapsed ? 'lg:px-3' : 'lg:p-6'} border-b border-white/10 flex items-center justify-between gap-2`}>
+          <Link to="/" onClick={closeMobileMenu} className="flex items-center gap-3 group min-w-0">
+            <div className="bg-white/10 p-2 rounded-xl hidden lg:flex backdrop-blur-xl ring-1 ring-white/20 group-hover:bg-white/20 transition-colors shrink-0">
+              <Calculator size={20} />
+            </div>
+            {!isSidebarCollapsed && (
+              <div className="flex flex-col leading-tight min-w-0">
+                <span className="text-xs font-black tracking-tight uppercase text-white truncate">Calculadora</span>
+                <span className="text-blue-300 font-black text-[11px] uppercase tracking-widest whitespace-nowrap">Salário BR {ACTIVE_YEAR}</span>
+              </div>
+            )}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setIsSidebarCollapsed((c) => !c)}
+            aria-label={isSidebarCollapsed ? 'Expandir barra lateral' : 'Recolher barra lateral'}
+            className="hidden lg:flex p-2 text-blue-200 hover:text-white hover:bg-white/10 rounded-xl transition-colors shrink-0"
+          >
+            {isSidebarCollapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
+
+          <button
+            type="button"
+            onClick={closeMobileMenu}
+            aria-label="Fechar menu de navegação"
+            className="lg:hidden touch-target flex items-center justify-center text-white/70 hover:text-white p-2"
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        <nav className={`flex-1 ${isSidebarCollapsed ? 'p-3' : 'p-4 xl:p-5'} space-y-1.5`}>
+          {!isSidebarCollapsed && (
+            <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
+              CLT & Folha 2027
+            </p>
+          )}
+          {cltNav.map((entry) => (
+            <NavItem
+              key={entry.to}
+              entry={entry}
+              currentPath={location.pathname}
+              collapsed={isSidebarCollapsed}
+              onSelect={closeMobileMenu}
+            />
+          ))}
+
+          {!isSidebarCollapsed && (
+            <p className="px-4 pt-4 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
+              Benefícios & Tabelas
+            </p>
+          )}
+          {toolsNav.map((entry) => (
+            <NavItem
+              key={entry.to}
+              entry={entry}
+              currentPath={location.pathname}
+              collapsed={isSidebarCollapsed}
+              onSelect={closeMobileMenu}
+            />
+          ))}
         </nav>
 
-        <div className="p-6 hidden md:block">
-          <div className="bg-white/5 p-4 rounded-3xl border border-white/10 backdrop-blur-md">
-            <AdUnit key={`sidebar-${location.pathname}`} slotId="7977197949" format="rectangle" label="Publicidade" desktopOnly />
+        {!isSidebarCollapsed && (
+          <div className="px-4 py-2 hidden lg:block">
+            <div className="bg-white/5 p-3 rounded-2xl border border-white/10 backdrop-blur-md">
+              <AdUnit
+                key={`sidebar-${location.pathname}`}
+                slotId="7977197949"
+                format="rectangle"
+                label="Publicidade"
+                desktopOnly
+                minViewportWidth={1024}
+                placement="sidebar"
+              />
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className="p-8 border-t border-white/10">
-          <div className="bg-white/5 p-5 rounded-[2rem] text-xs text-blue-200 border border-white/10 backdrop-blur-3xl relative overflow-hidden group hover:bg-white/10 transition-colors">
-            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-transparent opacity-50"></div>
-            <p className="font-black text-white mb-3 text-sm tracking-tight">Base Legal 2026</p>
-            <p className="flex justify-between py-1"><span>Salário Mínimo:</span> <span className="text-white font-bold">R$ 1.621,00</span></p>
-            <p className="flex justify-between py-1"><span>Teto INSS:</span> <span className="text-white font-bold">R$ 8.475,55</span></p>
-            <p className="flex justify-between py-1"><span>Isenção IR:</span> <span className="text-white font-bold">Até R$ 5.000</span></p>
+        {!isSidebarCollapsed && (
+          <div className="p-5 border-t border-white/10">
+            <div className="bg-white/5 p-4 rounded-3xl text-xs text-blue-200 border border-white/10 backdrop-blur-3xl relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-transparent opacity-50" />
+              <p className="font-black text-white mb-2 text-xs tracking-tight uppercase">Base Legal & Projeção {ACTIVE_YEAR}</p>
+              <p className="flex justify-between py-0.5"><span>Salário Mínimo:</span> <span className="text-white font-bold">R$ 1.741,00</span></p>
+              <p className="flex justify-between py-0.5"><span>Teto INSS:</span> <span className="text-white font-bold">R$ 8.933,23</span></p>
+              <p className="flex justify-between py-0.5"><span>Isenção IRRF:</span> <span className="text-white font-bold">Até R$ 5.000</span></p>
+              <p className="flex justify-between py-0.5"><span>Teto PIS 2027:</span> <span className="text-white font-bold">R$ 2.873,87</span></p>
+            </div>
+            <div className="mt-4 text-center flex justify-center gap-3 text-[10px]">
+              <Link to="/sobre" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Sobre</Link>
+              <span className="text-white/20">|</span>
+              <Link to="/politica-privacidade" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Privacidade</Link>
+              <span className="text-white/20">|</span>
+              <Link to="/termos" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Termos</Link>
+            </div>
           </div>
-          <div className="mt-6 text-center flex justify-center gap-4">
-            <Link to="/sobre" onClick={closeMobileMenu} className="text-[10px] text-blue-300 hover:text-white underline transition-colors">Sobre</Link>
-            <span className="text-white/20 text-[10px]">|</span>
-            <Link to="/politica-privacidade" onClick={closeMobileMenu} className="text-[10px] text-blue-300 hover:text-white underline transition-colors">Privacidade</Link>
-          </div>
-        </div>
+        )}
       </aside>
 
-      {/* MAIN CONTENT AREA */}
-      <main className="flex-1 p-4 md:p-12 lg:p-16 w-full max-w-full flex flex-col pb-24 relative z-0 overflow-x-hidden">
-        <div className="max-w-6xl mx-auto w-full">
-          <AdUnit key={`top-${location.pathname}`} slotId="7977197949" format="auto" className="mb-8" />
+      {/* MAIN CONTENT FLUIDO AUTO-REDIMENSIONÁVEL */}
+      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 lg:p-10 xl:p-14 w-full flex flex-col pb-24 relative z-0 overflow-x-clip">
+        <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full min-w-0">
           <Outlet />
-          <AdUnit key={`bottom-${location.pathname}`} slotId="7977197949" format="auto" className="mt-8" />
+          <AdUnit
+            key={`footer-${location.pathname}`}
+            slotId="7977197949"
+            format="auto"
+            placement="footer"
+            className="mt-8"
+          />
         </div>
 
-        {/* SITE FOOTER */}
-        <footer className="mt-12 py-8 border-t border-slate-200 text-center text-slate-400 text-xs">
-          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-4">
-            <Link to="/sobre" className="hover:text-blue-600 transition-colors">Sobre Nós</Link>
-            <span className="hidden sm:inline">•</span>
-            <Link to="/politica-privacidade" className="hover:text-blue-600 transition-colors">Política de Privacidade</Link>
-            <span className="hidden sm:inline">•</span>
-            <Link to="/termos" className="hover:text-blue-600 transition-colors">Termos de Uso</Link>
-            <span className="hidden sm:inline">•</span>
-            <a href="mailto:contato@calculadorasalariobr.com.br" className="hover:text-blue-600 transition-colors">Contato</a>
-            <span className="hidden sm:inline">•</span>
-            <span>&copy; 2026 Calculadora Salário BR</span>
+        {/* RODAPÉ DIRETORIO SEO COMPLETO (3 COLUNAS) */}
+        <footer className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full mt-12 pt-10 border-t border-slate-200 text-slate-500 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8">
+            <div className="space-y-3">
+              <p className="font-black text-slate-800 text-sm uppercase tracking-wider">Calculadora Salário BR</p>
+              <p className="leading-relaxed text-slate-500">
+                Simuladores trabalhistas e tributários atualizados para 2027: Lei nº 15.270/2025 (isenção IR até R$ 5 mil), EC nº 135/2024 (PIS) e projeções PLOA/INPC 2027.
+              </p>
+            </div>
+
+            <div>
+              <p className="font-black text-slate-700 uppercase tracking-wider mb-3">Calculadoras CLT 2027</p>
+              <ul className="space-y-2">
+                <li><Link to="/" className="hover:text-blue-600 transition-colors">Salário Líquido 2027</Link></li>
+                <li><Link to="/ferias" className="hover:text-blue-600 transition-colors">Calculadora de Férias</Link></li>
+                <li><Link to="/decimo-terceiro" className="hover:text-blue-600 transition-colors">Décimo Terceiro Salário</Link></li>
+                <li><Link to="/rescisao" className="hover:text-blue-600 transition-colors">Rescisão CLT (TRCT)</Link></li>
+                <li><Link to="/horas-extras" className="hover:text-blue-600 transition-colors">Horas Extras, Noturno & DSR</Link></li>
+                <li><Link to="/seguro-desemprego" className="hover:text-blue-600 transition-colors">Seguro-Desemprego MTE</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-black text-slate-700 uppercase tracking-wider mb-3">Tributos, PJ e Patrimônio</p>
+              <ul className="space-y-2">
+                <li><Link to="/fgts" className="hover:text-blue-600 transition-colors">FGTS & Saque-Aniversário</Link></li>
+                <li><Link to="/pis-pasep" className="hover:text-blue-600 transition-colors">Abono Salarial PIS/PASEP 2027</Link></li>
+                <li><Link to="/irpf-simulador" className="hover:text-blue-600 transition-colors">Simulador IRPF & Redutor 2027</Link></li>
+                <li><Link to="/comparar" className="hover:text-blue-600 transition-colors">Comparador CLT x PJ (Fator R)</Link></li>
+                <li><Link to="/consignado" className="hover:text-blue-600 transition-colors">Margem Consignável CLT</Link></li>
+                <li><Link to="/custo-funcionario" className="hover:text-blue-600 transition-colors">Custo de Funcionário (Empresas)</Link></li>
+                <li><Link to="/tabela-inss-irrf" className="hover:text-blue-600 transition-colors font-bold text-blue-600">Tabelas Oficiais 2027</Link></li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-black text-slate-700 uppercase tracking-wider mb-3">Institucional & Suporte</p>
+              <ul className="space-y-2">
+                <li><Link to="/sobre" className="hover:text-blue-600 transition-colors">Sobre Nós & Metodologia</Link></li>
+                <li><Link to="/politica-privacidade" className="hover:text-blue-600 transition-colors">Política de Privacidade (LGPD)</Link></li>
+                <li><Link to="/termos" className="hover:text-blue-600 transition-colors">Termos de Uso</Link></li>
+                <li><a href="mailto:contato@calculadorasalariobr.com.br" className="hover:text-blue-600 transition-colors">contato@calculadorasalariobr.com.br</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-400">
+            <span>&copy; {ACTIVE_YEAR} Calculadora Salário BR — Todos os cálculos executados localmente no seu dispositivo.</span>
+            <span className="text-[11px]">Valores {ACTIVE_YEAR} combinam leis vigentes (CLT, Lei 15.270/2025, EC 135/2024) e projeções PLOA/INPC.</span>
           </div>
         </footer>
       </main>

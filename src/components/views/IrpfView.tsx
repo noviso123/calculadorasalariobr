@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { InputGroup } from '../Shared';
+import { InputGroup, PresetChips } from '../Shared';
 import { IrpfInput } from '../../types';
 import { calculateIrpfSimulated } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
@@ -31,36 +31,47 @@ const IrpfView: React.FC = () => {
 
   const irpfSchema = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Simulador IRPF 2026',
-    operatingSystem: 'Web',
-    applicationCategory: 'FinanceApplication',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-    description:
-      'Simulador oficial de Imposto de Renda 2026 conforme a Lei nº 15.270/2025. Compare Desconto Simplificado vs Deduções Legais e veja o Redutor 2026.',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Simulador IRPF 2027',
+        operatingSystem: 'Web',
+        applicationCategory: 'FinanceApplication',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+        description:
+          'Simulador oficial de Imposto de Renda 2027 conforme a Lei nº 15.270/2025. Compare Desconto Simplificado vs Deduções Legais, Redutor e Tributação Alta Renda.',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
+          { '@type': 'ListItem', position: 2, name: 'Simulador IRPF 2027', item: 'https://calculadorasalariobr.com.br/irpf-simulador' },
+        ],
+      },
+    ],
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto pb-24">
+    <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Simulador IRPF 2026 | Alíquota Efetiva e Redutor Lei 15.270</title>
+        <title>Simulador IRPF 2027 | Alíquota Efetiva e Redutor Lei 15.270</title>
         <meta
           name="description"
-          content="Simulador oficial de Imposto de Renda 2026 com isenção até R$ 5.000 e redutor até R$ 7.350. Compare o desconto simplificado x legal e descubra sua alíquota efetiva real."
+          content="Simulador oficial de Imposto de Renda 2027 com isenção até R$ 5.000, redutor até R$ 7.350 e alerta de tributação mínima de alta renda. Compare desconto simplificado x legal."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/irpf-simulador" />
-        <meta property="og:title" content="Simulador IRPF 2026 | Alíquota Efetiva e Cálculo Oficial" />
-        <meta property="og:description" content="Simule o IRPF 2026 com tabela progressiva, desconto simplificado (R$ 607,20) e redutor da Lei nº 15.270/2025." />
+        <meta property="og:title" content="Simulador IRPF 2027 | Alíquota Efetiva e Cálculo Oficial" />
+        <meta property="og:description" content="Simule o IRPF 2027 com tabela progressiva, desconto simplificado (R$ 607,20) e redutor da Lei nº 15.270/2025." />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/irpf-simulador" />
       </Helmet>
 
       <Schema data={irpfSchema} />
 
-      <header className="mb-12 md:mb-16">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight leading-tight">
-          Simulador de <span className="text-blue-600">IRPF 2026</span>
+      <header className="mb-8 lg:mb-12">
+        <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
+          Simulador de <span className="text-blue-600">IRPF 2027</span>
         </h1>
-        <p className="text-slate-500 text-lg md:text-xl mt-3 max-w-2xl leading-relaxed">
+        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
           Compare o Modelo Legal vs Desconto Simplificado (R$ 607,20) com o redutor oficial da Lei nº 15.270/2025.
         </p>
       </header>
@@ -70,12 +81,29 @@ const IrpfView: React.FC = () => {
           <h2 className="text-lg font-bold text-slate-800 mb-6 border-b border-slate-100 pb-2">Rendimentos e Deduções</h2>
 
           <form onSubmit={handleCalc} className="space-y-4">
-            <InputGroup
-              label="Rendimento Tributável Mensal (Bruto)"
-              value={data.grossIncome}
-              onChange={(v) => setData({ ...data, grossIncome: Math.max(0, Number(v)) })}
-              required
-            />
+            <div className="space-y-2.5">
+              <InputGroup
+                label="Rendimento Tributável Mensal (Bruto)"
+                value={data.grossIncome}
+                onChange={(v) => setData({ ...data, grossIncome: Math.max(0, Number(v)) })}
+                required
+              />
+              <PresetChips
+                title="Faixas para Testar (Lei nº 15.270/2025)"
+                items={[
+                  { label: 'Isento R$ 5.000', value: 5000 },
+                  { label: 'Transição R$ 6.000', value: 6000 },
+                  { label: 'Teto Redutor R$ 7.350', value: 7350 },
+                  { label: 'R$ 10.000', value: 10000 },
+                  { label: 'R$ 20.000', value: 20000 },
+                  { label: 'Alta Renda R$ 60.000', value: 60000 },
+                ].map((p) => ({
+                  label: p.label,
+                  active: data.grossIncome === p.value,
+                  onClick: () => setData({ ...data, grossIncome: p.value }),
+                }))}
+              />
+            </div>
 
             <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
               <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Deduções Legais</p>
@@ -115,11 +143,11 @@ const IrpfView: React.FC = () => {
           </form>
         </section>
 
-        <section className="w-full lg:w-7/12 relative z-10" ref={resultsRef}>
+        <section className="w-full lg:w-7/12 relative z-10 min-w-0" ref={resultsRef}>
           {result && result.baseSalary > 0 && (
-            <div className="animate-fade-in space-y-6">
+            <div className="animate-fade-in space-y-6 min-w-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className={`p-6 rounded-2xl border-2 transition-all ${result.isSimplifiedBest ? 'bg-emerald-50 border-emerald-500 shadow-md transform scale-[1.02]' : 'bg-white border-slate-100 opacity-75'}`}>
+                <div className={`p-5 sm:p-6 rounded-2xl border-2 transition-all min-w-0 overflow-hidden ${result.isSimplifiedBest ? 'bg-emerald-50 border-emerald-500 shadow-md' : 'bg-white border-slate-100 opacity-80'}`}>
                   <div className="flex justify-between items-start mb-4">
                     <div>
                       <h3 className={`font-bold ${result.isSimplifiedBest ? 'text-emerald-800' : 'text-slate-600'}`}>Desconto Simplificado</h3>
@@ -135,7 +163,7 @@ const IrpfView: React.FC = () => {
                       <span>Rendimento:</span> <span>{formatCurrency(result.baseSalary)}</span>
                     </div>
                     <div className="flex justify-between text-slate-600">
-                      <span>Dedução Padrão (2026):</span> <span>- {formatCurrency(result.standardDeduction)}</span>
+                      <span>Dedução Padrão (2027):</span> <span>- {formatCurrency(result.standardDeduction)}</span>
                     </div>
                     <div className="border-t border-slate-200 my-2"></div>
                     <div className="flex justify-between font-bold">
@@ -144,7 +172,7 @@ const IrpfView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className={`p-6 rounded-2xl border-2 transition-all ${!result.isSimplifiedBest ? 'bg-emerald-50 border-emerald-500 shadow-md transform scale-[1.02]' : 'bg-white border-slate-100 opacity-75'}`}>
+                <div className={`p-5 sm:p-6 rounded-2xl border-2 transition-all min-w-0 overflow-hidden ${!result.isSimplifiedBest ? 'bg-emerald-50 border-emerald-500 shadow-md' : 'bg-white border-slate-100 opacity-80'}`}>
                   <div className="flex justify-between items-start mb-4">
                     <div>
                       <h3 className={`font-bold ${!result.isSimplifiedBest ? 'text-emerald-800' : 'text-slate-600'}`}>Deduções Legais</h3>
@@ -181,9 +209,21 @@ const IrpfView: React.FC = () => {
                     </span>
                     <p className="text-sm text-emerald-900 mt-2">
                       Imposto preliminar de <strong>{formatCurrency(result.preliminaryTax)}</strong> reduzido em{' '}
-                      <strong>{formatCurrency(result.redutor2026)}</strong> pela regra de isenção/transição 2026.
+                      <strong>{formatCurrency(result.redutor2026)}</strong> pela regra de isenção/transição vigente em 2027.
                     </p>
                   </div>
+                </div>
+              )}
+
+              {(result.highIncomeMinimumTaxAnnual ?? 0) > 0 && (
+                <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-1.5">
+                  <span className="text-[10px] font-black uppercase tracking-widest bg-amber-600 text-white px-2.5 py-1 rounded-full">
+                    IRPF Mínimo Alta Renda (Lei nº 15.270/2025)
+                  </span>
+                  <p className="text-sm text-amber-950 pt-1">
+                    Projeção anual de <strong>{formatCurrency(result.baseSalary * 12)}</strong> supera R$ 600.000/ano: alíquota mínima de referência{' '}
+                    <strong>{result.highIncomeEffectiveRate}%</strong> ({formatCurrency(result.highIncomeMinimumTaxAnnual ?? 0)}/ano no ajuste anual).
+                  </p>
                 </div>
               )}
 
@@ -245,7 +285,7 @@ const IrpfView: React.FC = () => {
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     <p>
                       <strong>Dica:</strong> Embora a alíquota nominal possa chegar a {result.nominalRate}%, sua alíquota efetiva é de apenas{' '}
-                      <strong>{result.effectiveRate}%</strong> devido à progressividade das faixas e ao redutor de 2026.
+                      <strong>{result.effectiveRate}%</strong> devido à progressividade das faixas e ao redutor de 2027.
                     </p>
                   </div>
                 </div>

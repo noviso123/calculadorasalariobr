@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 
 interface AdUnitProps {
   slotId: string;
@@ -6,6 +6,8 @@ interface AdUnitProps {
   className?: string;
   label?: string;
   desktopOnly?: boolean;
+  minViewportWidth?: number;
+  placement?: 'in-content' | 'in-article' | 'sidebar' | 'footer';
 }
 
 const AdUnit: React.FC<AdUnitProps> = ({
@@ -14,29 +16,40 @@ const AdUnit: React.FC<AdUnitProps> = ({
   className = '',
   label = 'Publicidade',
   desktopOnly = false,
+  minViewportWidth,
+  placement = 'in-content',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const pushedRef = useRef(false);
-  const [canRender, setCanRender] = useState(!desktopOnly);
+  const resolvedMinWidth = minViewportWidth ?? (desktopOnly ? 1024 : 0);
   const isPlaceholder = slotId.includes('slot');
 
-  useEffect(() => {
-    if (!desktopOnly || typeof window === 'undefined') return;
-    const mq = window.matchMedia('(min-width: 768px)');
-    const update = () => setCanRender(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, [desktopOnly]);
+  const canRender = useSyncExternalStore(
+    (onStoreChange) => {
+      if (resolvedMinWidth <= 0 || typeof window === 'undefined') return () => {};
+      const mq = window.matchMedia(`(min-width: ${resolvedMinWidth}px)`);
+      mq.addEventListener('change', onStoreChange);
+      return () => mq.removeEventListener('change', onStoreChange);
+    },
+    () => {
+      if (resolvedMinWidth <= 0) return true;
+      if (typeof window === 'undefined') return false;
+      return window.matchMedia(`(min-width: ${resolvedMinWidth}px)`).matches;
+    },
+    () => resolvedMinWidth <= 0
+  );
 
   useEffect(() => {
     if (isPlaceholder || !canRender || pushedRef.current) return;
 
-    const pushAd = () => {
+    const tryPushAd = () => {
       const container = containerRef.current;
-      if (!container || container.offsetWidth <= 0) return false;
+      if (!container || container.offsetWidth < 200) return false;
       const ins = container.querySelector('ins.adsbygoogle');
-      if (!ins || ins.getAttribute('data-adsbygoogle-status')) return true;
+      if (!ins || ins.getAttribute('data-adsbygoogle-status')) {
+        pushedRef.current = true;
+        return true;
+      }
 
       try {
         // Fila global oficial do AdSense: funciona mesmo antes de adsbygoogle.js terminar o download
@@ -49,21 +62,37 @@ const AdUnit: React.FC<AdUnitProps> = ({
     };
 
     const rafId = requestAnimationFrame(() => {
-      if (!pushAd()) {
-        setTimeout(() => {
-          pushAd();
-        }, 400);
-      }
+      tryPushAd();
     });
 
-    return () => cancelAnimationFrame(rafId);
+    const timeoutId = window.setTimeout(() => {
+      if (!pushedRef.current) {
+        tryPushAd();
+      }
+    }, 450);
+
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
+      observer = new ResizeObserver(() => {
+        if (!pushedRef.current && tryPushAd()) {
+          observer?.disconnect();
+        }
+      });
+      observer.observe(containerRef.current);
+    }
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+      observer?.disconnect();
+    };
   }, [slotId, isPlaceholder, canRender]);
 
   if (!canRender) return null;
 
   if (isPlaceholder) {
     return (
-      <div className={`w-full flex flex-col items-center my-6 ${className}`}>
+      <div className={`w-full min-w-0 flex flex-col items-center my-6 ${className}`}>
         <span className="text-[10px] text-slate-300 uppercase font-black tracking-[0.2em] mb-2">{label} Placeholder</span>
         <div className="w-full h-28 bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem] flex items-center justify-center text-slate-400 text-xs text-center p-6 italic">
           Configure o ID do AdSense para ativar monetização <br /> (Slot: {slotId})
@@ -72,14 +101,22 @@ const AdUnit: React.FC<AdUnitProps> = ({
     );
   }
 
-  const minHeight = format === 'rectangle' ? '250px' : '100px';
+  const minHeight = format === 'rectangle' ? '250px' : '90px';
+  const isSidebar = placement === 'sidebar';
 
   return (
-    <div className={`ad-slot-wrapper w-full flex flex-col items-center my-6 ${className}`}>
-      <span className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] mb-2">{label}</span>
+    <div
+      data-ad-placement={placement}
+      className={`ad-slot-wrapper w-full min-w-0 flex flex-col items-center ${isSidebar ? 'my-2' : 'my-6 sm:my-8'} ${className}`}
+    >
+      <span className={`text-[10px] uppercase font-black tracking-[0.2em] mb-1.5 ${isSidebar ? 'text-blue-200/70' : 'text-slate-400'}`}>
+        {label}
+      </span>
       <div
         ref={containerRef}
-        className="w-full bg-white/60 flex items-center justify-center rounded-2xl overflow-hidden border border-slate-200/60"
+        className={`w-full min-w-0 flex items-center justify-center rounded-2xl overflow-hidden border ${
+          isSidebar ? 'bg-white/10 border-white/15' : 'bg-white/70 border-slate-200/70'
+        }`}
         style={{ minHeight }}
       >
         <ins
@@ -98,8 +135,6 @@ const AdUnit: React.FC<AdUnitProps> = ({
 declare global {
   interface Window {
     adsbygoogle: object[];
-    gtag?: (...args: unknown[]) => void;
-    dataLayer?: unknown[];
   }
 }
 

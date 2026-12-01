@@ -6,7 +6,12 @@ export type ViewType =
   | 'consigned'
   | 'compare'
   | 'irpf'
-  | 'unemployment';
+  | 'unemployment'
+  | 'overtime'
+  | 'fgts'
+  | 'pis'
+  | 'employer_cost'
+  | 'tables';
 
 export type NoticeStatus = 'worked' | 'indemnified' | 'not_fulfilled' | 'waived';
 export type InsalubrityGrade = 'none' | 'min' | 'medium' | 'max';
@@ -85,6 +90,7 @@ export interface TerminationInput {
   extras: ExtrasInput;
   includeConsigned: boolean;
   consigned: ConsignedInput;
+  unemploymentRequestNumber?: 1 | 2 | 3;
 }
 
 export interface VacationInput {
@@ -117,6 +123,111 @@ export interface UnemploymentResult {
   installmentValue: number;
   parcelsCount: number;
   totalBenefit: number;
+}
+
+export interface OvertimeInput {
+  grossSalary: number;
+  workload: number;
+  hours50: number;
+  hours100: number;
+  hoursNight: number;
+  hoursStandby: number;
+  hoursInterjornada: number;
+  applyNightHourReduction: boolean;
+  businessDays: number;
+  restDays: number;
+  includeDsr: boolean;
+  dependents: number;
+}
+
+export interface OvertimeResult {
+  hourlyRate: number;
+  value50: number;
+  value100: number;
+  valueNight: number;
+  effectiveNightHours: number;
+  valueStandby: number;
+  valueInterjornada: number;
+  subtotalExtras: number;
+  dsrValue: number;
+  totalGrossExtras: number;
+  additionalInss: number;
+  additionalIrpf: number;
+  netExtras: number;
+  fgtsReflection: number;
+  vacationThirdReflection: number;
+  thirteenthReflection: number;
+  totalLaborImpact: number;
+}
+
+export interface FgtsInput {
+  grossSalary: number;
+  currentBalance: number;
+  months: number;
+  annualInterestPercent: number;
+  isApprentice?: boolean;
+}
+
+export interface FgtsResult {
+  monthlyDeposit: number;
+  projectedBalance: number;
+  totalDeposited: number;
+  totalInterestEarned: number;
+  birthdayBracketLabel: string;
+  birthdayRatePercent: number;
+  birthdayAdditionalParcel: number;
+  birthdayWithdrawalCurrent: number;
+  birthdayWithdrawalProjected: number;
+  fine40Current: number;
+  fine20Current: number;
+  terminationTotalWithdraw40: number;
+  terminationTotalWithdraw20: number;
+}
+
+export interface PisPasepInput {
+  averageMonthlySalary: number;
+  monthsWorkedInBaseYear: number;
+  yearsRegistered: number;
+  employerReportedEsocial: boolean;
+  birthMonth: number;
+}
+
+export interface PisPasepResult {
+  eligible: boolean;
+  failingReasons: string[];
+  benefitValue: number;
+  parcelsRatioLabel: string;
+  paymentMonthLabel: string;
+}
+
+export type EmployerTaxRegime = 'simples_i_iii_v' | 'simples_iv' | 'lucro_presumido_real';
+
+export interface EmployerCostInput {
+  grossSalary: number;
+  regime: EmployerTaxRegime;
+  ratPercent: number;
+  transportVoucherCompanyCost: number;
+  mealVoucherMonthly: number;
+  healthPlanMonthly: number;
+  otherBenefitsMonthly: number;
+}
+
+export interface EmployerCostDetailedResult {
+  grossSalary: number;
+  inssPatronal: number;
+  ratValue: number;
+  terceirosValue: number;
+  fgtsMonthly: number;
+  provision13th: number;
+  provisionVacationThird: number;
+  chargesOnProvisions: number;
+  fgtsFineReserve: number;
+  benefitsTotal: number;
+  totalChargesAndProvisions: number;
+  totalMonthlyCost: number;
+  totalAnnualCost: number;
+  costMultiplier: number;
+  overheadPercent: number;
 }
 
 export interface TaxBracket {
@@ -222,6 +333,8 @@ export interface TerminationResult {
     eligible: boolean;
     estimatedInstallment: number;
     estimatedParcels: number;
+    requestNumber: 1 | 2 | 3;
+    reasonMessage: string;
   };
 }
 
@@ -256,7 +369,7 @@ export enum CalculationStatus {
 }
 
 export interface AIContext {
-  type: 'salary' | 'vacation' | 'thirteenth' | 'termination' | 'irpf' | 'unemployment';
+  type: 'salary' | 'vacation' | 'thirteenth' | 'termination' | 'irpf' | 'unemployment' | 'overtime' | 'fgts';
   gross: number;
   net: number;
   discounts: number;
@@ -319,6 +432,8 @@ export interface IrpfResult {
   taxValue: number;
   nominalRate: number;
   effectiveRate: number;
+  highIncomeMinimumTaxAnnual?: number;
+  highIncomeEffectiveRate?: number;
   brackets: {
     limit: number;
     rate: number;

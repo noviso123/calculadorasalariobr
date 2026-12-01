@@ -4,19 +4,40 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import SEOContent from './components/SEOContent';
 import ErrorBoundary from './components/ErrorBoundary';
+import AdUnit from './components/AdUnit';
 
 import SalaryView from './components/views/SalaryView';
 import VacationView from './components/views/VacationView';
 import ThirteenthView from './components/views/ThirteenthView';
 import TerminationView from './components/views/TerminationView';
 import UnemploymentView from './components/views/UnemploymentView';
+import OvertimeView from './components/views/OvertimeView';
+import FgtsView from './components/views/FgtsView';
+import PisPasepView from './components/views/PisPasepView';
 import ConsignedView from './components/views/ConsignedView';
 import CompareView from './components/views/CompareView';
 import IrpfView from './components/views/IrpfView';
+import EmployerCostView from './components/views/EmployerCostView';
+import TaxTablesView from './components/views/TaxTablesView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
 import MaintenanceView from './components/views/MaintenanceView';
+import { ViewType } from './types';
+
+const CalculatorPage = ({
+  view,
+  children,
+}: {
+  view: ViewType;
+  children: React.ReactNode;
+}) => (
+  <>
+    <div className="flex-1 min-w-0">{children}</div>
+    <AdUnit key={`in-content-${view}`} slotId="7977197949" format="horizontal" placement="in-content" />
+    <SEOContent view={view} />
+  </>
+);
 
 const App: React.FC = () => {
   const isMaintenance = false;
@@ -29,78 +50,19 @@ const App: React.FC = () => {
     <ErrorBoundary>
       <Routes>
         <Route path="/" element={<Layout />}>
-          <Route
-            index
-            element={
-              <>
-                <div className="flex-1"><SalaryView /></div>
-                <SEOContent view="salary" />
-              </>
-            }
-          />
-          <Route
-            path="ferias"
-            element={
-              <>
-                <div className="flex-1"><VacationView /></div>
-                <SEOContent view="vacation" />
-              </>
-            }
-          />
-          <Route
-            path="decimo-terceiro"
-            element={
-              <>
-                <div className="flex-1"><ThirteenthView /></div>
-                <SEOContent view="thirteenth" />
-              </>
-            }
-          />
-          <Route
-            path="rescisao"
-            element={
-              <>
-                <div className="flex-1"><TerminationView /></div>
-                <SEOContent view="termination" />
-              </>
-            }
-          />
-          <Route
-            path="seguro-desemprego"
-            element={
-              <>
-                <div className="flex-1"><UnemploymentView /></div>
-                <SEOContent view="unemployment" />
-              </>
-            }
-          />
-          <Route
-            path="consignado"
-            element={
-              <>
-                <div className="flex-1"><ConsignedView /></div>
-                <SEOContent view="consigned" />
-              </>
-            }
-          />
-          <Route
-            path="comparar"
-            element={
-              <>
-                <div className="flex-1"><CompareView /></div>
-                <SEOContent view="compare" />
-              </>
-            }
-          />
-          <Route
-            path="irpf-simulador"
-            element={
-              <>
-                <div className="flex-1"><IrpfView /></div>
-                <SEOContent view="irpf" />
-              </>
-            }
-          />
+          <Route index element={<CalculatorPage view="salary"><SalaryView /></CalculatorPage>} />
+          <Route path="ferias" element={<CalculatorPage view="vacation"><VacationView /></CalculatorPage>} />
+          <Route path="decimo-terceiro" element={<CalculatorPage view="thirteenth"><ThirteenthView /></CalculatorPage>} />
+          <Route path="rescisao" element={<CalculatorPage view="termination"><TerminationView /></CalculatorPage>} />
+          <Route path="horas-extras" element={<CalculatorPage view="overtime"><OvertimeView /></CalculatorPage>} />
+          <Route path="seguro-desemprego" element={<CalculatorPage view="unemployment"><UnemploymentView /></CalculatorPage>} />
+          <Route path="fgts" element={<CalculatorPage view="fgts"><FgtsView /></CalculatorPage>} />
+          <Route path="pis-pasep" element={<CalculatorPage view="pis"><PisPasepView /></CalculatorPage>} />
+          <Route path="consignado" element={<CalculatorPage view="consigned"><ConsignedView /></CalculatorPage>} />
+          <Route path="comparar" element={<CalculatorPage view="compare"><CompareView /></CalculatorPage>} />
+          <Route path="irpf-simulador" element={<CalculatorPage view="irpf"><IrpfView /></CalculatorPage>} />
+          <Route path="custo-funcionario" element={<CalculatorPage view="employer_cost"><EmployerCostView /></CalculatorPage>} />
+          <Route path="tabela-inss-irrf" element={<CalculatorPage view="tables"><TaxTablesView /></CalculatorPage>} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

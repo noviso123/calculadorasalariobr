@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ViewType } from '../types';
+import { ACTIVE_YEAR } from '../config/taxConstants';
+import { calculateSalary } from '../services/taxService';
+import { formatCurrency } from '../utils/formatters';
+import { ShieldCheck, ChevronRight, FileText, HelpCircle, ArrowRight } from 'lucide-react';
 import Schema from './Schema';
-import { ShieldCheck, ChevronRight, FileText, HelpCircle } from 'lucide-react';
+import AdUnit from './AdUnit';
 
 const InternalLink = ({ to, label }: { to: string; label: string }) => (
   <Link
@@ -22,22 +26,41 @@ const FaqDetails = ({
   children: React.ReactNode;
 }) => (
   <details className="group border-t border-slate-100 py-4">
-    <summary className="flex items-center justify-between cursor-pointer list-none font-bold text-slate-700 hover:text-blue-700 transition-colors">
+    <summary className="flex items-center justify-between cursor-pointer list-none font-bold text-slate-700 hover:text-blue-700 transition-colors gap-3">
       <span className="flex items-center gap-2.5 text-sm md:text-base">
         <HelpCircle size={18} className="text-blue-500 shrink-0" />
         {title}
       </span>
-      <span className="text-slate-400 text-xs font-black group-open:rotate-180 transition-transform">▼</span>
+      <span className="text-slate-400 text-xs font-black group-open:rotate-180 transition-transform shrink-0">▼</span>
     </summary>
     <div className="mt-3 pl-7 text-sm text-slate-600 leading-relaxed space-y-2">{children}</div>
   </details>
 );
 
+const SALARY_REFERENCE_POINTS = [
+  1741, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7350, 8933.23, 10000, 15000,
+];
+
+const RELATED_TOOLS: { view: ViewType; to: string; title: string; desc: string }[] = [
+  { view: 'salary', to: '/', title: 'Salário Líquido 2027', desc: 'INSS, IRRF e FGTS mensais' },
+  { view: 'tables', to: '/tabela-inss-irrf', title: 'Tabelas Oficiais 2027', desc: 'INSS, IRRF, PIS e MEI 2027 vs 2026' },
+  { view: 'vacation', to: '/ferias', title: 'Férias CLT', desc: '1/3 constitucional, abono e faltas' },
+  { view: 'thirteenth', to: '/decimo-terceiro', title: '13º Salário', desc: '1ª e 2ª parcelas com descontos' },
+  { view: 'termination', to: '/rescisao', title: 'Rescisão (TRCT)', desc: 'Aviso, multa 40% FGTS e acordo' },
+  { view: 'overtime', to: '/horas-extras', title: 'Horas Extras & DSR', desc: '50%, 100% e noturno 52m30s' },
+  { view: 'unemployment', to: '/seguro-desemprego', title: 'Seguro-Desemprego', desc: 'Valor e parcelas MTE 2027' },
+  { view: 'fgts', to: '/fgts', title: 'FGTS & Aniversário', desc: 'Projeção de saldo e 7 faixas' },
+  { view: 'pis', to: '/pis-pasep', title: 'PIS / PASEP 2027', desc: 'Teto R$ 2.873,87 (EC 135)' },
+  { view: 'irpf', to: '/irpf-simulador', title: 'Simulador IRPF 2027', desc: 'Redutor Lei 15.270 e alta renda' },
+  { view: 'compare', to: '/comparar', title: 'CLT vs PJ 2027', desc: 'MEI R$ 92,05, Fator R e anual' },
+  { view: 'employer_cost', to: '/custo-funcionario', title: 'Custo Funcionário', desc: 'Simples Nacional vs Lucro Real' },
+];
+
 const MethodologyFooter = () => (
-  <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500 bg-slate-50 p-4 rounded-lg flex items-start gap-3">
-    <ShieldCheck size={16} className="text-slate-400 mt-0.5 shrink-0" />
+  <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500 bg-slate-50 p-4 sm:p-5 rounded-2xl flex items-start gap-3">
+    <ShieldCheck size={18} className="text-blue-500 mt-0.5 shrink-0" />
     <p className="leading-relaxed">
-      <strong>Metodologia e Fontes Legais:</strong> Os cálculos utilizam a CLT (Decreto-lei nº 5.452/1943), a Portaria Interministerial MPS/MF nº 13/2026 (INSS, teto de R$ 8.475,55 e salário-família de R$ 67,54), o Decreto nº 12.797/2025 (salário mínimo de R$ 1.621,00), a Lei nº 15.270/2025 (tabela e redutor do IRRF 2026) e a tabela oficial 2026 do Seguro-Desemprego (MTE).
+      <strong>Transparência Legal e Metodologia 2027:</strong> Os cálculos combinam normas já vigentes — <strong>CLT</strong> (Decreto-lei nº 5.452/1943), <strong>Lei nº 15.270/2025</strong> (isenção de IRRF até R$ 5.000,00, redutor linear até R$ 7.350,00 e tributação mínima alta renda), <strong>EC nº 135/2024</strong> (limite de R$ 2.873,87 para o PIS/PASEP 2027, ano-base 2025), <strong>Lei nº 13.932/2019</strong> (FGTS Saque-Aniversário) e <strong>Lei nº 14.431/2022</strong> (Consignado) — com os parâmetros projetados no PLOA 2027 / INPC (~5,40%): salário mínimo de R$ 1.741,00 e teto do INSS estimado em R$ 8.933,23, atualizados automaticamente assim que publicada a Portaria Interministerial MPS/MF de janeiro/2027.
     </p>
   </div>
 );
@@ -47,265 +70,422 @@ interface Props {
 }
 
 const SEOContent: React.FC<Props> = ({ view }) => {
-  const getFaqSchema = () => {
-    const questions: Record<ViewType, { q: string; a: string }[]> = {
-      salary: [
-        {
-          q: 'Como funciona o cálculo do salário líquido em 2026?',
-          a: 'O cálculo aplica a tabela progressiva oficial do INSS 2026 (7,5% a 14% até o teto de R$ 8.475,55, com desconto máximo de R$ 988,09) e o IRRF 2026 conforme a Lei nº 15.270/2025.',
-        },
-        {
-          q: 'Quem tem isenção de IRPF em 2026?',
-          a: 'Pela Lei nº 15.270/2025, rendimentos tributáveis mensais de até R$ 5.000,00 têm imposto zerado pelo redutor oficial (até R$ 312,89), e rendimentos entre R$ 5.000,01 e R$ 7.350,00 recebem redução gradual linear.',
-        },
-      ],
-      vacation: [
-        {
-          q: 'Qual o prazo para pagamento das férias?',
-          a: 'O pagamento das férias deve ser feito obrigatoriamente até 2 dias antes do início do descanso.',
-        },
-        {
-          q: 'Faltas injustificadas reduzem os dias de férias?',
-          a: 'Sim. Conforme o Art. 130 da CLT, até 5 faltas garantem 30 dias; de 6 a 14 faltas reduzem para 24 dias; de 15 a 23 para 18 dias; de 24 a 32 para 12 dias; e acima de 32 faltas perde-se o direito às férias.',
-        },
-      ],
-      thirteenth: [
-        {
-          q: 'Quando é paga a primeira e a segunda parcela do 13º?',
-          a: 'A primeira parcela (50% sem descontos) deve ser paga entre 1º de fevereiro e 30 de novembro, e a segunda parcela (com INSS e IRRF exclusivos na fonte) até 20 de dezembro.',
-        },
-      ],
-      termination: [
-        {
-          q: 'Quanto tempo a empresa tem para pagar a rescisão?',
-          a: 'A empresa tem o prazo legal de 10 dias corridos após o término do contrato para realizar o pagamento integral.',
-        },
-        {
-          q: 'Quais as verbas no Acordo Comum (Art. 484-A)?',
-          a: 'No acordo consensual, o trabalhador recebe 50% do aviso prévio (se indenizado) e 20% da multa do FGTS, além de poder sacar 80% do saldo.',
-        },
-      ],
-      consigned: [
-        {
-          q: 'Qual o limite da margem consignável CLT em 2026?',
-          a: 'Pela Lei nº 14.431/2022, a margem consignável é de até 35% da remuneração líquida para empréstimo pessoal consignado e 5% exclusivos para cartão de crédito consignado.',
-        },
-      ],
-      compare: [
-        {
-          q: 'Qual o limite do MEI e valor do DAS em 2026?',
-          a: 'O limite anual do MEI permanece em R$ 81.000,00 (média de R$ 6.750,00/mês) e o DAS de serviços em 2026 é de R$ 86,05 (5% do salário mínimo de R$ 1.621,00 + R$ 5,00 de ISS).',
-        },
-      ],
-      irpf: [
-        {
-          q: 'Como funciona o redutor de IRRF da Lei nº 15.270/2025?',
-          a: 'Primeiro calcula-se o imposto pela tabela progressiva (usando deduções legais ou o desconto simplificado de R$ 607,20). Em seguida, aplica-se o redutor de até R$ 312,89 para rendas até R$ 5.000,00 ou a fórmula 978,62 - (0,133145 × rendimento bruto) entre R$ 5.000,01 e R$ 7.350,00.',
-        },
-      ],
-      unemployment: [
-        {
-          q: 'Qual o piso e o teto do Seguro-Desemprego em 2026?',
-          a: 'Em 2026, nenhuma parcela pode ser inferior ao salário mínimo de R$ 1.621,00, e o valor máximo (teto) do benefício é de R$ 2.518,65 para médias salariais acima de R$ 3.703,99.',
-        },
-        {
-          q: 'Quantos meses preciso ter trabalhado para pedir Seguro-Desemprego?',
-          a: 'São necessários pelo menos 12 meses nos últimos 18 meses na 1ª solicitação, 9 meses nos últimos 12 meses na 2ª solicitação, e 6 meses imediatamente anteriores à dispensa a partir da 3ª solicitação.',
-        },
-      ],
-    };
+  const referenceRows = useMemo(() => {
+    if (view !== 'salary') return [];
+    return SALARY_REFERENCE_POINTS.map((gross) =>
+      calculateSalary({
+        grossSalary: gross,
+        includeDependents: false,
+        dependents: 0,
+        otherDiscounts: 0,
+        healthInsurance: 0,
+        transportVoucherPercent: 6,
+        includeTransportVoucher: false,
+        includeExtras: false,
+        extras: { workload: 220, hours50: 0, hours100: 0, hoursNight: 0, hoursStandby: 0, hoursInterjornada: 0, includeDsr: false },
+        includeConsigned: false,
+        consigned: { monthlyInstallment: 0, outstandingBalance: 0, hasFgtsWarranty: false, fgtsBalance: 0 },
+      })
+    );
+  }, [view]);
 
-    return {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: questions[view].map((item) => ({
-        '@type': 'Question',
-        name: item.q,
-        acceptedAnswer: { '@type': 'Answer', text: item.a },
-      })),
-    };
+  const faqMap: Record<ViewType, { q: string; a: string }[]> = {
+    salary: [
+      {
+        q: 'Como funciona o cálculo do salário líquido em 2027?',
+        a: 'O cálculo aplica a tabela progressiva do INSS 2027 (7,5% a 14% sobre faixas até o teto projetado de R$ 8.933,23, com desconto máximo de R$ 1.040,96) e o IRRF conforme a Lei nº 15.270/2025.',
+      },
+      {
+        q: 'Qual o valor do salário mínimo e da isenção de IR em 2027?',
+        a: 'O salário mínimo projetado no PLOA 2027 é de R$ 1.741,00, enquanto a Lei nº 15.270/2025 garante isenção total de IRRF para rendimentos tributáveis mensais até R$ 5.000,00 e redução gradual entre R$ 5.000,01 e R$ 7.350,00.',
+      },
+      {
+        q: 'Quanto desconta de INSS sobre 1 salário mínimo (R$ 1.741,00) em 2027?',
+        a: 'Quem ganha exatamente R$ 1.741,00 paga apenas a primeira faixa de 7,5%, totalizando R$ 130,58 de INSS e ficando isento de IRRF.',
+      },
+      {
+        q: 'Insalubridade e periculosidade podem ser acumuladas?',
+        a: 'Não. Conforme o Art. 193 §2º da CLT, os adicionais não se acumulam: o trabalhador recebe apenas o adicional mais vantajoso entre insalubridade (10%, 20% ou 40% do salário mínimo) e periculosidade (30% do salário base).',
+      },
+    ],
+    vacation: [
+      {
+        q: 'Qual o prazo para pagamento das férias em 2027?',
+        a: 'O empregador deve pagar as férias acrescidas do terço constitucional até 2 dias antes do início do descanso (Art. 145 da CLT).',
+      },
+      {
+        q: 'Faltas injustificadas reduzem os dias de férias?',
+        a: 'Sim. Conforme o Art. 130 da CLT: até 5 faltas garantem 30 dias; 6 a 14 faltas reduzem para 24 dias; 15 a 23 para 18 dias; 24 a 32 para 12 dias; acima de 32 faltas perde-se o direito às férias do período.',
+      },
+      {
+        q: 'O abono pecuniário (venda de até 10 dias) sofre desconto de INSS e IRRF?',
+        a: 'Não. Por ter natureza indenizatória, os dias vendidos e o respectivo 1/3 sobre o abono são totalmente isentos de INSS e Imposto de Renda.',
+      },
+    ],
+    thirteenth: [
+      {
+        q: 'Quando são pagas a 1ª e a 2ª parcela do 13º salário 2027?',
+        a: 'A primeira parcela (50% do bruto, sem descontos) é paga entre 1º de fevereiro e 30 de novembro. A segunda parcela, já com INSS e IRRF exclusivos na fonte, é paga até 20 de dezembro.',
+      },
+      {
+        q: 'Quem trabalhou apenas parte do ano recebe 13º proporcional?',
+        a: 'Sim. Cada mês com 15 ou mais dias trabalhados gera 1/12 avo do salário bruto acrescido da média anual de horas extras e adicionais habituais.',
+      },
+      {
+        q: 'A isenção de IR até R$ 5.000 vale também no 13º salário?',
+        a: 'Sim. A tributação exclusiva na fonte do 13º salário segue a tabela mensal vigente do IRRF, aplicando o redutor da Lei nº 15.270/2025.',
+      },
+    ],
+    termination: [
+      {
+        q: 'Qual o prazo legal para pagamento da rescisão CLT?',
+        a: 'A empresa tem o prazo de até 10 dias corridos após o término do contrato para quitar todas as verbas rescisórias (Art. 477 §6º da CLT).',
+      },
+      {
+        q: 'Quais as verbas no Acordo Comum (Art. 484-A da CLT)?',
+        a: 'No acordo consensual, o empregado recebe 50% do aviso prévio indenizado, multa de 20% do FGTS e saque de até 80% do saldo, mas não tem direito ao Seguro-Desemprego.',
+      },
+      {
+        q: 'Quando as férias vencidas devem ser pagas em dobro na rescisão?',
+        a: 'Segundo o Art. 137 da CLT, se passar o período concessivo (12 meses após completar o período aquisitivo) sem concessão das férias, elas são devidas em dobro com 1/3.',
+      },
+    ],
+    unemployment: [
+      {
+        q: 'Qual o piso e o teto projetados para o Seguro-Desemprego 2027?',
+        a: 'Nenhuma parcela pode ser inferior ao salário mínimo (projetado em R$ 1.741,00 no PLOA 2027), e o teto corrigido pelo INPC fica estimado em R$ 2.654,66.',
+      },
+      {
+        q: 'Quantos meses preciso trabalhar e qual a duração das parcelas (3 a 5)?',
+        a: 'O trabalhador formal recebe de 3 a 5 parcelas: 3 parcelas (6 a 11 meses trabalhados nos últimos 36m), 4 parcelas (12 a 23 meses) e 5 parcelas (24+ meses). A carência mínima exigida é de 12 meses nos últimos 18 meses na 1ª solicitação, 9 meses nos últimos 12 na 2ª solicitação, e 6 meses imediatamente anteriores a partir da 3ª solicitação (regras oficiais do MTE / Gov.br).',
+      },
+      {
+        q: 'Quem pede demissão ou faz acordo tem direito ao Seguro-Desemprego?',
+        a: 'Não. O benefício é restrito à dispensa sem justa causa (ou rescisão indireta) para quem não possui renda própria suficiente nem outro benefício previdenciário contínuo.',
+      },
+    ],
+    overtime: [
+      {
+        q: 'Como calcular o valor da hora normal com divisor 220h?',
+        a: 'Divide-se o salário bruto mensal por 220 (jornada padrão de 44h semanais). Para jornadas de 40h ou 36h semanais, utilizam-se divisores 200h ou 180h.',
+      },
+      {
+        q: 'Como funciona a hora noturna reduzida de 52 minutos e 30 segundos?',
+        a: 'Pelo Art. 73 §1º da CLT, entre 22h e 5h urbanos cada hora computa 52m30s, aplicando o fator 60/52,5 (1,142857) sobre as horas no relógio, além do adicional mínimo de 20%.',
+      },
+      {
+        q: 'Como calcular o DSR sobre horas extras?',
+        a: 'Soma-se o valor bruto das horas extras e adicionais do mês, divide-se pelo número de dias úteis e multiplica-se pela quantidade de domingos e feriados do mês.',
+      },
+    ],
+    fgts: [
+      {
+        q: 'Qual a porcentagem depositada mensalmente no FGTS?',
+        a: 'Para trabalhadores CLT em geral, a empresa deposita o equivalente a 8% sobre a remuneração bruta mensal (incluindo horas extras, 13º e férias). Para Jovem Aprendiz, a alíquota é de 2%.',
+      },
+      {
+        q: 'Como funciona o cálculo do Saque-Aniversário do FGTS?',
+        a: 'Aplica-se uma alíquota de 50% a 5% conforme a faixa de saldo (7 faixas da Lei nº 13.932/2019), somada a uma parcela adicional fixa que vai de R$ 0 até R$ 2.900,00.',
+      },
+      {
+        q: 'Se eu optar pelo Saque-Aniversário e for demitido, perco a multa de 40%?',
+        a: 'Não perde a multa de 40%, mas você saca apenas a multa rescisória e não o saldo principal do FGTS (exceto nas regras transitórias publicadas por MP específica).',
+      },
+    ],
+    pis: [
+      {
+        q: 'Quem tem direito ao PIS/PASEP 2027 (ano-base 2025)?',
+        a: 'Trabalhadores inscritos há pelo menos 5 anos, com ao menos 30 dias de carteira assinada em 2025, dados enviados no eSocial/RAIS e média salarial de até R$ 2.873,87 (regra de transição da EC nº 135/2024).',
+      },
+      {
+        q: 'Por que o teto do PIS 2027 não é mais exatamente 2 salários mínimos?',
+        a: 'A Emenda Constitucional nº 135/2024 desvinculou o limite do salário mínimo: partiu de R$ 2.640 em 2023 corrigido apenas pelo INPC até alcançar 1,5 salário mínimo ao longo da transição.',
+      },
+      {
+        q: 'Qual o valor máximo do Abono Salarial em 2027?',
+        a: 'Quem trabalhou os 12 meses de 2025 recebe 1 salário mínimo vigente em 2027 (projetado em R$ 1.741,00), enquanto quem trabalhou menos meses recebe 1/12 avo por mês.',
+      },
+    ],
+    consigned: [
+      {
+        q: 'Qual a margem máxima de consignado CLT pela Lei nº 14.431/2022?',
+        a: 'O limite legal compromete até 35% da remuneração líquida para empréstimo pessoal consignado e mais 5% exclusivos para cartão de crédito consignado.',
+      },
+      {
+        q: 'A margem consignável usa o salário bruto ou líquido?',
+        a: 'A base legal é a remuneração líquida disponível (salário bruto menos INSS, IRRF e pensão alimentícia obrigatória).',
+      },
+      {
+        q: 'É possível usar o FGTS como garantia no consignado CLT?',
+        a: 'Sim, contratos enquadrados podem vincular até 10% do saldo do FGTS mais 100% da multa rescisória de 40% em caso de demissão.',
+      },
+    ],
+    compare: [
+      {
+        q: 'Qual o limite e valor do DAS-MEI em 2027?',
+        a: 'Com o salário mínimo projetado de R$ 1.741,00, o INSS do MEI (5%) sobe para R$ 87,05, elevando o DAS de Serviços para R$ 92,05/mês (ou R$ 88,05 Comércio e R$ 93,05 ambos), mantido o teto de R$ 81 mil/ano até eventual alteração legal.',
+      },
+      {
+        q: 'Quando vale a pena sair da CLT para virar PJ em 2027?',
+        a: 'Em geral, recomenda-se faturamento PJ pelo menos 35% a 50% maior que o salário bruto CLT para compensar perda de 13º, férias + 1/3, FGTS (8%), multa de 40%, VR/plano de saúde e custos contábeis.',
+      },
+      {
+        q: 'Como funciona o Fator R no Simples Nacional (Anexo III vs V)?',
+        a: 'Se o pró-labore + folha representar ao menos 28% do faturamento dos últimos 12 meses, atividades do Anexo V (15,5% inicial) migram para o Anexo III (6% inicial), gerando economia expressiva mesmo pagando 11% de INSS sobre o pró-labore.',
+      },
+    ],
+    irpf: [
+      {
+        q: 'Como funciona o redutor de IRRF da Lei nº 15.270/2025 em 2027?',
+        a: 'Após calcular o imposto pela tabela progressiva (usando deduções legais ou o desconto simplificado de R$ 607,20), aplica-se o redutor de até R$ 312,89 para zerar o IR até R$ 5.000,00 ou a fórmula 978,62 - (0,133145 × rendimento tributável) até R$ 7.350,00.',
+      },
+      {
+        q: 'Como funciona o IRPF Mínimo para altas rendas (acima de R$ 600 mil/ano)?',
+        a: 'A Lei nº 15.270/2025 instituiu alíquota mínima efetiva progressiva até 10% (atingida em R$ 1,2 milhão/ano) na declaração anual, além de retenção de 10% sobre dividendos superiores a R$ 50 mil/mês pagos pela mesma empresa.',
+      },
+      {
+        q: 'Qual a diferença entre alíquota nominal e alíquota efetiva?',
+        a: 'A alíquota nominal (7,5% a 27,5%) incide apenas sobre cada fatia excedente da tabela; já a alíquota efetiva é o percentual real pago sobre todo o rendimento bruto.',
+      },
+    ],
+    employer_cost: [
+      {
+        q: 'Quanto custa um funcionário CLT no Simples Nacional vs Lucro Presumido em 2027?',
+        a: 'No Simples Nacional (Anexos I, II, III e V) a empresa é isenta de INSS patronal (20%), RAT e Terceiros, gerando custo de encargos + provisões em torno de 36% a 42% sobre o salário. No Lucro Presumido/Real esse acréscimo sobe para 66% a 74% mais benefícios.',
+      },
+      {
+        q: 'Por que 13º salário e férias entram como custo mensal?',
+        a: 'Embora pagos em épocas específicas do ano, o regime de competência exige provisionar mensalmente 1/12 de 13º (8,33%) e 1/12 de férias + 1/3 (11,11%), além dos encargos que incidem sobre essas provisões.',
+      },
+      {
+        q: 'O Anexo IV do Simples Nacional paga INSS patronal?',
+        a: 'Sim. Obras, limpeza, vigilância e advocacia enquadrados no Anexo IV recolhem 20% de CPP + RAT sobre a folha fora do DAS, ficando dispensados apenas das contribuições a Terceiros (Sistema S).',
+      },
+    ],
+    tables: [
+      {
+        q: 'Os valores de 2027 no portal já são definitivos?',
+        a: 'A tabela do IRRF (Lei nº 15.270/2025) e o teto de renda do PIS/PASEP 2027 (EC nº 135/2024) decorrem de leis em vigor. Já o salário mínimo de R$ 1.741,00 e o teto do INSS de R$ 8.933,23 seguem a projeção do PLOA 2027 + INPC de 5,40% e serão confirmados na Portaria MPS/MF de janeiro/2027.',
+      },
+      {
+        q: 'A tabela de alíquotas do IRRF mudou em 2027?',
+        a: 'Mantêm-se as alíquotas tradicionais (0% até R$ 2.428,80; 7,5% a 27,5%) somadas ao mecanismo de redução que garante isenção mensal até R$ 5.000,00 e redução linear até R$ 7.350,00.',
+      },
+    ],
   };
+
+  const getFaqSchema = () => ({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqMap[view].map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  });
 
   const contentMap: Record<ViewType, React.ReactNode> = {
     salary: (
       <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
         <header>
-          <h2 className="text-2xl font-black text-slate-800">Como Funciona o Cálculo do Salário Líquido em 2026</h2>
+          <h2 className="text-2xl font-black text-slate-800">Salário Líquido 2027: Tabela Progressiva INSS, IRRF e Referências Rápidas</h2>
           <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
-            O <strong>Salário Líquido</strong> corresponde à remuneração que efetivamente cai na conta do trabalhador CLT após os descontos oficiais de <strong>INSS</strong> e <strong>IRRF</strong>, além de eventuais benefícios ou pensão alimentícia. Em 2026, vigoram o salário mínimo de <strong>R$ 1.621,00</strong>, o teto previdenciário de <strong>R$ 8.475,55</strong> e a nova isenção do Imposto de Renda até <strong>R$ 5.000,00</strong> (Lei nº 15.270/2025).
+            O <strong>Salário Líquido 2027</strong> representa o valor disponível após os descontos progressivos do <strong>INSS</strong> (teto projetado de <strong>R$ 8.933,23</strong> e mínimo de <strong>R$ 1.741,00</strong>) e do <strong>IRRF</strong>, que garante <strong>isenção total até R$ 5.000,00</strong> e redutor linear até <strong>R$ 7.350,00</strong> pela Lei nº 15.270/2025.
           </p>
         </header>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-200">
+        <div className="responsive-table-wrap rounded-2xl border border-slate-200">
           <table className="w-full text-xs md:text-sm text-left">
             <thead className="bg-slate-50 text-slate-500 uppercase text-[11px]">
               <tr>
-                <th className="px-4 py-3">Faixa Salarial INSS 2026</th>
-                <th className="px-4 py-3 text-right">Alíquota Progressiva</th>
+                <th className="px-4 py-3">Salário Bruto</th>
+                <th className="px-4 py-3 text-right">INSS 2027</th>
+                <th className="px-4 py-3 text-right">IRRF 2027</th>
+                <th className="px-4 py-3 text-right">FGTS (8%)</th>
+                <th className="px-4 py-3 text-right font-black text-blue-700">Líquido 2027</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
-              <tr><td className="px-4 py-2.5">Até R$ 1.621,00</td><td className="px-4 py-2.5 text-right font-bold">7,5%</td></tr>
-              <tr><td className="px-4 py-2.5">De R$ 1.621,01 até R$ 2.902,84</td><td className="px-4 py-2.5 text-right font-bold">9,0%</td></tr>
-              <tr><td className="px-4 py-2.5">De R$ 2.902,85 até R$ 4.354,27</td><td className="px-4 py-2.5 text-right font-bold">12,0%</td></tr>
-              <tr><td className="px-4 py-2.5">De R$ 4.354,28 até R$ 8.475,55 (teto R$ 988,09)</td><td className="px-4 py-2.5 text-right font-bold">14,0%</td></tr>
+              {referenceRows.map((row) => (
+                <tr key={row.grossSalary} className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">{formatCurrency(row.grossSalary)}</td>
+                  <td className="px-4 py-2 text-right text-rose-600">{formatCurrency(row.inss)}</td>
+                  <td className="px-4 py-2 text-right text-orange-600">{formatCurrency(row.irpf)}</td>
+                  <td className="px-4 py-2 text-right text-emerald-700">{formatCurrency(row.fgtsMonthly)}</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">{formatCurrency(row.finalNetSalary)}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
 
         <p className="text-sm text-slate-600 leading-relaxed">
-          Para um planejamento financeiro completo, confira também nossas calculadoras de <InternalLink to="/ferias" label="Férias" />, <InternalLink to="/decimo-terceiro" label="13º Salário" />, <InternalLink to="/rescisao" label="Rescisão" /> e <InternalLink to="/seguro-desemprego" label="Seguro-Desemprego" />.
+          Precisa simular verbas específicas? Acesse <InternalLink to="/tabela-inss-irrf" label="Tabelas Completas 2027" />, <InternalLink to="/horas-extras" label="Horas Extras & DSR" />, <InternalLink to="/fgts" label="FGTS & Saque-Aniversário" /> ou <InternalLink to="/pis-pasep" label="PIS/PASEP 2027" />.
         </p>
-
-        <div>
-          <FaqDetails title="Como funciona a isenção de R$ 5.000 e o redutor até R$ 7.350?">
-            <p>
-              Rendimentos tributáveis até R$ 5.000,00 têm o IRRF zerado por meio de um redutor de até R$ 312,89. Entre R$ 5.000,01 e R$ 7.350,00, aplica-se o redutor linear <code>978,62 - (0,133145 × rendimento bruto)</code> sobre o imposto apurado na tabela progressiva.
-            </p>
-          </FaqDetails>
-          <FaqDetails title="Insalubridade e periculosidade podem ser recebidas juntas?">
-            <p>
-              Não. O Art. 193 §2º da CLT proíbe a acumulação dos dois adicionais: o trabalhador opta pelo mais vantajoso (10%/20%/40% do salário mínimo na insalubridade ou 30% do salário base na periculosidade).
-            </p>
-          </FaqDetails>
-        </div>
       </article>
     ),
     vacation: (
-      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
-        <header>
-          <h2 className="text-2xl font-black text-slate-800">Regras Oficiais das Férias CLT em 2026</h2>
-          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
-            Após 12 meses de contrato (período aquisitivo), o trabalhador adquire o direito a férias remuneradas acrescidas do <strong>terço constitucional (+33,33%)</strong>. O pagamento deve ocorrer até 2 dias antes do início do descanso, e até 1/3 dos dias pode ser convertido em abono pecuniário (isento de INSS e IRRF).
-          </p>
-        </header>
-        <FaqDetails title="Como funcionam as faltas injustificadas do Art. 130 da CLT?">
-          <p>Até 5 faltas garantem 30 dias; de 6 a 14 faltas reduzem para 24 dias; de 15 a 23 para 18 dias; de 24 a 32 para 12 dias; e acima de 32 faltas injustificadas perde-se o direito às férias do período.</p>
-        </FaqDetails>
-        <FaqDetails title="O abono pecuniário (venda de férias) sofre descontos?">
-          <p>Não. Por possuir natureza indenizatória, os dias vendidos e o respectivo 1/3 do abono são isentos de INSS e Imposto de Renda.</p>
-        </FaqDetails>
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">Regras Oficiais das Férias CLT em 2027</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          A cada 12 meses trabalhados, o empregado conquista férias remuneradas acrescidas de <strong>1/3 constitucional (+33,33%)</strong>. Pela CLT, até 1/3 do período pode ser convertido em <strong>abono pecuniário</strong> (isento de INSS e IRRF), e eventuais faltas injustificadas seguem a escala do Art. 130 da CLT.
+        </p>
+        <p className="text-sm text-slate-600">
+          Aproveite também para simular seu <InternalLink to="/decimo-terceiro" label="13º Salário 2027" /> ou planejar uma possível <InternalLink to="/rescisao" label="Rescisão Trabalhista" />.
+        </p>
       </article>
     ),
     thirteenth: (
-      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
-        <header>
-          <h2 className="text-2xl font-black text-slate-800">Como Calcular a 1ª e a 2ª Parcela do 13º Salário 2026</h2>
-          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
-            Instituído pela Lei nº 4.090/62, o 13º salário corresponde a 1/12 da remuneração por mês com pelo menos 15 dias trabalhados. A <strong>1ª parcela</strong> (paga até 30 de novembro) equivale a 50% do valor bruto sem nenhum desconto; na <strong>2ª parcela</strong> (até 20 de dezembro) incidem o INSS e o IRRF 2026 de forma exclusiva na fonte, subtraindo-se o adiantamento.
-          </p>
-        </header>
-        <FaqDetails title="Horas extras e adicional noturno entram no cálculo do 13º?">
-          <p>Sim. A média anual das verbas variáveis habituais (horas extras, adicional noturno, sobreaviso e DSR) integra a base de cálculo das duas parcelas do 13º.</p>
-        </FaqDetails>
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">1ª e 2ª Parcela do 13º Salário em 2027</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Instituído pela Lei nº 4.090/62, o 13º garante 1/12 avo por mês com 15+ dias de serviço. A <strong>1ª parcela</strong> paga exatamente 50% do bruto sem descontos até 30 de novembro; na <strong>2ª parcela</strong> (até 20 de dezembro) incidem o INSS 2027 e o IRRF exclusivo na fonte com o redutor da Lei nº 15.270/2025.
+        </p>
       </article>
     ),
     termination: (
-      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
-        <header>
-          <h2 className="text-2xl font-black text-slate-800">Guia da Rescisão Trabalhista (TRCT) em 2026</h2>
-          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
-            As verbas rescisórias dependem da modalidade de desligamento: na <strong>demissão sem justa causa</strong>, há aviso prévio proporcional (30 a 90 dias), saldo de salário, férias + 1/3, 13º proporcional, multa de 40% e saque integral do FGTS, além de eventual <InternalLink to="/seguro-desemprego" label="Seguro-Desemprego" />. No <strong>Acordo Comum (Art. 484-A CLT)</strong>, o aviso indenizado cai para 50%, a multa do FGTS para 20% e o saque para 80%.
-          </p>
-        </header>
-        <FaqDetails title="Quais verbas da rescisão são isentas de INSS e IRRF?">
-          <p>Aviso prévio indenizado, férias indenizadas (proporcionais ou vencidas + 1/3, conforme Súmula 386 do STJ) e a multa rescisória do FGTS são isentos de IRRF e INSS.</p>
-        </FaqDetails>
-        <FaqDetails title="Qual o prazo para a empresa pagar a rescisão?">
-          <p>A empresa tem até 10 dias corridos após o término do contrato para quitar todas as verbas (Art. 477 §6º da CLT), sob pena de multa equivalente a um salário nominal.</p>
-        </FaqDetails>
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">Guia Completo de Rescisão Trabalhista (TRCT) 2027</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Na demissão sem justa causa, somam-se saldo de salário, aviso prévio proporcional (30 a 90 dias pela Lei nº 12.506/2011), férias + 1/3 (proporcionais e vencidas, inclusive em dobro pelo Art. 137), 13º proporcional, multa de 40% do FGTS e direito ao <InternalLink to="/seguro-desemprego" label="Seguro-Desemprego 2027" />.
+        </p>
       </article>
     ),
     unemployment: (
-      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
-        <header>
-          <h2 className="text-2xl font-black text-slate-800">Tabela Oficial do Seguro-Desemprego 2026 (MTE)</h2>
-          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
-            Atualizada pelo INPC e pelo salário mínimo nacional de <strong>R$ 1.621,00</strong>, a tabela de 2026 define o valor da parcela com base na média dos últimos 3 salários anteriores à dispensa sem justa causa, respeitando o <strong>piso de R$ 1.621,00</strong> e o <strong>teto de R$ 2.518,65</strong>.
-          </p>
-        </header>
-
-        <div className="overflow-x-auto rounded-2xl border border-slate-200">
-          <table className="w-full text-xs md:text-sm text-left">
-            <thead className="bg-slate-50 text-slate-500 uppercase text-[11px]">
-              <tr>
-                <th className="px-4 py-3">Média dos Últimos 3 Salários</th>
-                <th className="px-4 py-3">Regra de Cálculo 2026</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
-              <tr><td className="px-4 py-2.5">Até R$ 2.222,17</td><td className="px-4 py-2.5">Multiplica-se por 0,8 (piso R$ 1.621,00)</td></tr>
-              <tr><td className="px-4 py-2.5">De R$ 2.222,18 até R$ 3.703,99</td><td className="px-4 py-2.5">R$ 1.777,74 + 50% do que exceder R$ 2.222,17</td></tr>
-              <tr><td className="px-4 py-2.5">Acima de R$ 3.703,99</td><td className="px-4 py-2.5 font-bold">Valor fixo no teto: R$ 2.518,65</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <FaqDetails title="Como é definida a quantidade de parcelas (3, 4 ou 5)?">
-          <p>
-            Na 1ª solicitação: 4 parcelas (12 a 23 meses) ou 5 parcelas (24+ meses). Na 2ª solicitação: 3 parcelas (9 a 11 meses), 4 (12 a 23) ou 5 (24+). A partir da 3ª solicitação: 3 parcelas (6 a 11 meses), 4 (12 a 23) ou 5 (24+ meses).
-          </p>
-        </FaqDetails>
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">Tabela do Seguro-Desemprego 2027 (Piso R$ 1.741,00 | Teto R$ 2.654,66)</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          O valor das 3, 4 ou 5 parcelas varia conforme a média dos últimos 3 salários brutos anteriores à dispensa sem justa causa, garantindo o piso nacional de R$ 1.741,00 até o teto estimado de R$ 2.654,66 em 2027.
+        </p>
+      </article>
+    ),
+    overtime: (
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">Como Calcular Horas Extras, Noturno (52m30s) e DSR em 2027</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Cada hora extra em dias úteis vale no mínimo <strong>+50%</strong> e em domingos/feriados <strong>+100%</strong> sobre a hora normal (salário ÷ 220h). O adicional noturno urbano acrescenta +20% e considera a hora ficta reduzida de <strong>52m30s</strong> (fator 60/52,5), refletindo ainda sobre DSR, FGTS (8%), férias e 13º.
+        </p>
+      </article>
+    ),
+    fgts: (
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">FGTS 2027: Rendimento, Saque-Aniversário e Multa de 40%</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Todos os meses o empregador deposita 8% do salário bruto na conta vinculada da Caixa (2% para Jovem Aprendiz). Ao escolher entre Saque-Rescisão e Saque-Aniversário (7 faixas progressivas da Lei nº 13.932/2019), avalie o impacto sobre eventual demissão e a carência de 25 meses para reversão.
+        </p>
+      </article>
+    ),
+    pis: (
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">Novas Regras do Abono Salarial PIS/PASEP 2027 (EC nº 135/2024)</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Com a Emenda Constitucional nº 135/2024, o limite de renda para o Abono Salarial pago em <strong>2027</strong> (referente ao ano-base <strong>2025</strong>) passou a ser corrigido exclusivamente pelo INPC, fixando o corte em <strong>R$ 2.873,87</strong> de média mensal. O benefício máximo acompanha o salário mínimo 2027 (<strong>R$ 1.741,00</strong>).
+        </p>
       </article>
     ),
     consigned: (
-      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
-        <header>
-          <h2 className="text-2xl font-black text-slate-800">Margem Consignável CLT em 2026 (Lei nº 14.431/2022)</h2>
-          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
-            O crédito consignado permite descontar parcelas diretamente do contracheque com taxas menores. Pela legislação vigente, o trabalhador pode comprometer até <strong>35% da remuneração líquida</strong> em empréstimos pessoais consignados e mais <strong>5% exclusivos</strong> para cartão de crédito consignado, totalizando 40% de margem.
-          </p>
-        </header>
-        <FaqDetails title="O que acontece com o consignado em caso de demissão?">
-          <p>Na rescisão contratual, até 35% das verbas rescisórias líquidas e eventuais garantias vinculadas de FGTS (10% do saldo + multa de 40%) podem ser usadas para amortizar o saldo devedor.</p>
-        </FaqDetails>
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">Margem Consignável CLT 2027 (Lei nº 14.431/2022)</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          A legislação permite comprometer até <strong>35% da remuneração líquida</strong> com parcelas de empréstimo pessoal consignado e <strong>5% adicionais</strong> exclusivos para cartão de crédito consignado.
+        </p>
       </article>
     ),
     compare: (
-      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
-        <header>
-          <h2 className="text-2xl font-black text-slate-800">Comparativo CLT vs PJ em 2026: Como Tomar a Melhor Decisão</h2>
-          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
-            Comparar apenas o salário bruto CLT com a Nota Fiscal PJ é um erro comum. A CLT inclui 13º salário, férias remuneradas + 1/3, depósitos de 8% no FGTS, multa rescisória e benefícios. Já o PJ no <strong>MEI 2026 (DAS R$ 86,05/mês até R$ 81 mil/ano)</strong> ou no <strong>Simples Nacional Anexo III (com Fator R)</strong> oferece maior liquidez imediata, exigindo provisão própria para férias e previdência.
-          </p>
-        </header>
-        <FaqDetails title="Como funciona o Fator R no Simples Nacional (Anexo III vs V)?">
-          <p>Empresas de prestação de serviços intelectuais (como TI e consultoria) cujo pró-labore + folha represente ao menos 28% do faturamento tributam pelo Anexo III (alíquota inicial de 6%) em vez do Anexo V (15,5%), gerando grande economia tributária.</p>
-        </FaqDetails>
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">CLT vs PJ em 2027: MEI (DAS R$ 92,05), Fator R e Equilíbrio Anual</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Com o salário mínimo projetado de R$ 1.741,00 em 2027, o DAS-MEI de serviços passa para <strong>R$ 92,05</strong> mensais. Acima do teto anual de R$ 81.000,00, prestadores migram para o Simples Nacional, onde o <strong>Fator R (pró-labore de 28%)</strong> reduz a tributação inicial de 15,5% (Anexo V) para 6% (Anexo III).
+        </p>
       </article>
     ),
     irpf: (
-      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
-        <header>
-          <h2 className="text-2xl font-black text-slate-800">IRPF 2026: Tabela Progressiva e Redutor da Lei nº 15.270/2025</h2>
-          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
-            Em 2026, o IRRF combina a tabela progressiva tradicional (faixa isenta até <strong>R$ 2.428,80</strong> e desconto simplificado mensal de <strong>R$ 607,20</strong>) com o redutor oficial da Lei nº 15.270/2025, garantindo <strong>imposto zero até R$ 5.000,00</strong> e redução linear gradual para rendimentos entre <strong>R$ 5.000,01 e R$ 7.350,00</strong>.
-          </p>
-        </header>
-        <FaqDetails title="Qual a diferença entre alíquota nominal e alíquota efetiva?">
-          <p>A alíquota nominal (até 27,5%) aplica-se apenas à parcela da base de cálculo que supera R$ 4.664,68. Já a alíquota efetiva representa o percentual real do imposto pago dividido pelo rendimento bruto total.</p>
-        </FaqDetails>
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">IRPF 2027: Isenção até R$ 5.000, Redutor e Tributação Alta Renda</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          A Lei nº 15.270/2025 mantém em 2027 o redutor que zera o IRRF até <strong>R$ 5.000,00/mês</strong> (R$ 60 mil/ano) e reduz linearmente o tributo até <strong>R$ 7.350,00</strong>, compensado pela alíquota mínima progressiva (até 10%) para rendimentos anuais acima de R$ 600 mil e retenção sobre lucros acima de R$ 50 mil/mês.
+        </p>
+      </article>
+    ),
+    employer_cost: (
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">Quanto Custa um Funcionário CLT em 2027 por Regime Tributário</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          O custo total varia drasticamente entre empresas do <strong>Simples Nacional Anexos I/III/V</strong> (dispensadas dos 20% de INSS patronal, RAT e 5,8% de Terceiros) e empresas do <strong>Lucro Presumido / Lucro Real</strong>, nas quais encargos + provisões mensais de 13º, férias e multa de FGTS elevam o desembolso em cerca de 68% a 74% antes dos benefícios.
+        </p>
+      </article>
+    ),
+    tables: (
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">Como Usar as Tabelas Oficiais de 2027 no Planejamento Trabalhista</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Esta página centraliza todas as alíquotas progressivas do <strong>INSS 2027</strong>, a tabela e o redutor do <strong>IRRF (Lei nº 15.270/2025)</strong>, os limites do <strong>Seguro-Desemprego</strong>, a regra de transição do <strong>PIS/PASEP 2027 (EC nº 135/2024)</strong> e os novos valores de contribuição do <strong>DAS-MEI 2027</strong>.
+        </p>
       </article>
     ),
   };
 
   return (
-    <div className="mt-12 max-w-4xl mx-auto animate-fade-in px-2 sm:px-4">
-      <div className="flex items-center gap-4 mb-6 pl-2">
-        <div className="bg-blue-600 p-3 rounded-2xl shadow-xl shadow-blue-500/20 ring-4 ring-blue-50">
-          <FileText className="text-white" size={24} />
+    <div className="mt-10 w-full animate-fade-in">
+      <div className="flex items-center gap-4 mb-6">
+        <div className="bg-blue-600 p-3 rounded-2xl shadow-xl shadow-blue-500/20 ring-4 ring-blue-50 shrink-0">
+          <FileText className="text-white" size={22} />
         </div>
         <div>
-          <h3 className="text-2xl font-black text-slate-800 tracking-tight leading-none">Central de Conhecimento 2026</h3>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Guia Prático & Base Legal</p>
+          <h3 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-none">Guia Trabalhista & Base Legal {ACTIVE_YEAR}</h3>
+          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1.5">Explicação Completa, Tabelas e Perguntas Frequentes</p>
         </div>
       </div>
 
       <Schema data={getFaqSchema()} />
 
-      {contentMap[view]}
+      <div className="space-y-6">
+        {contentMap[view]}
 
-      <div className="pb-10">
+        {/* IN-ARTICLE AD SLOT NO MEIO DO CONTEÚDO EDITORIAL */}
+        <AdUnit key={`in-article-${view}`} slotId="7977197949" format="fluid" placement="in-article" />
+
+        {/* FAQ ESTRUTURADO COM MARKUP VISÍVEL PARA CRAWLER E AUTO ADS */}
+        <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10">
+          <h3 className="text-lg sm:text-xl font-black text-slate-800 mb-3">Perguntas Frequentes (FAQ {ACTIVE_YEAR})</h3>
+          <div>
+            {faqMap[view].map((item) => (
+              <FaqDetails key={item.q} title={item.q}>
+                <p>{item.a}</p>
+              </FaqDetails>
+            ))}
+          </div>
+        </section>
+
+        {/* MALHA DE LINKAGEM INTERNA ENTRE CALCULADORAS */}
+        <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-base sm:text-lg font-black text-slate-800">Outras Calculadoras e Tabelas 2027</h3>
+            <Link to="/tabela-inss-irrf" className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1">
+              Ver todas as tabelas <ArrowRight size={12} />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {RELATED_TOOLS.filter((t) => t.view !== view)
+              .slice(0, 6)
+              .map((tool) => (
+                <Link
+                  key={tool.to}
+                  to={tool.to}
+                  className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 hover:bg-blue-50/60 hover:border-blue-300 transition-colors group"
+                >
+                  <p className="text-sm font-black text-slate-800 group-hover:text-blue-700 flex items-center justify-between">
+                    <span>{tool.title}</span>
+                    <ChevronRight size={14} className="text-slate-400 group-hover:text-blue-600" />
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">{tool.desc}</p>
+                </Link>
+              ))}
+          </div>
+        </section>
+      </div>
+
+      <div className="pb-6">
         <MethodologyFooter />
       </div>
     </div>

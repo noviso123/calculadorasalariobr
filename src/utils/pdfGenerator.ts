@@ -8,8 +8,12 @@ import {
   IrpfResult,
   PjResult,
   UnemploymentResult,
+  OvertimeResult,
+  FgtsResult,
+  EmployerCostDetailedResult,
 } from '../types';
 import { formatCurrency } from './formatters';
+import { ACTIVE_YEAR } from '../config/taxConstants';
 
 interface JsPDFWithAutoTable extends jsPDF {
   lastAutoTable?: {
@@ -36,7 +40,7 @@ const drawHeader = (doc: jsPDF, title: string) => {
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.text('calculadorasalariobr.com.br | Simulação Oficial 2026', 105, 28, { align: 'center' });
+  doc.text(`calculadorasalariobr.com.br | Simulação Trabalhista e Tributária ${ACTIVE_YEAR}`, 105, 28, { align: 'center' });
 };
 
 const drawFooter = (doc: jsPDF) => {
@@ -47,7 +51,7 @@ const drawFooter = (doc: jsPDF) => {
     doc.setFontSize(8);
     doc.setTextColor(150);
     doc.text(
-      `Gerado em ${new Date().toLocaleString('pt-BR')} | Simulação educativa conforme legislação vigente em 2026.`,
+      `Gerado em ${new Date().toLocaleString('pt-BR')} | Simulação educativa conforme legislação e tabelas de ${ACTIVE_YEAR}.`,
       105,
       285,
       { align: 'center' }
@@ -62,7 +66,7 @@ const getFinalY = (doc: jsPDF, fallback = 120): number => {
 // 1. HOLERITE MENSAL
 export const generatePayslipPdf = (result: CalculationResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'HOLERITE SIMULADO 2026');
+  drawHeader(doc, 'HOLERITE SIMULADO 2027');
 
   const tableBody = [
     ['Salário Base', formatCurrency(result.grossSalary), '-'],
@@ -105,13 +109,13 @@ export const generatePayslipPdf = (result: CalculationResult) => {
   doc.text(formatCurrency(result.finalNetSalary), 196, finalY + 11, { align: 'right' });
 
   drawFooter(doc);
-  doc.save('Holerite_2026_Simulado.pdf');
+  doc.save('Holerite_2027_Simulado.pdf');
 };
 
 // 2. DÉCIMO TERCEIRO (13º)
 export const generateThirteenthPdf = (result: ThirteenthResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'DÉCIMO TERCEIRO 2026');
+  drawHeader(doc, 'DÉCIMO TERCEIRO 2027');
 
   const tableBody = [
     ['13º Salário Bruto Total', formatCurrency(result.totalGross), '-'],
@@ -138,13 +142,13 @@ export const generateThirteenthPdf = (result: ThirteenthResult) => {
   doc.text(`VALOR TOTAL LÍQUIDO (1ª + 2ª PARCELA): ${formatCurrency(result.finalTotalNet)}`, 105, finalY, { align: 'center' });
 
   drawFooter(doc);
-  doc.save('Decimo_Terceiro_2026.pdf');
+  doc.save('Decimo_Terceiro_2027.pdf');
 };
 
 // 3. FÉRIAS
 export const generateVacationPdf = (result: VacationResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'RECIBO DE FÉRIAS 2026');
+  drawHeader(doc, 'RECIBO DE FÉRIAS 2027');
 
   const tableBody = [
     [`Férias Brutas (${result.effectiveDaysTaken} dias)`, formatCurrency(result.vacationGross), '-'],
@@ -172,13 +176,13 @@ export const generateVacationPdf = (result: VacationResult) => {
   doc.text(`LÍQUIDO DE FÉRIAS: ${formatCurrency(result.finalNetVacation)}`, 195, finalY, { align: 'right' });
 
   drawFooter(doc);
-  doc.save('Ferias_2026_Simulado.pdf');
+  doc.save('Ferias_2027_Simulado.pdf');
 };
 
 // 4. RESCISÃO (TRCT SIMULADO)
 export const generateTerminationPdf = (result: TerminationResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'SIMULAÇÃO DE RESCISÃO 2026');
+  drawHeader(doc, 'SIMULAÇÃO DE RESCISÃO 2027');
 
   const finePercent = Math.round(result.fgtsFineRate * 100);
   const tableBody = [
@@ -219,13 +223,13 @@ export const generateTerminationPdf = (result: TerminationResult) => {
   doc.text(`TOTAL LÍQUIDO RESCISÃO (TRCT): ${formatCurrency(result.finalNetTermination)}`, 14, finalY + 14);
 
   drawFooter(doc);
-  doc.save('Rescisao_2026_Simulada.pdf');
+  doc.save('Rescisao_2027_Simulada.pdf');
 };
 
-// 5. SIMULADOR IRPF 2026
+// 5. SIMULADOR IRPF 2027
 export const generateIrpfPdf = (result: IrpfResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'SIMULADOR IRPF 2026');
+  drawHeader(doc, 'SIMULADOR IRPF 2027');
 
   const tableBody = [
     ['Rendimento Tributável Bruto', formatCurrency(result.baseSalary)],
@@ -236,7 +240,7 @@ export const generateIrpfPdf = (result: IrpfResult) => {
     ['Base Simplificada (Desc. R$ 607,20)', formatCurrency(result.simplifiedBase)],
     ['Base Aplicada (Mais Vantajosa)', formatCurrency(result.appliedBase)],
     ['Imposto Preliminar (Tabela Progressiva)', formatCurrency(result.preliminaryTax)],
-    ['Redutor Oficial 2026 (Lei nº 15.270/2025)', `- ${formatCurrency(result.redutor2026)}`],
+    ['Redutor Oficial 2027 (Lei nº 15.270/2025)', `- ${formatCurrency(result.redutor2026)}`],
   ];
 
   autoTable(doc, {
@@ -261,10 +265,10 @@ export const generateIrpfPdf = (result: IrpfResult) => {
   doc.text(`IMPOSTO DE RENDA FINAL: ${formatCurrency(result.taxValue)}`, 20, finalY + 22);
 
   drawFooter(doc);
-  doc.save('Simulacao_IRPF_2026.pdf');
+  doc.save('Simulacao_IRPF_2027.pdf');
 };
 
-// 6. COMPARATIVO CLT vs PJ 2026
+// 6. COMPARATIVO CLT vs PJ 2027
 export const generateComparePdf = (params: {
   grossClt: number;
   cltBenefits: number;
@@ -275,7 +279,7 @@ export const generateComparePdf = (params: {
 }) => {
   const { grossClt, cltBenefits, resultClt, grossPj, resultPj, cltAnnualTotal } = params;
   const doc = new jsPDF();
-  drawHeader(doc, 'COMPARATIVO CLT vs PJ 2026');
+  drawHeader(doc, 'COMPARATIVO CLT vs PJ 2027');
 
   const tableBody = [
     ['Bruto Mensal', formatCurrency(grossClt), formatCurrency(grossPj)],
@@ -313,19 +317,19 @@ export const generateComparePdf = (params: {
   );
 
   drawFooter(doc);
-  doc.save(`Comparativo_CLT_PJ_2026_${grossClt}.pdf`);
+  doc.save(`Comparativo_CLT_PJ_2027_${grossClt}.pdf`);
 };
 
-// 7. SEGURO-DESEMPREGO 2026
+// 7. SEGURO-DESEMPREGO 2027
 export const generateUnemploymentPdf = (result: UnemploymentResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'SEGURO-DESEMPREGO 2026');
+  drawHeader(doc, 'SEGURO-DESEMPREGO 2027');
 
   const tableBody = [
     ['Média dos Últimos Salários', formatCurrency(result.averageSalary)],
     ['Situação de Elegibilidade', result.eligible ? 'Elegível' : 'Não Elegível'],
     ['Quantidade de Parcelas', `${result.parcelsCount} parcelas`],
-    ['Valor de Cada Parcela (Tabela 2026)', formatCurrency(result.installmentValue)],
+    ['Valor de Cada Parcela (Tabela 2027)', formatCurrency(result.installmentValue)],
     ['Total Estimado do Benefício', formatCurrency(result.totalBenefit)],
   ];
 
@@ -344,5 +348,100 @@ export const generateUnemploymentPdf = (result: UnemploymentResult) => {
   doc.text(result.reasonMessage, 14, finalY, { maxWidth: 182 });
 
   drawFooter(doc);
-  doc.save('Seguro_Desemprego_2026.pdf');
+  doc.save('Seguro_Desemprego_2027.pdf');
+};
+
+// 8. HORAS EXTRAS & DSR 2027
+export const generateOvertimePdf = (result: OvertimeResult) => {
+  const doc = new jsPDF();
+  drawHeader(doc, 'HORAS EXTRAS E DSR 2027');
+
+  const tableBody = [
+    ['Salário-Hora Normal', formatCurrency(result.hourlyRate)],
+    ['Horas Extras 50%', formatCurrency(result.value50)],
+    ['Horas Extras 100%', formatCurrency(result.value100)],
+    [`Adicional Noturno (${result.effectiveNightHours.toFixed(2)}h)`, formatCurrency(result.valueNight)],
+    ['Sobreaviso (1/3)', formatCurrency(result.valueStandby)],
+    ['Intervalo Interjornada (50%)', formatCurrency(result.valueInterjornada)],
+    ['DSR sobre Extras/Adicionais', formatCurrency(result.dsrValue)],
+    ['Total Bruto das Extras', formatCurrency(result.totalGrossExtras)],
+    ['Desconto Marginal INSS', `- ${formatCurrency(result.additionalInss)}`],
+    ['Desconto Marginal IRRF', `- ${formatCurrency(result.additionalIrpf)}`],
+    ['Líquido Extra no Bolso', formatCurrency(result.netExtras)],
+    ['Reflexo em Férias + 1/3 + 13º + FGTS', formatCurrency(result.fgtsReflection + result.vacationThirdReflection + result.thirteenthReflection)],
+  ];
+
+  autoTable(doc, {
+    startY: 45,
+    head: [['Discriminação', 'Valor']],
+    body: tableBody,
+    theme: 'striped',
+    headStyles: { fillColor: [234, 88, 12] },
+    columnStyles: { 1: { halign: 'right' } },
+  });
+
+  drawFooter(doc);
+  doc.save('Horas_Extras_2027.pdf');
+};
+
+// 9. FGTS & SAQUE-ANIVERSÁRIO 2027
+export const generateFgtsPdf = (result: FgtsResult) => {
+  const doc = new jsPDF();
+  drawHeader(doc, 'SIMULADOR FGTS 2027');
+
+  const tableBody = [
+    ['Depósito Mensal', formatCurrency(result.monthlyDeposit)],
+    ['Total Acumulado de Depósitos', formatCurrency(result.totalDeposited)],
+    ['Rendimentos Projetados (TR + Juros)', formatCurrency(result.totalInterestEarned)],
+    ['Saldo Projetado Final', formatCurrency(result.projectedBalance)],
+    [`Saque-Aniversário Atual (${result.birthdayRatePercent}%)`, formatCurrency(result.birthdayWithdrawalCurrent)],
+    ['Saque-Aniversário sobre Saldo Projetado', formatCurrency(result.birthdayWithdrawalProjected)],
+    ['Multa 40% (Demissão sem Justa Causa)', formatCurrency(result.fine40Current)],
+    ['Total Saque na Rescisão (Saldo + 40%)', formatCurrency(result.terminationTotalWithdraw40)],
+  ];
+
+  autoTable(doc, {
+    startY: 45,
+    head: [['Indicador FGTS', 'Valor']],
+    body: tableBody,
+    theme: 'grid',
+    headStyles: { fillColor: [5, 150, 105] },
+    columnStyles: { 1: { halign: 'right' } },
+  });
+
+  drawFooter(doc);
+  doc.save('Simulacao_FGTS_2027.pdf');
+};
+
+// 10. CUSTO DO FUNCIONÁRIO 2027
+export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
+  const doc = new jsPDF();
+  drawHeader(doc, 'CUSTO DO FUNCIONÁRIO CLT 2027');
+
+  const tableBody = [
+    ['Salário Bruto Mensal', formatCurrency(result.grossSalary)],
+    ['INSS Patronal', formatCurrency(result.inssPatronal)],
+    ['RAT / SAT', formatCurrency(result.ratValue)],
+    ['Outras Entidades (Terceiros / Sistema S)', formatCurrency(result.terceirosValue)],
+    ['FGTS Mensal (8%)', formatCurrency(result.fgtsMonthly)],
+    ['Provisão Mensal de 13º Salário', formatCurrency(result.provision13th)],
+    ['Provisão Mensal de Férias + 1/3', formatCurrency(result.provisionVacationThird)],
+    ['Encargos sobre Provisões (13º/Férias)', formatCurrency(result.chargesOnProvisions)],
+    ['Reserva Multa 40% FGTS', formatCurrency(result.fgtsFineReserve)],
+    ['Benefícios (VT / VR / Saúde)', formatCurrency(result.benefitsTotal)],
+    ['Custo Mensal Total da Empresa', formatCurrency(result.totalMonthlyCost)],
+    ['Custo Anual Total (12 meses)', formatCurrency(result.totalAnnualCost)],
+  ];
+
+  autoTable(doc, {
+    startY: 45,
+    head: [['Componente do Custo', 'Valor']],
+    body: tableBody,
+    theme: 'grid',
+    headStyles: { fillColor: BRAND_PRIMARY },
+    columnStyles: { 1: { halign: 'right' } },
+  });
+
+  drawFooter(doc);
+  doc.save('Custo_Funcionario_CLT_2027.pdf');
 };

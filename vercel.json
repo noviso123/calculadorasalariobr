@@ -68,7 +68,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|marketing/|ads\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json|ferias$|decimo-terceiro$|rescisao$|seguro-desemprego$|consignado$|comparar$|irpf-simulador$|sobre$|politica-privacidade$|termos$).*)",
+      "source": "/((?!assets/|marketing/|ads\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json|ferias$|decimo-terceiro$|rescisao$|horas-extras$|seguro-desemprego$|fgts$|pis-pasep$|consignado$|comparar$|irpf-simulador$|custo-funcionario$|tabela-inss-irrf$|sobre$|politica-privacidade$|termos$).*)",
       "destination": "/index.html"
     }
   ]

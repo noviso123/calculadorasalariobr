@@ -9,9 +9,14 @@
     --brand-primary: #1d4ed8;
     --brand-secondary: #1e3a8a;
     --brand-accent: #3b82f6;
-    --glass-bg: rgba(255, 255, 255, 0.75);
-    --glass-border: rgba(255, 255, 255, 0.5);
+    --glass-bg: rgba(255, 255, 255, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.55);
     --surface-bg: #f8fafc;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    text-size-adjust: 100%;
   }
 
   body {
@@ -24,7 +29,7 @@
       radial-gradient(at 50% 0%, hsla(214, 100%, 96%, 1) 0, transparent 50%),
       radial-gradient(at 100% 0%, hsla(210, 100%, 98%, 1) 0, transparent 50%);
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -34,6 +39,50 @@
 }
 
 @layer components {
+  .calc-shell {
+    container-type: inline-size;
+    container-name: calc-shell;
+  }
+
+  .fluid-h1 {
+    font-size: clamp(1.75rem, 3.6vw, 3rem);
+    line-height: 1.12;
+  }
+
+  .fluid-subtitle {
+    font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+    line-height: 1.55;
+  }
+
+  .fluid-metric {
+    font-size: clamp(1.35rem, 2.3vw, 2.25rem);
+    line-height: 1.15;
+  }
+
+  .responsive-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .safe-bottom {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
   .glass-card {
     background: var(--glass-bg);
     backdrop-filter: blur(16px) saturate(180%);
@@ -49,23 +98,23 @@
   }
 
   .glass-input {
-    background: rgba(255, 255, 255, 0.4);
+    background: rgba(255, 255, 255, 0.45);
     backdrop-filter: blur(4px);
-    border: 1.5px solid rgba(203, 213, 225, 0.4);
+    border: 1.5px solid rgba(203, 213, 225, 0.45);
     transition: all 0.2s ease;
   }
 
   .glass-input:focus {
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.92);
     border-color: var(--brand-accent);
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
   }
 
   .nav-active-pill {
     position: absolute;
     left: 0;
-    top: 25%;
-    bottom: 25%;
+    top: 22%;
+    bottom: 22%;
     width: 0.25rem;
     background-color: #ffffff;
     border-radius: 9999px;
@@ -86,6 +135,13 @@
     height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
     animation: shimmer 3s infinite;
+  }
+}
+
+@container calc-shell (max-width: 540px) {
+  .calc-shell-card {
+    padding: 1.25rem;
+    border-radius: 1.5rem;
   }
 }
 
@@ -142,4 +198,13 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 /* Base interactive transitions */
 button, a {
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

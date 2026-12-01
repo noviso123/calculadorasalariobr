@@ -21,12 +21,12 @@ const CustomTooltip = ({
     const pct = totalGross > 0 ? ((item.value / totalGross) * 100).toFixed(1) : '0.0';
 
     return (
-      <div className="bg-white p-3 border border-slate-100 shadow-xl rounded-xl">
-        <p className="text-xs font-bold text-slate-400 uppercase mb-1">{item.name}</p>
-        <p className="text-lg font-bold" style={{ color: item.color }}>
+      <div className="bg-white/95 backdrop-blur-md p-3 border border-slate-200 shadow-2xl rounded-xl pointer-events-none min-w-[150px]">
+        <p className="text-[11px] font-black text-slate-400 uppercase mb-1">{item.name}</p>
+        <p className="text-base sm:text-lg font-black tabular-nums" style={{ color: item.color }}>
           {formatCurrency(item.value)}
         </p>
-        <p className="text-[10px] text-slate-400 mt-1">{pct}% do Bruto</p>
+        <p className="text-[10px] font-semibold text-slate-500 mt-0.5 tabular-nums">{pct}% do Bruto</p>
       </div>
     );
   }
@@ -41,26 +41,42 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
     OTHERS: '#94a3b8',
   };
 
-  const otherDiscountsSum = data.healthInsurance + data.otherDiscounts + data.transportVoucher + data.consignedDiscount;
+  const otherDiscountsSum =
+    data.healthInsurance +
+    data.otherDiscounts +
+    data.transportVoucher +
+    data.consignedDiscount +
+    data.alimonyDiscount;
+
+  const totalGrossForChart =
+    data.grossSalary + data.insalubrityValue + data.dangerousnessValue + data.totalExtras;
 
   const chartData = [
     { name: 'Salário Líquido', value: data.finalNetSalary, color: COLORS.NET },
     { name: 'INSS', value: data.inss, color: COLORS.INSS },
     { name: 'IRPF', value: data.irpf, color: COLORS.IRPF },
-    { name: 'Outros/Saúde', value: otherDiscountsSum, color: COLORS.OTHERS },
+    { name: 'Outros/Saúde/Pensão', value: otherDiscountsSum, color: COLORS.OTHERS },
   ].filter((item) => item.value > 0);
 
   return (
-    <div className="w-full h-full flex flex-col md:flex-row items-center justify-between gap-6">
-      <div className="relative h-48 w-48 md:h-56 md:w-56 flex-shrink-0">
-        <ResponsiveContainer width="100%" height="100%">
+    <div className="w-full min-w-0 flex flex-col xl:flex-row items-center justify-between gap-6">
+      <div className="relative h-48 w-48 sm:h-52 sm:w-52 shrink-0 min-w-0">
+        <div className="absolute inset-0 z-0 flex flex-col items-center justify-center pointer-events-none px-5 text-center">
+          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Líquido</span>
+          <span className="text-base sm:text-lg font-extrabold text-emerald-600 tabular-nums leading-tight mt-0.5">
+            {formatDecimal(data.finalNetSalary)}
+          </span>
+          <span className="text-[10px] text-emerald-600/70 font-medium">Reais</span>
+        </div>
+
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <PieChart>
             <Pie
               data={chartData}
               cx="50%"
               cy="50%"
-              innerRadius={60}
-              outerRadius={80}
+              innerRadius={58}
+              outerRadius={78}
               paddingAngle={2}
               dataKey="value"
               stroke="none"
@@ -70,49 +86,55 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
                 <Cell key={`cell-${index}`} fill={entry.color} />
               ))}
             </Pie>
-            <Tooltip content={<CustomTooltip totalGross={data.grossSalary + data.totalExtras} />} cursor={{ fill: 'transparent' }} />
+            <Tooltip
+              wrapperStyle={{ zIndex: 50, pointerEvents: 'none' }}
+              content={<CustomTooltip totalGross={totalGrossForChart} />}
+              cursor={{ fill: 'transparent' }}
+            />
           </PieChart>
         </ResponsiveContainer>
-
-        <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-          <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Líquido</span>
-          <span className="text-lg md:text-xl font-extrabold text-emerald-600">{formatDecimal(data.finalNetSalary)}</span>
-          <span className="text-[10px] text-emerald-600/60 font-medium">Reais</span>
-        </div>
       </div>
 
-      <div className="flex-1 w-full grid grid-cols-1 gap-3">
-        <div className="flex items-center justify-between p-2 rounded-lg bg-emerald-50 border border-emerald-100">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-emerald-600"></div>
-            <span className="text-xs font-bold text-emerald-900">Salário Líquido</span>
+      <div className="flex-1 w-full min-w-0 space-y-2.5">
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-100 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-3 h-3 rounded-full bg-emerald-600 shrink-0" />
+            <span className="text-xs font-bold text-emerald-900 truncate">Salário Líquido</span>
           </div>
-          <span className="text-sm font-bold text-emerald-700">{formatCurrency(data.finalNetSalary)}</span>
+          <span className="text-sm font-black text-emerald-700 whitespace-nowrap shrink-0 tabular-nums">
+            {formatCurrency(data.finalNetSalary)}
+          </span>
         </div>
 
-        <div className="flex items-center justify-between p-2 border-b border-slate-50">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-red-600"></div>
-            <span className="text-xs font-medium text-slate-600">INSS (Previdência)</span>
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 border-b border-slate-100 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-3 h-3 rounded-full bg-red-600 shrink-0" />
+            <span className="text-xs font-semibold text-slate-600 truncate">INSS (Previdência)</span>
           </div>
-          <span className="text-sm font-semibold text-slate-700">{formatCurrency(data.inss)}</span>
+          <span className="text-sm font-bold text-slate-700 whitespace-nowrap shrink-0 tabular-nums">
+            {formatCurrency(data.inss)}
+          </span>
         </div>
 
-        <div className="flex items-center justify-between p-2 border-b border-slate-50">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-orange-600"></div>
-            <span className="text-xs font-medium text-slate-600">IRPF (Imposto de Renda)</span>
+        <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 border-b border-slate-100 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-3 h-3 rounded-full bg-orange-600 shrink-0" />
+            <span className="text-xs font-semibold text-slate-600 truncate">IRPF (Imposto de Renda)</span>
           </div>
-          <span className="text-sm font-semibold text-slate-700">{formatCurrency(data.irpf)}</span>
+          <span className="text-sm font-bold text-slate-700 whitespace-nowrap shrink-0 tabular-nums">
+            {formatCurrency(data.irpf)}
+          </span>
         </div>
 
         {otherDiscountsSum > 0 && (
-          <div className="flex items-center justify-between p-2">
-            <div className="flex items-center gap-2">
-              <div className="w-3 h-3 rounded-full bg-slate-400"></div>
-              <span className="text-xs font-medium text-slate-600">Outros Descontos</span>
+          <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 min-w-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-3 h-3 rounded-full bg-slate-400 shrink-0" />
+              <span className="text-xs font-semibold text-slate-600 truncate">Outros Descontos</span>
             </div>
-            <span className="text-sm font-semibold text-slate-700">{formatCurrency(otherDiscountsSum)}</span>
+            <span className="text-sm font-bold text-slate-700 whitespace-nowrap shrink-0 tabular-nums">
+              {formatCurrency(otherDiscountsSum)}
+            </span>
           </div>
         )}
       </div>

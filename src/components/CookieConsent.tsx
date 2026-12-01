@@ -92,4 +92,10 @@ const CookieConsent: React.FC = () => {
   );
 };
 
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+  }
+}
+
 export default CookieConsent;

@@ -27,16 +27,16 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
   const showPrefix = isCurrency ?? !isSmall;
 
   return (
-    <div className="w-full">
+    <div className="w-full min-w-0">
       <label
         htmlFor={inputId}
-        className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2 ml-1"
+        className="block text-xs font-black text-slate-400 uppercase tracking-[0.08em] mb-2 ml-1 leading-snug"
       >
         {label}
       </label>
       <div className="relative group">
         {showPrefix && (
-          <span className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 font-black pointer-events-none group-focus-within:text-blue-500 transition-colors">
+          <span className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-slate-300 font-black pointer-events-none group-focus-within:text-blue-500 transition-colors text-sm sm:text-base">
             R$
           </span>
         )}
@@ -50,9 +50,77 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
           value={value || ''}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder || '0,00'}
-          className={`w-full ${showPrefix ? 'pl-12 pr-6 py-4 text-xl' : isSmall ? 'px-4 py-3 text-sm' : 'px-5 py-4 text-xl'} rounded-3xl glass-input outline-none text-slate-800 font-black placeholder:text-slate-300`}
+          className={`w-full tabular-nums ${
+            showPrefix
+              ? 'pl-11 sm:pl-12 pr-4 py-3.5 text-base sm:text-lg'
+              : isSmall
+                ? 'px-4 py-3 text-sm'
+                : 'px-4 py-3.5 text-base sm:text-lg'
+          } rounded-2xl sm:rounded-3xl glass-input outline-none text-slate-800 font-black placeholder:text-slate-300`}
           required={required}
         />
+      </div>
+    </div>
+  );
+});
+
+export interface PresetChipItem {
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+}
+
+interface PresetChipsProps {
+  title?: string;
+  items: PresetChipItem[];
+  accent?: 'blue' | 'emerald' | 'orange' | 'indigo' | 'sky';
+}
+
+const ACCENT_MAP = {
+  blue: {
+    active: 'bg-blue-600 text-white border-blue-600 shadow-sm',
+    idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-blue-400 hover:text-blue-700',
+  },
+  emerald: {
+    active: 'bg-emerald-600 text-white border-emerald-600 shadow-sm',
+    idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-emerald-400 hover:text-emerald-700',
+  },
+  orange: {
+    active: 'bg-orange-600 text-white border-orange-600 shadow-sm',
+    idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-orange-400 hover:text-orange-700',
+  },
+  indigo: {
+    active: 'bg-indigo-600 text-white border-indigo-600 shadow-sm',
+    idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-indigo-400 hover:text-indigo-700',
+  },
+  sky: {
+    active: 'bg-sky-600 text-white border-sky-600 shadow-sm',
+    idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-sky-400 hover:text-sky-700',
+  },
+};
+
+export const PresetChips: React.FC<PresetChipsProps> = memo(({ title, items, accent = 'blue' }) => {
+  const palette = ACCENT_MAP[accent];
+  return (
+    <div className="space-y-1.5 min-w-0">
+      {title && (
+        <p className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400 ml-1">
+          {title}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((item) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={item.onClick}
+            className={`px-3 py-1.5 min-h-[34px] rounded-xl text-[11px] sm:text-xs font-bold border transition-all active:scale-95 ${
+              item.active ? palette.active : palette.idle
+            }`}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -68,8 +136,8 @@ interface ExtrasSectionProps {
 
 export const ExtrasSection: React.FC<ExtrasSectionProps> = memo(({ isActive, onToggle, data, onChange, labelOverride }) => (
   <div className={`rounded-3xl border-2 transition-all duration-300 ${isActive ? 'bg-orange-50/50 border-orange-100' : 'bg-slate-50/50 border-slate-100'}`}>
-    <label className="flex items-center gap-4 p-5 cursor-pointer select-none">
-      <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center transition-all ${isActive ? 'bg-orange-600 border-orange-600 text-white' : 'bg-white border-slate-200'}`}>
+    <label className="flex items-center gap-4 p-4 sm:p-5 cursor-pointer select-none">
+      <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${isActive ? 'bg-orange-600 border-orange-600 text-white' : 'bg-white border-slate-200'}`}>
         {isActive && (
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="20 6 9 17 4 12" />
@@ -81,7 +149,7 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = memo(({ isActive, onT
     </label>
 
     {isActive && (
-      <div className="p-6 pt-0 grid grid-cols-1 sm:grid-cols-2 gap-4 animate-scale-in border-t border-orange-100/30 mt-2">
+      <div className="p-5 pt-0 grid grid-cols-1 sm:grid-cols-2 gap-4 animate-scale-in border-t border-orange-100/30 mt-2">
         <div className="col-span-1 sm:col-span-2 mt-4">
           <InputGroup
             label="Carga Horária Mensal (h)"
@@ -130,28 +198,28 @@ interface ResultCardProps {
 }
 
 export const ResultCard: React.FC<ResultCardProps> = memo(({ label, value, isMain, isDanger, isConsigned }) => {
-  let bgClass = 'bg-white/70 border-white/50 premium-shadow';
+  let bgClass = 'bg-white/80 border-slate-200/80 shadow-sm';
   let labelClass = 'text-slate-400';
   let valueClass = 'text-slate-900';
 
   if (isMain) {
     bgClass = 'bg-gradient-to-br from-blue-600 to-indigo-700 text-white border-transparent shadow-xl shadow-blue-500/20';
-    labelClass = 'text-blue-100/70';
+    labelClass = 'text-blue-100/80';
     valueClass = 'text-white drop-shadow-md';
   } else if (isDanger) {
-    bgClass = 'bg-white/70 border-red-100/50 shadow-red-900/5';
+    bgClass = 'bg-white/80 border-red-100 shadow-sm';
     labelClass = 'text-red-400';
     valueClass = 'text-red-600';
   } else if (isConsigned) {
     bgClass = 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/20';
-    labelClass = 'text-indigo-100/70';
+    labelClass = 'text-indigo-100/80';
     valueClass = 'text-white';
   }
 
   return (
-    <div className={`p-8 rounded-[2rem] border backdrop-blur-xl flex flex-col justify-between transition-all hover:-translate-y-1 hover:shadow-2xl duration-500 animate-scale-in ${bgClass} will-change-transform`}>
-      <span className={`text-[10px] font-black uppercase tracking-[0.2em] mb-4 ${labelClass}`}>{label}</span>
-      <span className={`text-lg md:text-2xl font-black break-words tracking-tight leading-tight ${valueClass}`}>
+    <div className={`p-5 sm:p-6 rounded-[1.75rem] border backdrop-blur-xl flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-xl duration-300 animate-scale-in ${bgClass} min-w-0 overflow-hidden`}>
+      <span className={`text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 ${labelClass}`}>{label}</span>
+      <span className={`text-lg sm:text-xl xl:text-2xl font-black break-words tracking-tight leading-tight tabular-nums ${valueClass}`}>
         {formatCurrency(value)}
       </span>
     </div>
@@ -162,14 +230,15 @@ interface RowProps {
   label: string;
   value: number;
   isPositive?: boolean;
+  isNegative?: boolean;
   highlight?: boolean;
   informational?: boolean;
 }
 
-export const Row: React.FC<RowProps> = memo(({ label, value, isPositive, highlight, informational }) => (
-  <div className={`flex justify-between items-center py-2 gap-4 ${highlight ? 'font-black text-blue-600' : ''} ${informational ? 'text-slate-400 text-xs' : ''}`}>
-    <span className={`${informational ? '' : 'text-slate-500 font-bold'} break-words text-sm`}>{label}</span>
-    <span className={`font-black whitespace-nowrap shrink-0 ${isPositive ? 'text-emerald-600' : informational ? '' : value < 0 ? 'text-red-500' : 'text-slate-800'}`}>
+export const Row: React.FC<RowProps> = memo(({ label, value, isPositive, isNegative, highlight, informational }) => (
+  <div className={`flex justify-between items-center py-2 gap-3 min-w-0 ${highlight ? 'font-black text-blue-600' : ''} ${informational ? 'text-slate-400 text-xs' : ''}`}>
+    <span className={`${informational ? '' : 'text-slate-500 font-bold'} break-words text-xs sm:text-sm min-w-0`}>{label}</span>
+    <span className={`font-black whitespace-nowrap shrink-0 tabular-nums text-xs sm:text-sm ${isPositive ? 'text-emerald-600' : isNegative || value < 0 ? 'text-red-500' : informational ? '' : 'text-slate-800'}`}>
       {value === 0 ? 'R$ 0,00' : formatCurrency(value)}
     </span>
   </div>

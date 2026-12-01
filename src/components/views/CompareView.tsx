@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { TrendingUp, ShieldCheck, Download, AlertTriangle } from 'lucide-react';
-import { InputGroup } from '../Shared';
+import { InputGroup, PresetChips } from '../Shared';
 import Schema from '../Schema';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { calculateSalary, calculatePjTax, calculateEmployerCost } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { SalaryInput, PjInput, PjRegime, ComparisonChartData } from '../../types';
@@ -98,37 +99,48 @@ const CompareView: React.FC = () => {
 
   const compareSchema = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Comparador CLT vs PJ 2026',
-    operatingSystem: 'Web',
-    applicationCategory: 'FinanceApplication',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-    description: 'Compare salário CLT (com 13º, férias, FGTS e benefícios) contra faturamento PJ (MEI, Simples Nacional com Fator R e Lucro Presumido) em 2026.',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Comparador CLT vs PJ 2027',
+        operatingSystem: 'Web',
+        applicationCategory: 'FinanceApplication',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+        description: 'Compare salário CLT (com 13º, férias, FGTS e benefícios) contra faturamento PJ (MEI DAS R$ 92,05, Simples Nacional com Fator R e Lucro Presumido) em 2027.',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
+          { '@type': 'ListItem', position: 2, name: 'Comparador CLT x PJ 2027', item: 'https://calculadorasalariobr.com.br/comparar' },
+        ],
+      },
+    ],
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto pb-12">
+    <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>Comparador CLT x PJ 2026 | Cálculo Anual Completo</title>
+        <title>Comparador CLT x PJ 2027 | Cálculo Anual Completo</title>
         <meta
           name="description"
-          content="Descubra qual regime vale mais a pena em 2026. Comparação real entre CLT e PJ (MEI/Simples com Fator R), incluindo 13º, férias, FGTS, benefícios e break-even."
+          content="Descubra qual regime vale mais a pena em 2027. Comparação real entre CLT e PJ (MEI DAS R$ 92,05 / Simples com Fator R), incluindo 13º, férias, FGTS e benefícios."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/comparar" />
-        <meta property="og:title" content="Comparador CLT vs PJ 2026 | Simulador Anual e Mensal" />
-        <meta property="og:description" content="Compare CLT e PJ com precisão incluindo férias, 13º, FGTS, MEI 2026 e Simples Nacional." />
+        <meta property="og:title" content="Comparador CLT vs PJ 2027 | Simulador Anual e Mensal" />
+        <meta property="og:description" content="Compare CLT e PJ com precisão incluindo férias, 13º, FGTS, MEI 2027 e Simples Nacional." />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/comparar" />
       </Helmet>
 
       <Schema data={compareSchema} />
 
-      <header className="mb-12 md:mb-16">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight leading-tight">
-          CLT vs <span className="text-indigo-600">PJ 2026</span>
+      <header className="mb-8 lg:mb-12">
+        <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
+          CLT vs <span className="text-indigo-600">PJ 2027</span>
         </h1>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-3">
-          <p className="text-slate-500 text-lg md:text-xl max-w-2xl leading-relaxed">
-            Simulação comparativa profunda considerando faturamento, impostos, pró-labore (Fator R), FGTS e benefícios anuais.
+          <p className="fluid-subtitle text-slate-500 max-w-2xl">
+            Simulação comparativa profunda considerando faturamento, impostos, pró-labore (Fator R), FGTS e benefícios anuais em 2027.
           </p>
 
           <div className="flex bg-slate-100 p-1.5 rounded-2xl w-fit border border-slate-200 shadow-inner">
@@ -150,9 +162,54 @@ const CompareView: React.FC = () => {
         </div>
       </header>
 
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        <section className="w-full lg:w-4/12 glass-card p-6 md:p-8 rounded-3xl animate-fade-in-up relative z-10 transition-all border-none shadow-2xl">
-          <h2 className="text-xl font-bold text-slate-700 mb-6 flex items-center gap-2">Configurar Valores</h2>
+      <div className="flex flex-col lg:flex-row gap-6 xl:gap-8 items-start">
+        <section className="w-full lg:w-5/12 xl:w-4/12 calc-shell-card glass-card p-5 sm:p-6 rounded-3xl animate-fade-in-up relative z-10 transition-all border-none shadow-2xl min-w-0">
+          <h2 className="text-xl font-bold text-slate-700 mb-4 flex items-center gap-2">Configurar Valores</h2>
+
+          <div className="mb-5">
+            <PresetChips
+              title="Sugestões CLT vs PJ"
+              accent="indigo"
+              items={[
+                {
+                  label: 'CLT 3,5k × PJ 5k',
+                  active: cltData.grossSalary === 3500 && pjData.grossMonthly === 5000,
+                  onClick: () => {
+                    setCltData({ ...cltData, grossSalary: 3500 });
+                    setCltBenefits(600);
+                    setPjData({ ...pjData, grossMonthly: 5000, regime: 'mei' });
+                  },
+                },
+                {
+                  label: 'CLT 5k × PJ 7,5k',
+                  active: cltData.grossSalary === 5000 && pjData.grossMonthly === 7500,
+                  onClick: () => {
+                    setCltData({ ...cltData, grossSalary: 5000 });
+                    setCltBenefits(800);
+                    setPjData({ ...pjData, grossMonthly: 7500, regime: 'simples_nacional_3' });
+                  },
+                },
+                {
+                  label: 'CLT 8k × PJ 12k',
+                  active: cltData.grossSalary === 8000 && pjData.grossMonthly === 12000,
+                  onClick: () => {
+                    setCltData({ ...cltData, grossSalary: 8000 });
+                    setCltBenefits(1000);
+                    setPjData({ ...pjData, grossMonthly: 12000, regime: 'simples_nacional_3' });
+                  },
+                },
+                {
+                  label: 'CLT 12k × PJ 18k',
+                  active: cltData.grossSalary === 12000 && pjData.grossMonthly === 18000,
+                  onClick: () => {
+                    setCltData({ ...cltData, grossSalary: 12000 });
+                    setCltBenefits(1200);
+                    setPjData({ ...pjData, grossMonthly: 18000, regime: 'simples_nacional_3' });
+                  },
+                },
+              ]}
+            />
+          </div>
 
           <form onSubmit={handleCalc} className="space-y-6">
             <div className="bg-blue-50/50 p-6 rounded-2xl border border-blue-100 shadow-inner">
@@ -193,7 +250,7 @@ const CompareView: React.FC = () => {
               <div className="mt-6 space-y-5">
                 <div>
                   <label htmlFor="pjRegime" className="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">
-                    Regime Tributário 2026
+                    Regime Tributário 2027
                   </label>
                   <select
                     id="pjRegime"
@@ -201,7 +258,7 @@ const CompareView: React.FC = () => {
                     onChange={(e) => setPjData({ ...pjData, regime: e.target.value as PjRegime })}
                     className="w-full px-4 py-3.5 rounded-2xl bg-white border border-indigo-100 outline-none focus:ring-2 ring-indigo-500/20 font-bold text-slate-700 transition-all text-sm shadow-sm"
                   >
-                    <option value="mei">MEI (Até R$ 6.750/mês — DAS R$ 86,05)</option>
+                    <option value="mei">MEI (Até R$ 6.750/mês — DAS R$ 92,05)</option>
                     <option value="simples_nacional_3">Simples Nacional (Anexo III - Serviços/TI)</option>
                     <option value="simples_nacional_5">Simples Nacional (Anexo V - Sem Fator R)</option>
                     <option value="lucro_presumido">Lucro Presumido</option>
@@ -217,7 +274,7 @@ const CompareView: React.FC = () => {
                       className="h-4 w-4 accent-indigo-600 rounded mt-0.5"
                     />
                     <span className="text-xs font-bold text-slate-700 leading-snug">
-                      Aplicar Fator R (Pró-Labore de 28% + INSS 11% + IRRF 2026)
+                      Aplicar Fator R (Pró-Labore de 28% + INSS 11% + IRRF 2027)
                     </span>
                   </label>
                 )}
@@ -266,9 +323,9 @@ const CompareView: React.FC = () => {
           </form>
         </section>
 
-        <section className="w-full lg:w-8/12 relative z-10">
+        <section className="w-full lg:w-7/12 xl:w-8/12 relative z-10 min-w-0">
           {resultClt && resultPj ? (
-            <div className="animate-fade-in-up space-y-8">
+            <div className="animate-fade-in-up space-y-6 sm:space-y-8 min-w-0">
               {resultPj.meiLimitExceeded && (
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4 shadow-sm">
                   <AlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={22} />
@@ -283,29 +340,29 @@ const CompareView: React.FC = () => {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="bg-white p-7 rounded-[2rem] border border-blue-100 shadow-xl relative overflow-hidden group hover:scale-[1.02] transition-all">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full -mr-12 -mt-12 group-hover:bg-blue-100 transition-colors"></div>
-                  <span className="text-[10px] font-black text-blue-500 uppercase tracking-[0.2em] block mb-2 relative">Equivalente Real CLT</span>
-                  <div className="flex items-baseline gap-1 relative">
-                    <span className="text-lg md:text-xl font-black text-slate-800 leading-none">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+                <div className="bg-white p-5 sm:p-6 rounded-[1.75rem] border border-blue-100 shadow-lg relative overflow-hidden group transition-all min-w-0">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-full -mr-10 -mt-10 group-hover:bg-blue-100 transition-colors"></div>
+                  <span className="text-[10px] font-black text-blue-500 uppercase tracking-[0.16em] block mb-2 relative">Equivalente Real CLT</span>
+                  <div className="flex items-baseline gap-1 relative min-w-0">
+                    <span className="text-lg sm:text-xl font-black text-slate-800 leading-tight tabular-nums break-words">
                       {formatCurrency(showAnnual ? cltAnnualTotal : cltMonthlyAverage)}
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-4 leading-relaxed font-bold uppercase tracking-tighter">
+                  <p className="text-[10px] text-slate-400 mt-3 leading-relaxed font-bold uppercase tracking-tight">
                     {showAnnual ? 'Total Acumulado em 1 Ano' : 'Média Mensal Real (c/ 13º, 1/3 e FGTS)'}
                   </p>
                 </div>
 
-                <div className="bg-gradient-to-br from-indigo-600 to-indigo-800 p-7 rounded-[2rem] shadow-xl shadow-indigo-500/20 relative overflow-hidden group hover:scale-[1.02] transition-all text-white">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-white/10 rounded-full -mr-12 -mt-12 group-hover:bg-white/20 transition-colors"></div>
-                  <span className="text-[10px] font-black text-indigo-200 uppercase tracking-[0.2em] block mb-2 relative">PJ Líquido Real</span>
-                  <div className="flex items-baseline gap-1 relative">
-                    <span className="text-lg md:text-xl font-black leading-none">
+                <div className="bg-gradient-to-br from-indigo-600 to-indigo-800 p-5 sm:p-6 rounded-[1.75rem] shadow-xl shadow-indigo-500/20 relative overflow-hidden group transition-all text-white min-w-0">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -mr-10 -mt-10 group-hover:bg-white/20 transition-colors"></div>
+                  <span className="text-[10px] font-black text-indigo-200 uppercase tracking-[0.16em] block mb-2 relative">PJ Líquido Real</span>
+                  <div className="flex items-baseline gap-1 relative min-w-0">
+                    <span className="text-lg sm:text-xl font-black leading-tight tabular-nums break-words">
                       {formatCurrency(showAnnual ? resultPj.annualNet : resultPj.monthlyAverageReal)}
                     </span>
                   </div>
-                  <p className="text-[10px] text-indigo-200/70 mt-4 leading-relaxed font-bold uppercase tracking-tighter">
+                  <p className="text-[10px] text-indigo-200/80 mt-3 leading-relaxed font-bold uppercase tracking-tight">
                     {showAnnual ? 'Líquido de Impostos e Despesas' : 'Média Mensal (Com Férias)'}
                   </p>
                 </div>
@@ -317,16 +374,16 @@ const CompareView: React.FC = () => {
                   const pjIsBetter = diff > 0;
 
                   return (
-                    <div className={`p-7 rounded-[2rem] border shadow-xl relative overflow-hidden group hover:scale-[1.02] transition-all ${pjIsBetter ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'}`}>
-                      <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] block mb-2">
+                    <div className={`p-5 sm:p-6 rounded-[1.75rem] border shadow-lg relative overflow-hidden group transition-all min-w-0 ${pjIsBetter ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'}`}>
+                      <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.16em] block mb-2">
                         Vantagem {pjIsBetter ? 'PJ' : 'CLT'}
                       </span>
-                      <div className="flex items-baseline gap-1">
-                        <span className={`text-lg md:text-xl font-black ${pjIsBetter ? 'text-emerald-600' : 'text-red-600'} leading-none`}>
+                      <div className="flex items-baseline gap-1 min-w-0">
+                        <span className={`text-lg sm:text-xl font-black ${pjIsBetter ? 'text-emerald-600' : 'text-red-600'} leading-tight tabular-nums break-words`}>
                           {formatCurrency(Math.abs(diff))}
                         </span>
                       </div>
-                      <p className={`text-[10px] mt-4 font-black uppercase tracking-tighter ${pjIsBetter ? 'text-emerald-700' : 'text-red-700'}`}>
+                      <p className={`text-[10px] mt-3 font-black uppercase tracking-tight ${pjIsBetter ? 'text-emerald-700' : 'text-red-700'}`}>
                         {pjIsBetter ? 'PJ sobra mais no bolso' : 'CLT compensa mais os benefícios'}
                       </p>
                     </div>
@@ -373,128 +430,136 @@ const CompareView: React.FC = () => {
               </div>
 
               {employerCost && (
-                <div className="bg-slate-900 rounded-[2.5rem] p-10 text-white relative overflow-hidden group shadow-2xl animate-fade-in">
+                <div className="bg-slate-900 rounded-[2rem] p-5 sm:p-8 text-white relative overflow-hidden group shadow-2xl animate-fade-in min-w-0">
                   <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full -mr-32 -mt-32 blur-3xl transition-transform group-hover:scale-125"></div>
 
-                  <div className="relative z-10">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
-                      <div>
-                        <span className="bg-indigo-500/20 text-indigo-300 px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border border-indigo-500/20 flex items-center gap-2 w-fit">
+                  <div className="relative z-10 min-w-0">
+                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-7">
+                      <div className="min-w-0">
+                        <span className="bg-indigo-500/20 text-indigo-300 px-3.5 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border border-indigo-500/20 inline-flex items-center gap-2 w-fit">
                           <ShieldCheck size={14} /> Ferramenta de Negociação
                         </span>
-                        <h3 className="text-3xl font-black mt-4 tracking-tight">Quanto você custa para a Empresa?</h3>
-                        <p className="text-slate-400 mt-2 text-lg">
+                        <h3 className="text-xl sm:text-2xl lg:text-3xl font-black mt-3 tracking-tight">Quanto você custa para a Empresa?</h3>
+                        <p className="text-slate-400 mt-1.5 text-sm sm:text-base max-w-xl">
                           Use estes dados para negociar um valor PJ maior mostrando a economia patronal.
                         </p>
                       </div>
-                      <div className="text-center md:text-right">
-                        <p className="text-xs text-slate-500 uppercase font-black tracking-widest mb-1">Custo Anual Total (CLT)</p>
-                        <p className="text-4xl font-black text-indigo-400">{formatCurrency(employerCost.totalCostAnnual)}</p>
+                      <div className="text-left md:text-right shrink-0 min-w-0">
+                        <p className="text-[11px] text-slate-400 uppercase font-black tracking-widest mb-1">Custo Anual Total (CLT)</p>
+                        <p className="fluid-metric font-black text-indigo-400 tabular-nums break-words">
+                          {formatCurrency(employerCost.totalCostAnnual)}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                      <div className="bg-white/5 border border-white/10 p-5 rounded-3xl hover:bg-white/10 transition-colors">
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Encargos (INSS/RAT)</p>
-                        <p className="text-xl font-black">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                      <div className="bg-white/5 border border-white/10 p-4 sm:p-5 rounded-2xl hover:bg-white/10 transition-colors min-w-0 overflow-hidden">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Encargos (INSS / RAT / Terceiros)</p>
+                        <p className="text-lg sm:text-xl font-black tabular-nums break-words leading-snug text-white">
                           {formatCurrency(employerCost.inssPatronal + employerCost.rat + employerCost.terceiros)}
                         </p>
                       </div>
-                      <div className="bg-white/5 border border-white/10 p-5 rounded-3xl hover:bg-white/10 transition-colors">
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Depósito FGTS</p>
-                        <p className="text-xl font-black">{formatCurrency(employerCost.fgts)}</p>
+                      <div className="bg-white/5 border border-white/10 p-4 sm:p-5 rounded-2xl hover:bg-white/10 transition-colors min-w-0 overflow-hidden">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Depósito FGTS (8%)</p>
+                        <p className="text-lg sm:text-xl font-black tabular-nums break-words leading-snug text-white">
+                          {formatCurrency(employerCost.fgts)}
+                        </p>
                       </div>
-                      <div className="bg-white/5 border border-white/10 p-5 rounded-3xl hover:bg-white/10 transition-colors">
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Provisões (13º/Férias)</p>
-                        <p className="text-xl font-black">{formatCurrency(employerCost.provision13th + employerCost.provisionVacation)}</p>
+                      <div className="bg-white/5 border border-white/10 p-4 sm:p-5 rounded-2xl hover:bg-white/10 transition-colors min-w-0 overflow-hidden">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Provisões (13º / Férias)</p>
+                        <p className="text-lg sm:text-xl font-black tabular-nums break-words leading-snug text-white">
+                          {formatCurrency(employerCost.provision13th + employerCost.provisionVacation)}
+                        </p>
                       </div>
-                      <div className="bg-indigo-500/10 border border-indigo-500/20 p-5 rounded-3xl">
-                        <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-widest mb-2">Margem de Negociação PJ</p>
-                        <p className="text-xl font-black text-indigo-400">Até {formatCurrency(employerCost.totalCostMonthly)}/mês</p>
+                      <div className="bg-indigo-500/15 border border-indigo-400/30 p-4 sm:p-5 rounded-2xl min-w-0 overflow-hidden">
+                        <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider mb-1.5">Margem de Negociação PJ</p>
+                        <p className="text-lg sm:text-xl font-black text-indigo-300 tabular-nums break-words leading-snug">
+                          Até {formatCurrency(employerCost.totalCostMonthly)}/mês
+                        </p>
                       </div>
                     </div>
                   </div>
                 </div>
               )}
 
-              <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-2xl overflow-hidden animate-scale-in">
-                <div className="bg-slate-900 text-white p-6 md:p-8 flex items-center justify-between">
-                  <div>
-                    <h4 className="text-xl font-black tracking-tight">
-                      {showAnnual ? 'Projeção Anual Completa 2026' : 'Composição Média Mensal'}
+              <div className="bg-white rounded-[2rem] border border-slate-200 shadow-2xl overflow-hidden animate-scale-in min-w-0">
+                <div className="bg-slate-900 text-white p-5 sm:p-7 flex items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <h4 className="text-lg sm:text-xl font-black tracking-tight">
+                      {showAnnual ? `Projeção Anual Completa ${ACTIVE_YEAR}` : 'Composição Média Mensal'}
                     </h4>
                     <p className="text-xs text-slate-400 mt-1 uppercase tracking-widest font-bold">Detalhamento Técnico dos Regimes</p>
                   </div>
-                  <div className="hidden md:block bg-white/10 px-4 py-2 rounded-xl border border-white/10">
+                  <div className="hidden md:block bg-white/10 px-4 py-2 rounded-xl border border-white/10 shrink-0">
                     <span className="text-[10px] font-bold text-blue-400 mr-2 uppercase">Base:</span>
                     <span className="text-sm font-black underline decoration-blue-500 underline-offset-4">{resultPj.regimeLabel}</span>
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                <div className="responsive-table-wrap">
+                  <table className="w-full text-xs sm:text-sm">
                     <thead>
-                      <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.2em] border-b border-slate-100">
-                        <th className="px-8 py-5 text-left">Rubrica / Item</th>
-                        <th className="px-8 py-5 text-center bg-blue-50/30 text-blue-600">CLT Total</th>
-                        <th className="px-8 py-5 text-center bg-indigo-50/30 text-indigo-600">PJ Total</th>
+                      <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+                        <th className="px-4 sm:px-6 py-4 text-left">Rubrica / Item</th>
+                        <th className="px-4 sm:px-6 py-4 text-center bg-blue-50/30 text-blue-600">CLT Total</th>
+                        <th className="px-4 sm:px-6 py-4 text-center bg-indigo-50/30 text-indigo-600">PJ Total</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50 font-medium text-slate-700">
                       <tr>
-                        <td className="px-8 py-5">
+                        <td className="px-4 sm:px-6 py-4">
                           <p className="font-bold text-slate-800">{showAnnual ? 'Faturamento / Salário Bruto' : 'Base Mensal'}</p>
                           <p className="text-[10px] text-slate-400 mt-0.5">Valor antes de impostos ou despesas.</p>
                         </td>
-                        <td className="px-8 py-5 text-center bg-blue-50/10">
+                        <td className="px-4 sm:px-6 py-4 text-center bg-blue-50/10 tabular-nums whitespace-nowrap">
                           {formatCurrency(showAnnual ? cltData.grossSalary * 13 + cltData.grossSalary / 3 : cltData.grossSalary)}
                         </td>
-                        <td className="px-8 py-5 text-center bg-indigo-50/10">
+                        <td className="px-4 sm:px-6 py-4 text-center bg-indigo-50/10 tabular-nums whitespace-nowrap">
                           {formatCurrency(showAnnual ? pjData.grossMonthly * ((360 - pjData.vacationDaysTarget) / 30) : pjData.grossMonthly)}
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-8 py-5">
+                        <td className="px-4 sm:px-6 py-4">
                           <p className="font-bold text-slate-800">Carga Tributária (Impostos)</p>
                           <p className="text-[10px] text-slate-400 mt-0.5">CLT: INSS+IRPF | PJ: DAS/Simples/Pró-Labore.</p>
                         </td>
-                        <td className="px-8 py-5 text-center text-red-500 bg-blue-50/10">
+                        <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-blue-50/10 tabular-nums whitespace-nowrap">
                           -{formatCurrency(showAnnual ? (resultClt.inss + resultClt.irpf) * 13 : resultClt.inss + resultClt.irpf)}
                         </td>
-                        <td className="px-8 py-5 text-center text-red-500 bg-indigo-50/10">
+                        <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-indigo-50/10 tabular-nums whitespace-nowrap">
                           -{formatCurrency(showAnnual ? resultPj.annualTax : resultPj.taxValue)}
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-8 py-5">
+                        <td className="px-4 sm:px-6 py-4">
                           <p className="font-bold text-slate-800">Gastos Operacionais PJ</p>
                           <p className="text-[10px] text-slate-400 mt-0.5">Contador e custos mensais da empresa PJ.</p>
                         </td>
-                        <td className="px-8 py-5 text-center bg-blue-50/10 opacity-30">—</td>
-                        <td className="px-8 py-5 text-center text-red-500 bg-indigo-50/10">
+                        <td className="px-4 sm:px-6 py-4 text-center bg-blue-50/10 opacity-30">—</td>
+                        <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-indigo-50/10 tabular-nums whitespace-nowrap">
                           -{formatCurrency(showAnnual ? resultPj.annualExpenses : resultPj.totalMonthlyExpenses)}
                         </td>
                       </tr>
                       <tr>
-                        <td className="px-8 py-5">
+                        <td className="px-4 sm:px-6 py-4">
                           <p className="font-bold text-slate-800">Benefícios & FGTS</p>
                           <p className="text-[10px] text-slate-400 mt-0.5">FGTS (8%) + VR/VA/Auxílios informados.</p>
                         </td>
-                        <td className="px-8 py-5 text-center text-emerald-600 bg-blue-50/10 font-bold">
+                        <td className="px-4 sm:px-6 py-4 text-center text-emerald-600 bg-blue-50/10 font-bold tabular-nums whitespace-nowrap">
                           +{formatCurrency(showAnnual ? (resultClt.fgtsMonthly + cltBenefits) * 12 : resultClt.fgtsMonthly + cltBenefits)}
                         </td>
-                        <td className="px-8 py-5 text-center bg-indigo-50/10 opacity-30">—</td>
+                        <td className="px-4 sm:px-6 py-4 text-center bg-indigo-50/10 opacity-30">—</td>
                       </tr>
-                      <tr className="bg-slate-50 font-black text-xl text-slate-900 border-t-2 border-slate-200">
-                        <td className="px-8 py-8">
+                      <tr className="bg-slate-50 font-black text-base sm:text-lg text-slate-900 border-t-2 border-slate-200">
+                        <td className="px-4 sm:px-6 py-5">
                           <p className="tracking-tight italic">
                             DINHEIRO NO BOLSO <span className="text-xs font-bold text-slate-400 not-italic">(LÍQUIDO REAL)</span>
                           </p>
                         </td>
-                        <td className="px-8 py-8 text-center text-blue-700 bg-blue-50/20 shadow-inner">
+                        <td className="px-4 sm:px-6 py-5 text-center text-blue-700 bg-blue-50/20 shadow-inner tabular-nums whitespace-nowrap">
                           {formatCurrency(showAnnual ? cltAnnualTotal : cltMonthlyAverage)}
                         </td>
-                        <td className="px-8 py-8 text-center text-indigo-700 bg-indigo-50/20 shadow-inner">
+                        <td className="px-4 sm:px-6 py-5 text-center text-indigo-700 bg-indigo-50/20 shadow-inner tabular-nums whitespace-nowrap">
                           {formatCurrency(showAnnual ? resultPj.annualNet : resultPj.monthlyAverageReal)}
                         </td>
                       </tr>

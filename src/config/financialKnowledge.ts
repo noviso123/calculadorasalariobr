@@ -1,5 +1,5 @@
 /**
- * Planejamento Financeiro e Inteligência de Mercado 2026
+ * Planejamento Financeiro e Inteligência de Mercado 2027
  * Base de dados para alocação de ativos e estratégias fiscais.
  */
 

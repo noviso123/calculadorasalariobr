@@ -3,10 +3,10 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus } from '../../types';
 import { calculateTermination } from '../../services/taxService';
+import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, ExtrasSection, Row } from '../Shared';
+import { InputGroup, ExtrasSection, PresetChips, Row } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
-import AdUnit from '../AdUnit';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -45,11 +45,23 @@ const TerminationView: React.FC = () => {
 
   const terminationSchema = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Calculadora de Rescisão de Contrato 2026',
-    operatingSystem: 'Web',
-    applicationCategory: 'FinanceApplication',
-    description: 'Simulador completo de rescisão trabalhista 2026. Calcule FGTS, aviso prévio, férias e 13º proporcional e Seguro-Desemprego.',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Calculadora de Rescisão de Contrato 2027',
+        operatingSystem: 'Web',
+        applicationCategory: 'FinanceApplication',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+        description: 'Simulador completo de rescisão trabalhista 2027. Calcule FGTS, aviso prévio, férias (inclusive em dobro Art. 137) e 13º proporcional e Seguro-Desemprego.',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
+          { '@type': 'ListItem', position: 2, name: 'Rescisão CLT 2027', item: 'https://calculadorasalariobr.com.br/rescisao' },
+        ],
+      },
+    ],
   };
 
   const [data, setData] = useState<TerminationInput>({
@@ -67,7 +79,16 @@ const TerminationView: React.FC = () => {
     extras: initialExtras,
     includeConsigned: false,
     consigned: initialConsigned,
+    unemploymentRequestNumber: 1,
   });
+
+  const applyContractDurationPreset = (months: number) => {
+    const end = new Date();
+    const start = new Date(end);
+    start.setMonth(start.getMonth() - months);
+    const toIso = (d: Date) => d.toISOString().split('T')[0];
+    setData((prev) => ({ ...prev, startDate: toIso(start), endDate: toIso(end) }));
+  };
 
   const hasInvertedDates = Boolean(data.startDate && data.endDate && data.startDate > data.endDate);
 
@@ -110,44 +131,61 @@ const TerminationView: React.FC = () => {
       : 'Saldo retido na conta FGTS (sem saque nesta modalidade)';
 
   return (
-    <div className="w-full max-w-7xl mx-auto pb-12">
+    <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>Calculadora de Rescisão 2026 | Simulação de Contrato CLT</title>
+        <title>Calculadora de Rescisão 2027 | Simulação de Contrato CLT</title>
         <meta
           name="description"
-          content="Simulador de Rescisão 2026 (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais, multa de 40% do FGTS e Seguro-Desemprego."
+          content="Simulador de Rescisão 2027 (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais e em dobro, multa de 40% do FGTS e Seguro-Desemprego."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/rescisao" />
-        <meta property="og:title" content="Calculadora de Rescisão 2026 | Simulação de Contrato CLT" />
-        <meta property="og:description" content="Saiba o valor exato da sua rescisão trabalhista 2026 em segundos." />
+        <meta property="og:title" content="Calculadora de Rescisão 2027 | Simulação de Contrato CLT" />
+        <meta property="og:description" content="Saiba o valor exato da sua rescisão trabalhista 2027 em segundos." />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/rescisao" />
       </Helmet>
 
       <Schema data={terminationSchema} />
 
-      <header className="mb-12 md:mb-16">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight leading-tight">
-          Rescisão de <span className="text-blue-600">Contrato 2026</span>
+      <header className="mb-8 lg:mb-12">
+        <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
+          Rescisão de <span className="text-blue-600">Contrato 2027</span>
         </h1>
-        <p className="text-slate-500 text-lg md:text-xl mt-3 max-w-2xl leading-relaxed">
-          Simulação completa de valores para desligamento trabalhista com base nas regras de 2026.
+        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+          Simulação completa de valores para desligamento trabalhista com base nas regras e tabelas de 2027.
         </p>
       </header>
 
-      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start w-full relative">
-        <section className="w-full lg:w-5/12 glass-card p-6 md:p-10 rounded-[2.5rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
+      <div className="flex flex-col lg:flex-row gap-6 xl:gap-10 items-start w-full relative">
+        <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Dados do Contrato</h2>
             <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Simulação Rescisória</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">
-            <InputGroup
-              label="Último Salário Bruto"
-              value={data.grossSalary}
-              onChange={(v) => setData({ ...data, grossSalary: Math.max(0, Number(v)) })}
-              required
-            />
+            <div className="space-y-2.5">
+              <InputGroup
+                label="Último Salário Bruto"
+                value={data.grossSalary}
+                onChange={(v) => setData({ ...data, grossSalary: Math.max(0, Number(v)) })}
+                required
+              />
+              <PresetChips
+                title="Sugestões de Salário"
+                items={[
+                  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+                  { label: 'R$ 2.500', value: 2500 },
+                  { label: 'R$ 3.500', value: 3500 },
+                  { label: 'R$ 5.000', value: 5000 },
+                  { label: 'R$ 8.000', value: 8000 },
+                ].map((p) => ({
+                  label: p.label,
+                  active: data.grossSalary === p.value,
+                  onClick: () => setData({ ...data, grossSalary: p.value }),
+                }))}
+              />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label htmlFor="startDate" className="block text-xs font-bold text-slate-500 mb-1">
@@ -189,6 +227,16 @@ const TerminationView: React.FC = () => {
               </div>
             </div>
 
+            <PresetChips
+              title="Preenchimento Rápido de Tempo de Casa"
+              items={[
+                { label: '6 meses', onClick: () => applyContractDurationPreset(6) },
+                { label: '1 ano', onClick: () => applyContractDurationPreset(12) },
+                { label: '2 anos', onClick: () => applyContractDurationPreset(24) },
+                { label: '5 anos', onClick: () => applyContractDurationPreset(60) },
+              ]}
+            />
+
             {hasInvertedDates && (
               <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-700">
                 A data de saída não pode ser anterior à data de admissão.
@@ -219,6 +267,26 @@ const TerminationView: React.FC = () => {
                 <option value="agreement">Acordo Comum (Art. 484-A)</option>
               </select>
             </div>
+
+            {data.reason === 'dismissal_no_cause' && (
+              <div>
+                <label htmlFor="terminationUnemploymentReq" className="block text-xs font-bold text-slate-500 mb-1">
+                  Histórico Seguro-Desemprego (MTE — 3 a 5 parcelas)
+                </label>
+                <select
+                  id="terminationUnemploymentReq"
+                  value={data.unemploymentRequestNumber ?? 1}
+                  onChange={(e) =>
+                    setData({ ...data, unemploymentRequestNumber: Number(e.target.value) as 1 | 2 | 3 })
+                  }
+                  className="w-full p-3 border rounded-xl bg-slate-50 font-medium text-slate-700 text-sm outline-none"
+                >
+                  <option value={1}>1ª Solicitação (mín. 12 meses nos últimos 18m)</option>
+                  <option value={2}>2ª Solicitação (mín. 9 meses nos últimos 12m)</option>
+                  <option value={3}>3ª+ Solicitação (mín. 6 meses imediatamente anteriores)</option>
+                </select>
+              </div>
+            )}
 
             <div className={`p-4 rounded-xl border transition-all ${data.includeDependents ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>
               <label className="flex items-center gap-3 cursor-pointer select-none">
@@ -364,25 +432,25 @@ const TerminationView: React.FC = () => {
           </form>
         </section>
 
-        <section className="w-full lg:w-7/12 relative z-10">
+        <section className="w-full lg:w-7/12 relative z-10 min-w-0">
           {result && (
             <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className={`p-8 rounded-[2rem] border shadow-2xl backdrop-blur-xl flex flex-col justify-between transition-all animate-scale-in duration-500 ${result.finalNetTermination === 0 ? 'bg-slate-900 text-white' : 'bg-gradient-to-br from-slate-800 to-slate-950 text-white'}`}>
-                  <p className={`${result.finalNetTermination === 0 ? 'text-slate-400' : 'text-blue-100/70'} text-[10px] font-black uppercase tracking-[0.2em] mb-4`}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                <div className={`p-5 sm:p-7 rounded-[2rem] border shadow-2xl backdrop-blur-xl flex flex-col justify-between transition-all animate-scale-in duration-500 min-w-0 overflow-hidden ${result.finalNetTermination === 0 ? 'bg-slate-900 text-white' : 'bg-gradient-to-br from-slate-800 to-slate-950 text-white'}`}>
+                  <p className={`${result.finalNetTermination === 0 ? 'text-slate-400' : 'text-blue-100/70'} text-[10px] font-black uppercase tracking-[0.2em] mb-3`}>
                     Líquido Rescisório (TRCT)
                   </p>
-                  <p className="text-4xl font-black tracking-tighter break-words">{formatCurrency(result.finalNetTermination)}</p>
+                  <p className="fluid-metric font-black tracking-tight tabular-nums break-words">{formatCurrency(result.finalNetTermination)}</p>
                   <p className="text-[10px] text-slate-400 mt-4 leading-relaxed">
                     {result.finalNetTermination === 0 ? 'Deduções superiores aos ganhos (Zerado)' : 'Valor aproximado a ser creditado em conta.'}
                   </p>
                 </div>
 
-                <div className={`p-8 rounded-[2rem] shadow-2xl flex flex-col justify-between transition-all animate-scale-in duration-500 ${result.canWithdrawFgts ? 'bg-gradient-to-br from-emerald-600 to-emerald-800 text-white shadow-emerald-500/20' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
-                  <p className={`${result.canWithdrawFgts ? 'text-emerald-100/70' : 'text-slate-500'} text-[10px] font-black uppercase tracking-[0.2em] mb-4`}>
+                <div className={`p-5 sm:p-7 rounded-[2rem] shadow-2xl flex flex-col justify-between transition-all animate-scale-in duration-500 min-w-0 overflow-hidden ${result.canWithdrawFgts ? 'bg-gradient-to-br from-emerald-600 to-emerald-800 text-white shadow-emerald-500/20' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
+                  <p className={`${result.canWithdrawFgts ? 'text-emerald-100/70' : 'text-slate-500'} text-[10px] font-black uppercase tracking-[0.2em] mb-3`}>
                     Líquido FGTS a Sacar
                   </p>
-                  <p className="text-4xl font-black tracking-tighter break-words">{formatCurrency(result.finalFgtsToWithdraw)}</p>
+                  <p className="fluid-metric font-black tracking-tight tabular-nums break-words">{formatCurrency(result.finalFgtsToWithdraw)}</p>
                   <div className="flex justify-between items-center mt-4">
                     <p className={`text-[10px] ${result.canWithdrawFgts ? 'text-emerald-200' : 'text-slate-500'}`}>{fgtsCardSubtitle}</p>
                   </div>
@@ -391,14 +459,14 @@ const TerminationView: React.FC = () => {
 
               {result.unemploymentEstimate && (
                 <div className="bg-blue-50 border border-blue-200 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-[10px] font-black uppercase tracking-widest text-blue-700">
-                      Estimativa Seguro-Desemprego 2026 (1ª Solicitação)
+                      Estimativa Seguro-Desemprego {ACTIVE_YEAR} ({result.unemploymentEstimate.requestNumber}ª{result.unemploymentEstimate.requestNumber === 3 ? '+' : ''} Solicitação MTE)
                     </span>
                     <p className="text-sm font-bold text-slate-800 mt-1">
                       {result.unemploymentEstimate.eligible
                         ? `Direito estimado a ${result.unemploymentEstimate.estimatedParcels} parcelas de ${formatCurrency(result.unemploymentEstimate.estimatedInstallment)}`
-                        : 'Tempo de vínculo inferior a 12 meses para 1ª solicitação.'}
+                        : result.unemploymentEstimate.reasonMessage}
                     </p>
                   </div>
                   <Link
@@ -542,7 +610,7 @@ const TerminationView: React.FC = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2026</h3>
+                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2027</h3>
                 <p className="text-sm text-slate-500">Receba insights financeiros baseados no seu cálculo.</p>
               </div>
             </div>
@@ -550,12 +618,6 @@ const TerminationView: React.FC = () => {
               <AIAdvisor context={aiContext} />
             </React.Suspense>
           </div>
-        </section>
-      )}
-
-      {result && (
-        <section className="w-full relative z-0 block mt-8">
-          <AdUnit slotId="7977197949" />
         </section>
       )}
     </div>

@@ -5,21 +5,21 @@ const PrivacyView: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
-        <title>Privacidade - Calculadora Salário 2026</title>
-        <meta name="description" content="Política de Privacidade do Calculadora Salário 2026. Saiba como protegemos seus dados." />
+        <title>Privacidade - Calculadora Salário 2027</title>
+        <meta name="description" content="Política de Privacidade e LGPD do Calculadora Salário BR 2027. Saiba como protegemos seus dados e gerenciamos cookies do Google AdSense." />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/politica-privacidade" />
       </Helmet>
 
-      <header className="mb-12 md:mb-16">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight leading-tight">Privacidade e <span className="text-blue-600">Dados</span></h1>
-        <p className="text-slate-500 text-lg md:text-xl mt-3 max-w-2xl leading-relaxed">Sua segurança é nossa prioridade. Entenda como processamos suas simulações de forma anônima.</p>
+      <header className="mb-10 md:mb-14">
+        <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">Privacidade e <span className="text-blue-600">Dados</span></h1>
+        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">Sua segurança é nossa prioridade. Entenda como processamos suas simulações de forma anônima.</p>
       </header>
 
-      <div className="glass-card p-8 md:p-14 rounded-[3rem] border-none shadow-2xl relative">
+      <div className="glass-card p-6 sm:p-8 md:p-12 rounded-[2.5rem] border-none shadow-2xl relative">
         <div className="prose prose-slate prose-lg max-w-none text-slate-600">
-          <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] mb-8">Atualizado em 01 de Dezembro de 2026</p>
+          <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] mb-8">Atualizado para Exercício 2027</p>
 
-          <div className="bg-emerald-50/50 p-8 rounded-[2rem] border border-emerald-100/50 not-prose mb-12">
+          <div className="bg-emerald-50/50 p-6 sm:p-8 rounded-[2rem] border border-emerald-100/50 not-prose mb-10">
             <h2 className="font-black text-emerald-900 text-lg mb-3 flex items-center gap-2">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
               Compromisso com a LGPD
@@ -29,11 +29,33 @@ const PrivacyView: React.FC = () => {
             </p>
           </div>
 
-          <h2 className="text-2xl font-black text-slate-800 mb-6 tracking-tight">1. Simulações Anônimas</h2>
-          <p>Diferente de sistemas bancários, o Calculadora Salário 2026 não exige login. Os valores inseridos para cálculos de Margem Consignável, FGTS ou Salário são processados localmente e descartados quando você fecha a aba do navegador.</p>
+          <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">1. Simulações Anônimas</h2>
+          <p>Diferente de sistemas bancários, o Calculadora Salário BR 2027 não exige login. Os valores inseridos para cálculos de Margem Consignável, FGTS, PIS ou Salário são processados localmente e descartados quando você fecha a aba do navegador.</p>
 
-          <h2 className="text-2xl font-black text-slate-800 mb-6 tracking-tight mt-12">2. Google AdSense e Cookies</h2>
-          <p>Utilizamos o Google AdSense para veicular anúncios. O Google pode usar cookies para exibir anúncios relevantes. Você pode gerenciar suas preferências de anúncios diretamente nas configurações da sua conta Google.</p>
+          <h2 className="text-2xl font-black text-slate-800 mb-6 tracking-tight mt-12">2. Google AdSense, Cookies e Consent Mode v2</h2>
+          <p>
+            Utilizamos o <strong>Google AdSense</strong> para exibir anúncios que mantêm todas as calculadoras gratuitas. O Google, como fornecedor terceirizado, utiliza cookies (incluindo o cookie de publicidade) para veicular anúncios com base em suas visitas anteriores a este ou a outros sites, respeitando a sua escolha no banner de consentimento LGPD/Consent Mode v2 (<em>Aceitar Cookies</em> ou <em>Apenas Essenciais</em>).
+          </p>
+          <p className="mt-3">
+            Você pode gerenciar ou desativar a publicidade personalizada a qualquer momento acessando as{' '}
+            <a
+              href="https://adssettings.google.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 font-bold hover:underline"
+            >
+              Configurações de Anúncios do Google
+            </a>{' '}
+            ou consultando como o Google utiliza informações de sites parceiros na página de{' '}
+            <a
+              href="https://policies.google.com/technologies/ads"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 font-bold hover:underline"
+            >
+              Políticas de Publicidade do Google
+            </a>.
+          </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-6 tracking-tight mt-12">3. Segurança</h2>
           <p>Implementamos boas práticas modernas para garantir uma navegação segura. Não vendemos, trocamos ou alugamos informações de identificação dos usuários para terceiros.</p>

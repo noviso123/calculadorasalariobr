@@ -2,13 +2,12 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SalaryInput, ExtrasInput, ConsignedInput, AIContext, InsalubrityGrade } from '../../types';
 import { calculateSalary } from '../../services/taxService';
-import { MINIMUM_WAGE_2026 } from '../../config/taxConstants';
+import { MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, ExtrasSection, ResultCard } from '../Shared';
 import { Check } from 'lucide-react';
 import ConsignedSection from '../ConsignedSection';
 import PayslipTable, { PayslipItem } from '../PayslipTable';
-import AdUnit from '../AdUnit';
 import Schema from '../Schema';
 
 const PieChartVisual = React.lazy(() => import('../PieChartVisual'));
@@ -32,7 +31,8 @@ const initialConsigned: ConsignedInput = {
 };
 
 const SALARY_PRESETS = [
-  { label: 'Mínimo (R$ 1.621)', value: MINIMUM_WAGE_2026 },
+  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+  { label: 'R$ 2.500', value: 2500 },
   { label: 'R$ 3.500', value: 3500 },
   { label: 'R$ 5.000', value: 5000 },
   { label: 'R$ 7.350', value: 7350 },
@@ -107,42 +107,53 @@ const SalaryView: React.FC = () => {
 
   const salarySchema = {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'Calculadora de Salário Líquido 2026',
-    operatingSystem: 'Web',
-    applicationCategory: 'FinanceApplication',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-    description:
-      'Cálculo preciso de salário líquido 2026 com descontos de INSS (Portaria MPS/MF nº 13/2026), FGTS e IRPF atualizado pela Lei nº 15.270/2025.',
+    '@graph': [
+      {
+        '@type': 'SoftwareApplication',
+        name: 'Calculadora de Salário Líquido 2027',
+        operatingSystem: 'Web',
+        applicationCategory: 'FinanceApplication',
+        offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+        description:
+          'Cálculo preciso de salário líquido 2027 com descontos de INSS (projeção teto R$ 8.933,23 / SM R$ 1.741,00), FGTS e IRPF atualizado pela Lei nº 15.270/2025.',
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
+          { '@type': 'ListItem', position: 2, name: 'Salário Líquido 2027', item: 'https://calculadorasalariobr.com.br/' },
+        ],
+      },
+    ],
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto pb-12">
+    <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>Calculadora Salário Líquido 2026 | Simulação CLT Oficial</title>
+        <title>Calculadora Salário Líquido 2027 | Simulação CLT Oficial</title>
         <meta
           name="description"
-          content="Calcule seu salário líquido 2026 com as novas tabelas de INSS e IRRF (isenção até R$ 5.000). Simule horas extras, insalubridade, periculosidade e consignado CLT."
+          content="Calcule seu salário líquido 2027 com as tabelas de INSS (teto R$ 8.933,23, mínimo R$ 1.741) e IRRF (isenção até R$ 5.000). Simule horas extras, insalubridade, periculosidade e consignado."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/" />
-        <meta property="og:title" content="Calculadora Salário Líquido 2026 | Simulação CLT Oficial" />
-        <meta property="og:description" content="Simulação precisa de ganhos reais com a tabela INSS e IRRF 2026. Grátis e rápida." />
+        <meta property="og:title" content="Calculadora Salário Líquido 2027 | Simulação CLT Oficial" />
+        <meta property="og:description" content="Simulação precisa de ganhos reais com a tabela INSS e IRRF 2027. Grátis e rápida." />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/" />
       </Helmet>
 
       <Schema data={salarySchema} />
 
-      <header className="mb-10 md:mb-14">
-        <h1 className="text-4xl md:text-5xl font-black text-slate-800 tracking-tight leading-tight">
-          Salário Líquido <span className="text-blue-600">2026</span>
+      <header className="mb-8 lg:mb-12">
+        <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
+          Salário Líquido <span className="text-blue-600">2027</span>
         </h1>
-        <p className="text-slate-500 text-lg md:text-xl mt-3 max-w-2xl leading-relaxed">
-          Simule seus ganhos reais, descontos oficiais de INSS e o novo redutor do IRPF 2026 com precisão cirúrgica.
+        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+          Simule seus ganhos reais em 2027, descontos progressivos do INSS e o redutor do IRPF (Lei nº 15.270/2025) com precisão cirúrgica.
         </p>
       </header>
 
-      <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start w-full relative">
-        <section className="w-full lg:w-5/12 glass-card p-6 md:p-10 rounded-[2.5rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
+      <div className="flex flex-col lg:flex-row gap-6 xl:gap-10 items-start w-full relative">
+        <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-6 pl-1 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-xl font-black text-slate-800">Configuração de Ganhos</h2>
@@ -229,7 +240,7 @@ const SalaryView: React.FC = () => {
                 <div className="p-5 pt-0 space-y-4 border-t border-indigo-100/50 mt-1 animate-fade-in">
                   <div className="pt-3">
                     <label htmlFor="insalubrityGrade" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2">
-                      Insalubridade (sobre Mínimo R$ 1.621)
+                      Insalubridade (sobre Mínimo R$ 1.741)
                     </label>
                     <select
                       id="insalubrityGrade"
@@ -238,9 +249,9 @@ const SalaryView: React.FC = () => {
                       className="w-full p-3 rounded-2xl bg-white border border-indigo-100 text-sm font-bold text-slate-700 outline-none"
                     >
                       <option value="none">Não recebe</option>
-                      <option value="min">Grau Mínimo (10% — R$ 162,10)</option>
-                      <option value="medium">Grau Médio (20% — R$ 324,20)</option>
-                      <option value="max">Grau Máximo (40% — R$ 648,40)</option>
+                      <option value="min">Grau Mínimo (10% — R$ 174,10)</option>
+                      <option value="medium">Grau Médio (20% — R$ 348,20)</option>
+                      <option value="max">Grau Máximo (40% — R$ 696,40)</option>
                     </select>
                   </div>
 
@@ -333,9 +344,9 @@ const SalaryView: React.FC = () => {
           </form>
         </section>
 
-        <section className="w-full lg:w-7/12 relative z-10">
+        <section className="w-full lg:w-7/12 relative z-10 min-w-0">
           {result && (
-            <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6">
+            <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6 min-w-0">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <ResultCard
                   label="Salário Bruto Total"
@@ -392,7 +403,7 @@ const SalaryView: React.FC = () => {
                 />
               </div>
 
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex justify-center h-fit min-h-[300px]">
+              <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 flex justify-center h-fit min-h-[280px] min-w-0 overflow-hidden">
                 <React.Suspense fallback={<div className="h-[300px] w-full bg-slate-50 animate-pulse rounded-full flex items-center justify-center text-slate-300">Carregando visualização...</div>}>
                   <PieChartVisual data={result} />
                 </React.Suspense>
@@ -422,7 +433,7 @@ const SalaryView: React.FC = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2026</h3>
+                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2027</h3>
                 <p className="text-sm text-slate-500">Receba insights financeiros baseados no seu cálculo.</p>
               </div>
             </div>
@@ -430,12 +441,6 @@ const SalaryView: React.FC = () => {
               <AIAdvisor context={aiContext} />
             </React.Suspense>
           </div>
-        </section>
-      )}
-
-      {result && (
-        <section className="w-full relative z-0 block mt-8">
-          <AdUnit slotId="7977197949" />
         </section>
       )}
     </div>
