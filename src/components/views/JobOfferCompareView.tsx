@@ -113,19 +113,28 @@ const JobOfferCompareView: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <ResultCard label="Pacote Atual (Líquido + Benef. + FGTS)" value={comp.totalA} />
-        <ResultCard label="Nova Proposta (Líquido + Benef. + FGTS)" value={comp.totalB} isMain />
-        <ResultCard label="Diferença Mensal Real" value={comp.diffMonthly} />
+        <ResultCard label="Salário Líquido Atual" value={comp.resA.finalNetSalary} />
+        <ResultCard label="Novo Salário Líquido (Somente Salário)" value={comp.resB.finalNetSalary} isMain />
+        <ResultCard label="Diferença no Salário Líquido" value={comp.resB.finalNetSalary - comp.resA.finalNetSalary} />
       </div>
 
       <ShareResultActions
-        summaryText={`Comparador de Empregos ${ACTIVE_YEAR}: Atual ${formatCurrency(comp.totalA)} vs Nova ${formatCurrency(comp.totalB)} | Diferença: ${formatCurrency(comp.diffMonthly)}/mês`}
+        summaryText={`Comparador de Empregos ${ACTIVE_YEAR}: Salário Líquido Atual ${formatCurrency(comp.resA.finalNetSalary)} vs Novo Líquido ${formatCurrency(comp.resB.finalNetSalary)} | Benefícios: ${formatCurrency(benefitsA)} -> ${formatCurrency(benefitsB)} | Diferença Total: ${formatCurrency(comp.diffMonthly)}/mês`}
         shareUrl="https://calculadorasalariobr.com.br/trocar-emprego"
       />
 
       <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
-        <Row label="Líquido Emprego Atual" value={comp.resA.finalNetSalary} />
-        <Row label="Líquido Nova Proposta" value={comp.resB.finalNetSalary} isPositive />
+        <h2 className="text-base font-black text-slate-800 mb-3">Detalhamento Separado Item a Item</h2>
+        <Row label="Salário Líquido Atual (somente salário)" value={comp.resA.finalNetSalary} />
+        <Row label="Novo Salário Líquido (somente salário)" value={comp.resB.finalNetSalary} isPositive />
+        <Row label="Benefícios Atuais (VR/VA/Plano)" value={benefitsA} />
+        <Row label="Novos Benefícios (VR/VA/Plano)" value={benefitsB} isPositive />
+        <Row label="Diferença em Benefícios" value={benefitsB - benefitsA} />
+        <Row label="FGTS Mensal Atual (8%)" value={comp.resA.fgtsMonthly} />
+        <Row label="Novo FGTS Mensal (8%)" value={comp.resB.fgtsMonthly} isPositive />
+        <Row label="Total Geral Atual (Líquido + Benefícios + FGTS)" value={comp.totalA} />
+        <Row label="Total Geral Nova Proposta (Líquido + Benefícios + FGTS)" value={comp.totalB} highlight />
+        <Row label="Diferença Mensal Total (com benefícios e FGTS)" value={comp.diffMonthly} isPositive={comp.diffMonthly >= 0} />
         <Row label="Diferença Anual Estimada (com 13º e Férias)" value={comp.diffAnnual} highlight />
       </div>
     </div>
