@@ -121,22 +121,22 @@ const TaxTablesView: React.FC = () => {
               }))}
             />
           </div>
-          <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="p-3.5 bg-white rounded-2xl border border-slate-200">
-              <span className="text-[10px] font-bold uppercase text-slate-400 block">INSS 2027</span>
-              <span className="text-base sm:text-lg font-black text-rose-600">{formatCurrency(quickResult.inss)}</span>
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
+            <div className="p-4 bg-white rounded-2xl border border-slate-200 min-w-0 overflow-hidden">
+              <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">INSS 2027</span>
+              <span className="text-base sm:text-lg font-black text-rose-600 tabular-nums break-words">{formatCurrency(quickResult.inss)}</span>
             </div>
-            <div className="p-3.5 bg-white rounded-2xl border border-slate-200">
-              <span className="text-[10px] font-bold uppercase text-slate-400 block">IRRF 2027</span>
-              <span className="text-base sm:text-lg font-black text-orange-600">{formatCurrency(quickResult.irpf)}</span>
+            <div className="p-4 bg-white rounded-2xl border border-slate-200 min-w-0 overflow-hidden">
+              <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">IRRF 2027</span>
+              <span className="text-base sm:text-lg font-black text-orange-600 tabular-nums break-words">{formatCurrency(quickResult.irpf)}</span>
             </div>
-            <div className="p-3.5 bg-white rounded-2xl border border-slate-200">
-              <span className="text-[10px] font-bold uppercase text-slate-400 block">FGTS (8%)</span>
-              <span className="text-base sm:text-lg font-black text-emerald-700">{formatCurrency(quickResult.fgtsMonthly)}</span>
+            <div className="p-4 bg-white rounded-2xl border border-slate-200 min-w-0 overflow-hidden">
+              <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">FGTS (8%)</span>
+              <span className="text-base sm:text-lg font-black text-emerald-700 tabular-nums break-words">{formatCurrency(quickResult.fgtsMonthly)}</span>
             </div>
-            <div className="p-3.5 bg-blue-600 text-white rounded-2xl">
-              <span className="text-[10px] font-bold uppercase text-blue-100 block">Líquido 2027</span>
-              <span className="text-base sm:text-lg font-black">{formatCurrency(quickResult.finalNetSalary)}</span>
+            <div className="p-4 bg-blue-600 text-white rounded-2xl min-w-0 overflow-hidden">
+              <span className="text-[10px] font-bold uppercase text-blue-100 block mb-1">Líquido 2027</span>
+              <span className="text-base sm:text-lg font-black tabular-nums break-words">{formatCurrency(quickResult.finalNetSalary)}</span>
             </div>
           </div>
         </div>
