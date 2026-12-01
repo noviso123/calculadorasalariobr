@@ -5,6 +5,7 @@ import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus 
 import { calculateTermination } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { getSavedSalary } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
@@ -65,7 +66,7 @@ const TerminationView: React.FC = () => {
   };
 
   const [data, setData] = useState<TerminationInput>({
-    grossSalary: typeof window !== 'undefined' ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 0) : 0,
+    grossSalary: getSavedSalary(),
     startDate: '',
     endDate: '',
     reason: 'dismissal_no_cause',

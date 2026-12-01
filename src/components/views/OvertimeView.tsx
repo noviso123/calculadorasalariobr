@@ -5,6 +5,7 @@ import { AIContext, OvertimeInput } from '../../types';
 import { calculateOvertime } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { getSavedSalary } from '../../utils/localSalary';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 
@@ -21,7 +22,7 @@ const OvertimeView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const [data, setData] = useState<OvertimeInput>({
-    grossSalary: typeof window !== 'undefined' ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 0) : 0,
+    grossSalary: getSavedSalary(),
     workload: 220,
     hours50: 10,
     hours100: 0,

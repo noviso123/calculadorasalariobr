@@ -4,6 +4,7 @@ import { ThirteenthInput, ExtrasInput, ConsignedInput, AIContext } from '../../t
 import { calculateThirteenth } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { getSavedSalary } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
@@ -58,7 +59,7 @@ const ThirteenthView: React.FC = () => {
   };
 
   const [data, setData] = useState<ThirteenthInput>({
-    grossSalary: typeof window !== 'undefined' ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 0) : 0,
+    grossSalary: getSavedSalary(),
     monthsWorked: 12,
     includeDependents: false,
     dependents: 0,
