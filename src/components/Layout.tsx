@@ -493,7 +493,7 @@ const Layout: React.FC = () => {
                 <li><Link to="/sobre" className="hover:text-blue-600 transition-colors">Sobre Nós & Metodologia</Link></li>
                 <li><Link to="/politica-privacidade" className="hover:text-blue-600 transition-colors">Política de Privacidade (LGPD)</Link></li>
                 <li><Link to="/termos" className="hover:text-blue-600 transition-colors">Termos de Uso</Link></li>
-                <li><a href="mailto:contato@calculadorasalariobr.com.br" className="hover:text-blue-600 transition-colors">contato@calculadorasalariobr.com.br</a></li>
+                <li><a href="mailto:jtsatiro@hotmail.com" className="hover:text-blue-600 transition-colors">jtsatiro@hotmail.com</a></li>
               </ul>
             </div>
           </div>

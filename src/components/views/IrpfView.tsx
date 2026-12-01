@@ -1,6 +1,6 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { InputGroup, PresetChips } from '../Shared';
+import { InputGroup, PresetChips, ShareResultActions } from '../Shared';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { IrpfInput } from '../../types';
 import { calculateIrpfSimulated } from '../../services/taxService';
@@ -292,7 +292,11 @@ const IrpfView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex justify-center mt-6">
+              <div className="flex flex-col items-center gap-3 mt-6">
+                <ShareResultActions
+                  summaryText={`Simulador IRPF ${ACTIVE_YEAR}: Imposto Devido Mensal: ${formatCurrency(result.taxValue)} | Alíquota Efetiva: ${result.effectiveRate.toFixed(2)}%`}
+                  shareUrl="https://calculadorasalariobr.com.br/irpf-simulador"
+                />
                 <button
                   type="button"
                   onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateIrpfPdf(result))}

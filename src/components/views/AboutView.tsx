@@ -60,8 +60,8 @@ const AboutView: React.FC = () => {
           <section>
             <h2 className="text-2xl font-black text-slate-800 mb-6 tracking-tight">Contato</h2>
             <p className="mb-6">Dúvida, sugestão ou feedback? Fale com nossa equipe.</p>
-            <a href="mailto:contato@calculadorasalariobr.com.br" className="inline-flex items-center gap-3 bg-white border border-slate-200 px-6 py-4 rounded-2xl font-black text-blue-600 hover:border-blue-500 hover:shadow-lg transition-all active:scale-95 group">
-              contato@calculadorasalariobr.com.br
+            <a href="mailto:jtsatiro@hotmail.com" className="inline-flex items-center gap-3 bg-white border border-slate-200 px-6 py-4 rounded-2xl font-black text-blue-600 hover:border-blue-500 hover:shadow-lg transition-all active:scale-95 group">
+              jtsatiro@hotmail.com
             </a>
           </section>
         </div>

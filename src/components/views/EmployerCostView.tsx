@@ -5,7 +5,7 @@ import { EmployerCostInput, EmployerTaxRegime } from '../../types';
 import { calculateEmployerCostDetailed } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, PresetChips, Row } from '../Shared';
+import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 
 const EMPLOYER_PRESETS = [
@@ -242,7 +242,11 @@ const EmployerCostView: React.FC = () => {
                 <Row label="Benefícios (VT + VR/VA + Saúde + Outros)" value={result.benefitsTotal} />
                 <Row label="Custo Mensal Total Real" value={result.totalMonthlyCost} highlight />
 
-                <div className="flex justify-center pt-5">
+                <div className="flex flex-col items-center gap-3 pt-5">
+                  <ShareResultActions
+                    summaryText={`Custo de Funcionário CLT ${ACTIVE_YEAR}: Salário Base ${formatCurrency(result.grossSalary)} | Encargos + Provisões: ${formatCurrency(result.totalMonthlyCost - result.grossSalary - result.benefitsTotal)} | Benefícios: ${formatCurrency(result.benefitsTotal)} | Custo Mensal Total: ${formatCurrency(result.totalMonthlyCost)}`}
+                    shareUrl="https://calculadorasalariobr.com.br/custo-funcionario"
+                  />
                   <button
                     type="button"
                     onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateEmployerCostPdf(result))}
