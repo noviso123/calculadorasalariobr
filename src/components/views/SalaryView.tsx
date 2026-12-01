@@ -370,6 +370,24 @@ const SalaryView: React.FC = () => {
                 <ResultCard label="Total Descontos" value={result.totalDiscounts + result.consignedDiscount} isDanger />
               </div>
 
+              {result.grossSalary <= 5000 && result.irpf === 0 && (
+                <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-bold">
+                  <Check size={16} className="text-emerald-600 shrink-0" />
+                  <span>
+                    Isento de IRPF {ACTIVE_YEAR} pela Lei nº 15.270/2025 (faixa de isenção até R$ 5.000,00).
+                  </span>
+                </div>
+              )}
+
+              {result.grossSalary > 5000 && result.grossSalary <= 7350 && (
+                <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold">
+                  <Check size={16} className="text-blue-600 shrink-0" />
+                  <span>
+                    Redutor Gradual IRPF {ACTIVE_YEAR} aplicado (Lei nº 15.270/2025 — transição de R$ 5.000 a R$ 7.350).
+                  </span>
+                </div>
+              )}
+
               <ShareResultActions
                 summaryText={`Salário Bruto: ${formatCurrency(result.grossSalary)} | INSS: ${formatCurrency(result.inss)} | IRPF: ${formatCurrency(result.irpf)} | Salário Líquido (${ACTIVE_YEAR}): ${formatCurrency(result.finalNetSalary)}`}
                 shareUrl={`https://calculadorasalariobr.com.br/?salario=${data.grossSalary}`}

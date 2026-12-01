@@ -21,6 +21,7 @@ import {
   PanelLeftOpen,
   ChevronRight,
   Home,
+  Search,
 } from 'lucide-react';
 import AdUnit from './AdUnit';
 import CookieConsent from './CookieConsent';
@@ -137,6 +138,7 @@ const GLOBAL_ORG_SCHEMA = {
 const Layout: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [menuSearch, setMenuSearch] = useState('');
   const location = useLocation();
   const { isDesktop } = useViewport();
 
@@ -300,11 +302,28 @@ const Layout: React.FC = () => {
 
         <nav className={`flex-1 ${isSidebarCollapsed ? 'p-3' : 'p-4 xl:p-5'} space-y-1.5`}>
           {!isSidebarCollapsed && (
+            <div className="px-1 pb-2">
+              <div className="relative">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-300 pointer-events-none" />
+                <input
+                  type="search"
+                  value={menuSearch}
+                  onChange={(e) => setMenuSearch(e.target.value)}
+                  placeholder="Buscar calculadora..."
+                  aria-label="Buscar calculadora"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-blue-200/70 outline-none focus:bg-white/15 focus:border-blue-300"
+                />
+              </div>
+            </div>
+          )}
+          {!isSidebarCollapsed && (
             <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
               CLT & Folha 2027
             </p>
           )}
-          {cltNav.map((entry) => (
+          {cltNav
+            .filter((entry) => !menuSearch.trim() || entry.label.toLowerCase().includes(menuSearch.trim().toLowerCase()))
+            .map((entry) => (
             <NavItem
               key={entry.to}
               entry={entry}
@@ -319,7 +338,9 @@ const Layout: React.FC = () => {
               Benefícios & Tabelas
             </p>
           )}
-          {toolsNav.map((entry) => (
+          {toolsNav
+            .filter((entry) => !menuSearch.trim() || entry.label.toLowerCase().includes(menuSearch.trim().toLowerCase()))
+            .map((entry) => (
             <NavItem
               key={entry.to}
               entry={entry}
