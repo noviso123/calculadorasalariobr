@@ -259,8 +259,16 @@ export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ sum
     return 'https://calculadorasalariobr.com.br/';
   };
 
+  const buildMessage = () => {
+    const lines = summaryText
+      .split(' | ')
+      .map((item) => `• ${item.trim()}`)
+      .join('\n');
+    return `*Calculadora Salário BR*\n${lines}\n\nSimule grátis: ${getUrl()}`;
+  };
+
   const handleCopy = async () => {
-    const fullText = `${summaryText}\n\nSimule grátis: ${getUrl()}`;
+    const fullText = buildMessage();
     try {
       await navigator.clipboard.writeText(fullText);
       setCopied(true);
@@ -270,7 +278,7 @@ export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ sum
     }
   };
 
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(`${summaryText}\n\nSimule grátis: ${getUrl()}`)}`;
+  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(buildMessage())}`;
 
   return (
     <div className="flex flex-wrap items-center gap-2.5">
