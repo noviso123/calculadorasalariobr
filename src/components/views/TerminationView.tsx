@@ -48,17 +48,17 @@ const TerminationView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Calculadora de Rescisão de Contrato 2027',
+        name: `Calculadora de Rescisão de Contrato ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-        description: 'Simulador completo de rescisão trabalhista 2027. Calcule FGTS, aviso prévio, férias (inclusive em dobro Art. 137) e 13º proporcional e Seguro-Desemprego.',
+        description: `Simulador completo de rescisão trabalhista ${ACTIVE_YEAR}. Calcule FGTS, aviso prévio, férias (inclusive em dobro Art. 137) e 13º proporcional e Seguro-Desemprego.`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'Rescisão CLT 2027', item: 'https://calculadorasalariobr.com.br/rescisao' },
+          { '@type': 'ListItem', position: 2, name: `Rescisão CLT ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/rescisao' },
         ],
       },
     ],
@@ -133,14 +133,14 @@ const TerminationView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>Calculadora de Rescisão 2027 | Simulação de Contrato CLT</title>
+        <title>{`Calculadora de Rescisão ${ACTIVE_YEAR} | Simulação de Contrato CLT`}</title>
         <meta
           name="description"
-          content="Simulador de Rescisão 2027 (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais e em dobro, multa de 40% do FGTS e Seguro-Desemprego."
+          content={`Simulador de Rescisão ${ACTIVE_YEAR} (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais e em dobro, multa de 40% do FGTS e Seguro-Desemprego.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/rescisao" />
-        <meta property="og:title" content="Calculadora de Rescisão 2027 | Simulação de Contrato CLT" />
-        <meta property="og:description" content="Saiba o valor exato da sua rescisão trabalhista 2027 em segundos." />
+        <meta property="og:title" content={`Calculadora de Rescisão ${ACTIVE_YEAR} | Simulação de Contrato CLT`} />
+        <meta property="og:description" content={`Saiba o valor exato da sua rescisão trabalhista ${ACTIVE_YEAR} em segundos.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/rescisao" />
       </Helmet>
 
@@ -148,10 +148,10 @@ const TerminationView: React.FC = () => {
 
       <header className="mb-8 lg:mb-12">
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          Rescisão de <span className="text-blue-600">Contrato 2027</span>
+          Rescisão de <span className="text-blue-600">Contrato {ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Simulação completa de valores para desligamento trabalhista com base nas regras e tabelas de 2027.
+          Simulação completa de valores para desligamento trabalhista com base nas regras e tabelas de {ACTIVE_YEAR}.
         </p>
       </header>
 

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { InputGroup, PresetChips } from '../Shared';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { IrpfInput } from '../../types';
 import { calculateIrpfSimulated } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
@@ -34,18 +35,18 @@ const IrpfView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Simulador IRPF 2027',
+        name: `Simulador IRPF ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          'Simulador oficial de Imposto de Renda 2027 conforme a Lei nº 15.270/2025. Compare Desconto Simplificado vs Deduções Legais, Redutor e Tributação Alta Renda.',
+          `Simulador oficial de Imposto de Renda ${ACTIVE_YEAR} conforme a Lei nº 15.270/2025. Compare Desconto Simplificado vs Deduções Legais, Redutor e Tributação Alta Renda.`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'Simulador IRPF 2027', item: 'https://calculadorasalariobr.com.br/irpf-simulador' },
+          { '@type': 'ListItem', position: 2, name: `Simulador IRPF ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/irpf-simulador' },
         ],
       },
     ],
@@ -54,14 +55,14 @@ const IrpfView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Simulador IRPF 2027 | Alíquota Efetiva e Redutor Lei 15.270</title>
+        <title>{`Simulador IRPF ${ACTIVE_YEAR} | Alíquota Efetiva e Redutor Lei 15.270`}</title>
         <meta
           name="description"
-          content="Simulador oficial de Imposto de Renda 2027 com isenção até R$ 5.000, redutor até R$ 7.350 e alerta de tributação mínima de alta renda. Compare desconto simplificado x legal."
+          content={`Simulador oficial de Imposto de Renda ${ACTIVE_YEAR} com isenção até R$ 5.000, redutor até R$ 7.350 e alerta de tributação mínima de alta renda. Compare desconto simplificado x legal.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/irpf-simulador" />
-        <meta property="og:title" content="Simulador IRPF 2027 | Alíquota Efetiva e Cálculo Oficial" />
-        <meta property="og:description" content="Simule o IRPF 2027 com tabela progressiva, desconto simplificado (R$ 607,20) e redutor da Lei nº 15.270/2025." />
+        <meta property="og:title" content={`Simulador IRPF ${ACTIVE_YEAR} | Alíquota Efetiva e Cálculo Oficial`} />
+        <meta property="og:description" content={`Simule o IRPF ${ACTIVE_YEAR} com tabela progressiva, desconto simplificado (R$ 607,20) e redutor da Lei nº 15.270/2025.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/irpf-simulador" />
       </Helmet>
 
@@ -69,7 +70,7 @@ const IrpfView: React.FC = () => {
 
       <header className="mb-8 lg:mb-12">
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          Simulador de <span className="text-blue-600">IRPF 2027</span>
+          Simulador de <span className="text-blue-600">IRPF {ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
           Compare o Modelo Legal vs Desconto Simplificado (R$ 607,20) com o redutor oficial da Lei nº 15.270/2025.
@@ -228,10 +229,10 @@ const IrpfView: React.FC = () => {
               )}
 
               <div className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-                <div className="bg-[#003673] text-white p-6">
+                <div className="bg-[#003673] text-white p-5 sm:p-6 min-w-0">
                   <p className="text-xs font-bold uppercase tracking-widest opacity-80 mb-1">Imposto Devido Mensal</p>
-                  <div className="flex items-baseline gap-2">
-                    <h3 className="text-4xl font-bold">{formatCurrency(result.taxValue)}</h3>
+                  <div className="flex flex-wrap items-baseline gap-2 min-w-0">
+                    <h3 className="fluid-metric font-bold tabular-nums break-words">{formatCurrency(result.taxValue)}</h3>
                     <span className="text-sm font-light">a ser pago ou retido</span>
                   </div>
                 </div>

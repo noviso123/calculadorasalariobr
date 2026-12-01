@@ -1,12 +1,13 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 
 const TermsView: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
-        <title>Termos de Uso - Calculadora Salário 2027</title>
-        <meta name="description" content="Termos de Uso e Condições do site Calculadora Salário BR 2027. Leia sobre nossas isenções legais." />
+        <title>{`Termos de Uso - Calculadora Salário ${ACTIVE_YEAR}`}</title>
+        <meta name="description" content={`Termos de Uso e Condições do site Calculadora Salário BR ${ACTIVE_YEAR}. Leia sobre nossas isenções legais.`} />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/termos" />
       </Helmet>
 

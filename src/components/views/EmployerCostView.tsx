@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Building2, Download } from 'lucide-react';
 import { EmployerCostInput, EmployerTaxRegime } from '../../types';
 import { calculateEmployerCostDetailed } from '../../services/taxService';
-import { MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, Row } from '../Shared';
 import Schema from '../Schema';
@@ -43,18 +43,18 @@ const EmployerCostView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Calculadora de Custo de Funcionário CLT 2027',
+        name: `Calculadora de Custo de Funcionário CLT ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'BusinessApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          'Calcule quanto custa um funcionário CLT para empresa em 2027 no Simples Nacional (Anexos I/III/V e IV), Lucro Presumido e Lucro Real: INSS patronal, RAT, Sistema S, FGTS, provisões de 13º, férias e multa de 40%.',
+          `Calcule quanto custa um funcionário CLT para empresa em ${ACTIVE_YEAR} no Simples Nacional (Anexos I/III/V e IV), Lucro Presumido e Lucro Real: INSS patronal, RAT, Sistema S, FGTS, provisões de 13º, férias e multa de 40%.`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'Custo do Funcionário 2027', item: 'https://calculadorasalariobr.com.br/custo-funcionario' },
+          { '@type': 'ListItem', position: 2, name: `Custo do Funcionário ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/custo-funcionario' },
         ],
       },
     ],
@@ -63,14 +63,14 @@ const EmployerCostView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Custo de Funcionário CLT 2027 | Simples Nacional e Lucro Presumido</title>
+        <title>{`Custo de Funcionário CLT ${ACTIVE_YEAR} | Simples Nacional e Lucro Presumido`}</title>
         <meta
           name="description"
-          content="Descubra quanto custa contratar um funcionário CLT em 2027 no Simples Nacional ou Lucro Presumido/Real. Inclui INSS patronal (20%), FGTS (8%), RAT, Terceiros, 13º, férias + 1/3 e benefícios."
+          content={`Descubra quanto custa contratar um funcionário CLT em ${ACTIVE_YEAR} no Simples Nacional ou Lucro Presumido/Real. Inclui INSS patronal (20%), FGTS (8%), RAT, Terceiros, 13º, férias + 1/3 e benefícios.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/custo-funcionario" />
-        <meta property="og:title" content="Calculadora de Custo de Funcionário CLT 2027 | Para Empresas e RH" />
-        <meta property="og:description" content="Simule todos os encargos patronais e provisões mensais antes de contratar em 2027." />
+        <meta property="og:title" content={`Calculadora de Custo de Funcionário CLT ${ACTIVE_YEAR} | Para Empresas e RH`} />
+        <meta property="og:description" content={`Simule todos os encargos patronais e provisões mensais antes de contratar em ${ACTIVE_YEAR}.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/custo-funcionario" />
       </Helmet>
 
@@ -78,10 +78,10 @@ const EmployerCostView: React.FC = () => {
 
       <header className="mb-8 lg:mb-12">
         <div className="inline-flex items-center gap-2 bg-slate-200 text-slate-800 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-          <Building2 size={14} /> Simulador Patronal & RH 2027
+          <Building2 size={14} /> Simulador Patronal & RH {ACTIVE_YEAR}
         </div>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          Custo de <span className="text-blue-600">Funcionário CLT 2027</span>
+          Custo de <span className="text-blue-600">Funcionário CLT {ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
           Calcule o investimento real da empresa por colaborador considerando regime tributário, encargos sociais, provisões mensais e benefícios.

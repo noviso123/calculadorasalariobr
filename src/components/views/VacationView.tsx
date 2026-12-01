@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { VacationInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateVacation, getVacationEntitledDays } from '../../services/taxService';
-import { MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, ExtrasSection, PresetChips, Row } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
@@ -35,18 +35,18 @@ const VacationView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Calculadora de Férias 2027',
+        name: `Calculadora de Férias ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          'Simulador completo de férias CLT 2027. Calcule 1/3 constitucional, abono pecuniário (venda de férias), faltas Art. 130 CLT e descontos de INSS/IRPF.',
+          `Simulador completo de férias CLT ${ACTIVE_YEAR}. Calcule 1/3 constitucional, abono pecuniário (venda de férias), faltas Art. 130 CLT e descontos de INSS/IRPF.`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'Férias 2027', item: 'https://calculadorasalariobr.com.br/ferias' },
+          { '@type': 'ListItem', position: 2, name: `Férias ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/ferias' },
         ],
       },
     ],
@@ -130,14 +130,14 @@ const VacationView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>Calculadora de Férias 2027 | Simulação CLT Completa</title>
+        <title>{`Calculadora de Férias ${ACTIVE_YEAR} | Simulação CLT Completa`}</title>
         <meta
           name="description"
-          content="Calcule o valor exato das suas férias em 2027. Simule abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º."
+          content={`Calcule o valor exato das suas férias em ${ACTIVE_YEAR}. Simule abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/ferias" />
-        <meta property="og:title" content="Calculadora de Férias 2027 | Simule seu Recibo CLT" />
-        <meta property="og:description" content="Simulador completo de férias 2027 com abono e descontos oficiais." />
+        <meta property="og:title" content={`Calculadora de Férias ${ACTIVE_YEAR} | Simule seu Recibo CLT`} />
+        <meta property="og:description" content={`Simulador completo de férias ${ACTIVE_YEAR} com abono e descontos oficiais.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/ferias" />
       </Helmet>
 
@@ -145,16 +145,16 @@ const VacationView: React.FC = () => {
 
       <header className="mb-8 lg:mb-12">
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          Calculadora de <span className="text-blue-600">Férias 2027</span>
+          Calculadora de <span className="text-blue-600">Férias {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-2">Simule o valor exato a receber nas suas férias CLT 2027, incluindo redução por faltas (Art. 130).</p>
+        <p className="fluid-subtitle text-slate-500 mt-2">Simule o valor exato a receber nas suas férias CLT {ACTIVE_YEAR}, incluindo redução por faltas (Art. 130).</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-6 xl:gap-10 items-start w-full relative">
         <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Parâmetros das Férias</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Regras oficiais 2027</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Regras oficiais {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-6">

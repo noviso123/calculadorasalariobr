@@ -443,7 +443,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         {contentMap[view]}
 
         {/* IN-ARTICLE AD SLOT NO MEIO DO CONTEÚDO EDITORIAL */}
-        <AdUnit key={`in-article-${view}`} slotId="7977197949" format="fluid" placement="in-article" />
+        <AdUnit key={`in-article-${view}`} slotId="7977197949" format="auto" placement="in-article" />
 
         {/* FAQ ESTRUTURADO COM MARKUP VISÍVEL PARA CRAWLER E AUTO ADS */}
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10">

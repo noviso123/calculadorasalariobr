@@ -1,12 +1,13 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 
 const AboutView: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
-        <title>Sobre Nós - Calculadora Salário 2027</title>
-        <meta name="description" content="Conheça a missão do Calculadora Salário BR 2027. Transparência, legislação atualizada e educação financeira gratuita para todos os brasileiros." />
+        <title>{`Sobre Nós - Calculadora Salário ${ACTIVE_YEAR}`}</title>
+        <meta name="description" content={`Conheça a missão do Calculadora Salário BR ${ACTIVE_YEAR}. Transparência, legislação atualizada e educação financeira gratuita para todos os brasileiros.`} />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/sobre" />
       </Helmet>
 

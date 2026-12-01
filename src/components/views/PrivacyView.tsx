@@ -1,12 +1,13 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 
 const PrivacyView: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
-        <title>Privacidade - Calculadora Salário 2027</title>
-        <meta name="description" content="Política de Privacidade e LGPD do Calculadora Salário BR 2027. Saiba como protegemos seus dados e gerenciamos cookies do Google AdSense." />
+        <title>{`Privacidade - Calculadora Salário ${ACTIVE_YEAR}`}</title>
+        <meta name="description" content={`Política de Privacidade e LGPD do Calculadora Salário BR ${ACTIVE_YEAR}. Saiba como protegemos seus dados e gerenciamos cookies do Google AdSense.`} />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/politica-privacidade" />
       </Helmet>
 

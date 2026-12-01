@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Clock, Download } from 'lucide-react';
 import { AIContext, OvertimeInput } from '../../types';
 import { calculateOvertime } from '../../services/taxService';
-import { MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, Row } from '../Shared';
 import Schema from '../Schema';
@@ -62,18 +62,18 @@ const OvertimeView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Calculadora de Horas Extras e DSR 2027',
+        name: `Calculadora de Horas Extras e DSR ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          'Calcule horas extras 50%, 100%, adicional noturno 20% com redução 52m30s (Art. 73 CLT), sobreaviso, interjornada, DSR e reflexos em FGTS, Férias e 13º em 2027.',
+          `Calcule horas extras 50%, 100%, adicional noturno 20% com redução 52m30s (Art. 73 CLT), sobreaviso, interjornada, DSR e reflexos em FGTS, Férias e 13º em ${ACTIVE_YEAR}.`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'Horas Extras 2027', item: 'https://calculadorasalariobr.com.br/horas-extras' },
+          { '@type': 'ListItem', position: 2, name: `Horas Extras ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/horas-extras' },
         ],
       },
     ],
@@ -82,14 +82,14 @@ const OvertimeView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Calculadora de Horas Extras 2027 | 50%, 100%, Noturno e DSR</title>
+        <title>{`Calculadora de Horas Extras ${ACTIVE_YEAR} | 50%, 100%, Noturno e DSR`}</title>
         <meta
           name="description"
-          content="Calcule horas extras 50% e 100%, adicional noturno (hora reduzida 52m30s Art. 73 CLT), DSR exato por dias úteis/domingos e reflexos no FGTS, férias e 13º em 2027."
+          content={`Calcule horas extras 50% e 100%, adicional noturno (hora reduzida 52m30s Art. 73 CLT), DSR exato por dias úteis/domingos e reflexos no FGTS, férias e 13º em ${ACTIVE_YEAR}.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/horas-extras" />
-        <meta property="og:title" content="Calculadora de Horas Extras e DSR 2027 | Simulador CLT" />
-        <meta property="og:description" content="Descubra quanto vale sua hora extra 50%, 100%, adicional noturno e DSR líquido após INSS e IRRF 2027." />
+        <meta property="og:title" content={`Calculadora de Horas Extras e DSR ${ACTIVE_YEAR} | Simulador CLT`} />
+        <meta property="og:description" content={`Descubra quanto vale sua hora extra 50%, 100%, adicional noturno e DSR líquido após INSS e IRRF ${ACTIVE_YEAR}.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/horas-extras" />
       </Helmet>
 
@@ -100,7 +100,7 @@ const OvertimeView: React.FC = () => {
           <Clock size={14} /> CLT Arts. 59, 66 e 73
         </div>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          Horas Extras e <span className="text-orange-600">DSR 2027</span>
+          Horas Extras e <span className="text-orange-600">DSR {ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
           Calcule o valor exato da sua hora trabalhada, adicionais de 50%, 100%, adicional noturno (52m30s), DSR e os reflexos no 13º, férias e FGTS.

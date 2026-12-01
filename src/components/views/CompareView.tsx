@@ -102,17 +102,17 @@ const CompareView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Comparador CLT vs PJ 2027',
+        name: `Comparador CLT vs PJ ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-        description: 'Compare salário CLT (com 13º, férias, FGTS e benefícios) contra faturamento PJ (MEI DAS R$ 92,05, Simples Nacional com Fator R e Lucro Presumido) em 2027.',
+        description: `Compare salário CLT (com 13º, férias, FGTS e benefícios) contra faturamento PJ (MEI DAS R$ 92,05, Simples Nacional com Fator R e Lucro Presumido) em ${ACTIVE_YEAR}.`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'Comparador CLT x PJ 2027', item: 'https://calculadorasalariobr.com.br/comparar' },
+          { '@type': 'ListItem', position: 2, name: `Comparador CLT x PJ ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/comparar' },
         ],
       },
     ],
@@ -121,14 +121,14 @@ const CompareView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>Comparador CLT x PJ 2027 | Cálculo Anual Completo</title>
+        <title>{`Comparador CLT x PJ ${ACTIVE_YEAR} | Cálculo Anual Completo`}</title>
         <meta
           name="description"
-          content="Descubra qual regime vale mais a pena em 2027. Comparação real entre CLT e PJ (MEI DAS R$ 92,05 / Simples com Fator R), incluindo 13º, férias, FGTS e benefícios."
+          content={`Descubra qual regime vale mais a pena em ${ACTIVE_YEAR}. Comparação real entre CLT e PJ (MEI DAS R$ 92,05 / Simples com Fator R), incluindo 13º, férias, FGTS e benefícios.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/comparar" />
-        <meta property="og:title" content="Comparador CLT vs PJ 2027 | Simulador Anual e Mensal" />
-        <meta property="og:description" content="Compare CLT e PJ com precisão incluindo férias, 13º, FGTS, MEI 2027 e Simples Nacional." />
+        <meta property="og:title" content={`Comparador CLT vs PJ ${ACTIVE_YEAR} | Simulador Anual e Mensal`} />
+        <meta property="og:description" content={`Compare CLT e PJ com precisão incluindo férias, 13º, FGTS, MEI ${ACTIVE_YEAR} e Simples Nacional.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/comparar" />
       </Helmet>
 
@@ -136,7 +136,7 @@ const CompareView: React.FC = () => {
 
       <header className="mb-8 lg:mb-12">
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          CLT vs <span className="text-indigo-600">PJ 2027</span>
+          CLT vs <span className="text-indigo-600">PJ {ACTIVE_YEAR}</span>
         </h1>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-3">
           <p className="fluid-subtitle text-slate-500 max-w-2xl">
@@ -582,17 +582,17 @@ const CompareView: React.FC = () => {
                       (annualIncomesForPj * Math.max(0.05, 1 - resultPj.taxRate / 100));
 
                 return (
-                  <div className={`p-10 rounded-[3rem] border-2 shadow-2xl relative overflow-hidden transition-all ${pjIsBetter ? 'bg-[#f0fdf4] border-emerald-200' : 'bg-blue-50 border-blue-200'}`}>
-                    <div className="relative z-10 flex flex-col md:flex-row gap-8 items-center">
-                      <div className={`h-24 w-24 rounded-3xl flex items-center justify-center shrink-0 shadow-2xl animate-bounce-subtle ${pjIsBetter ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'}`}>
+                  <div className={`p-5 sm:p-8 rounded-[2rem] border-2 shadow-2xl relative overflow-hidden transition-all min-w-0 ${pjIsBetter ? 'bg-[#f0fdf4] border-emerald-200' : 'bg-blue-50 border-blue-200'}`}>
+                    <div className="relative z-10 flex flex-col md:flex-row gap-6 sm:gap-8 items-center min-w-0">
+                      <div className={`h-20 w-20 sm:h-24 sm:w-24 rounded-3xl flex items-center justify-center shrink-0 shadow-2xl animate-bounce-subtle ${pjIsBetter ? 'bg-emerald-600 text-white' : 'bg-blue-600 text-white'}`}>
                         {pjIsBetter ? (
-                          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+                          <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
                         ) : (
-                          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg>
+                          <svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg>
                         )}
                       </div>
-                      <div className="flex-1 text-center md:text-left">
-                        <h3 className="text-3xl font-black text-slate-800 mb-3 tracking-tight">
+                      <div className="flex-1 text-center md:text-left min-w-0">
+                        <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-800 mb-3 tracking-tight">
                           {pjIsBetter ? 'A mudança para PJ é Lucrativa!' : 'Cuidado: O CLT oferece mais proteção!'}
                         </h3>
                         <p className="text-slate-600 leading-relaxed text-lg mb-6">

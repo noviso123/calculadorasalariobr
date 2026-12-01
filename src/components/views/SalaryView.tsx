@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SalaryInput, ExtrasInput, ConsignedInput, AIContext, InsalubrityGrade } from '../../types';
 import { calculateSalary } from '../../services/taxService';
-import { MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, ExtrasSection, ResultCard } from '../Shared';
 import { Check } from 'lucide-react';
@@ -110,18 +110,18 @@ const SalaryView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Calculadora de Salário Líquido 2027',
+        name: `Calculadora de Salário Líquido ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          'Cálculo preciso de salário líquido 2027 com descontos de INSS (projeção teto R$ 8.933,23 / SM R$ 1.741,00), FGTS e IRPF atualizado pela Lei nº 15.270/2025.',
+          `Cálculo preciso de salário líquido ${ACTIVE_YEAR} com descontos de INSS (teto R$ 8.933,23 / SM R$ 1.741,00), FGTS e IRPF atualizado pela Lei nº 15.270/2025.`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'Salário Líquido 2027', item: 'https://calculadorasalariobr.com.br/' },
+          { '@type': 'ListItem', position: 2, name: `Salário Líquido ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/' },
         ],
       },
     ],
@@ -130,14 +130,14 @@ const SalaryView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>Calculadora Salário Líquido 2027 | Simulação CLT Oficial</title>
+        <title>{`Calculadora Salário Líquido ${ACTIVE_YEAR} | Simulação CLT Oficial`}</title>
         <meta
           name="description"
-          content="Calcule seu salário líquido 2027 com as tabelas de INSS (teto R$ 8.933,23, mínimo R$ 1.741) e IRRF (isenção até R$ 5.000). Simule horas extras, insalubridade, periculosidade e consignado."
+          content={`Calcule seu salário líquido ${ACTIVE_YEAR} com as tabelas de INSS (teto R$ 8.933,23, mínimo R$ 1.741) e IRRF (isenção até R$ 5.000). Simule horas extras, insalubridade, periculosidade e consignado.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/" />
-        <meta property="og:title" content="Calculadora Salário Líquido 2027 | Simulação CLT Oficial" />
-        <meta property="og:description" content="Simulação precisa de ganhos reais com a tabela INSS e IRRF 2027. Grátis e rápida." />
+        <meta property="og:title" content={`Calculadora Salário Líquido ${ACTIVE_YEAR} | Simulação CLT Oficial`} />
+        <meta property="og:description" content={`Simulação precisa de ganhos reais com a tabela INSS e IRRF ${ACTIVE_YEAR}. Grátis e rápida.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/" />
       </Helmet>
 
@@ -145,10 +145,10 @@ const SalaryView: React.FC = () => {
 
       <header className="mb-8 lg:mb-12">
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          Salário Líquido <span className="text-blue-600">2027</span>
+          Salário Líquido <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Simule seus ganhos reais em 2027, descontos progressivos do INSS e o redutor do IRPF (Lei nº 15.270/2025) com precisão cirúrgica.
+          Simule seus ganhos reais em {ACTIVE_YEAR}, descontos progressivos do INSS e o redutor do IRPF (Lei nº 15.270/2025) com precisão cirúrgica.
         </p>
       </header>
 

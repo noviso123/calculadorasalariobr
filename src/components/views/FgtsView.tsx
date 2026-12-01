@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { PiggyBank, Download } from 'lucide-react';
 import { AIContext, FgtsInput } from '../../types';
 import { calculateFgts } from '../../services/taxService';
-import { FGTS_BIRTHDAY_BRACKETS, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, FGTS_BIRTHDAY_BRACKETS, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, Row } from '../Shared';
 import Schema from '../Schema';
@@ -54,7 +54,7 @@ const FgtsView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Calculadora de FGTS e Saque-Aniversário 2027',
+        name: `Calculadora de FGTS e Saque-Aniversário ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
@@ -65,7 +65,7 @@ const FgtsView: React.FC = () => {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'FGTS 2027', item: 'https://calculadorasalariobr.com.br/fgts' },
+          { '@type': 'ListItem', position: 2, name: `FGTS ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/fgts' },
         ],
       },
     ],
@@ -74,14 +74,14 @@ const FgtsView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Calculadora de FGTS 2027 | Saque-Aniversário, Multa 40% e Saldo</title>
+        <title>{`Calculadora de FGTS ${ACTIVE_YEAR} | Saque-Aniversário, Multa 40% e Saldo`}</title>
         <meta
           name="description"
-          content="Calcule quanto a empresa deposita no seu FGTS por mês (8%), projete seu saldo futuro, simule a multa de 40% e veja o valor exato do Saque-Aniversário 2027."
+          content={`Calcule quanto a empresa deposita no seu FGTS por mês (8%), projete seu saldo futuro, simule a multa de 40% e veja o valor exato do Saque-Aniversário ${ACTIVE_YEAR}.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/fgts" />
-        <meta property="og:title" content="Calculadora de FGTS e Saque-Aniversário 2027" />
-        <meta property="og:description" content="Compare Saque-Aniversário vs Saque-Rescisão (40% e 20%) e projete seu fundo de garantia em 2027." />
+        <meta property="og:title" content={`Calculadora de FGTS e Saque-Aniversário ${ACTIVE_YEAR}`} />
+        <meta property="og:description" content={`Compare Saque-Aniversário vs Saque-Rescisão (40% e 20%) e projete seu fundo de garantia em ${ACTIVE_YEAR}.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/fgts" />
       </Helmet>
 
@@ -92,7 +92,7 @@ const FgtsView: React.FC = () => {
           <PiggyBank size={14} /> Lei nº 8.036/1990 & Lei nº 13.932/2019
         </div>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          FGTS e <span className="text-emerald-600">Saque-Aniversário 2027</span>
+          FGTS e <span className="text-emerald-600">Saque-Aniversário {ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
           Projete o crescimento do seu FGTS, calcule a parcela anual liberada no mês de aniversário e compare com o Saque-Rescisão na demissão.

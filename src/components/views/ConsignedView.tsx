@@ -1,7 +1,7 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { calculateSalary } from '../../services/taxService';
-import { MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips } from '../Shared';
 import Schema from '../Schema';
@@ -44,17 +44,17 @@ const ConsignedView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Simulador de Margem Consignável 2027',
+        name: `Simulador de Margem Consignável ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-        description: 'Calcule sua margem consignável CLT (35% empréstimo + 5% cartão) com base nas tabelas de INSS e IRRF 2027.',
+        description: `Calcule sua margem consignável CLT (35% empréstimo + 5% cartão) com base nas tabelas de INSS e IRRF ${ACTIVE_YEAR}.`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'Margem Consignável 2027', item: 'https://calculadorasalariobr.com.br/consignado' },
+          { '@type': 'ListItem', position: 2, name: `Margem Consignável ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/consignado' },
         ],
       },
     ],
@@ -63,14 +63,14 @@ const ConsignedView: React.FC = () => {
   return (
     <div className="calc-shell w-full max-w-4xl mx-auto animate-fade-in space-y-6 md:space-y-8 pb-12">
       <Helmet>
-        <title>Simulador Margem Consignável 2027 - Cálculo Exato</title>
+        <title>{`Simulador Margem Consignável ${ACTIVE_YEAR} - Cálculo Exato`}</title>
         <meta
           name="description"
-          content="Descubra sua margem consignável CLT (35% empréstimo + 5% cartão sobre a renda líquida) de acordo com as tabelas de 2027."
+          content={`Descubra sua margem consignável CLT (35% empréstimo + 5% cartão sobre a renda líquida) de acordo com as tabelas de ${ACTIVE_YEAR}.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/consignado" />
-        <meta property="og:title" content="Simulador Margem Consignável 2027 | Cálculo CLT" />
-        <meta property="og:description" content="Descubra quanto você pode comprometer com consignado e cartão em 2027." />
+        <meta property="og:title" content={`Simulador Margem Consignável ${ACTIVE_YEAR} | Cálculo CLT`} />
+        <meta property="og:description" content={`Descubra quanto você pode comprometer com consignado e cartão em ${ACTIVE_YEAR}.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/consignado" />
       </Helmet>
 
@@ -78,7 +78,7 @@ const ConsignedView: React.FC = () => {
 
       <header>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          Simulador de <span className="text-indigo-600">Margem Consignável 2027</span>
+          Simulador de <span className="text-indigo-600">Margem Consignável {ACTIVE_YEAR}</span>
         </h1>
         <p className="text-slate-500 text-sm md:text-base mt-2">
           Descubra exatamente quanto do seu salário líquido pode ser comprometido pela Lei nº 14.431/2022.

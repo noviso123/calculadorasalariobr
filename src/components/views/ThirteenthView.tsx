@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ThirteenthInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateThirteenth } from '../../services/taxService';
-import { MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, ExtrasSection, PresetChips, Row } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
@@ -41,17 +41,17 @@ const ThirteenthView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Calculadora de 13º Salário 2027',
+        name: `Calculadora de 13º Salário ${ACTIVE_YEAR}`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-        description: 'Calcule as parcelas do décimo terceiro salário 2027 com descontos oficiais de INSS e IRRF (Lei nº 15.270/2025).',
+        description: `Calcule as parcelas do décimo terceiro salário ${ACTIVE_YEAR} com descontos oficiais de INSS e IRRF (Lei nº 15.270/2025).`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'Décimo Terceiro 2027', item: 'https://calculadorasalariobr.com.br/decimo-terceiro' },
+          { '@type': 'ListItem', position: 2, name: `Décimo Terceiro ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/decimo-terceiro' },
         ],
       },
     ],
@@ -93,14 +93,14 @@ const ThirteenthView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Calculadora de 13º Salário 2027 | Simule Suas Parcelas</title>
+        <title>{`Calculadora de 13º Salário ${ACTIVE_YEAR} | Simule Suas Parcelas`}</title>
         <meta
           name="description"
-          content="Calcule seu décimo terceiro salário para 2027. Simule a 1ª e 2ª parcela com descontos de INSS e IRPF atualizados (isenção até R$ 5.000). Grátis e preciso."
+          content={`Calcule seu décimo terceiro salário para ${ACTIVE_YEAR}. Simule a 1ª e 2ª parcela com descontos de INSS e IRPF atualizados (isenção até R$ 5.000). Grátis e preciso.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/decimo-terceiro" />
-        <meta property="og:title" content="Calculadora Décimo Terceiro 2027 | Simular Parcelas" />
-        <meta property="og:description" content="Veja o valor da sua 1ª e 2ª parcela do 13º 2027 em segundos." />
+        <meta property="og:title" content={`Calculadora Décimo Terceiro ${ACTIVE_YEAR} | Simular Parcelas`} />
+        <meta property="og:description" content={`Veja o valor da sua 1ª e 2ª parcela do 13º ${ACTIVE_YEAR} em segundos.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/decimo-terceiro" />
       </Helmet>
 
@@ -108,10 +108,10 @@ const ThirteenthView: React.FC = () => {
 
       <header className="mb-8 lg:mb-12">
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          Décimo Terceiro <span className="text-blue-600">2027</span>
+          Décimo Terceiro <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Simule a Gratificação Natalina 2027 com o cálculo exato das parcelas e descontos de fim de ano.
+          Simule a Gratificação Natalina {ACTIVE_YEAR} com o cálculo exato das parcelas e descontos de fim de ano.
         </p>
       </header>
 
@@ -119,7 +119,7 @@ const ThirteenthView: React.FC = () => {
         <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Configurar Gratificação</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Base 2027</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Base {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-6">
