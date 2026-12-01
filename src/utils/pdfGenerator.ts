@@ -40,7 +40,9 @@ const drawHeader = (doc: jsPDF, title: string) => {
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.text(`calculadorasalariobr.com.br | Simulação Trabalhista e Tributária ${ACTIVE_YEAR}`, 105, 28, { align: 'center' });
+  const headerSub = `calculadorasalariobr.com.br | Simulação Trabalhista e Tributária ${ACTIVE_YEAR}`;
+  const subWidth = doc.getTextWidth(headerSub);
+  doc.textWithLink(headerSub, 105 - subWidth / 2, 28, { url: 'https://calculadorasalariobr.com.br/' });
 };
 
 const drawFooter = (doc: jsPDF) => {
@@ -53,9 +55,13 @@ const drawFooter = (doc: jsPDF) => {
     doc.text(
       `Gerado em ${new Date().toLocaleString('pt-BR')} | Simulação educativa conforme legislação e tabelas de ${ACTIVE_YEAR}.`,
       105,
-      285,
+      284,
       { align: 'center' }
     );
+    const footerLink = 'Acesse grátis: https://calculadorasalariobr.com.br/';
+    const linkWidth = doc.getTextWidth(footerLink);
+    doc.setTextColor(37, 99, 235);
+    doc.textWithLink(footerLink, 105 - linkWidth / 2, 289, { url: 'https://calculadorasalariobr.com.br/' });
   }
 };
 
