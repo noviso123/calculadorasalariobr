@@ -19,6 +19,9 @@ import CompareView from './components/views/CompareView';
 import IrpfView from './components/views/IrpfView';
 import EmployerCostView from './components/views/EmployerCostView';
 import TaxTablesView from './components/views/TaxTablesView';
+import SalaryRaiseView from './components/views/SalaryRaiseView';
+import NightHazardView from './components/views/NightHazardView';
+import InssAutonomousView from './components/views/InssAutonomousView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -63,6 +66,9 @@ const App: React.FC = () => {
           <Route path="irpf-simulador" element={<CalculatorPage view="irpf"><IrpfView /></CalculatorPage>} />
           <Route path="custo-funcionario" element={<CalculatorPage view="employer_cost"><EmployerCostView /></CalculatorPage>} />
           <Route path="tabela-inss-irrf" element={<CalculatorPage view="tables"><TaxTablesView /></CalculatorPage>} />
+          <Route path="reajuste-salarial" element={<SalaryRaiseView />} />
+          <Route path="adicional-noturno-insalubridade" element={<NightHazardView />} />
+          <Route path="inss-autonomo-mei" element={<InssAutonomousView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

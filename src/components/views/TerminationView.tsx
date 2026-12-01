@@ -65,7 +65,7 @@ const TerminationView: React.FC = () => {
   };
 
   const [data, setData] = useState<TerminationInput>({
-    grossSalary: 0,
+    grossSalary: typeof window !== 'undefined' ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 0) : 0,
     startDate: '',
     endDate: '',
     reason: 'dismissal_no_cause',

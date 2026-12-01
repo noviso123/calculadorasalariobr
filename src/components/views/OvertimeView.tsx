@@ -21,7 +21,7 @@ const OvertimeView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
 
   const [data, setData] = useState<OvertimeInput>({
-    grossSalary: 0,
+    grossSalary: typeof window !== 'undefined' ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 0) : 0,
     workload: 220,
     hours50: 10,
     hours100: 0,

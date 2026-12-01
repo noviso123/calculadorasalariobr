@@ -40,6 +40,9 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/irpf-simulador': { category: 'Impostos', title: `Simulador IRPF ${ACTIVE_YEAR}` },
   '/custo-funcionario': { category: 'Empresas', title: `Custo de Funcionário ${ACTIVE_YEAR}` },
   '/tabela-inss-irrf': { category: 'Tabelas', title: `Tabelas INSS e IRRF ${ACTIVE_YEAR}` },
+  '/reajuste-salarial': { category: 'Trabalhista', title: `Reajuste Salarial ${ACTIVE_YEAR}` },
+  '/adicional-noturno-insalubridade': { category: 'Trabalhista', title: `Adicional Noturno e Insalubridade ${ACTIVE_YEAR}` },
+  '/inss-autonomo-mei': { category: 'Previdência', title: `INSS Autônomo e MEI ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -67,6 +70,9 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/irpf-simulador', label: 'Simulador IRPF', shortLabel: 'IRPF 2027', icon: <FileSpreadsheet size={19} />, group: 'tools' },
   { to: '/custo-funcionario', label: 'Custo Funcionário', shortLabel: 'Custo CLT', icon: <Building2 size={19} />, group: 'tools' },
   { to: '/tabela-inss-irrf', label: 'Tabelas 2027', shortLabel: 'Tabelas 2027', icon: <Table2 size={19} />, group: 'tools' },
+  { to: '/reajuste-salarial', label: 'Reajuste Salarial', shortLabel: 'Reajuste', icon: <Coins size={19} />, group: 'tools' },
+  { to: '/adicional-noturno-insalubridade', label: 'Noturno & Insalub.', shortLabel: 'Noturno', icon: <Clock size={19} />, group: 'tools' },
+  { to: '/inss-autonomo-mei', label: 'INSS Autônomo/MEI', shortLabel: 'INSS MEI', icon: <Shield size={19} />, group: 'tools' },
 ];
 
 const NavItem = ({

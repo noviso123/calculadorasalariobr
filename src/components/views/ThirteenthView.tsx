@@ -58,7 +58,7 @@ const ThirteenthView: React.FC = () => {
   };
 
   const [data, setData] = useState<ThirteenthInput>({
-    grossSalary: 0,
+    grossSalary: typeof window !== 'undefined' ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 0) : 0,
     monthsWorked: 12,
     includeDependents: false,
     dependents: 0,

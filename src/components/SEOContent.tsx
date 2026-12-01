@@ -457,6 +457,24 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           </div>
         </section>
 
+        {/* BUSCAS POPULARES POR FAIXA SALARIAL */}
+        <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8">
+          <h3 className="text-base sm:text-lg font-black text-slate-800 mb-3">
+            Buscas Populares: Quanto é o Salário Líquido em {ACTIVE_YEAR}?
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {[1741, 2500, 3000, 5000, 7500, 10000].map((val) => (
+              <Link
+                key={val}
+                to={`/?salario=${val}`}
+                className="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-slate-700 hover:text-blue-700 transition-colors"
+              >
+                Salário de {formatCurrency(val)} líquido {ACTIVE_YEAR}
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* MALHA DE LINKAGEM INTERNA ENTRE CALCULADORAS */}
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8">
           <div className="flex items-center justify-between mb-4">
