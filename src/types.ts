@@ -1,15 +1,14 @@
-
 export type ViewType = 'salary' | 'thirteenth' | 'termination' | 'vacation' | 'consigned' | 'compare' | 'irpf';
 export type NoticeStatus = 'worked' | 'indemnified' | 'not_fulfilled' | 'waived';
 
 export interface ExtrasInput {
-  workload: number;      // Carga Horária Mensal (ex: 220, 200, 180)
-  hours50: number;       // Horas Extras 50%
-  hours100: number;      // Horas Extras 100%
-  hoursNight: number;    // Adicional Noturno (20%)
-  hoursStandby: number;  // Sobreaviso (1/3)
+  workload: number;          // Carga Horária Mensal (ex: 220, 200, 180)
+  hours50: number;           // Horas Extras 50%
+  hours100: number;          // Horas Extras 100%
+  hoursNight: number;        // Adicional Noturno (20%)
+  hoursStandby: number;      // Sobreaviso (1/3)
   hoursInterjornada: number; // Interjornada (Supressão intervalo - 50%)
-  includeDsr: boolean;   // Calcular DSR automático?
+  includeDsr: boolean;       // Calcular DSR automático?
 }
 
 export interface ExtrasBreakdown {
@@ -110,15 +109,15 @@ export interface CalculationResult {
   transportVoucher: number;
   healthInsurance: number;
   otherDiscounts: number;
-  familySalary: number; // Novo 2026
+  familySalary: number; // Salário-família 2026
   netSalary: number; // Líquido Base (Antes do Consignado)
   totalDiscounts: number;
   effectiveRate: number;
   fgtsMonthly: number;
   // Consigned Margin Details (CLT 2026 Rules)
-  totalConsignableMargin: number;  // 35% do líquido para empréstimo
+  totalConsignableMargin: number;     // 35% do líquido para empréstimo
   availableConsignableMargin: number; // 35% - parcela atual
-  cardMargin: number;              // 5% exclusivo para cartão
+  cardMargin: number;                 // 5% exclusivo para cartão
   consignedDiscount: number;
   finalNetSalary: number; // Líquido Final (Pós Consignado)
 }
@@ -161,6 +160,9 @@ export interface TerminationResult {
   thirteenthPeriodLabel: string;
   thirteenthAdvanceDeduction: number;
   fgtsFine: number;
+  fgtsFineRate: number;
+  canWithdrawFgts: boolean;
+  fgtsWithdrawRate: number;
   estimatedFgtsBalance: number;
   totalFgts: number;
   totalGross: number;
@@ -216,7 +218,6 @@ export enum CalculationStatus {
   SUCCESS = 'SUCCESS'
 }
 
-// --- NEW AI CONTEXT INTERFACE ---
 export interface AIContext {
   type: 'salary' | 'vacation' | 'thirteenth' | 'termination' | 'irpf';
   gross: number;
@@ -230,7 +231,6 @@ export interface AIContext {
   terminationReason?: string; // Termination
 }
 
-// --- IRPF SIMULATOR INTERFACES ---
 export interface IrpfInput {
   grossIncome: number;
   dependents: number;
@@ -260,14 +260,14 @@ export interface PjResult {
   annualTax: number;
   annualExpenses: number;
   monthlyAverageReal: number; // Média mensal descontando as férias não pagas
+  meiLimitExceeded: boolean;
 }
-
-
 
 export interface IrpfResult {
   baseSalary: number;
   inssDeduction: number;
   dependentsDeduction: number;
+  otherDeductionsTotal: number;
   standardDeduction: number; // Simplificado
   legalBase: number; // Base Legal (Com todas deduções)
   simplifiedBase: number; // Base Simplificada
@@ -276,7 +276,10 @@ export interface IrpfResult {
   appliedBase: number;
   isSimplifiedBest: boolean;
   deductibleAmount: number;
+  preliminaryTax: number;
+  redutor2026: number;
   taxValue: number;
+  nominalRate: number;
   effectiveRate: number;
 
   brackets: {

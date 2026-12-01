@@ -1,27 +1,70 @@
+/**
+ * Constantes Tributárias e Previdenciárias Oficiais — Exercício 2026
+ * Fontes:
+ *  - Portaria Interministerial MPS/MF nº 13, de 9 de janeiro de 2026 (INSS, Teto e Salário-Família)
+ *  - Decreto nº 12.797/2025 (Salário Mínimo Nacional 2026: R$ 1.621,00)
+ *  - Lei nº 15.270/2025 (Tabela IRRF 2026, Isenção até R$ 5.000 e Redutor Linear até R$ 7.350)
+ *  - Lei Complementar nº 123/2006 (Simples Nacional Anexos III e V)
+ */
+
+export const MINIMUM_WAGE_2026 = 1621.00;
+
 export const INSS_BRACKETS = [
   { limit: 1621.00, rate: 0.075 },
-  { limit: 3080.28, rate: 0.09 },
-  { limit: 4620.43, rate: 0.12 },
+  { limit: 2902.84, rate: 0.09 },
+  { limit: 4354.27, rate: 0.12 },
   { limit: 8475.55, rate: 0.14 },
 ];
+
+export const INSS_CEILING = 8475.55;
 
 export const DEDUCTION_PER_DEPENDENT = 189.59;
 export const FAMILY_SALARY_THRESHOLD = 1980.38;
 export const FAMILY_SALARY_VALUE = 67.54;
-// Tabela Progressiva IRPF 2026 (Baseada em MP 1.206 - Fev/2026)
+
+// Tabela Progressiva Mensal do IRPF 2026
 export const IRPF_BRACKETS = [
-    { limit: 2259.20, rate: 0.00, deduction: 0.00 },
-    { limit: 2826.65, rate: 0.075, deduction: 169.44 },
-    { limit: 3751.05, rate: 0.15, deduction: 381.44 },
-    { limit: 4664.68, rate: 0.225, deduction: 662.77 },
-    { limit: Infinity, rate: 0.275, deduction: 896.00 }
+  { limit: 2428.80, rate: 0.00, deduction: 0.00 },
+  { limit: 2826.65, rate: 0.075, deduction: 182.16 },
+  { limit: 3751.05, rate: 0.15, deduction: 394.16 },
+  { limit: 4664.68, rate: 0.225, deduction: 675.49 },
+  { limit: Infinity, rate: 0.275, deduction: 908.73 },
 ];
 
-export const SIMPLIFIED_DISCOUNT_VALUE = 564.80;
+export const SIMPLIFIED_DISCOUNT_VALUE = 607.20;
 
-export const INSS_CEILING = 8475.55;
-
-// Regra de Transição IR 2026 (Lei 15.270 / MP 1.206)
+// Redutor Oficial de IRRF 2026 (Lei nº 15.270/2025)
+export const IR_EXEMPTION_LIMIT = 5000.00;
 export const IR_TRANSITION_FLOOR = 5000.00;
 export const IR_TRANSITION_CEILING = 7350.00;
-export const IR_TRANSITION_RATE = 0.3581;
+export const IR_MAX_REDUTOR = 312.89;
+export const IR_REDUTOR_CONSTANT = 978.62;
+export const IR_REDUTOR_FACTOR = 0.133145;
+
+// PJ 2026
+export const MEI_DAS_SERVICES_2026 = 86.05; // 5% de R$ 1.621,00 (R$ 81,05 INSS) + R$ 5,00 ISS
+export const MEI_ANNUAL_LIMIT = 81000.00;
+
+export interface SimplesBracket {
+  limit: number;
+  rate: number;
+  deduction: number;
+}
+
+export const SIMPLES_ANEXO_III_BRACKETS: SimplesBracket[] = [
+  { limit: 180000.00, rate: 0.06, deduction: 0.00 },
+  { limit: 360000.00, rate: 0.112, deduction: 9360.00 },
+  { limit: 720000.00, rate: 0.135, deduction: 17640.00 },
+  { limit: 1800000.00, rate: 0.16, deduction: 35640.00 },
+  { limit: 3600000.00, rate: 0.21, deduction: 125640.00 },
+  { limit: 4800000.00, rate: 0.33, deduction: 648000.00 },
+];
+
+export const SIMPLES_ANEXO_V_BRACKETS: SimplesBracket[] = [
+  { limit: 180000.00, rate: 0.155, deduction: 0.00 },
+  { limit: 360000.00, rate: 0.18, deduction: 4500.00 },
+  { limit: 720000.00, rate: 0.195, deduction: 9900.00 },
+  { limit: 1800000.00, rate: 0.205, deduction: 17100.00 },
+  { limit: 3600000.00, rate: 0.23, deduction: 62100.00 },
+  { limit: 4800000.00, rate: 0.305, deduction: 540000.00 },
+];

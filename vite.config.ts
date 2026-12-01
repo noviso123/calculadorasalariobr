@@ -3,9 +3,6 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
-  define: {
-    'process.env.API_KEY': JSON.stringify(process.env.API_KEY),
-  },
   server: {
     host: true,
     port: 5173
@@ -28,6 +25,6 @@ export default defineConfig(({ isSsrBuild }) => ({
     minify: 'esbuild'
   },
   ssr: {
-    noExternal: ['react-router-dom', 'react-helmet-async', 'react-bootstrap']
+    noExternal: ['react-router-dom', 'react-helmet-async']
   }
 }));

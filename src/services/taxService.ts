@@ -1,78 +1,109 @@
-import { CalculationResult, SalaryInput, ThirteenthInput, ThirteenthResult, TerminationInput, TerminationResult, ExtrasInput, ExtrasBreakdown, VacationInput, VacationResult, ConsignedInput, PjInput, PjResult, PjRegime, IrpfInput, IrpfResult, EmployerCost } from '../types';
-import { INSS_BRACKETS, DEDUCTION_PER_DEPENDENT, FAMILY_SALARY_THRESHOLD, FAMILY_SALARY_VALUE, IRPF_BRACKETS, SIMPLIFIED_DISCOUNT_VALUE, IR_TRANSITION_FLOOR, IR_TRANSITION_CEILING, IR_TRANSITION_RATE } from '../config/taxConstants';
+import {
+  CalculationResult,
+  SalaryInput,
+  ThirteenthInput,
+  ThirteenthResult,
+  TerminationInput,
+  TerminationResult,
+  ExtrasInput,
+  ExtrasBreakdown,
+  VacationInput,
+  VacationResult,
+  ConsignedInput,
+  PjInput,
+  PjResult,
+  IrpfInput,
+  IrpfResult,
+  EmployerCost,
+} from '../types';
+import {
+  INSS_BRACKETS,
+  DEDUCTION_PER_DEPENDENT,
+  FAMILY_SALARY_THRESHOLD,
+  FAMILY_SALARY_VALUE,
+  IRPF_BRACKETS,
+  SIMPLIFIED_DISCOUNT_VALUE,
+  IR_EXEMPTION_LIMIT,
+  IR_TRANSITION_CEILING,
+  IR_MAX_REDUTOR,
+  IR_REDUTOR_CONSTANT,
+  IR_REDUTOR_FACTOR,
+  MEI_DAS_SERVICES_2026,
+  MEI_ANNUAL_LIMIT,
+  SIMPLES_ANEXO_III_BRACKETS,
+  SIMPLES_ANEXO_V_BRACKETS,
+  SimplesBracket,
+} from '../config/taxConstants';
 
+const nonNegative = (value: number | undefined): number =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
 
 const roundHelper = (value: number): number => {
   return Math.round((value + 1e-9) * 100) / 100;
 };
 
 // ============================================================================
-// IRPF UNIFICADO — Função central, usada por TODAS as telas.
+// IRPF UNIFICADO 2026 — Lei nº 15.270/2025 (Tabela Progressiva + Redutor)
 // ============================================================================
-// Recebe:
-//   taxableBase:  base de cálculo final (já com INSS e dependentes descontados)
-//   grossForTransition: rendimento BRUTO tributável (antes de INSS/dep) para
-//                       avaliar se cai na faixa de transição 2026 (5k-7.35k)
-//
-// Lógica:
-//   1. Se grossForTransition <= 5000 → isento
-//   2. Se grossForTransition entre 5000.01 e 7350 → alíquota linear de transição
-//   3. Acima de 7350 → melhor entre tabela progressiva LEGAL e SIMPLIFICADA
-// ============================================================================
-const calculateIrpfOnly = (taxableBase: number, grossForTransition: number): number => {
-  // Caso 1: Isenção Total (regra 2026)
-  if (grossForTransition <= IR_TRANSITION_FLOOR) {
-    return 0;
-  }
-
-  // Caso 2: Faixa de Transição (5k - 7.35k)
-  if (grossForTransition <= IR_TRANSITION_CEILING) {
-    const excess = grossForTransition - IR_TRANSITION_FLOOR;
-    const taxTransition = excess * IR_TRANSITION_RATE;
-    return roundHelper(Math.max(0, taxTransition));
-  }
-
-  // Caso 3: Acima de 7.35k → Melhor entre Legal e Simplificado
-
-  // 3a. Cálculo LEGAL (sobre taxableBase = bruto - INSS - dependentes)
-  let taxLegal = 0;
+const calculateProgressiveIr = (base: number): { tax: number; rate: number; deduction: number } => {
+  const safeBase = nonNegative(base);
   for (const bracket of IRPF_BRACKETS) {
-    if (taxableBase <= bracket.limit) {
-      taxLegal = (taxableBase * bracket.rate) - bracket.deduction;
-      break;
-    }
-    if (bracket.limit === Infinity) {
-      taxLegal = (taxableBase * bracket.rate) - bracket.deduction;
+    if (safeBase <= bracket.limit) {
+      const tax = Math.max(0, safeBase * bracket.rate - bracket.deduction);
+      return { tax, rate: bracket.rate, deduction: bracket.deduction };
     }
   }
-  taxLegal = Math.max(0, taxLegal);
+  const last = IRPF_BRACKETS[IRPF_BRACKETS.length - 1];
+  return {
+    tax: Math.max(0, safeBase * last.rate - last.deduction),
+    rate: last.rate,
+    deduction: last.deduction,
+  };
+};
 
-  // 3b. Cálculo SIMPLIFICADO (Desconto Padrão R$ 564,80 sobre o bruto tributável)
-  const baseSimplified = Math.max(0, grossForTransition - SIMPLIFIED_DISCOUNT_VALUE);
-  let taxSimplified = 0;
-  for (const bracket of IRPF_BRACKETS) {
-    if (baseSimplified <= bracket.limit) {
-      taxSimplified = (baseSimplified * bracket.rate) - bracket.deduction;
-      break;
-    }
-    if (bracket.limit === Infinity) {
-      taxSimplified = (baseSimplified * bracket.rate) - bracket.deduction;
-    }
+export const calculateIrRedutor = (preliminaryTax: number, grossTaxableIncome: number): number => {
+  const safeGross = nonNegative(grossTaxableIncome);
+  const safeTax = nonNegative(preliminaryTax);
+  if (safeGross <= 0 || safeTax <= 0) return 0;
+
+  if (safeGross <= IR_EXEMPTION_LIMIT) {
+    return roundHelper(Math.min(safeTax, IR_MAX_REDUTOR));
   }
-  taxSimplified = Math.max(0, taxSimplified);
 
-  return roundHelper(Math.min(taxLegal, taxSimplified));
+  if (safeGross <= IR_TRANSITION_CEILING) {
+    const rawRedutor = IR_REDUTOR_CONSTANT - IR_REDUTOR_FACTOR * safeGross;
+    return roundHelper(Math.min(safeTax, Math.max(0, rawRedutor)));
+  }
+
+  return 0;
+};
+
+export const calculateIrpfOnly = (taxableBase: number, grossForTransition: number): number => {
+  const safeGross = nonNegative(grossForTransition);
+  if (safeGross <= 0) return 0;
+
+  // Etapa 1: Melhor opção entre Deduções Legais e Desconto Simplificado (R$ 607,20)
+  const taxLegal = calculateProgressiveIr(taxableBase).tax;
+  const baseSimplified = Math.max(0, safeGross - SIMPLIFIED_DISCOUNT_VALUE);
+  const taxSimplified = calculateProgressiveIr(baseSimplified).tax;
+  const preliminaryTax = Math.min(taxLegal, taxSimplified);
+
+  // Etapa 2: Redutor Lei nº 15.270/2025 sobre o rendimento tributável bruto
+  const redutor = calculateIrRedutor(preliminaryTax, safeGross);
+
+  return roundHelper(Math.max(0, preliminaryTax - redutor));
 };
 
 // ============================================================================
-// INSS PROGRESSIVO
+// INSS PROGRESSIVO (Portaria MPS/MF nº 13/2026)
 // ============================================================================
-const calculateInssOnly = (value: number): number => {
+export const calculateInssOnly = (value: number): number => {
+  const safeValue = nonNegative(value);
   let inss = 0;
   let previousLimit = 0;
   const maxLimit = INSS_BRACKETS[INSS_BRACKETS.length - 1].limit;
 
-  if (value > maxLimit) {
+  if (safeValue > maxLimit) {
     let accumulatedTax = 0;
     let prev = 0;
     for (const bracket of INSS_BRACKETS) {
@@ -82,9 +113,9 @@ const calculateInssOnly = (value: number): number => {
     inss = accumulatedTax;
   } else {
     for (const bracket of INSS_BRACKETS) {
-      if (value <= previousLimit) break;
+      if (safeValue <= previousLimit) break;
       const currentLimit = bracket.limit;
-      const rangeBase = Math.min(value, currentLimit) - previousLimit;
+      const rangeBase = Math.min(safeValue, currentLimit) - previousLimit;
       if (rangeBase > 0) inss += rangeBase * bracket.rate;
       previousLimit = currentLimit;
     }
@@ -96,26 +127,22 @@ const calculateInssOnly = (value: number): number => {
 // HORAS EXTRAS → VALOR MONETÁRIO
 // ============================================================================
 const calculateExtrasValue = (grossSalary: number, extras: ExtrasInput): ExtrasBreakdown => {
-  if (!grossSalary) {
+  const safeSalary = nonNegative(grossSalary);
+  if (!safeSalary) {
     return { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
   }
 
   const workloadDivisor = extras.workload > 0 ? extras.workload : 220;
-  const hourlyRate = grossSalary / workloadDivisor;
+  const hourlyRate = safeSalary / workloadDivisor;
 
-  const val50 = hourlyRate * 1.5 * extras.hours50;
-  const val100 = hourlyRate * 2.0 * extras.hours100;
-  const valNight = hourlyRate * 0.2 * extras.hoursNight;
-  const valStandby = hourlyRate * (1 / 3) * extras.hoursStandby;
-  const valInterjornada = hourlyRate * 1.5 * (extras.hoursInterjornada || 0);
+  const val50 = hourlyRate * 1.5 * nonNegative(extras.hours50);
+  const val100 = hourlyRate * 2.0 * nonNegative(extras.hours100);
+  const valNight = hourlyRate * 0.2 * nonNegative(extras.hoursNight);
+  const valStandby = hourlyRate * (1 / 3) * nonNegative(extras.hoursStandby);
+  const valInterjornada = hourlyRate * 1.5 * nonNegative(extras.hoursInterjornada);
 
   const subtotal = val50 + val100 + valNight + valStandby + valInterjornada;
-
-  let valDsr = 0;
-  if (extras.includeDsr) {
-    valDsr = subtotal * 0.20;
-  }
-
+  const valDsr = extras.includeDsr ? subtotal * 0.20 : 0;
   const total = subtotal + valDsr;
 
   return {
@@ -125,27 +152,28 @@ const calculateExtrasValue = (grossSalary: number, extras: ExtrasInput): ExtrasB
     valueStandby: valStandby,
     valueInterjornada: valInterjornada,
     valueDsr: valDsr,
-    total
+    total,
   };
 };
 
 // ============================================================================
-// CONSIGNADO — Margem e desconto
+// CONSIGNADO — Margem e desconto (Lei 14.431/2022)
 // ============================================================================
 const calculateConsignedValues = (netBase: number, consigned: ConsignedInput, isActive: boolean) => {
-  const totalLoanMargin = roundHelper(netBase * 0.35);
-  const cardMargin = roundHelper(netBase * 0.05);
+  const safeNet = nonNegative(netBase);
+  const totalLoanMargin = roundHelper(safeNet * 0.35);
+  const cardMargin = roundHelper(safeNet * 0.05);
 
   if (!isActive || !consigned) {
     return {
       totalMargin: totalLoanMargin,
       availableMargin: totalLoanMargin,
       cardMargin,
-      discount: 0
+      discount: 0,
     };
   }
 
-  const currentInstallment = consigned.monthlyInstallment || 0;
+  const currentInstallment = nonNegative(consigned.monthlyInstallment);
   const discount = Math.min(currentInstallment, totalLoanMargin);
   const availableMargin = Math.max(0, roundHelper(totalLoanMargin - discount));
 
@@ -153,7 +181,7 @@ const calculateConsignedValues = (netBase: number, consigned: ConsignedInput, is
     totalMargin: totalLoanMargin,
     availableMargin,
     cardMargin,
-    discount: roundHelper(discount)
+    discount: roundHelper(discount),
   };
 };
 
@@ -161,42 +189,29 @@ const calculateConsignedValues = (netBase: number, consigned: ConsignedInput, is
 // SALÁRIO LÍQUIDO MENSAL
 // ============================================================================
 export const calculateSalary = (data: SalaryInput): CalculationResult => {
-  const {
-    grossSalary,
-    otherDiscounts,
-    healthInsurance = 0,
-    includeTransportVoucher,
-    transportVoucherPercent,
-    transportDailyCost = 0,
-    workDays = 22,
-    includeExtras,
-    extras,
-    includeConsigned,
-    consigned,
-    includeDependents,
-    dependents
-  } = data;
+  const grossSalary = nonNegative(data.grossSalary);
+  const otherDiscounts = nonNegative(data.otherDiscounts);
+  const healthInsurance = nonNegative(data.healthInsurance);
+  const transportVoucherPercent = nonNegative(data.transportVoucherPercent);
+  const transportDailyCost = nonNegative(data.transportDailyCost);
+  const workDays = nonNegative(data.workDays ?? 22);
+  const dependents = Math.floor(nonNegative(data.dependents));
 
-  // 1. Base Bruta
   let extrasBreakdown: ExtrasBreakdown = { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
-  if (includeExtras && extras) {
-    extrasBreakdown = calculateExtrasValue(grossSalary, extras);
+  if (data.includeExtras && data.extras) {
+    extrasBreakdown = calculateExtrasValue(grossSalary, data.extras);
   }
   const totalGrossForTax = grossSalary + extrasBreakdown.total;
 
-  // 2. Descontos Obrigatórios
   const inss = calculateInssOnly(totalGrossForTax);
   const fgtsMonthly = roundHelper(totalGrossForTax * 0.08);
 
-  // Base IR: Bruto - INSS - Dependentes
-  const deductionVal = includeDependents ? (dependents * DEDUCTION_PER_DEPENDENT) : 0;
+  const deductionVal = data.includeDependents ? dependents * DEDUCTION_PER_DEPENDENT : 0;
   const irBase = Math.max(0, totalGrossForTax - inss - deductionVal);
-
-  // grossForTransition = bruto tributável ANTES de deduções (para regra 5k-7.35k)
   const irpf = calculateIrpfOnly(irBase, totalGrossForTax);
 
   let transportVoucher = 0;
-  if (includeTransportVoucher) {
+  if (data.includeTransportVoucher) {
     const legalMaxDiscount = grossSalary * (transportVoucherPercent / 100);
     if (transportDailyCost > 0 && workDays > 0) {
       const realCost = transportDailyCost * workDays;
@@ -208,42 +223,43 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
 
   const totalDiscounts = roundHelper(inss + irpf + otherDiscounts + transportVoucher + healthInsurance);
 
-  // 2b. Salário Família (Benefício)
   let familySalary = 0;
-  if (includeDependents && dependents > 0 && totalGrossForTax <= FAMILY_SALARY_THRESHOLD) {
+  if (data.includeDependents && dependents > 0 && totalGrossForTax > 0 && totalGrossForTax <= FAMILY_SALARY_THRESHOLD) {
     familySalary = roundHelper(dependents * FAMILY_SALARY_VALUE);
   }
 
   const netSalaryBase = totalGrossForTax - totalDiscounts + familySalary;
-  const netSalary = Math.max(0, Number(netSalaryBase.toFixed(2)));
+  const netSalary = Math.max(0, roundHelper(netSalaryBase));
 
-  // 3. Consignado
   const netForConsigned = Math.max(0, totalGrossForTax - inss - irpf);
-  const { totalMargin, availableMargin, cardMargin, discount: consignedDiscount } = calculateConsignedValues(netForConsigned, consigned, includeConsigned);
+  const { totalMargin, availableMargin, cardMargin, discount: consignedDiscount } = calculateConsignedValues(
+    netForConsigned,
+    data.consigned,
+    data.includeConsigned
+  );
 
-  const finalNetSalaryBase = netSalary - consignedDiscount;
-  const finalNetSalary = Math.max(0, roundHelper(finalNetSalaryBase));
+  const finalNetSalary = Math.max(0, roundHelper(netSalary - consignedDiscount));
 
   return {
     grossSalary,
-    totalExtras: extrasBreakdown.total,
+    totalExtras: roundHelper(extrasBreakdown.total),
     extrasBreakdown,
     inss,
-    irpf: Math.max(0, Number(irpf.toFixed(2))),
-    dependentsDeduction: deductionVal,
-    transportVoucher: Number(transportVoucher.toFixed(2)),
+    irpf: Math.max(0, roundHelper(irpf)),
+    dependentsDeduction: roundHelper(deductionVal),
+    transportVoucher: roundHelper(transportVoucher),
     healthInsurance,
     otherDiscounts,
     netSalary,
-    totalDiscounts: Number(totalDiscounts.toFixed(2)),
-    effectiveRate: totalGrossForTax > 0 ? Number(((totalDiscounts / totalGrossForTax) * 100).toFixed(2)) : 0,
+    totalDiscounts,
+    effectiveRate: totalGrossForTax > 0 ? roundHelper((totalDiscounts / totalGrossForTax) * 100) : 0,
     fgtsMonthly,
     totalConsignableMargin: totalMargin,
     availableConsignableMargin: availableMargin,
     cardMargin,
     consignedDiscount,
     familySalary,
-    finalNetSalary
+    finalNetSalary,
   };
 };
 
@@ -251,54 +267,56 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
 // 13º SALÁRIO
 // ============================================================================
 export const calculateThirteenth = (data: ThirteenthInput): ThirteenthResult => {
-  let extrasBreakdown: ExtrasBreakdown = { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
+  const grossSalary = nonNegative(data.grossSalary);
+  const monthsWorked = Math.min(12, Math.max(1, Math.floor(nonNegative(data.monthsWorked || 12))));
+  const dependents = Math.floor(nonNegative(data.dependents));
 
+  let extrasBreakdown: ExtrasBreakdown = { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
   if (data.includeExtras && data.extras) {
-    extrasBreakdown = calculateExtrasValue(data.grossSalary, data.extras);
+    extrasBreakdown = calculateExtrasValue(grossSalary, data.extras);
   }
 
-  const baseSalary = data.grossSalary + extrasBreakdown.total;
-  const fullValue = (baseSalary / 12) * data.monthsWorked;
-
-  const firstInstallmentValue = Number((fullValue / 2).toFixed(2));
+  const baseSalary = grossSalary + extrasBreakdown.total;
+  const fullValue = (baseSalary / 12) * monthsWorked;
+  const firstInstallmentValue = roundHelper(fullValue / 2);
 
   const inss = calculateInssOnly(fullValue);
-
-  // Base IR 13º: valor proporcional - INSS - dependentes
-  const deductionVal = data.includeDependents ? (data.dependents * DEDUCTION_PER_DEPENDENT) : 0;
+  const deductionVal = data.includeDependents ? dependents * DEDUCTION_PER_DEPENDENT : 0;
   const irBase = Math.max(0, fullValue - inss - deductionVal);
-
-  // grossForTransition = valor bruto do 13º
   const irpf = calculateIrpfOnly(irBase, fullValue);
 
   const secondInstallmentNetBase = fullValue - inss - irpf - firstInstallmentValue;
-  const secondInstallmentNetFixed = Math.max(0, Number(secondInstallmentNetBase.toFixed(2)));
+  const secondInstallmentNetFixed = Math.max(0, roundHelper(secondInstallmentNetBase));
 
-  const { totalMargin, availableMargin, cardMargin, discount: consignedDiscount } = calculateConsignedValues(secondInstallmentNetFixed + firstInstallmentValue, data.consigned, data.includeConsigned);
+  const { totalMargin, availableMargin, cardMargin, discount: consignedDiscount } = calculateConsignedValues(
+    secondInstallmentNetFixed + firstInstallmentValue,
+    data.consigned,
+    data.includeConsigned
+  );
 
-  const secondInstallmentFinal = Math.max(0, Number((secondInstallmentNetFixed - consignedDiscount).toFixed(2)));
+  const secondInstallmentFinal = Math.max(0, roundHelper(secondInstallmentNetFixed - consignedDiscount));
 
   return {
-    totalGross: Number(fullValue.toFixed(2)),
-    totalExtrasAverage: Number(extrasBreakdown.total.toFixed(2)),
+    totalGross: roundHelper(fullValue),
+    totalExtrasAverage: roundHelper(extrasBreakdown.total),
     extrasBreakdown,
-    totalNet: Number((firstInstallmentValue + secondInstallmentNetFixed).toFixed(2)),
+    totalNet: roundHelper(firstInstallmentValue + secondInstallmentNetFixed),
     parcel1: {
-      value: firstInstallmentValue
+      value: firstInstallmentValue,
     },
     parcel2: {
-      grossReference: Number(fullValue.toFixed(2)),
+      grossReference: roundHelper(fullValue),
       inss,
-      irpf: Math.max(0, Number(irpf.toFixed(2))),
+      irpf: Math.max(0, roundHelper(irpf)),
       discountAdvance: firstInstallmentValue,
       value: secondInstallmentNetFixed,
       totalConsignableMargin: totalMargin,
       availableConsignableMargin: availableMargin,
       cardMargin,
       consignedDiscount,
-      finalValue: secondInstallmentFinal
+      finalValue: secondInstallmentFinal,
     },
-    finalTotalNet: Math.max(0, Number(((firstInstallmentValue + secondInstallmentNetFixed) - consignedDiscount).toFixed(2)))
+    finalTotalNet: Math.max(0, roundHelper(firstInstallmentValue + secondInstallmentNetFixed - consignedDiscount)),
   };
 };
 
@@ -330,75 +348,107 @@ const calculateAvos = (start: Date, end: Date): number => {
     if (effectiveStart <= effectiveEnd) {
       const timeDiff = effectiveEnd.getTime() - effectiveStart.getTime();
       const daysWorkedInMonth = Math.floor(timeDiff / (1000 * 60 * 60 * 24)) + 1;
-      if (daysWorkedInMonth >= 15) { avos++; }
+      if (daysWorkedInMonth >= 15) {
+        avos++;
+      }
     }
     current.setMonth(current.getMonth() + 1);
   }
   return avos;
 };
+
 const formatDate = (date: Date): string => date.toLocaleDateString('pt-BR');
 
-
 // ============================================================================
-// RESCISÃO DE CONTRATO — CORRIGIDA
-// ============================================================================
-// Correções aplicadas:
-//   1. Aviso prévio indenizado = verba INDENIZATÓRIA (isento de IR e INSS)
-//   2. Férias proporcionais/vencidas + 1/3 na rescisão = isentos de IR (Súmula 386 STJ)
-//   3. INSS: somente sobre saldo de salário e 13º proporcional (separados)
-//   4. IRPF: somente sobre saldo de salário (- INSS - dep) e 13º (- INSS - dep), separados
-//   5. Acordo (art. 484-A CLT): aviso = 50%, multa FGTS = 20%
-//   6. Extras proporcionais aos dias no saldo de salário
+// RESCISÃO DE CONTRATO — CLT 2026
 // ============================================================================
 export const calculateTermination = (data: TerminationInput): TerminationResult => {
+  const grossSalary = nonNegative(data.grossSalary);
+  const dependents = Math.floor(nonNegative(data.dependents));
   const start = new Date(data.startDate + 'T12:00:00');
   const end = new Date(data.endDate + 'T12:00:00');
 
   const emptyResult: TerminationResult = {
-    balanceSalary: 0, noticeWarning: 0, noticeDeduction: 0, vacationProportional: 0, vacationMonths: 0, vacationPeriodLabel: 'Datas Invertidas', vacationExpired: 0, vacationThird: 0, thirteenthProportional: 0, thirteenthMonths: 0, thirteenthPeriodLabel: 'Datas Invertidas', thirteenthAdvanceDeduction: 0, fgtsFine: 0, estimatedFgtsBalance: 0, totalFgts: 0, totalGross: 0, totalExtrasAverage: 0, extrasBreakdown: { value50: 0, value100: 0, valueInterjornada: 0, valueNight: 0, valueStandby: 0, valueDsr: 0, total: 0 }, discountInss: 0, discountIr: 0, irBreakdown: { salary: 0, thirteenth: 0, vacation: 0, total: 0 }, totalDiscounts: 0, totalNet: 0, totalConsignableMargin: 0, availableConsignableMargin: 0, cardMargin: 0, consignedDiscount: 0, remainingLoanBalance: 0, warrantyUsed: 0, fineUsed: 0, totalFgtsDeduction: 0, finalFgtsToWithdraw: 0, finalNetTermination: 0
+    balanceSalary: 0,
+    noticeWarning: 0,
+    noticeDeduction: 0,
+    vacationProportional: 0,
+    vacationMonths: 0,
+    vacationPeriodLabel: 'Datas Invertidas',
+    vacationExpired: 0,
+    vacationThird: 0,
+    thirteenthProportional: 0,
+    thirteenthMonths: 0,
+    thirteenthPeriodLabel: 'Datas Invertidas',
+    thirteenthAdvanceDeduction: 0,
+    fgtsFine: 0,
+    fgtsFineRate: 0,
+    canWithdrawFgts: false,
+    fgtsWithdrawRate: 0,
+    estimatedFgtsBalance: 0,
+    totalFgts: 0,
+    totalGross: 0,
+    totalExtrasAverage: 0,
+    extrasBreakdown: { value50: 0, value100: 0, valueInterjornada: 0, valueNight: 0, valueStandby: 0, valueDsr: 0, total: 0 },
+    discountInss: 0,
+    discountIr: 0,
+    irBreakdown: { salary: 0, thirteenth: 0, vacation: 0, total: 0 },
+    totalDiscounts: 0,
+    totalNet: 0,
+    totalConsignableMargin: 0,
+    availableConsignableMargin: 0,
+    cardMargin: 0,
+    consignedDiscount: 0,
+    remainingLoanBalance: 0,
+    warrantyUsed: 0,
+    fineUsed: 0,
+    totalFgtsDeduction: 0,
+    finalFgtsToWithdraw: 0,
+    finalNetTermination: 0,
   };
 
-  if (start > end) return emptyResult;
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
+    return emptyResult;
+  }
 
   const diffTime = Math.abs(end.getTime() - start.getTime());
   const diffDaysTotal = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
   const yearsWorked = Math.floor(diffDaysTotal / 365);
 
-  // Dias trabalhados no último mês (saldo de salário)
+  // Dias trabalhados no último mês (considerando admissão no mesmo mês e mês completo)
   const lastMonthStart = new Date(end.getFullYear(), end.getMonth(), 1, 12, 0, 0);
-  const daysInLastMonth = Math.floor((end.getTime() - lastMonthStart.getTime()) / (1000 * 3600 * 24)) + 1;
-  const saldoSalaryDays = Math.min(daysInLastMonth, 30);
+  const lastMonthEndDay = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
+  const effectiveMonthStart = start > lastMonthStart ? start : lastMonthStart;
+  const daysInLastMonth = Math.floor((end.getTime() - effectiveMonthStart.getTime()) / (1000 * 3600 * 24)) + 1;
+  const workedFullMonth = effectiveMonthStart.getDate() === 1 && end.getDate() === lastMonthEndDay;
+  const saldoSalaryDays = workedFullMonth ? 30 : Math.min(Math.max(1, daysInLastMonth), 30);
 
-  // Extras (média mensal habitual)
   let extrasBreakdown: ExtrasBreakdown = { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
   if (data.includeExtras && data.extras) {
-    extrasBreakdown = calculateExtrasValue(data.grossSalary, data.extras);
+    extrasBreakdown = calculateExtrasValue(grossSalary, data.extras);
   }
 
-  // Remuneração base (salário + extras habituais — para cálculo de aviso, férias, 13º)
-  const remunerationBase = data.grossSalary + extrasBreakdown.total;
-
-  // Saldo de Salário (proporcional aos dias trabalhados no mês)
+  const remunerationBase = grossSalary + extrasBreakdown.total;
   const balanceSalary = (remunerationBase / 30) * saldoSalaryDays;
 
   // ========== AVISO PRÉVIO ==========
   let noticeWarning = 0;
   let noticeDeduction = 0;
   let projectedEndDate = new Date(end);
-  const noticeDays = Math.min(30 + (yearsWorked * 3), 90);
+  const noticeDays = Math.min(30 + yearsWorked * 3, 90);
+  const hasProjectedIndemnifiedNotice =
+    (data.reason === 'dismissal_no_cause' || data.reason === 'agreement') && data.noticeStatus === 'indemnified';
 
   if (data.reason === 'dismissal_no_cause') {
     if (data.noticeStatus === 'indemnified') {
       noticeWarning = (remunerationBase / 30) * noticeDays;
       projectedEndDate = addDays(end, noticeDays);
     }
-    // Se 'worked', já está incluído no período trabalhado
   } else if (data.reason === 'resignation') {
     if (data.noticeStatus === 'not_fulfilled') {
-      noticeDeduction = data.grossSalary; // Desconto de 30 dias (salário base)
+      noticeDeduction = grossSalary;
     }
   } else if (data.reason === 'agreement') {
-    // Art. 484-A CLT: aviso prévio indenizado = 50%
     if (data.noticeStatus === 'indemnified') {
       noticeWarning = ((remunerationBase / 30) * noticeDays) * 0.50;
       projectedEndDate = addDays(end, noticeDays);
@@ -408,7 +458,7 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   // ========== 13º PROPORCIONAL ==========
   let thirteenthProportional = 0;
   let thirteenthMonths = 0;
-  let thirteenthPeriodLabel = '';
+  let thirteenthPeriodLabel = 'Não devido (Justa Causa)';
   let thirteenthAdvanceDeduction = 0;
 
   if (data.reason !== 'dismissal_cause') {
@@ -417,7 +467,7 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
     const startOfYearCurrent = new Date(exitYear, 0, 1, 12, 0, 0);
     const start13Current = start > startOfYearCurrent ? start : startOfYearCurrent;
 
-    if (data.reason === 'dismissal_no_cause' && data.noticeStatus === 'indemnified' && projectedYear > exitYear) {
+    if (hasProjectedIndemnifiedNotice && projectedYear > exitYear) {
       const endOfYear = new Date(exitYear, 11, 31, 12, 0, 0);
       const avosCurrentTotal = calculateAvos(start13Current, endOfYear);
       const valueCurrentTotal = (remunerationBase / 12) * avosCurrentTotal;
@@ -434,7 +484,7 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
         thirteenthAdvanceDeduction = valueCurrentTotal / 2;
       }
     } else {
-      const effectiveEnd13 = (data.reason === 'dismissal_no_cause' && data.noticeStatus === 'indemnified') ? projectedEndDate : end;
+      const effectiveEnd13 = hasProjectedIndemnifiedNotice ? projectedEndDate : end;
       thirteenthMonths = calculateAvos(start13Current, effectiveEnd13);
       thirteenthProportional = (remunerationBase / 12) * thirteenthMonths;
       thirteenthPeriodLabel = `${formatDate(start13Current)} a ${formatDate(effectiveEnd13)}`;
@@ -446,82 +496,74 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   }
 
   // ========== FÉRIAS ==========
-  let vestingStart = new Date(start);
-  vestingStart.setHours(12, 0, 0, 0);
-  vestingStart.setFullYear(projectedEndDate.getFullYear());
-  if (vestingStart > projectedEndDate) {
-    vestingStart.setFullYear(projectedEndDate.getFullYear() - 1);
-  }
-  if (vestingStart < start) {
-    vestingStart = new Date(start);
+  // Súmula 171 TST: Na justa causa não há férias proporcionais, apenas vencidas + 1/3
+  let vacationMonths = 0;
+  let vacationProportional = 0;
+  let vacationPeriodLabel = 'Não devidas (Justa Causa)';
+
+  if (data.reason !== 'dismissal_cause') {
+    let vestingStart = new Date(start);
+    vestingStart.setHours(12, 0, 0, 0);
+    vestingStart.setFullYear(projectedEndDate.getFullYear());
+    if (vestingStart > projectedEndDate) {
+      vestingStart.setFullYear(projectedEndDate.getFullYear() - 1);
+    }
+    if (vestingStart < start) {
+      vestingStart = new Date(start);
+    }
+
+    vacationMonths = calculateAvos(vestingStart, projectedEndDate);
+    vacationPeriodLabel = `${formatDate(vestingStart)} a ${formatDate(projectedEndDate)}`;
+    vacationProportional = (remunerationBase / 12) * vacationMonths;
   }
 
-  const vacationMonths = calculateAvos(vestingStart, projectedEndDate);
-  const vacationPeriodLabel = `${formatDate(vestingStart)} a ${formatDate(projectedEndDate)}`;
-  const vacationProportional = (remunerationBase / 12) * vacationMonths;
-
-  const expiredCount = data.hasExpiredVacation ? (data.expiredVacationCount || 1) : 0;
+  const expiredCount = data.hasExpiredVacation ? Math.max(1, Math.min(5, data.expiredVacationCount || 1)) : 0;
   const vacationExpired = remunerationBase * expiredCount;
-
   const vacationThird = (vacationProportional + vacationExpired) / 3;
   const vacationTotal = vacationProportional + vacationExpired + vacationThird;
 
   // ========== FGTS ==========
-  const totalMonthsWorked = Math.floor(diffDaysTotal / 30);
-  const estimatedFgtsBalance = Number(((remunerationBase * 0.08) * totalMonthsWorked).toFixed(2));
+  const totalMonthsWorked = Math.max(1, Math.floor(diffDaysTotal / 30));
+  const estimatedFgtsBalance = roundHelper(remunerationBase * 0.08 * totalMonthsWorked);
 
   let fgtsFineRate = 0;
+  let canWithdrawFgts = false;
+  let fgtsWithdrawRate = 0;
+
   if (data.reason === 'dismissal_no_cause') {
-    fgtsFineRate = 0.40; // 40%
+    fgtsFineRate = 0.40;
+    canWithdrawFgts = true;
+    fgtsWithdrawRate = 1.00;
   } else if (data.reason === 'agreement') {
-    fgtsFineRate = 0.20; // Art. 484-A CLT: 20%
+    fgtsFineRate = 0.20;
+    canWithdrawFgts = true;
+    fgtsWithdrawRate = 0.80; // Art. 484-A CLT / Lei 8.036/90 art. 20, I-A
   }
-  // Justa causa e pedido de demissão: 0%
 
-  const fgtsFine = estimatedFgtsBalance * fgtsFineRate;
-  const totalFgtsFromJob = Number((estimatedFgtsBalance + fgtsFine).toFixed(2));
+  const fgtsFine = roundHelper(estimatedFgtsBalance * fgtsFineRate);
+  const totalFgtsFromJob = roundHelper(estimatedFgtsBalance + fgtsFine);
 
-  // ========== CÁLCULO TRIBUTÁRIO — CORRETO ==========
-  // Regra: IR e INSS somente sobre VERBAS SALARIAIS
-  //   - Saldo de salário: INSS e IRPF normais
-  //   - 13º proporcional: INSS e IRPF em separado (tabela própria)
-  //   - Aviso prévio INDENIZADO: ISENTO de IR e INSS
-  //   - Férias proporcionais/vencidas + 1/3: ISENTOS de IR (Súmula 386 STJ)
-  //     Férias indenizadas também ISENTAS de INSS
-
-  // 1. INSS sobre Saldo de Salário
+  // ========== CÁLCULO TRIBUTÁRIO ==========
   const inssSalary = calculateInssOnly(balanceSalary);
-
-  // 2. INSS sobre 13º Proporcional (tabela própria, separado)
   const inss13 = calculateInssOnly(thirteenthProportional);
+  const totalInss = roundHelper(inssSalary + inss13);
 
-  const totalInss = inssSalary + inss13;
-
-  // 3. IRPF sobre Saldo de Salário
-  const deductionVal = data.includeDependents ? (data.dependents * DEDUCTION_PER_DEPENDENT) : 0;
-
+  const deductionVal = data.includeDependents ? dependents * DEDUCTION_PER_DEPENDENT : 0;
   const irBaseSalary = Math.max(0, balanceSalary - inssSalary - deductionVal);
   const irSalary = calculateIrpfOnly(irBaseSalary, balanceSalary);
 
-  // 4. IRPF sobre 13º Proporcional (tabela própria, separado)
   const irBase13 = Math.max(0, thirteenthProportional - inss13 - deductionVal);
   const ir13 = calculateIrpfOnly(irBase13, thirteenthProportional);
 
-  // 5. Férias na rescisão = ISENTAS de IR
-  const irVacation = 0;
+  const irVacation = 0; // Súmula 386 STJ
+  const discountIr = roundHelper(irSalary + ir13 + irVacation);
 
-  const discountIr = irSalary + ir13 + irVacation;
-
-  // ========== TOTAL BRUTO (todos os proventos) ==========
+  // ========== TOTAIS TRCT ==========
   const totalGross = balanceSalary + noticeWarning + vacationTotal + thirteenthProportional;
-
-  // ========== TOTAL DESCONTOS ==========
   const totalDiscounts = totalInss + discountIr + noticeDeduction + thirteenthAdvanceDeduction;
+  const totalNet = Math.max(0, roundHelper(totalGross - totalDiscounts));
 
-  const totalNetBase = totalGross - totalDiscounts;
-  const totalNet = Math.max(0, Number(totalNetBase.toFixed(2)));
-
-  // ========== CONSIGNADO NA RESCISÃO ==========
+  // ========== CONSIGNADO E SAQUE FGTS ==========
   let maxConsignableMargin = 0;
   let consignedDiscount = 0;
   let remainingLoanBalance = 0;
@@ -530,37 +572,28 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   let totalFgtsDeduction = 0;
   let availableConsignableMargin = 0;
   let cardMargin = 0;
-  let finalFgtsToWithdraw = totalFgtsFromJob;
+  let finalFgtsToWithdraw = canWithdrawFgts ? roundHelper(totalFgtsFromJob * fgtsWithdrawRate) : 0;
   let finalNetTermination = totalNet;
 
   if (data.includeConsigned && data.consigned && data.consigned.outstandingBalance > 0) {
+    const outstandingBalance = nonNegative(data.consigned.outstandingBalance);
+    maxConsignableMargin = roundHelper(totalNet * 0.35);
 
-    // 1. Desconto no TRCT (Verbas Rescisórias)
-    maxConsignableMargin = Number((totalNet * 0.35).toFixed(2));
-
-    const amountToDeductTRCT = Math.min(
-      data.consigned.outstandingBalance,
-      maxConsignableMargin,
-      totalNet
-    );
-
-    consignedDiscount = Number(amountToDeductTRCT.toFixed(2));
+    const amountToDeductTRCT = Math.min(outstandingBalance, maxConsignableMargin, totalNet);
+    consignedDiscount = roundHelper(amountToDeductTRCT);
     availableConsignableMargin = Math.max(0, roundHelper(maxConsignableMargin - consignedDiscount));
     cardMargin = roundHelper(totalNet * 0.05);
 
-    remainingLoanBalance = Number((data.consigned.outstandingBalance - consignedDiscount).toFixed(2));
+    remainingLoanBalance = roundHelper(outstandingBalance - consignedDiscount);
+    finalNetTermination = Math.max(0, roundHelper(totalNet - consignedDiscount));
 
-    const finalNetCalc = totalNet - consignedDiscount;
-    finalNetTermination = Math.max(0, Number(finalNetCalc.toFixed(2)));
-
-    // 2. Garantia de FGTS
     if (remainingLoanBalance > 0 && data.consigned.hasFgtsWarranty) {
+      const totalFgtsBalanceForWarranty =
+        data.consigned.fgtsBalance && data.consigned.fgtsBalance > 0
+          ? nonNegative(data.consigned.fgtsBalance)
+          : estimatedFgtsBalance;
 
-      const totalFgtsBalanceForWarranty = (data.consigned.fgtsBalance && data.consigned.fgtsBalance > 0)
-        ? data.consigned.fgtsBalance
-        : estimatedFgtsBalance;
-
-      const warrantyValue = Number((totalFgtsBalanceForWarranty * 0.10).toFixed(2));
+      const warrantyValue = roundHelper(totalFgtsBalanceForWarranty * 0.10);
 
       let availableWarranty = 0;
       let availableFine = 0;
@@ -570,13 +603,11 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
           availableWarranty = warrantyValue;
           availableFine = fgtsFine;
           break;
-
         case 'resignation':
         case 'agreement':
           availableWarranty = warrantyValue;
           availableFine = 0;
           break;
-
         case 'dismissal_cause':
           availableWarranty = 0;
           availableFine = 0;
@@ -584,53 +615,55 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
       }
 
       if (remainingLoanBalance > 0 && availableWarranty > 0) {
-        const usage = Math.min(remainingLoanBalance, availableWarranty);
-        warrantyUsed = Number(usage.toFixed(2));
-        remainingLoanBalance = Number((remainingLoanBalance - warrantyUsed).toFixed(2));
+        warrantyUsed = roundHelper(Math.min(remainingLoanBalance, availableWarranty));
+        remainingLoanBalance = roundHelper(remainingLoanBalance - warrantyUsed);
       }
 
       if (remainingLoanBalance > 0 && availableFine > 0) {
-        const usage = Math.min(remainingLoanBalance, availableFine);
-        fineUsed = Number(usage.toFixed(2));
-        remainingLoanBalance = Number((remainingLoanBalance - fineUsed).toFixed(2));
+        fineUsed = roundHelper(Math.min(remainingLoanBalance, availableFine));
+        remainingLoanBalance = roundHelper(remainingLoanBalance - fineUsed);
       }
 
-      totalFgtsDeduction = Number((warrantyUsed + fineUsed).toFixed(2));
-
-      const visualDeduction = Math.min(totalFgtsDeduction, finalFgtsToWithdraw);
-      finalFgtsToWithdraw = Number((finalFgtsToWithdraw - visualDeduction).toFixed(2));
+      totalFgtsDeduction = roundHelper(warrantyUsed + fineUsed);
+      if (canWithdrawFgts) {
+        const visualDeduction = Math.min(totalFgtsDeduction, finalFgtsToWithdraw);
+        finalFgtsToWithdraw = roundHelper(finalFgtsToWithdraw - visualDeduction);
+      }
     }
   }
 
   return {
-    balanceSalary: Number(balanceSalary.toFixed(2)),
-    noticeWarning: Number(noticeWarning.toFixed(2)),
-    noticeDeduction: Number(noticeDeduction.toFixed(2)),
-    vacationProportional: Number(vacationProportional.toFixed(2)),
+    balanceSalary: roundHelper(balanceSalary),
+    noticeWarning: roundHelper(noticeWarning),
+    noticeDeduction: roundHelper(noticeDeduction),
+    vacationProportional: roundHelper(vacationProportional),
     vacationMonths,
     vacationPeriodLabel,
-    vacationExpired: Number(vacationExpired.toFixed(2)),
-    vacationThird: Number(vacationThird.toFixed(2)),
-    thirteenthProportional: Number(thirteenthProportional.toFixed(2)),
+    vacationExpired: roundHelper(vacationExpired),
+    vacationThird: roundHelper(vacationThird),
+    thirteenthProportional: roundHelper(thirteenthProportional),
     thirteenthMonths,
     thirteenthPeriodLabel,
-    thirteenthAdvanceDeduction: Number(thirteenthAdvanceDeduction.toFixed(2)),
-    fgtsFine: Number(fgtsFine.toFixed(2)),
-    estimatedFgtsBalance: Number(estimatedFgtsBalance.toFixed(2)),
-    totalFgts: Number(totalFgtsFromJob.toFixed(2)),
-    totalGross: Number(totalGross.toFixed(2)),
-    totalExtrasAverage: Number(extrasBreakdown.total.toFixed(2)),
+    thirteenthAdvanceDeduction: roundHelper(thirteenthAdvanceDeduction),
+    fgtsFine,
+    fgtsFineRate,
+    canWithdrawFgts,
+    fgtsWithdrawRate,
+    estimatedFgtsBalance,
+    totalFgts: totalFgtsFromJob,
+    totalGross: roundHelper(totalGross),
+    totalExtrasAverage: roundHelper(extrasBreakdown.total),
     extrasBreakdown,
-    discountInss: Number(totalInss.toFixed(2)),
-    discountIr: Number(discountIr.toFixed(2)),
+    discountInss: totalInss,
+    discountIr,
     irBreakdown: {
-      salary: Number(irSalary.toFixed(2)),
-      thirteenth: Number(ir13.toFixed(2)),
-      vacation: 0, // Férias na rescisão são ISENTAS de IR
-      total: Number(discountIr.toFixed(2))
+      salary: irSalary,
+      thirteenth: ir13,
+      vacation: 0,
+      total: discountIr,
     },
-    totalDiscounts: Number(totalDiscounts.toFixed(2)),
-    totalNet: Number(totalNet.toFixed(2)),
+    totalDiscounts: roundHelper(totalDiscounts),
+    totalNet,
     totalConsignableMargin: maxConsignableMargin,
     availableConsignableMargin,
     cardMargin,
@@ -640,29 +673,34 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
     fineUsed,
     totalFgtsDeduction,
     finalFgtsToWithdraw,
-    finalNetTermination
+    finalNetTermination,
   };
 };
 
 // ============================================================================
-// FÉRIAS — CORRIGIDO
+// FÉRIAS — CLT 2026
 // ============================================================================
 export const calculateVacation = (data: VacationInput): VacationResult => {
-  let extrasBreakdown: ExtrasBreakdown = { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
+  const grossSalary = nonNegative(data.grossSalary);
+  const dependents = Math.floor(nonNegative(data.dependents));
+  const effectiveDaysSold = data.sellDays ? Math.min(10, Math.max(0, Math.floor(nonNegative(data.daysSold)))) : 0;
+  const maxDaysTaken = 30 - effectiveDaysSold;
+  const effectiveDaysTaken = Math.min(maxDaysTaken, Math.max(1, Math.floor(nonNegative(data.daysTaken || 30))));
 
+  let extrasBreakdown: ExtrasBreakdown = { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
   if (data.includeExtras && data.extras) {
-    extrasBreakdown = calculateExtrasValue(data.grossSalary, data.extras);
+    extrasBreakdown = calculateExtrasValue(grossSalary, data.extras);
   }
 
-  const remunerationBase = data.grossSalary + extrasBreakdown.total;
+  const remunerationBase = grossSalary + extrasBreakdown.total;
 
-  const vacationGross = (remunerationBase / 30) * data.daysTaken;
+  const vacationGross = (remunerationBase / 30) * effectiveDaysTaken;
   const vacationThird = vacationGross / 3;
 
   let allowanceGross = 0;
   let allowanceThird = 0;
-  if (data.sellDays && data.daysSold > 0) {
-    allowanceGross = (remunerationBase / 30) * data.daysSold;
+  if (effectiveDaysSold > 0) {
+    allowanceGross = (remunerationBase / 30) * effectiveDaysSold;
     allowanceThird = allowanceGross / 3;
   }
 
@@ -673,172 +711,143 @@ export const calculateVacation = (data: VacationInput): VacationResult => {
 
   const totalGross = vacationGross + vacationThird + allowanceGross + allowanceThird + advanceThirteenth;
 
-  // Base tributável para INSS e IRPF = SOMENTE férias gozadas + 1/3
-  // Abono pecuniário e 1/3 do abono são ISENTOS de INSS e IR
-  // Adiantamento de 13º também é calculado separadamente (sem desconto aqui)
+  // Abono pecuniário e adiantamento de 13º não sofrem desconto de INSS/IR aqui
   const taxableBase = vacationGross + vacationThird;
-
   const discountInss = calculateInssOnly(taxableBase);
 
-  // Base IR Férias: base tributável - INSS - Dependentes
-  const deductionVal = data.includeDependents ? (data.dependents * DEDUCTION_PER_DEPENDENT) : 0;
+  const deductionVal = data.includeDependents ? dependents * DEDUCTION_PER_DEPENDENT : 0;
   const irBase = Math.max(0, taxableBase - discountInss - deductionVal);
-
-  // grossForTransition = base tributável das férias (não o totalGross)
   const discountIr = calculateIrpfOnly(irBase, taxableBase);
 
-  const totalDiscounts = discountInss + discountIr;
+  const totalDiscounts = roundHelper(discountInss + discountIr);
+  const totalNet = Math.max(0, roundHelper(totalGross - totalDiscounts));
 
-  const totalNetBase = totalGross - totalDiscounts;
-  const totalNet = Math.max(0, Number(totalNetBase.toFixed(2)));
+  const { totalMargin, availableMargin, cardMargin, discount: consignedDiscount } = calculateConsignedValues(
+    totalNet,
+    data.consigned,
+    data.includeConsigned
+  );
 
-  // Consignado nas Férias
-  const { totalMargin, availableMargin, cardMargin, discount: consignedDiscount } = calculateConsignedValues(totalNet, data.consigned, data.includeConsigned);
-
-  const finalNetVacation = Math.max(0, Number((totalNet - consignedDiscount).toFixed(2)));
+  const finalNetVacation = Math.max(0, roundHelper(totalNet - consignedDiscount));
 
   return {
-    baseSalary: remunerationBase,
-    vacationGross: Number(vacationGross.toFixed(2)),
-    vacationThird: Number(vacationThird.toFixed(2)),
-    allowanceGross: Number(allowanceGross.toFixed(2)),
-    allowanceThird: Number(allowanceThird.toFixed(2)),
-    advanceThirteenth: Number(advanceThirteenth.toFixed(2)),
-    totalGross: Number(totalGross.toFixed(2)),
+    baseSalary: roundHelper(remunerationBase),
+    vacationGross: roundHelper(vacationGross),
+    vacationThird: roundHelper(vacationThird),
+    allowanceGross: roundHelper(allowanceGross),
+    allowanceThird: roundHelper(allowanceThird),
+    advanceThirteenth: roundHelper(advanceThirteenth),
+    totalGross: roundHelper(totalGross),
     extrasBreakdown,
-    discountInss: Number(discountInss.toFixed(2)),
-    discountIr: Number(discountIr.toFixed(2)),
-    totalDiscounts: Number(totalDiscounts.toFixed(2)),
-    totalNet: Number(totalNet.toFixed(2)),
+    discountInss,
+    discountIr,
+    totalDiscounts,
+    totalNet,
     totalConsignableMargin: totalMargin,
     availableConsignableMargin: availableMargin,
     cardMargin,
     consignedDiscount,
-    finalNetVacation
+    finalNetVacation,
   };
 };
 
 // ============================================================================
-// SIMULADOR IRPF DETALHADO
+// SIMULADOR IRPF DETALHADO (Lei nº 15.270/2025)
 // ============================================================================
 export const calculateIrpfSimulated = (data: IrpfInput): IrpfResult => {
-  const { grossIncome, dependents, alimony, otherDeductions, officialPension } = data;
+  const grossIncome = nonNegative(data.grossIncome);
+  const dependents = Math.floor(nonNegative(data.dependents));
+  const alimony = nonNegative(data.alimony);
+  const otherDeductions = nonNegative(data.otherDeductions);
+  const officialPension = nonNegative(data.officialPension);
 
-  // 1. INSS
-  let inssValue = officialPension;
-  if (inssValue <= 0) {
-    inssValue = calculateInssOnly(grossIncome);
-  }
+  const inssValue = officialPension > 0 ? officialPension : calculateInssOnly(grossIncome);
 
-  // 2. Base Legal (Deduções Legais)
-  const dependentsValue = dependents * DEDUCTION_PER_DEPENDENT;
-  const legalBase = Math.max(0, grossIncome - inssValue - dependentsValue - alimony - otherDeductions);
+  const dependentsValue = roundHelper(dependents * DEDUCTION_PER_DEPENDENT);
+  const otherDeductionsTotal = roundHelper(alimony + otherDeductions);
+  const totalLegalDeductions = inssValue + dependentsValue + otherDeductionsTotal;
+  const legalBase = Math.max(0, roundHelper(grossIncome - totalLegalDeductions));
 
-  // 3. Base Simplificada
   const simplifiedDiscount = SIMPLIFIED_DISCOUNT_VALUE;
-  const totalLegalDeductions = inssValue + dependentsValue + alimony + otherDeductions;
+  const simplifiedBase = Math.max(0, roundHelper(grossIncome - simplifiedDiscount));
 
-  const isSimplifiedBest = simplifiedDiscount > totalLegalDeductions;
+  const progLegal = calculateProgressiveIr(legalBase);
+  const progSimplified = calculateProgressiveIr(simplifiedBase);
 
-  const appliedBase = isSimplifiedBest
-    ? Math.max(0, grossIncome - simplifiedDiscount)
-    : legalBase;
+  const isSimplifiedBest = progSimplified.tax <= progLegal.tax && simplifiedDiscount > totalLegalDeductions;
+  const chosen = isSimplifiedBest ? progSimplified : progLegal;
+  const appliedBase = isSimplifiedBest ? simplifiedBase : legalBase;
 
-  // 4. Calcular Imposto sobre a Base Escolhida
-  const bracketsBreakdown = [];
+  // Composição por faixa progressiva da base escolhida
+  const bracketsBreakdown = IRPF_BRACKETS.map((bracket, index) => {
+    const prevLimit = index === 0 ? 0 : IRPF_BRACKETS[index - 1].limit;
+    const slice = Math.max(0, Math.min(appliedBase, bracket.limit) - prevLimit);
+    return {
+      limit: bracket.limit,
+      rate: bracket.rate,
+      tax: roundHelper(slice * bracket.rate),
+    };
+  });
 
-  // Bracket 1 (Isento)
-  const b1 = IRPF_BRACKETS[0];
-  const range1 = b1.limit || 0;
-  bracketsBreakdown.push({ limit: range1, rate: 0, tax: 0 });
-
-  // Cálculo usando Dedução
-  let exactTax = 0;
-  let deductibleAmount = 0;
-
-  for (const bracket of IRPF_BRACKETS) {
-    if (appliedBase <= bracket.limit) {
-      exactTax = (appliedBase * bracket.rate) - bracket.deduction;
-      deductibleAmount = bracket.deduction;
-      break;
-    }
-    if (bracket.limit === Infinity) {
-      exactTax = (appliedBase * bracket.rate) - bracket.deduction;
-      deductibleAmount = bracket.deduction;
-      break;
-    }
-  }
-
-  let taxValue = exactTax;
-
-  // Regra de transição 2026 (Lei 15.270 / MP 1.206)
-  if (grossIncome > IR_TRANSITION_FLOOR && grossIncome <= IR_TRANSITION_CEILING) {
-    const excess = grossIncome - IR_TRANSITION_FLOOR;
-    const transitionTax = excess * IR_TRANSITION_RATE;
-
-    if (transitionTax < taxValue) {
-      taxValue = transitionTax;
-    }
-  }
-
-  // Isenção total para quem ganha até 5k
-  if (grossIncome <= IR_TRANSITION_FLOOR) {
-    taxValue = 0;
-  }
-
-  taxValue = Math.max(0, taxValue);
-
-  // Effective Rate
-  const effectiveRate = grossIncome > 0 ? (taxValue / grossIncome) * 100 : 0;
+  const preliminaryTax = roundHelper(chosen.tax);
+  const redutor2026 = calculateIrRedutor(preliminaryTax, grossIncome);
+  const taxValue = roundHelper(Math.max(0, preliminaryTax - redutor2026));
+  const effectiveRate = grossIncome > 0 ? roundHelper((taxValue / grossIncome) * 100) : 0;
 
   return {
     baseSalary: grossIncome,
-    inssDeduction: inssValue,
+    inssDeduction: roundHelper(inssValue),
     dependentsDeduction: dependentsValue,
+    otherDeductionsTotal,
     standardDeduction: simplifiedDiscount,
     legalBase,
-    simplifiedBase: Math.max(0, grossIncome - simplifiedDiscount),
+    simplifiedBase,
     appliedBase,
     isSimplifiedBest,
-    deductibleAmount,
-    taxValue: Number(taxValue.toFixed(2)),
-    effectiveRate: Number(effectiveRate.toFixed(2)),
-    brackets: bracketsBreakdown
+    deductibleAmount: chosen.deduction,
+    preliminaryTax,
+    redutor2026,
+    taxValue,
+    nominalRate: roundHelper(chosen.rate * 100),
+    effectiveRate,
+    brackets: bracketsBreakdown,
   };
 };
 
 // ============================================================================
 // PJ CALCULATOR (2026)
 // ============================================================================
+const calculateSimplesEffectiveRate = (rbt12: number, brackets: SimplesBracket[]): number => {
+  if (rbt12 <= 0) return brackets[0].rate * 100;
+  const bracket = brackets.find((b) => rbt12 <= b.limit) ?? brackets[brackets.length - 1];
+  const effectiveRate = (rbt12 * bracket.rate - bracket.deduction) / rbt12;
+  return Math.max(0, effectiveRate * 100);
+};
+
 export const calculatePjTax = (data: PjInput): PjResult => {
-  const { grossMonthly, regime, accountantCost, otherMonthlyExpenses, vacationDaysTarget } = data;
+  const grossMonthly = nonNegative(data.grossMonthly);
+  const accountantCost = nonNegative(data.accountantCost);
+  const otherMonthlyExpenses = nonNegative(data.otherMonthlyExpenses);
+  const vacationDaysTarget = Math.min(90, nonNegative(data.vacationDaysTarget));
 
   let taxRate = 0;
   let regimeLabel = '';
 
   const annualGrossProjected = grossMonthly * 12;
+  const meiLimitExceeded = data.regime === 'mei' && annualGrossProjected > MEI_ANNUAL_LIMIT;
 
-  switch (regime) {
+  switch (data.regime) {
     case 'mei':
-      taxRate = 0;
-      regimeLabel = 'MEI (Microempreendedor Individual)';
+      regimeLabel = 'MEI (Serviços 2026)';
       break;
-
     case 'simples_nacional_3':
-      if (annualGrossProjected <= 180000) taxRate = 6.0;
-      else if (annualGrossProjected <= 360000) taxRate = 8.2;
-      else if (annualGrossProjected <= 720000) taxRate = 10.5;
-      else taxRate = 12.5;
+      taxRate = calculateSimplesEffectiveRate(annualGrossProjected, SIMPLES_ANEXO_III_BRACKETS);
       regimeLabel = 'Simples Nacional (Anexo III)';
       break;
-
     case 'simples_nacional_5':
-      if (annualGrossProjected <= 180000) taxRate = 15.5;
-      else if (annualGrossProjected <= 360000) taxRate = 18.0;
-      else taxRate = 19.5;
+      taxRate = calculateSimplesEffectiveRate(annualGrossProjected, SIMPLES_ANEXO_V_BRACKETS);
       regimeLabel = 'Simples Nacional (Anexo V)';
       break;
-
     case 'lucro_presumido':
       taxRate = 14.33;
       regimeLabel = 'Lucro Presumido';
@@ -846,9 +855,9 @@ export const calculatePjTax = (data: PjInput): PjResult => {
   }
 
   let taxValueMonthly = 0;
-  if (regime === 'mei') {
-    taxValueMonthly = 85.00;
-    taxRate = (taxValueMonthly / (grossMonthly || 1)) * 100;
+  if (data.regime === 'mei') {
+    taxValueMonthly = grossMonthly > 0 ? MEI_DAS_SERVICES_2026 : 0;
+    taxRate = grossMonthly > 0 ? (taxValueMonthly / grossMonthly) * 100 : 0;
   } else {
     taxValueMonthly = grossMonthly * (taxRate / 100);
   }
@@ -856,10 +865,9 @@ export const calculatePjTax = (data: PjInput): PjResult => {
   const totalMonthlyExpenses = accountantCost + otherMonthlyExpenses;
   const netMonthly = Math.max(0, grossMonthly - taxValueMonthly - totalMonthlyExpenses);
 
-  const monthsOfIncome = Math.max(0, (360 - (vacationDaysTarget || 0)) / 30);
-
+  const monthsOfIncome = Math.max(0, (360 - vacationDaysTarget) / 30);
   const annualGross = grossMonthly * monthsOfIncome;
-  const annualTax = taxValueMonthly * monthsOfIncome;
+  const annualTax = data.regime === 'mei' ? taxValueMonthly * 12 : taxValueMonthly * monthsOfIncome;
   const annualExpenses = totalMonthlyExpenses * 12;
 
   const annualNet = Math.max(0, annualGross - annualTax - annualExpenses);
@@ -870,31 +878,33 @@ export const calculatePjTax = (data: PjInput): PjResult => {
     taxValue: roundHelper(taxValueMonthly),
     taxRate: roundHelper(taxRate),
     regimeLabel,
-    totalMonthlyExpenses,
+    totalMonthlyExpenses: roundHelper(totalMonthlyExpenses),
     annualNet: roundHelper(annualNet),
     annualTax: roundHelper(annualTax),
     annualExpenses: roundHelper(annualExpenses),
-    monthlyAverageReal: roundHelper(monthlyAverageReal)
+    monthlyAverageReal: roundHelper(monthlyAverageReal),
+    meiLimitExceeded,
   };
 };
 
 // ============================================================================
 // EMPLOYER COST CALCULATOR
 // ============================================================================
-export const calculateEmployerCost = (grossSalary: number, regime: 'simples' | 'lucro_real_presumido' = 'lucro_real_presumido'): EmployerCost => {
+export const calculateEmployerCost = (
+  grossSalaryInput: number,
+  regime: 'simples' | 'lucro_real_presumido' = 'lucro_real_presumido'
+): EmployerCost => {
+  const grossSalary = nonNegative(grossSalaryInput);
   const inssRate = regime === 'simples' ? 0 : 0.20;
   const inssPatronal = grossSalary * inssRate;
-
   const fgts = grossSalary * 0.08;
-
   const ratRate = regime === 'simples' ? 0 : 0.02;
   const rat = grossSalary * ratRate;
-
   const terceirosRate = regime === 'simples' ? 0 : 0.058;
   const terceiros = grossSalary * terceirosRate;
 
   const provision13th = grossSalary * (1 / 12);
-  const provisionVacation = grossSalary * (1.333333 / 12);
+  const provisionVacation = grossSalary * ((1 + 1 / 3) / 12);
 
   const totalCostMonthly = grossSalary + inssPatronal + fgts + rat + terceiros + provision13th + provisionVacation;
 
@@ -907,6 +917,6 @@ export const calculateEmployerCost = (grossSalary: number, regime: 'simples' | '
     provision13th: roundHelper(provision13th),
     provisionVacation: roundHelper(provisionVacation),
     totalCostMonthly: roundHelper(totalCostMonthly),
-    totalCostAnnual: roundHelper(totalCostMonthly * 12)
+    totalCostAnnual: roundHelper(totalCostMonthly * 12),
   };
 };

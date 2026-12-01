@@ -1,83 +1,145 @@
-
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { calculateSalary } from '../../services/taxService';
+import { formatCurrency } from '../../utils/formatters';
 import { InputGroup } from '../Shared';
+import Schema from '../Schema';
 
 const ConsignedView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
   const [grossSalary, setGrossSalary] = useState(0);
-  const [result, setResult] = useState<{margin: number, maxInstallment: number} | null>(null);
+  const [dependents, setDependents] = useState(0);
+  const [currentInstallment, setCurrentInstallment] = useState(0);
 
-  // Real-time calculation
-  React.useEffect(() => {
-    if (grossSalary > 0) {
-      // Simula cálculo de salário básico para obter a margem
-      const simResult = calculateSalary({
-        grossSalary,
-        includeDependents: false, dependents: 0, otherDiscounts: 0, healthInsurance: 0, transportVoucherPercent: 0, includeTransportVoucher: false,
-        includeExtras: false, extras: { workload: 220, hours50: 0, hours100: 0, hoursNight: 0, hoursStandby: 0, hoursInterjornada: 0, includeDsr: false },
-        includeConsigned: true, consigned: { monthlyInstallment: 9999999, outstandingBalance: 0, hasFgtsWarranty: false, fgtsBalance: 0 } // Força o cálculo da margem máxima
-      });
-      setResult({
-        margin: simResult.totalConsignableMargin,
-        maxInstallment: simResult.totalConsignableMargin
-      });
-    } else {
-        setResult(null);
-    }
-  }, [grossSalary]);
+  const result = useMemo(() => {
+    if (grossSalary <= 0) return null;
+    return calculateSalary({
+      grossSalary,
+      includeDependents: dependents > 0,
+      dependents,
+      otherDiscounts: 0,
+      healthInsurance: 0,
+      transportVoucherPercent: 0,
+      includeTransportVoucher: false,
+      includeExtras: false,
+      extras: { workload: 220, hours50: 0, hours100: 0, hoursNight: 0, hoursStandby: 0, hoursInterjornada: 0, includeDsr: false },
+      includeConsigned: currentInstallment > 0,
+      consigned: {
+        monthlyInstallment: currentInstallment,
+        outstandingBalance: 0,
+        hasFgtsWarranty: false,
+        fgtsBalance: 0,
+      },
+    });
+  }, [grossSalary, dependents, currentInstallment]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const formatCurrency = (val: number) =>
-    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
+  const consignedSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: 'Simulador de Margem Consignável 2026',
+    operatingSystem: 'Web',
+    applicationCategory: 'FinanceApplication',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    description: 'Calcule sua margem consignável CLT (35% empréstimo + 5% cartão) com base nas tabelas de INSS e IRRF 2026.',
+  };
 
   return (
-   <div className="max-w-4xl mx-auto animate-fade-in space-y-6 md:space-y-8">
-     <Helmet>
+    <div className="max-w-4xl mx-auto animate-fade-in space-y-6 md:space-y-8 pb-24">
+      <Helmet>
         <title>Simulador Margem Consignável 2026 - Cálculo Exato</title>
-        <meta name="description" content="Descubra sua margem consignável (35% da renda líquida) de acordo com a regra de 2026. Evite endividamento excessivo." />
+        <meta
+          name="description"
+          content="Descubra sua margem consignável (35% empréstimo + 5% cartão sobre a renda líquida) de acordo com as tabelas de 2026."
+        />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/consignado" />
-     </Helmet>
-     <header>
-       <h2 className="text-2xl md:text-3xl font-bold text-slate-800">Simulador de Margem Consignável</h2>
-       <p className="text-slate-500 text-sm md:text-base mt-1">Descubra quanto você pode comprometer do seu salário.</p>
-     </header>
+        <meta property="og:title" content="Simulador Margem Consignável 2026 | Cálculo CLT" />
+        <meta property="og:description" content="Descubra quanto você pode comprometer com consignado e cartão em 2026." />
+        <meta property="og:url" content="https://calculadorasalariobr.com.br/consignado" />
+      </Helmet>
 
-     <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-100">
+      <Schema data={consignedSchema} />
+
+      <header>
+        <h1 className="text-3xl md:text-4xl font-black text-slate-800 tracking-tight">
+          Simulador de <span className="text-indigo-600">Margem Consignável</span>
+        </h1>
+        <p className="text-slate-500 text-sm md:text-base mt-2">
+          Descubra exatamente quanto do seu salário líquido pode ser comprometido pela Lei nº 14.431/2022.
+        </p>
+      </header>
+
+      <div className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100">
         <form onSubmit={handleCalc} className="space-y-6">
-           <div className="bg-indigo-50 p-4 rounded-xl border border-indigo-100">
-             <p className="text-indigo-800 text-sm mb-4">
-               A legislação permite comprometer até <strong>35% da renda líquida</strong> com empréstimo consignado.
-               Este simulador calcula sua margem baseada nas regras de 2026.
-             </p>
-             <InputGroup label="Seu Salário Bruto" value={grossSalary} onChange={(v) => setGrossSalary(Number(v))} required />
-           </div>
-           <button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all text-lg">Calcular Margem</button>
+          <div className="bg-indigo-50 p-5 rounded-2xl border border-indigo-100 space-y-4">
+            <p className="text-indigo-800 text-sm">
+              A legislação permite comprometer até <strong>35% da renda líquida</strong> com empréstimo consignado e mais{' '}
+              <strong>5% exclusivos</strong> para cartão de crédito consignado.
+            </p>
+            <InputGroup
+              label="Seu Salário Bruto"
+              value={grossSalary}
+              onChange={(v) => setGrossSalary(Math.max(0, Number(v)))}
+              required
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <InputGroup
+                label="Dependentes (IRPF)"
+                value={dependents}
+                onChange={(v) => setDependents(Math.max(0, Math.floor(Number(v))))}
+                isSmall
+              />
+              <InputGroup
+                label="Parcela Consignada Atual (R$)"
+                value={currentInstallment}
+                onChange={(v) => setCurrentInstallment(Math.max(0, Number(v)))}
+                isSmall
+                isCurrency
+              />
+            </div>
+          </div>
+          <button
+            type="submit"
+            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all text-lg"
+          >
+            Calcular Margem
+          </button>
         </form>
 
         {result && (
-           <div ref={resultsRef} className="mt-8 space-y-6 animate-fade-in scroll-mt-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                 <div className="bg-indigo-600 text-white p-6 rounded-2xl shadow-lg">
-                    <p className="text-indigo-200 text-xs font-bold uppercase tracking-wider">Margem Disponível (Mensal)</p>
-                    <p className="text-3xl font-extrabold mt-2">{formatCurrency(result.margin)}</p>
-                    <p className="text-xs text-indigo-200 mt-2">Valor máximo da parcela</p>
-                 </div>
-                 <div className="bg-white border-2 border-slate-100 p-6 rounded-2xl">
-                    <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Renda Líquida Base</p>
-                    <p className="text-2xl font-bold text-slate-700 mt-2">{formatCurrency(result.margin / 0.35)}</p>
-                    <p className="text-xs text-slate-400 mt-2">Base de cálculo (Bruto - Impostos)</p>
-                 </div>
+          <div ref={resultsRef} className="mt-8 space-y-6 animate-fade-in scroll-mt-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-indigo-600 text-white p-6 rounded-2xl shadow-lg">
+                <p className="text-indigo-200 text-xs font-bold uppercase tracking-wider">Margem Empréstimo (35%)</p>
+                <p className="text-3xl font-extrabold mt-2">{formatCurrency(result.totalConsignableMargin)}</p>
+                <p className="text-xs text-indigo-200 mt-2">Limite mensal para parcelas</p>
               </div>
-           </div>
+              <div className="bg-emerald-600 text-white p-6 rounded-2xl shadow-lg">
+                <p className="text-emerald-100 text-xs font-bold uppercase tracking-wider">Margem Disponível Livre</p>
+                <p className="text-3xl font-extrabold mt-2">{formatCurrency(result.availableConsignableMargin)}</p>
+                <p className="text-xs text-emerald-100 mt-2">
+                  {currentInstallment > 0 ? `Após descontar parcela de ${formatCurrency(result.consignedDiscount)}` : 'Sem parcela informada'}
+                </p>
+              </div>
+              <div className="bg-white border-2 border-slate-100 p-6 rounded-2xl">
+                <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Margem Cartão Consignado (5%)</p>
+                <p className="text-2xl font-bold text-slate-700 mt-2">{formatCurrency(result.cardMargin)}</p>
+                <p className="text-xs text-slate-400 mt-2">Exclusiva para cartão consignado</p>
+              </div>
+              <div className="bg-white border-2 border-slate-100 p-6 rounded-2xl">
+                <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Renda Líquida Base</p>
+                <p className="text-2xl font-bold text-slate-700 mt-2">{formatCurrency(result.netSalary)}</p>
+                <p className="text-xs text-slate-400 mt-2">Bruto menos INSS ({formatCurrency(result.inss)}) e IRRF ({formatCurrency(result.irpf)})</p>
+              </div>
+            </div>
+          </div>
         )}
-     </div>
-   </div>
+      </div>
+    </div>
   );
 };
 

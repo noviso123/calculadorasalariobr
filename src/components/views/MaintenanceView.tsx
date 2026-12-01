@@ -1,4 +1,3 @@
-
 import React from 'react';
 
 const MaintenanceView: React.FC = () => {
@@ -17,19 +16,19 @@ const MaintenanceView: React.FC = () => {
         </p>
 
         <div className="flex flex-col md:flex-row items-center justify-center gap-4 text-sm font-bold">
-           <div className="flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-full text-slate-600">
-             <div className="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></div>
-             Status: Atualizando Tabelas INSS/IRPF
-           </div>
+          <div className="flex items-center gap-2 px-4 py-2 bg-slate-100 rounded-full text-slate-600">
+            <div className="h-2 w-2 rounded-full bg-emerald-500 animate-ping"></div>
+            Status: Atualizando Tabelas INSS/IRPF
+          </div>
         </div>
 
         <div className="mt-12 pt-8 border-t border-slate-100 flex flex-col items-center">
-            <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.3em] mb-4">Calculadora Salário 202026</p>
-            <div className="flex gap-4">
-                <div className="h-1.5 w-1.5 rounded-full bg-slate-200"></div>
-                <div className="h-1.5 w-1.5 rounded-full bg-blue-400"></div>
-                <div className="h-1.5 w-1.5 rounded-full bg-slate-200"></div>
-            </div>
+          <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.3em] mb-4">Calculadora Salário 2026</p>
+          <div className="flex gap-4">
+            <div className="h-1.5 w-1.5 rounded-full bg-slate-200"></div>
+            <div className="h-1.5 w-1.5 rounded-full bg-blue-400"></div>
+            <div className="h-1.5 w-1.5 rounded-full bg-slate-200"></div>
+          </div>
         </div>
       </div>
     </div>

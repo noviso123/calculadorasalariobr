@@ -1,4 +1,3 @@
-
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -10,17 +9,19 @@ const template = fs.readFileSync(toAbsolute('dist/index.html'), 'utf-8');
 const { render } = await import(pathToFileURL(toAbsolute('dist-server/entry-server.js')).href);
 
 const routesToPrerender = [
-    '/',
-    '/ferias',
-    '/decimo-terceiro',
-    '/rescisao',
-    '/consignado',
-    '/comparar',
-    '/irpf-simulador',
-    '/politica-privacidade',
-    '/termos',
-    '/sobre'
+  '/',
+  '/ferias',
+  '/decimo-terceiro',
+  '/rescisao',
+  '/consignado',
+  '/comparar',
+  '/irpf-simulador',
+  '/politica-privacidade',
+  '/termos',
+  '/sobre',
 ];
+
+const headBlockRegex = /<!--app-head-start-->[\s\S]*?<!--app-head-end-->/;
 
 (async () => {
   console.log('🚀 Starting Native SSR Prerendering...');
@@ -28,21 +29,26 @@ const routesToPrerender = [
   for (const url of routesToPrerender) {
     console.log(`⚡ Prerendering: ${url}`);
 
-    const appHtml = render(url); // { html, helmet } usually. Let's see entry-server output.
+    const { html: appHtml, helmet } = render(url);
 
-    // In entry-server.tsx we returned { html, helmet }
-    // We need to inject helmet data too if we want perfect SEO titles.
-    // For now, let's inject the HTML into root.
+    const headTags = helmet
+      ? [
+          helmet.title?.toString() || '',
+          helmet.meta?.toString() || '',
+          helmet.link?.toString() || '',
+          helmet.script?.toString() || '',
+        ]
+          .filter(Boolean)
+          .join('\n    ')
+      : '';
 
-    const html = template
-      .replace(`<!--app-html-->`, appHtml.html);
+    let finalHtml = template.replace('<!--app-html-->', appHtml);
 
-    // TODO: Improve Helmet injection (replace <title> etc) if needed.
-    // Since React Helmet Async works on client too, client hydration will fix title quickly,
-    // but for View Source SEO, we want it in HTML.
-    // Let's assume simple injection for now to unblock.
+    if (headTags && headBlockRegex.test(finalHtml)) {
+      finalHtml = finalHtml.replace(headBlockRegex, headTags);
+    }
 
-    const filePath = url === '/' ? 'index.html' : `${url}/index.html`; // e.g. ferias/index.html
+    const filePath = url === '/' ? 'index.html' : `${url.replace(/^\//, '')}/index.html`;
     const fullPath = toAbsolute(`dist/${filePath}`);
     const dirname = path.dirname(fullPath);
 
@@ -50,11 +56,10 @@ const routesToPrerender = [
       fs.mkdirSync(dirname, { recursive: true });
     }
 
-    fs.writeFileSync(fullPath, html);
+    fs.writeFileSync(fullPath, finalHtml);
     console.log(`✅ Generated: ${filePath}`);
   }
 
-  // Cleanup: remove dist-server
-  // fs.rmSync(toAbsolute('dist-server'), { recursive: true, force: true });
+  fs.rmSync(toAbsolute('dist-server'), { recursive: true, force: true });
   console.log('✨ SSR Prerendering Complete!');
 })();
