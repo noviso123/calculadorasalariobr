@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import AdUnit from './AdUnit';
 import CookieConsent from './CookieConsent';
+import { ShareResultActions } from './Shared';
 import { useViewport } from '../hooks/useViewport';
 import { ACTIVE_YEAR } from '../config/taxConstants';
 
@@ -381,6 +382,20 @@ const Layout: React.FC = () => {
             </nav>
           )}
           <Outlet />
+          <div className="mt-8 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-black uppercase tracking-wider text-slate-700">
+                Gostou da ferramenta? Compartilhe esta calculadora
+              </p>
+              <p className="text-xs text-slate-500">
+                Envie o link direto para colegas, RH ou família pelo WhatsApp.
+              </p>
+            </div>
+            <ShareResultActions
+              summaryText={`Confira ${ROUTE_BREADCRUMBS[location.pathname]?.title ?? `a Calculadora Salário BR ${ACTIVE_YEAR}`} — gratuita e atualizada para ${ACTIVE_YEAR}!`}
+              shareUrl={`https://calculadorasalariobr.com.br${location.pathname}`}
+            />
+          </div>
           <AdUnit
             key={`footer-${location.pathname}`}
             slotId="7977197949"
