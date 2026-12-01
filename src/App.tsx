@@ -22,6 +22,9 @@ import TaxTablesView from './components/views/TaxTablesView';
 import SalaryRaiseView from './components/views/SalaryRaiseView';
 import NightHazardView from './components/views/NightHazardView';
 import InssAutonomousView from './components/views/InssAutonomousView';
+import Calendar2027View from './components/views/Calendar2027View';
+import JobOfferCompareView from './components/views/JobOfferCompareView';
+import PayslipChecklistView from './components/views/PayslipChecklistView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -69,6 +72,9 @@ const App: React.FC = () => {
           <Route path="reajuste-salarial" element={<SalaryRaiseView />} />
           <Route path="adicional-noturno-insalubridade" element={<NightHazardView />} />
           <Route path="inss-autonomo-mei" element={<InssAutonomousView />} />
+          <Route path="calendario-trabalhista" element={<Calendar2027View />} />
+          <Route path="trocar-emprego" element={<JobOfferCompareView />} />
+          <Route path="conferencia-holerite" element={<PayslipChecklistView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

@@ -4,6 +4,7 @@ import { SalaryInput, ExtrasInput, ConsignedInput, AIContext, InsalubrityGrade }
 import { calculateSalary } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, ResultCard, ShareResultActions } from '../Shared';
 import { Check } from 'lucide-react';
 import ConsignedSection from '../ConsignedSection';
@@ -44,10 +45,7 @@ const SalaryView: React.FC = () => {
   const [showHazardAndAlimony, setShowHazardAndAlimony] = useState(false);
 
   const [data, setData] = useState<SalaryInput>(() => {
-    const initialSalary =
-      typeof window !== 'undefined'
-        ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || 0)
-        : 0;
+    const initialSalary = getSavedSalary();
     return {
       grossSalary: initialSalary,
     includeDependents: false,
@@ -181,7 +179,11 @@ const SalaryView: React.FC = () => {
               <InputGroup
                 label="Salário Bruto Mensal"
                 value={data.grossSalary}
-                onChange={(v) => setData({ ...data, grossSalary: Math.max(0, Number(v)) })}
+                onChange={(v) => {
+                  const next = Math.max(0, Number(v));
+                  setData({ ...data, grossSalary: next });
+                  saveSalaryLocally(next);
+                }}
                 required
               />
               <div className="flex flex-wrap gap-2 mt-3">
