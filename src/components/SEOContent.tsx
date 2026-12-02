@@ -1022,6 +1022,8 @@ const SEOContent: React.FC<Props> = ({ view }) => {
               ))}
           </div>
         </section>
+
+        <AdUnit key={`footer-${view}`} slotId="7977197949" format="horizontal" placement="footer" />
       </div>
 
       <div className="pb-6">

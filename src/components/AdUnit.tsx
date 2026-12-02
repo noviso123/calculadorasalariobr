@@ -107,7 +107,7 @@ const AdUnit: React.FC<AdUnitProps> = ({
   return (
     <div
       data-ad-placement={placement}
-      className={`ad-slot-wrapper w-full min-w-0 flex flex-col items-center ${isSidebar ? 'my-2' : 'my-6 sm:my-8'} ${className}`}
+      className={`ad-slot-wrapper print:hidden w-full min-w-0 flex flex-col items-center ${isSidebar ? 'my-2' : 'my-6 sm:my-8'} ${className}`}
     >
       <span className={`text-[10px] uppercase font-black tracking-[0.2em] mb-1.5 ${isSidebar ? 'text-blue-200/70' : 'text-slate-400'}`}>
         {label}
