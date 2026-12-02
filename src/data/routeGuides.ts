@@ -1031,4 +1031,188 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       { to: '/simulador-cdb-lci', label: 'Rendimento Líquido CDB/LCI' },
     ],
   },
+  'salario-exterior-home-office': {
+    title: 'Como Funciona o Salário Home Office em Dólar, Euro, Libra ou Dólar Canadense',
+    summary:
+      'Entenda a conversão cambial, taxas de plataforma e a diferença tributária entre PJ Simples Nacional (exportação de serviços) e PF Carnê-Leão.',
+    bullets: [
+      'Exportação de serviços para o exterior via PJ no Simples Nacional tem isenção de PIS, COFINS e ISS, reduzindo drasticamente o imposto frente à Pessoa Física.',
+      'Compare o pró-labore mínimo do Fator R (28% do faturamento) contra a alíquota efetiva do Carnê-Leão (até 27,5%).',
+    ],
+    faqs: [
+      {
+        q: 'Qual o melhor regime para receber salário do exterior?',
+        a: 'Na maioria dos casos acima de R$ 5.000/mês, abrir CNPJ (Simples Nacional Anexo III com Fator R) paga muito menos imposto do que o Carnê-Leão na Pessoa Física.',
+      },
+      {
+        q: 'MEI pode trabalhar para o exterior?',
+        a: 'Sim, desde que a atividade (CNAE) seja permitida no MEI e o faturamento anual respeite o limite de R$ 81.000.',
+      },
+    ],
+    popularSearches: [
+      { to: '/comparar', label: 'Comparar CLT vs PJ' },
+      { to: '/conversor-moedas', label: 'Conversor de Moedas' },
+      { to: '/irpf-simulador', label: 'Simulador IRPF 2027' },
+    ],
+  },
+  'ganhos-youtube-tiktok': {
+    title: 'Quanto Pagam YouTube, TikTok, Kwai e Twitch e Como Declarar',
+    summary:
+      'Simule receitas por RPM em dólar, patrocínios em real, retenção na fonte dos EUA (W-8BEN) e impostos no Brasil.',
+    bullets: [
+      'Preencher o formulário W-8BEN no AdSense evita a retenção global de 24% e limita o imposto dos EUA a 30% apenas sobre visualizações vindas dos Estados Unidos.',
+      'Criadores com receita recorrente podem comparar MEI, Simples Nacional e Carnê-Leão para maximizar o lucro líquido.',
+    ],
+    faqs: [
+      {
+        q: 'O que acontece se eu não enviar o formulário W-8BEN?',
+        a: 'O Google pode reter até 24% sobre todo o seu faturamento mundial do YouTube, em vez de reter apenas sobre a audiência dos EUA.',
+      },
+      {
+        q: 'Criador de conteúdo precisa emitir nota fiscal?',
+        a: 'Para publis com empresas no Brasil e recebimentos recorrentes como PJ, sim; no AdSense do exterior, a nota é emitida como exportação de serviços.',
+      },
+    ],
+    popularSearches: [
+      { to: '/salario-exterior-home-office', label: 'Receber em Dólar (Exterior)' },
+      { to: '/como-ganhar-dinheiro-na-internet', label: 'Ganhar Dinheiro Online' },
+      { to: '/conversor-moedas', label: 'Conversor de Moedas' },
+    ],
+  },
+  'conversor-moedas': {
+    title: 'Conversor de Moedas Online: Dólar, Euro, Libra, Iene, Peso e Bitcoin',
+    summary:
+      'Converta valores entre 15 moedas internacionais com simulação de IOF, spread bancário e cotação personalizada.',
+    bullets: [
+      'Use a cotação comercial pura para referência de mercado ou adicione o IOF de 0,38% (remessa), 1,10% (espécie/conta global) ou 3,38% (cartão internacional).',
+      'A tabela rápida mostra na hora os valores equivalentes para 1, 10, 50, 100, 500, 1.000 e 5.000 unidades.',
+    ],
+    faqs: [
+      {
+        q: 'Qual a diferença entre dólar comercial e turismo?',
+        a: 'O dólar comercial é a referência de transações financeiras e remessas; o turismo inclui custos operacionais, spread da casa de câmbio e IOF.',
+      },
+    ],
+    popularSearches: [
+      { to: '/salario-exterior-home-office', label: 'Salário em Dólar/Euro' },
+      { to: '/ganhos-youtube-tiktok', label: 'Ganhos YouTube em USD' },
+    ],
+  },
+  'conversor-medidas': {
+    title: 'Conversor de Medidas Completo: Temperatura, Comprimento, Peso, Volume e Dados',
+    summary:
+      'Converta instantaneamente entre Celsius, Fahrenheit e Kelvin, além de metros, quilômetros, quilos, litros, hectares, velocidade e bytes.',
+    bullets: [
+      'Na aba Temperatura, converta °C, °F e K com precisão científica.',
+      'Veja todas as unidades da categoria convertidas simultaneamente na tabela abaixo do resultado.',
+    ],
+    faqs: [
+      {
+        q: 'Como converter Celsius para Fahrenheit rapidamente?',
+        a: 'Multiplique a temperatura em °C por 1,8 e some 32. Por exemplo, 25 °C × 1,8 + 32 = 77 °F.',
+      },
+    ],
+    popularSearches: [
+      { to: '/calculadora-normal', label: 'Calculadora Normal' },
+      { to: '/regra-de-tres', label: 'Regra de Três' },
+    ],
+  },
+  'conversor-texto': {
+    title: 'Conversor de Texto: Maiúsculas, Minúsculas, Primeira Letra e Contador',
+    summary:
+      'Transforme textos colados para TUDO MAIÚSCULO, tudo minúsculo, Primeira letra maiúscula, Título, URL slug e remova acentos ou espaços extras.',
+    bullets: [
+      'Ideal para corrigir textos digitados com Caps Lock ligado, padronizar títulos ou gerar URLs amigáveis.',
+      'Acompanhe em tempo real a contagem de caracteres (com e sem espaço), palavras e linhas.',
+    ],
+    faqs: [
+      {
+        q: 'Qual a diferença entre Primeira letra maiúscula e Primeira De Cada Palavra?',
+        a: 'Primeira letra maiúscula capitaliza apenas o início de cada frase; Primeira De Cada Palavra capitaliza todas as palavras do texto.',
+      },
+    ],
+    popularSearches: [
+      { to: '/calculadora-normal', label: 'Calculadora Normal' },
+      { to: '/conversor-medidas', label: 'Conversor de Medidas' },
+    ],
+  },
+  'calculadora-normal': {
+    title: 'Calculadora Normal e Científica Online com Memória e Histórico',
+    summary:
+      'Faça contas rápidas do dia a dia ou cálculos científicos (raiz, potência, log, seno, cosseno, tangente) direto no navegador ou pelo teclado.',
+    bullets: [
+      'Ative o Modo Científico quando precisar de funções trigonométricas, logaritmos, π e constante e.',
+      'Clique em qualquer item do histórico para reutilizar o resultado imediatamente.',
+    ],
+    faqs: [
+      {
+        q: 'Posso usar o teclado físico do computador?',
+        a: 'Sim! Números, +, -, *, /, Enter (=), Backspace e Esc (C) funcionam automaticamente.',
+      },
+    ],
+    popularSearches: [
+      { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
+      { to: '/regra-de-tres', label: 'Regra de Três' },
+    ],
+  },
+  'como-ganhar-dinheiro-na-internet': {
+    title: 'Como Ganhar Dinheiro na Internet: Guia Completo e Passo a Passo',
+    summary:
+      'Descubra os caminhos reais para gerar renda online: trabalho remoto em dólar, YouTube/TikTok, afiliados, e-commerce e planejamento tributário.',
+    bullets: [
+      'Use o planejador de meta mensal para saber exatamente quanto precisa faturar por dia e por hora.',
+      'Regularize seus ganhos comparando MEI, Simples Nacional e Carnê-Leão antes de escalar.',
+    ],
+    faqs: [
+      {
+        q: 'Qual a forma mais rápida de começar a ganhar dinheiro online?',
+        a: 'Prestar serviços como freelancer (edição, design, programação, suporte) costuma gerar os primeiros pagamentos em poucas semanas.',
+      },
+    ],
+    popularSearches: [
+      { to: '/como-ganhar-dinheiro-2027', label: 'Ganhar Dinheiro em 2027' },
+      { to: '/como-ganhar-renda-extra', label: 'Como Ganhar Renda Extra' },
+      { to: '/salario-exterior-home-office', label: 'Salário em Dólar' },
+    ],
+  },
+  'como-ganhar-dinheiro-2027': {
+    title: 'Como Ganhar Dinheiro em 2027: Tendências, IA e Estratégias Fiscais',
+    summary:
+      'Prepare-se para as maiores oportunidades de 2027 combinando Inteligência Artificial, receita em moeda forte, renda passiva e isenção de IRRF até R$ 5.000.',
+    bullets: [
+      'Serviços potencializados por IA e trabalho remoto internacional (USD/EUR) lideram o ganho por hora em 2027.',
+      'Direcionar parte da renda ativa para CDB/LCI e juros compostos constrói patrimônio no médio prazo.',
+    ],
+    faqs: [
+      {
+        q: 'O que muda nos impostos em 2027 para quem empreende ou trabalha CLT?',
+        a: 'A tabela de 2027 traz isenção de IRRF até R$ 5.000/mês na Pessoa Física, tornando essencial comparar CLT, MEI e Simples Nacional.',
+      },
+    ],
+    popularSearches: [
+      { to: '/como-ganhar-dinheiro-na-internet', label: 'Ganhar Dinheiro na Internet' },
+      { to: '/juros-compostos', label: 'Simulador de Juros Compostos' },
+      { to: '/tabela-inss-irrf', label: 'Tabelas INSS e IRRF 2027' },
+    ],
+  },
+  'como-ganhar-renda-extra': {
+    title: 'Como Ganhar Renda Extra no Tempo Livre ou Fins de Semana',
+    summary:
+      'Ideias práticas para complementar o salário: aplicativos (Uber/99/iFood), venda de alimentos e revenda, cashback/milhas e horas extras CLT.',
+    bullets: [
+      'Calcule sua meta diária conforme sua disponibilidade (dias úteis ou apenas fins de semana).',
+      'Sempre desconte custos invisíveis (combustível, manutenção, embalagem e taxas) para medir o lucro líquido real.',
+    ],
+    faqs: [
+      {
+        q: 'Vale mais a pena fazer hora extra na CLT ou pegar um bico fora?',
+        a: 'Compare o valor líquido da sua hora extra CLT (com adicional de 50%/100% e reflexos) contra o lucro líquido por hora do bico externo.',
+      },
+    ],
+    popularSearches: [
+      { to: '/lucro-motorista-app', label: 'Lucro Motorista App' },
+      { to: '/preco-de-venda', label: 'Preço de Venda' },
+      { to: '/horas-extras', label: 'Simulador de Horas Extras' },
+    ],
+  },
 };
