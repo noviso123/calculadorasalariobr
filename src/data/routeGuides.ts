@@ -1215,4 +1215,76 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       { to: '/horas-extras', label: 'Simulador de Horas Extras' },
     ],
   },
+  'calculadora-agua': {
+    title: 'Quantos Litros de Água Devo Beber Por Dia?',
+    summary:
+      'Calcule sua meta diária de hidratação em litros, mililitros e copos de 250 mL ajustada ao seu peso, idade, intensidade de treino e clima.',
+    bullets: [
+      'A referência prática de 35 mL/kg para adultos (ou 30 mL/kg para 60+ anos e 40 mL/kg em treinos intensos) evita tanto desidratação quanto excesso.',
+      'Em dias muito quentes ou durante atividade física, adicione 300 a 750 mL extras ao longo da manhã e tarde.',
+    ],
+    faqs: [
+      {
+        q: 'Tomar 2 litros de água por dia serve para todo mundo?',
+        a: 'Não. Uma pessoa de 55 kg precisa de cerca de 1,9 L, enquanto alguém de 90 kg que treina pode precisar de mais de 3,5 L por dia.',
+      },
+      {
+        q: 'Café e sucos substituem a água pura?',
+        a: 'Líquidos contribuem para a hidratação total, mas água pura sem açúcar ou cafeína em excesso continua sendo a melhor base diária.',
+      },
+    ],
+    popularSearches: [
+      { to: '/calculadora-imc', label: 'Calculadora de IMC' },
+      { to: '/calculadora-calorias', label: 'Calorias e Macros (TMB)' },
+      { to: '/calculadora-idade', label: 'Calculadora de Idade' },
+    ],
+  },
+  'calculadora-calorias': {
+    title: 'Calculadora de Calorias Diárias, TMB (Mifflin-St Jeor) e Macronutrientes',
+    summary:
+      'Descubra quantas calorias seu corpo gasta em repouso (TMB) e no dia a dia (TDEE) para emagrecer, manter peso ou ganhar massa muscular com divisão exata de macros.',
+    bullets: [
+      'Use a equação de Mifflin-St Jeor multiplicada pelo seu nível semanal de atividade física para estimar o gasto energético total.',
+      'Defina proteínas (2 g/kg) e gorduras (0,8 g/kg) primeiro e complete o restante das calorias com carboidratos.',
+    ],
+    faqs: [
+      {
+        q: 'Qual déficit calórico é seguro para emagrecer sem perder massa magra?',
+        a: 'Um corte moderado de 300 a 500 kcal abaixo do seu TDEE costuma gerar perda de peso sustentável preservando músculo e disposição.',
+      },
+      {
+        q: 'Devo comer abaixo da minha TMB?',
+        a: 'Evite dietas abaixo da Taxa Metabólica Basal sem acompanhamento médico ou nutricional, pois podem causar fadiga e redução metabólica.',
+      },
+    ],
+    popularSearches: [
+      { to: '/calculadora-imc', label: 'Calculadora de IMC' },
+      { to: '/calculadora-agua', label: 'Água Diária Ideal' },
+      { to: '/conversor-medidas', label: 'Conversor de Medidas' },
+    ],
+  },
+  'gerador-senhas': {
+    title: 'Gerador de Senhas Seguras Aleatórias com Entropia (Web Crypto API)',
+    summary:
+      'Crie senhas fortes e imprevisíveis de 6 a 64 caracteres diretamente no seu navegador, sem enviar nada pela internet.',
+    bullets: [
+      'Use pelo menos 12 a 16 caracteres combinando letras maiúsculas, minúsculas, números e símbolos para superar 70 bits de entropia.',
+      'Evite caracteres ambíguos (l, 1, I, O, 0) quando precisar digitar a senha manualmente em outro dispositivo.',
+    ],
+    faqs: [
+      {
+        q: 'As senhas geradas aqui ficam salvas em algum servidor?',
+        a: 'Não. Toda a geração acontece 100% localmente no seu dispositivo usando window.crypto.getRandomValues.',
+      },
+      {
+        q: 'O que significa entropia em bits?',
+        a: 'Mede a resistência da senha contra ataques de força bruta. Senhas acima de 70 bits levam séculos para serem quebradas por tentativa e erro.',
+      },
+    ],
+    popularSearches: [
+      { to: '/conversor-texto', label: 'Conversor de Texto' },
+      { to: '/calculadora-normal', label: 'Calculadora Normal' },
+      { to: '/conversor-moedas', label: 'Conversor de Moedas' },
+    ],
+  },
 };

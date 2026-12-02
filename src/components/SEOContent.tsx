@@ -72,7 +72,7 @@ type RouteCategory =
   | 'conversores';
 
 const getRouteCategory = (view: string): RouteCategory => {
-  if (view === 'calculadora-imc') {
+  if (['calculadora-imc', 'calculadora-agua', 'calculadora-calorias'].includes(view)) {
     return 'saude';
   }
   if (
@@ -87,7 +87,7 @@ const getRouteCategory = (view: string): RouteCategory => {
     return 'renda_digital';
   }
   if (
-    ['conversor-moedas', 'conversor-medidas', 'conversor-texto', 'calculadora-normal'].includes(view)
+    ['conversor-moedas', 'conversor-medidas', 'conversor-texto', 'calculadora-normal', 'gerador-senhas'].includes(view)
   ) {
     return 'conversores';
   }
@@ -192,11 +192,11 @@ const CATEGORY_TOOLS: Record<RouteCategory, { to: string; title: string; desc: s
   ],
   saude: [
     { to: '/calculadora-imc', title: 'Calculadora de IMC', desc: 'Classificação OMS, Idosos 60+ e TMB' },
+    { to: '/calculadora-agua', title: 'Água Diária Ideal', desc: 'Litros e copos por peso e treino' },
+    { to: '/calculadora-calorias', title: 'Calorias & Macros', desc: 'TMB, TDEE, proteínas e carboidratos' },
     { to: '/calculadora-idade', title: 'Calculadora de Idade', desc: 'Anos, meses, dias e próximo aniversário' },
-    { to: '/orcamento-pessoal', title: 'Orçamento 50-30-20', desc: 'Organize gastos com saúde e bem-estar' },
-    { to: '/reserva-emergencia', title: 'Reserva de Emergência', desc: 'Segurança financeira para imprevistos' },
-    { to: '/consumo-energia', title: 'Consumo de Energia (kWh)', desc: 'Conta de luz e eficiência em casa' },
     { to: '/conversor-medidas', title: 'Conversor de Medidas', desc: 'Peso, altura, volume e temperatura' },
+    { to: '/orcamento-pessoal', title: 'Orçamento 50-30-20', desc: 'Organize gastos com saúde e bem-estar' },
   ],
   renda_digital: [
     { to: '/salario-exterior-home-office', title: 'Salário Exterior (USD/EUR)', desc: 'Simples Nacional exportação vs Carnê-Leão' },
@@ -211,8 +211,8 @@ const CATEGORY_TOOLS: Record<RouteCategory, { to: string; title: string; desc: s
     { to: '/conversor-medidas', title: 'Conversor de Medidas', desc: 'Celsius, Fahrenheit, Kelvin, km, kg, GB' },
     { to: '/conversor-texto', title: 'Conversor de Texto', desc: 'Maiúsculo, minúsculo, slug e contador' },
     { to: '/calculadora-normal', title: 'Calculadora Normal', desc: 'Básica, científica, memória e histórico' },
+    { to: '/gerador-senhas', title: 'Gerador de Senhas', desc: 'Senhas fortes locais com entropia' },
     { to: '/porcentagem', title: 'Calculadora de Porcentagem', desc: 'Acréscimos, descontos e variações' },
-    { to: '/regra-de-tres', title: 'Regra de Três', desc: 'Proporção direta e inversa rápida' },
   ],
   clt: RELATED_TOOLS.map(({ to, title, desc }) => ({ to, title, desc })),
 };

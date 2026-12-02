@@ -70,6 +70,9 @@ import StandardCalculatorView from './components/views/StandardCalculatorView';
 import MakeMoneyOnlineView from './components/views/MakeMoneyOnlineView';
 import MakeMoney2027View from './components/views/MakeMoney2027View';
 import ExtraIncomeView from './components/views/ExtraIncomeView';
+import WaterIntakeView from './components/views/WaterIntakeView';
+import CalorieMacrosView from './components/views/CalorieMacrosView';
+import PasswordGeneratorView from './components/views/PasswordGeneratorView';
 import PrivacyView from './components/views/PrivacyView';
 import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
@@ -244,6 +247,9 @@ const App: React.FC = () => {
           <Route path="como-ganhar-dinheiro-na-internet" element={<CalculatorPage view="como-ganhar-dinheiro-na-internet"><MakeMoneyOnlineView /></CalculatorPage>} />
           <Route path="como-ganhar-dinheiro-2027" element={<CalculatorPage view="como-ganhar-dinheiro-2027"><MakeMoney2027View /></CalculatorPage>} />
           <Route path="como-ganhar-renda-extra" element={<CalculatorPage view="como-ganhar-renda-extra"><ExtraIncomeView /></CalculatorPage>} />
+          <Route path="calculadora-agua" element={<CalculatorPage view="calculadora-agua"><WaterIntakeView /></CalculatorPage>} />
+          <Route path="calculadora-calorias" element={<CalculatorPage view="calculadora-calorias"><CalorieMacrosView /></CalculatorPage>} />
+          <Route path="gerador-senhas" element={<CalculatorPage view="gerador-senhas"><PasswordGeneratorView /></CalculatorPage>} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
           <Route path="termos" element={<TermsView />} />

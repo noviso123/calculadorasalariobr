@@ -446,4 +446,25 @@ export const ROUTE_FOUNDATIONS: Record<string, RouteFoundation> = {
     whoHasRightOrUses:
       'Trabalhadores CLT e autônomos querendo complementar a renda mensal para quitar dívidas ou montar reserva.',
   },
+  'calculadora-agua': {
+    whatIsTitle: 'O que é a Calculadora de Água Diária (Hidratação)?',
+    whatIsBody:
+      'Estimador diário de hidratação em litros, mililitros, copos de 250 mL e garrafas de 500 mL calculado a partir do peso corporal, idade (ajuste para 60+ anos), intensidade de treino e clima quente.',
+    whoHasRightOrUses:
+      'Qualquer pessoa buscando melhorar saúde renal, disposição e desempenho físico com metas claras de hidratação por período do dia.',
+  },
+  'calculadora-calorias': {
+    whatIsTitle: 'O que é a Calculadora de Calorias (TMB/TDEE) e Macronutrientes?',
+    whatIsBody:
+      'Simulador nutricional completo baseado na equação de Mifflin-St Jeor para calcular Taxa Metabólica Basal, gasto calórico diário por nível de atividade e metas de proteínas, gorduras e carboidratos conforme objetivo.',
+    whoHasRightOrUses:
+      'Praticantes de musculação, caminhada, corrida ou qualquer pessoa ajustando dieta para emagrecimento, manutenção ou ganho de massa.',
+  },
+  'gerador-senhas': {
+    whatIsTitle: 'O que é o Gerador de Senhas Seguras com Entropia?',
+    whatIsBody:
+      'Ferramenta criptográfica local via Web Crypto API que gera senhas aleatórias personalizáveis (comprimento de 6 a 64 caracteres, símbolos e exclusão de caracteres ambíguos) calculando a força e a entropia em bits.',
+    whoHasRightOrUses:
+      'Usuários criando contas bancárias, e-mails, redes sociais, acessos corporativos e gerenciadores de senha.',
+  },
 };

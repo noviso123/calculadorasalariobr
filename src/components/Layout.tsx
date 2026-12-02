@@ -91,9 +91,12 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/conversor-medidas': { category: 'Utilidades', title: 'Conversor de Medidas & Temperatura' },
   '/conversor-texto': { category: 'Utilidades', title: 'Conversor de Texto (Maiúsculo/Minúsculo)' },
   '/calculadora-normal': { category: 'Utilidades', title: 'Calculadora Normal & Científica' },
-  '/como-ganhar-dinheiro-na-internet': { category: 'Finanças', title: 'Como Ganhar Dinheiro na Internet' },
-  '/como-ganhar-dinheiro-2027': { category: 'Finanças', title: 'Como Ganhar Dinheiro em 2027' },
-  '/como-ganhar-renda-extra': { category: 'Finanças', title: 'Como Ganhar Renda Extra' },
+  '/como-ganhar-dinheiro-na-internet': { category: 'Renda Digital', title: 'Como Ganhar Dinheiro na Internet' },
+  '/como-ganhar-dinheiro-2027': { category: 'Renda Digital', title: 'Como Ganhar Dinheiro em 2027' },
+  '/como-ganhar-renda-extra': { category: 'Renda Digital', title: 'Como Ganhar Renda Extra' },
+  '/calculadora-agua': { category: 'Saúde & Bem-Estar', title: 'Calculadora de Água Diária' },
+  '/calculadora-calorias': { category: 'Saúde & Bem-Estar', title: 'Calculadora de Calorias & Macros' },
+  '/gerador-senhas': { category: 'Conversores & Utilidades', title: 'Gerador de Senhas Seguras' },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/politica-de-cookies': { category: 'Institucional', title: 'Política de Cookies' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
@@ -105,7 +108,7 @@ interface NavEntry {
   label: string;
   shortLabel: string;
   icon: React.ReactNode;
-  group: 'clt' | 'benefits' | 'business' | 'credit' | 'investments' | 'daily' | 'dates' | 'saude' | 'guides' | 'converters';
+  group: 'clt' | 'benefits' | 'business' | 'guides' | 'converters' | 'credit' | 'investments' | 'math' | 'daily' | 'veiculos' | 'dates' | 'saude';
   keywords?: string;
 }
 
@@ -146,28 +149,31 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/escala-6x1', label: 'Simulador Escala 6x1', shortLabel: 'Escala 6x1', icon: <Building2 size={19} />, group: 'business', keywords: '5x2 12x36 jornada 44h folga turno trabalho' },
   { to: '/trocar-emprego', label: 'Trocar de Emprego', shortLabel: 'Trocar Empr.', icon: <ArrowLeftRight size={19} />, group: 'business', keywords: 'proposta oferta beneficios vale salario anual' },
   { to: '/preco-de-venda', label: 'Preço de Venda', shortLabel: 'Preço Venda', icon: <Coins size={19} />, group: 'business', keywords: 'markup margem lucro ecommerce marketplace taxa' },
-  { to: '/lucro-motorista-app', label: 'Lucro Motorista App', shortLabel: 'Motorista App', icon: <Landmark size={19} />, group: 'business', keywords: 'uber 99 indrive carro alugado combustivel mei corrida' },
-  { to: '/salario-exterior-home-office', label: 'Salário Exterior (USD/EUR)', shortLabel: 'Exterior USD', icon: <Landmark size={19} />, group: 'business', keywords: 'home office dolar euro libra remoto wise payoneer exportacao servicos' },
-  { to: '/ganhos-youtube-tiktok', label: 'YouTube, TikTok & Kwai', shortLabel: 'YouTube/TikTok', icon: <Award size={19} />, group: 'business', keywords: 'criador conteudo adsense rpm w8ben mei simples carne leao twitch' },
-  { to: '/conversor-moedas', label: 'Conversor de Moedas', shortLabel: 'Moedas', icon: <Coins size={19} />, group: 'converters', keywords: 'dolar euro libra iene peso bitcoin iof cambio' },
-  { to: '/conversor-medidas', label: 'Conversor de Medidas', shortLabel: 'Medidas', icon: <Calculator size={19} />, group: 'converters', keywords: 'celsius fahrenheit kelvin metro km kg litro area velocidade' },
-  { to: '/conversor-texto', label: 'Conversor de Texto', shortLabel: 'Texto', icon: <FileSpreadsheet size={19} />, group: 'converters', keywords: 'maiusculo minusculo primeira letra slug caracteres' },
-  { to: '/calculadora-normal', label: 'Calculadora Normal', shortLabel: 'Calc. Normal', icon: <Calculator size={19} />, group: 'converters', keywords: 'calculadora padrao cientifica somar multiplicar dividir historico' },
+
+  // 4. Renda Digital & Extra
+  { to: '/salario-exterior-home-office', label: 'Salário Exterior (USD/EUR)', shortLabel: 'Exterior USD', icon: <Landmark size={19} />, group: 'guides', keywords: 'home office dolar euro libra remoto wise payoneer exportacao servicos' },
+  { to: '/ganhos-youtube-tiktok', label: 'YouTube, TikTok & Kwai', shortLabel: 'YouTube/TikTok', icon: <Award size={19} />, group: 'guides', keywords: 'criador conteudo adsense rpm w8ben mei simples carne leao twitch' },
   { to: '/como-ganhar-dinheiro-na-internet', label: 'Ganhar Dinheiro Online', shortLabel: 'Dinheiro Online', icon: <Coins size={19} />, group: 'guides', keywords: 'como ganhar dinheiro na internet freelancer afiliados adsense' },
   { to: '/como-ganhar-dinheiro-2027', label: 'Ganhar Dinheiro 2027', shortLabel: 'Dinheiro 2027', icon: <Award size={19} />, group: 'guides', keywords: 'como ganhar dinheiro em 2027 ia dolar renda passiva' },
   { to: '/como-ganhar-renda-extra', label: 'Como Ganhar Renda Extra', shortLabel: 'Renda Extra', icon: <Wallet size={19} />, group: 'guides', keywords: 'renda extra fim de semana uber ifood revenda' },
 
-  // 4. Crédito & Financiamentos
+  // 5. Conversores & Utilidades
+  { to: '/conversor-moedas', label: 'Conversor de Moedas', shortLabel: 'Moedas', icon: <Coins size={19} />, group: 'converters', keywords: 'dolar euro libra iene peso bitcoin iof cambio' },
+  { to: '/conversor-medidas', label: 'Conversor de Medidas', shortLabel: 'Medidas', icon: <Calculator size={19} />, group: 'converters', keywords: 'celsius fahrenheit kelvin metro km kg litro area velocidade' },
+  { to: '/conversor-texto', label: 'Conversor de Texto', shortLabel: 'Texto', icon: <FileSpreadsheet size={19} />, group: 'converters', keywords: 'maiusculo minusculo primeira letra slug caracteres' },
+  { to: '/calculadora-normal', label: 'Calculadora Normal', shortLabel: 'Calc. Normal', icon: <Calculator size={19} />, group: 'converters', keywords: 'calculadora padrao cientifica somar multiplicar dividir historico' },
+  { to: '/gerador-senhas', label: 'Gerador de Senhas', shortLabel: 'Senhas', icon: <Shield size={19} />, group: 'converters', keywords: 'senha forte aleatoria seguranca entropia crypto' },
+
+  // 6. Crédito & Financiamentos
   { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'credit', keywords: 'parcela amortizacao prestacao emprestimo' },
   { to: '/financiamento-imobiliario', label: 'Financ. Imobiliário', shortLabel: 'Imóvel', icon: <Building2 size={19} />, group: 'credit', keywords: 'casa apartamento entrada sac tr ipca caixa' },
   { to: '/minha-casa-minha-vida', label: 'Minha Casa Minha Vida', shortLabel: 'MCMV', icon: <Building2 size={19} />, group: 'credit', keywords: 'habitacao caixa subsidio faixa imovel' },
-  { to: '/financiamento-veiculo', label: 'Financ. de Veículo', shortLabel: 'Veículo', icon: <Landmark size={19} />, group: 'credit', keywords: 'carro moto parcelas entrada juros banco' },
   { to: '/consignado', label: 'Margem Consignado', shortLabel: 'Consignado', icon: <Landmark size={19} />, group: 'credit', keywords: 'emprestimo desconto folha clt inss servidor 35%' },
   { to: '/portabilidade-consignado', label: 'Portabilidade Consignado', shortLabel: 'Portabilidade', icon: <ArrowLeftRight size={19} />, group: 'credit', keywords: 'refinanciamento trocar banco juros menores ded bacen' },
   { to: '/conversor-juros', label: 'Conversor de Juros', shortLabel: 'Taxas', icon: <ArrowLeftRight size={19} />, group: 'credit', keywords: 'mensal anual diaria taxa equivalente cdi selic' },
   { to: '/melhores-cartoes-credito', label: 'Melhores Cartões', shortLabel: 'Cartões', icon: <Landmark size={19} />, group: 'credit', keywords: 'milhas pontos cashback anuidade credito' },
 
-  // 5. Investimentos, Finanças & Matemática
+  // 7. Investimentos & Finanças
   { to: '/juros-compostos', label: 'Juros Compostos', shortLabel: 'Juros Comp.', icon: <Coins size={19} />, group: 'investments', keywords: 'investimento aportes rendimento mensal patrimonio' },
   { to: '/juros-simples', label: 'Juros Simples', shortLabel: 'Juros Simp.', icon: <Coins size={19} />, group: 'investments', keywords: 'taxa linear atraso boleto emprestimo curto' },
   { to: '/simulador-cdb-lci', label: 'CDB vs LCI/LCA', shortLabel: 'CDB/LCI', icon: <PiggyBank size={19} />, group: 'investments', keywords: 'cdi selic renda fixa isento ir tesouro' },
@@ -175,26 +181,34 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/reserva-emergencia', label: 'Reserva de Emergência', shortLabel: 'Reserva', icon: <Shield size={19} />, group: 'investments', keywords: 'seguranca colchao financeiro meses cdb liquidez' },
   { to: '/orcamento-pessoal', label: 'Orçamento (50-30-20)', shortLabel: 'Orçamento', icon: <Wallet size={19} />, group: 'investments', keywords: 'contas renda planejamento gastos poupar reserva' },
   { to: '/correcao-ipca', label: 'Correção IPCA/IGP-M', shortLabel: 'IPCA', icon: <Coins size={19} />, group: 'investments', keywords: 'inflacao aluguel reajuste poder compra' },
-  { to: '/vista-ou-parcelado', label: 'À Vista ou Parcelado', shortLabel: 'À Vista/Parc.', icon: <Coins size={19} />, group: 'investments', keywords: 'pix desconto rendimento cdi cartao parcelamento' },
-  { to: '/porcentagem', label: 'Porcentagem', shortLabel: '%', icon: <Calculator size={19} />, group: 'investments', keywords: 'variacao aumento desconto reverso percentual' },
-  { to: '/calculadora-desconto', label: 'Desconto %', shortLabel: 'Desconto', icon: <Coins size={19} />, group: 'investments', keywords: 'promocao liquidacao pix cupom abate' },
-  { to: '/cashback', label: 'Cashback', shortLabel: 'Cashback', icon: <Coins size={19} />, group: 'investments', keywords: 'dinheiro volta cartao desconto compra' },
-  { to: '/regra-de-tres', label: 'Regra de Três', shortLabel: 'Regra de 3', icon: <Calculator size={19} />, group: 'investments', keywords: 'direta inversa proporcional receita escala' },
 
-  // 6. Casa & Veículos
+  // 8. Matemática & Compras
+  { to: '/vista-ou-parcelado', label: 'À Vista ou Parcelado', shortLabel: 'À Vista/Parc.', icon: <Coins size={19} />, group: 'math', keywords: 'pix desconto rendimento cdi cartao parcelamento' },
+  { to: '/porcentagem', label: 'Porcentagem', shortLabel: '%', icon: <Calculator size={19} />, group: 'math', keywords: 'variacao aumento desconto reverso percentual' },
+  { to: '/calculadora-desconto', label: 'Desconto %', shortLabel: 'Desconto', icon: <Coins size={19} />, group: 'math', keywords: 'promocao liquidacao pix cupom abate' },
+  { to: '/cashback', label: 'Cashback', shortLabel: 'Cashback', icon: <Coins size={19} />, group: 'math', keywords: 'dinheiro volta cartao desconto compra' },
+  { to: '/regra-de-tres', label: 'Regra de Três', shortLabel: 'Regra de 3', icon: <Calculator size={19} />, group: 'math', keywords: 'direta inversa proporcional receita escala' },
+
+  // 9. Casa & Energia
   { to: '/consumo-energia', label: 'Consumo de Energia', shortLabel: 'Energia kWh', icon: <Sun size={19} />, group: 'daily', keywords: 'luz conta energia kwh aneel bandeira tarifaria eletrodomestico' },
   { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'daily', keywords: 'btu quarto sala climatizacao inverter energia' },
-  { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'daily', keywords: 'carro moto veiculo estado detran imposto' },
-  { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'daily', keywords: 'etanol posto abastecer consumo km litro 70%' },
 
-  // 7. Datas & Feriados
+  // 10. Veículos & Mobilidade
+  { to: '/financiamento-veiculo', label: 'Financ. de Veículo', shortLabel: 'Veículo', icon: <Landmark size={19} />, group: 'veiculos', keywords: 'carro moto parcelas entrada juros banco' },
+  { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'veiculos', keywords: 'carro moto veiculo estado detran imposto' },
+  { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'veiculos', keywords: 'etanol posto abastecer consumo km litro 70%' },
+  { to: '/lucro-motorista-app', label: 'Lucro Motorista App', shortLabel: 'Motorista App', icon: <Landmark size={19} />, group: 'veiculos', keywords: 'uber 99 indrive carro alugado combustivel mei corrida' },
+
+  // 11. Datas & Feriados
   { to: '/feriados-nacionais', label: `Feriados ${ACTIVE_YEAR}`, shortLabel: 'Feriados', icon: <Sun size={19} />, group: 'dates', keywords: 'estadual municipal cidade ibge ponto facultativo emenda' },
   { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'dates', keywords: 'prazo dias uteis contagem calendario vencimento' },
   { to: '/dia-da-semana', label: 'Dia da Semana', shortLabel: 'Dia Semana', icon: <Clock size={19} />, group: 'dates', keywords: 'data regressiva contagem evento' },
   { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'dates', keywords: 'nascimento anos meses dias aniversario' },
 
-  // 8. Saúde & Bem-Estar
+  // 12. Saúde & Bem-Estar
   { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'saude', keywords: 'peso altura saude calorias tmb oms idoso lipschitz' },
+  { to: '/calculadora-agua', label: 'Água Diária Ideal', shortLabel: 'Água/Dia', icon: <Shield size={19} />, group: 'saude', keywords: 'hidratacao litros copos agua peso treino' },
+  { to: '/calculadora-calorias', label: 'Calorias & Macros', shortLabel: 'Calorias', icon: <Shield size={19} />, group: 'saude', keywords: 'tmb tdee proteina carboidrato gordura emagrecer dieta' },
 ];
 
 const NavItem = ({
@@ -330,11 +344,13 @@ const Layout: React.FC = () => {
     { id: 'clt', title: `CLT & Salário ${ACTIVE_YEAR}`, items: NAV_ENTRIES.filter((n) => n.group === 'clt') },
     { id: 'benefits', title: 'Benefícios & INSS', items: NAV_ENTRIES.filter((n) => n.group === 'benefits') },
     { id: 'business', title: 'Empresas, Carreira & Tabelas', items: NAV_ENTRIES.filter((n) => n.group === 'business') },
-    { id: 'guides', title: 'Guias & Renda Extra', items: NAV_ENTRIES.filter((n) => n.group === 'guides') },
+    { id: 'guides', title: 'Renda Digital & Extra', items: NAV_ENTRIES.filter((n) => n.group === 'guides') },
     { id: 'converters', title: 'Conversores & Utilidades', items: NAV_ENTRIES.filter((n) => n.group === 'converters') },
     { id: 'credit', title: 'Crédito & Financiamentos', items: NAV_ENTRIES.filter((n) => n.group === 'credit') },
     { id: 'investments', title: 'Investimentos & Finanças', items: NAV_ENTRIES.filter((n) => n.group === 'investments') },
-    { id: 'daily', title: 'Casa & Veículos', items: NAV_ENTRIES.filter((n) => n.group === 'daily') },
+    { id: 'math', title: 'Matemática & Compras', items: NAV_ENTRIES.filter((n) => n.group === 'math') },
+    { id: 'daily', title: 'Casa & Energia', items: NAV_ENTRIES.filter((n) => n.group === 'daily') },
+    { id: 'veiculos', title: 'Veículos & Mobilidade', items: NAV_ENTRIES.filter((n) => n.group === 'veiculos') },
     { id: 'dates', title: 'Datas & Feriados', items: NAV_ENTRIES.filter((n) => n.group === 'dates') },
     { id: 'saude', title: 'Saúde & Bem-Estar', items: NAV_ENTRIES.filter((n) => n.group === 'saude') },
   ];
