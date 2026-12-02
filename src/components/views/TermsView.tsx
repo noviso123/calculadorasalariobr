@@ -97,10 +97,13 @@ const TermsView: React.FC = () => {
           </ul>
 
           <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
-            4. Relatórios em PDF e Compartilhamentos Gerados pelo Usuário
+            4. Relatórios em PDF, Exportações (.ics) e Compartilhamentos
           </h2>
           <p>
-            Os arquivos em PDF exportados pelo navegador e os resumos copiados ou compartilhados via WhatsApp são gerados integralmente no dispositivo do próprio usuário a partir dos números por ele informados. Esses arquivos têm finalidade estritamente pessoal e de conferência preliminar, <strong>não possuem validade fiscal, contábil, trabalhista ou jurídica</strong> e não substituem holerites oficiais, Termos de Rescisão (TRCT), propostas bancárias ou laudos técnicos.
+            Os arquivos em PDF, eventos de calendário (<code>.ics</code>) e resumos copiados ou compartilhados via WhatsApp são gerados integralmente no dispositivo do próprio usuário a partir dos números por ele informados. O portal não audita nem valida a veracidade dos dados preenchidos. Esses arquivos têm finalidade estritamente pessoal e de conferência preliminar, <strong>não possuem validade fiscal, contábil, trabalhista ou jurídica</strong> e não substituem holerites oficiais, Termos de Rescisão (TRCT), propostas bancárias ou laudos técnicos.
+          </p>
+          <p className="mt-3">
+            Os guias explicativos, tabelas comparativas, glossários e perguntas frequentes (FAQs) publicados nas páginas têm caráter exclusivamente educacional geral e não configuram consultoria jurídica, contábil, tributária, financeira ou médica personalizada.
           </p>
 
           <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
@@ -111,10 +114,10 @@ const TermsView: React.FC = () => {
           </p>
 
           <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
-            6. Limitação de Responsabilidade e Disponibilidade
+            6. Limitação de Responsabilidade, Uso Indevido e Disponibilidade
           </h2>
           <p>
-            O portal é disponibilizado &ldquo;no estado em que se encontra&rdquo; (<em>as is</em>), podendo passar por manutenções, atualizações de tabelas ou interrupções temporárias sem aviso prévio. Na máxima extensão permitida pela legislação brasileira, os mantenedores do Calculadora Salário BR não respondem por quaisquer perdas financeiras, diferenças em holerites/TRCTs, multas fiscais, decisões contratuais, lucros cessantes ou danos diretos ou indiretos decorrentes do uso exclusivo das estimativas sem conferência técnica profissional prévia. O usuário é integralmente responsável pelos dados inseridos e pela validação final antes de tomar decisões financeiras, jurídicas, trabalhistas ou de saúde.
+            O portal é disponibilizado &ldquo;no estado em que se encontra&rdquo; (<em>as is</em>), podendo passar por manutenções, atualizações de tabelas ou interrupções temporárias sem aviso prévio. Na máxima extensão permitida pela legislação brasileira, os mantenedores do Calculadora Salário BR não respondem por quaisquer perdas financeiras, diferenças em holerites/TRCTs, multas fiscais, decisões contratuais, lucros cessantes ou danos diretos ou indiretos decorrentes do uso exclusivo das estimativas sem conferência técnica profissional prévia. O usuário é integralmente responsável pelos dados inseridos, pela validação final antes de tomar decisões e por eventual uso indevido de PDFs ou resumos perante terceiros.
           </p>
 
           <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">

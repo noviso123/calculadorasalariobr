@@ -112,7 +112,7 @@ const CalculatorPage = ({
 
   const handleShareWhatsapp = () => {
     const h1 = calcRef.current?.querySelector('h1')?.textContent?.trim() || document.title || 'Simulador';
-    const text = `Confira esta simulação (${h1}) na Calculadora Salário BR: ${window.location.href}`;
+    const text = `Confira esta simulação (${h1}) na Calculadora Salário BR:\n${window.location.href}\n\n_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 

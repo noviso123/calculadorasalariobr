@@ -52,7 +52,7 @@ const PrivacyView: React.FC = () => {
               Compromisso de Minimização de Dados e Processamento Local
             </h2>
             <p className="text-emerald-800 font-medium leading-relaxed text-sm sm:text-base">
-              Nós <strong>não exigimos cadastro, login ou envio de documentos</strong> e <strong>não coletamos</strong> dados pessoais identificados ou sensíveis (nome, CPF, RG, dados bancários ou biometria). Todas as mais de 50 calculadoras executam os cálculos matematicamente <strong>no próprio navegador do usuário</strong>.
+              Nós <strong>não possuímos banco de dados próprio de usuários</strong>, <strong>não exigimos cadastro, login ou envio de documentos</strong> e <strong>não coletamos</strong> dados pessoais identificados ou sensíveis (nome, CPF, RG, dados bancários ou biometria). Todas as mais de 50 calculadoras executam os cálculos matematicamente <strong>no próprio navegador do usuário</strong>.
             </p>
             <div className="flex flex-wrap gap-2.5 mt-4">
               <button
