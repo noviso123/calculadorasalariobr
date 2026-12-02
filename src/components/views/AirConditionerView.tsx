@@ -11,11 +11,11 @@ type InmetroTier = 'inverter_a_plus' | 'inverter_a' | 'convencional_a' | 'conven
 const BTU_OPTIONS = [9000, 12000, 18000, 24000, 30000];
 
 const INMETRO_FACTOR: Record<InmetroTier, { label: string; kwPer1000Btu: number }> = {
-  inverter_a_plus: { label: 'Dual Inverter / Inverter A+++ (Ultra Econômico)', kwPer1000Btu: 0.055 },
-  inverter_a: { label: 'Inverter — Selo INMETRO A (Econômico)', kwPer1000Btu: 0.068 },
-  convencional_a: { label: 'Convencional — Selo INMETRO A', kwPer1000Btu: 0.092 },
-  convencional_bc: { label: 'Convencional — Selo INMETRO B/C', kwPer1000Btu: 0.115 },
-  convencional_df: { label: 'Antigo / Sem Inverter — Selo INMETRO D–F', kwPer1000Btu: 0.135 },
+  inverter_a_plus: { label: 'Dual Inverter / Inverter A+++ (Ultra Econômico)', kwPer1000Btu: 0.037 },
+  inverter_a: { label: 'Inverter — Selo INMETRO A (Econômico)', kwPer1000Btu: 0.048 },
+  convencional_a: { label: 'Convencional — Selo INMETRO A', kwPer1000Btu: 0.065 },
+  convencional_bc: { label: 'Convencional — Selo INMETRO B/C', kwPer1000Btu: 0.085 },
+  convencional_df: { label: 'Antigo / Sem Inverter — Selo INMETRO D–F', kwPer1000Btu: 0.105 },
 };
 
 const AirConditionerView: React.FC = () => {
