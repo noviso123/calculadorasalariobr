@@ -1,7 +1,19 @@
+export interface FoundationLevelItem {
+  level: 'Básico' | 'Intermediário' | 'Avançado';
+  question: string;
+  answer: string;
+}
+
 export interface CategoryBlogArticle {
   headline: string;
   readTime: string;
   intro: string;
+  foundations: {
+    whatIsTitle: string;
+    whatIsBody: string;
+    whoHasRightOrUses: string;
+    levels: FoundationLevelItem[];
+  };
   sections: { heading: string; body: string }[];
   practicalExample: {
     title: string;
@@ -24,9 +36,36 @@ export const CATEGORY_BLOG_ARTICLES: Record<
 > = {
   clt: {
     headline: 'Entendendo Seu Holerite e Direitos Trabalhistas CLT em Detalhes',
-    readTime: '4 min de leitura',
+    readTime: '5 min de leitura',
     intro:
       'Saber exatamente como cada verba é calculada no regime CLT evita surpresas no dia do pagamento e permite conferir férias, 13º salário, horas extras e rescisões com segurança jurídica.',
+    foundations: {
+      whatIsTitle: 'O que é CLT (Consolidação das Leis do Trabalho)?',
+      whatIsBody:
+        'A CLT (Decreto-Lei nº 5.452/1943) é o conjunto de leis que regula o trabalho formal com carteira assinada no Brasil. Ela garante ao trabalhador direitos mínimos obrigatórios como salário mínimo, jornada máxima de 44h semanais, descanso semanal remunerado (DSR), férias anuais de 30 dias com 1/3 a mais, 13º salário, FGTS (8% depositados pela empresa), proteção previdenciária pelo INSS, seguro-desemprego e multa de 40% em demissão sem justa causa.',
+      whoHasRightOrUses:
+        'Aplica-se a todo trabalhador contratado com vínculo empregatício (subordinação, habitualidade, pessoalidade e salário), seja presencial, híbrido ou em teletrabalho (home office).',
+      levels: [
+        {
+          level: 'Básico',
+          question: 'Qual a diferença entre salário bruto e salário líquido na CLT?',
+          answer:
+            'Salário bruto é o valor combinado no contrato antes de qualquer desconto. Salário líquido é o dinheiro que efetivamente cai na sua conta bancária após o desconto de INSS, Imposto de Renda (IRRF) e eventuais benefícios coparticipados (como vale-transporte de até 6% ou plano de saúde).',
+        },
+        {
+          level: 'Intermediário',
+          question: 'O FGTS de 8% e o vale-refeição descontam do salário do trabalhador?',
+          answer:
+            'O FGTS (8% ao mês) é obrigação 100% paga pela empresa e nunca é descontado do seu salário. Já o vale-alimentação/refeição pode ter desconto simbólico ou limitado a até 20% do valor do benefício concedido dentro das regras do PAT.',
+        },
+        {
+          level: 'Avançado',
+          question: 'Como horas extras e adicionais mudam o cálculo de férias, 13º e redutor IRRF 2027?',
+          answer:
+            'Adicionais habituais (horas extras 50%/100%, noturno com hora reduzida de 52m30s, insalubridade e periculosidade) integram a remuneração média paga nas férias + 1/3, no 13º salário, no DSR e na multa de 40% do FGTS, além de elevar a base de incidência progressiva de INSS e IRRF com o redutor da Lei nº 15.270.',
+        },
+      ],
+    },
     sections: [
       {
         heading: 'Alíquota Nominal vs. Alíquota Efetiva no INSS e IRRF',
@@ -77,9 +116,36 @@ export const CATEGORY_BLOG_ARTICLES: Record<
   },
   financiamento: {
     headline: 'Como Funcionam Juros, Amortização, Portabilidade e Custo Efetivo Total (CET)',
-    readTime: '4 min de leitura',
+    readTime: '5 min de leitura',
     intro:
       'Financiamentos imobiliários, empréstimos consignados e créditos de longo prazo exigem atenção não apenas ao valor da parcela mensal, mas principalmente à taxa efetiva, ao sistema de amortização e ao total pago até a quitação.',
+    foundations: {
+      whatIsTitle: 'O que é Financiamento, Empréstimo Consignado e Portabilidade de Crédito?',
+      whatIsBody:
+        'No financiamento ou empréstimo, uma instituição financeira antecipa o valor para compra de um imóvel, veículo ou uso pessoal e cobra prestações mensais compostas por amortização (devolução do valor emprestado) + juros + seguros/tarifas. Já a portabilidade é o direito garantido pelo Banco Central de levar essa dívida restante para outro banco que ofereça juros menores sem pagar multa rescisória.',
+      whoHasRightOrUses:
+        'Qualquer pessoa física ou trabalhador CLT/INSS/Servidor público pode simular financiamentos e solicitar portabilidade de crédito sempre que encontrar taxas de juros mais baixas no mercado.',
+      levels: [
+        {
+          level: 'Básico',
+          question: 'Por que o valor total pago no financiamento é tão maior que o valor do bem?',
+          answer:
+            'Porque os juros compostos incidem mês após mês sobre todo o saldo devedor que ainda não foi quitado. Em prazos de 48 meses (veículos) a 360 meses (imóveis), juros aparentemente baixos ao mês acumulam valores expressivos.',
+        },
+        {
+          level: 'Intermediário',
+          question: 'O que muda na prática entre Tabela SAC, Tabela Price e Consignado CLT?',
+          answer:
+            'Na SAC as parcelas começam maiores e caem todo mês, gerando menor custo total. Na Price e no Consignado a parcela é fixa; porém no Consignado CLT o desconto ocorre direto em folha (margem até 35%), permitindo taxas muito menores que o crédito pessoal comum.',
+        },
+        {
+          level: 'Avançado',
+          question: 'Como avaliar se vale a pena amortizar prazo ou fazer portabilidade com IOF?',
+          answer:
+            'Na portabilidade pura pelo mesmo prazo e saldo, não há cobrança de TAC e o ganho vem direto da queda na taxa efetiva (CET). Na amortização extra (como usando FGTS ou 13º), reduzir o prazo elimina parcelas inteiras do final do contrato onde os juros compostos pesam mais.',
+        },
+      ],
+    },
     sections: [
       {
         heading: 'Sistema SAC vs. Tabela Price na Prática',
@@ -130,9 +196,36 @@ export const CATEGORY_BLOG_ARTICLES: Record<
   },
   investimentos: {
     headline: 'Guia Completo de Juros Compostos, Renda Fixa e Planejamento Patrimonial',
-    readTime: '4 min de leitura',
+    readTime: '5 min de leitura',
     intro:
       'Construir patrimônio exige entender o efeito exponencial do tempo sobre os juros compostos, comparar ativos pela rentabilidade líquida (descontando IR e inflação) e manter proteção contra imprevistos.',
+    foundations: {
+      whatIsTitle: 'O que são Juros Compostos, CDI, Renda Fixa e Reserva de Emergência?',
+      whatIsBody:
+        'Investir em Renda Fixa significa emprestar dinheiro para o Governo (Tesouro Direto) ou bancos (CDB, LCI, LCA, Poupança) em troca de juros. Nos juros compostos, os rendimentos gerados em cada mês permanecem aplicados e passam a render novos juros no mês seguinte — criando uma curva exponencial que multiplica o patrimônio no longo prazo.',
+      whoHasRightOrUses:
+        'Indicado para qualquer pessoa que queira sair das dívidas, montar sua reserva de emergência segura, proteger seu poder de compra contra a inflação (IPCA) ou comparar opções de investimento.',
+      levels: [
+        {
+          level: 'Básico',
+          question: 'Por onde começar antes de investir em qualquer aplicação mais complexa?',
+          answer:
+            'Pelo orçamento 50-30-20 e pela Reserva de Emergência: guarde o equivalente a 3 a 12 meses dos seus gastos essenciais mensais em uma aplicação de liquidez diária e baixo risco (como Tesouro Selic ou CDB 100% do CDI).',
+        },
+        {
+          level: 'Intermediário',
+          question: 'Por que a Poupança quase sempre perde para CDB 100% CDI e LCI/LCA?',
+          answer:
+            'Quando a Selic passa de 8,5% ao ano, a poupança fica travada em 0,5% ao mês + TR (cerca de 6,17% a.a.) e só paga no aniversário mensal. Já CDBs e LCIs acompanham o CDI próximo da Selic e rendem bem mais mesmo após o IR.',
+        },
+        {
+          level: 'Avançado',
+          question: 'Como calcular ganho real acima da inflação (Equação de Fisher) e IR regressivo?',
+          answer:
+            'Desconte primeiro o IR conforme o prazo (22,5% a 15% no CDB; 0% na LCI/LCA) para achar o rendimento líquido nominal e depois divida por (1 + IPCA) para obter o ganho real de poder de compra.',
+        },
+      ],
+    },
     sections: [
       {
         heading: 'Regra de Ouro: Rentabilidade Bruta vs. Líquida (IR Regressivo)',
@@ -183,9 +276,36 @@ export const CATEGORY_BLOG_ARTICLES: Record<
   },
   veiculos: {
     headline: 'Custos Reais de Ter, Financiar ou Trabalhar com Carro no Brasil',
-    readTime: '4 min de leitura',
+    readTime: '5 min de leitura',
     intro:
       'Seja para comprar seu próximo carro ou rodar como motorista de aplicativo (Uber, 99 e iFood), calcular apenas a parcela ou o faturamento bruto mascara despesas invisíveis que definem se a operação dá lucro ou prejuízo.',
+    foundations: {
+      whatIsTitle: 'O que Entra na Conta Real de um Veículo (Compra, IPVA e Aplicativos)?',
+      whatIsBody:
+        'Ter ou trabalhar com um automóvel envolve dois grupos de custo: os fixos (financiamento/depreciação, IPVA anual, licenciamento e seguro — ou o aluguel semanal no caso de carro alugado) e os variáveis por km rodado (combustível etanol vs. gasolina, troca de óleo, pneus e revisões). Ignorar qualquer um deles distorce completamente a decisão financeira.',
+      whoHasRightOrUses:
+        'Essencial para compradores de veículos novos ou seminovos, motoristas de Uber/99/entregadores iFood (com carro próprio ou alugado) e proprietários que planejam o IPVA anual.',
+      levels: [
+        {
+          level: 'Básico',
+          question: 'Como saber rápido se abasteço com Álcool ou Gasolina no posto?',
+          answer:
+            'Divida o preço do etanol pelo da gasolina: se der até 0,70 (70%), o etanol costuma ser mais econômico; acima de 0,70, a gasolina normalmente rende mais dinheiro por quilômetro.',
+        },
+        {
+          level: 'Intermediário',
+          question: 'Como motoristas de app devem calcular se o carro alugado vale a pena?',
+          answer:
+            'Divida o valor do aluguel semanal pelos dias que você realmente trabalha na semana e some o gasto diário de combustível e alimentação. Só depois de faturar acima dessa soma diária ("ponto de equilíbrio") começa seu lucro líquido real.',
+        },
+        {
+          level: 'Avançado',
+          question: 'Como avaliar o Custo Efetivo Total (CET) e amortização ao financiar um carro?',
+          answer:
+            'Compare a taxa efetiva mensal somando IOF + Tarifa de Cadastro + Gravame, simule entradas entre 30% e 50% para reduzir os juros compostos e lembre que o Art. 52 §2º do CDC garante abatimento proporcional de juros na quitação antecipada.',
+        },
+      ],
+    },
     sections: [
       {
         heading: 'Financiamento Automotivo: Entrada, Prazo e CET',
@@ -236,9 +356,36 @@ export const CATEGORY_BLOG_ARTICLES: Record<
   },
   tempo: {
     headline: 'Planejamento de Datas, Feriados Nacionais, Dias Úteis e Controle de Jornada',
-    readTime: '3 min de leitura',
+    readTime: '4 min de leitura',
     intro:
       'Controlar com precisão dias úteis, feriados nacionais vs. pontos facultativos e banco de horas evita erros em prazos contratuais, agendamentos de pagamento e fechamento da folha mensal.',
+    foundations: {
+      whatIsTitle: 'Como Funcionam Feriados (Nacionais, Estaduais, Municipais) e Dias Úteis no Brasil?',
+      whatIsBody:
+        'O calendário oficial brasileiro divide as datas em três níveis obrigatórios por lei (Feriados Nacionais definidos pela União, Datas Magnas Estaduais de cada uma das 27 UFs e até 4 feriados religiosos municipais) além dos Pontos Facultativos (como Carnaval e Corpus Christi em nível federal). Entender essa hierarquia evita faltas injustificadas, erros de prazo bancário e cálculos errados de hora extra 100%.',
+      whoHasRightOrUses:
+        'Indispensável para trabalhadores CLT, departamentos de RH, contadores, advogados (prazos processuais), autônomos e quem planeja viagens, pagamentos e escalas.',
+      levels: [
+        {
+          level: 'Básico',
+          question: 'Todo feriado no calendário obriga a empresa privada a dispensar o funcionário?',
+          answer:
+            'Somente Feriados Nacionais, Estaduais e Municipais instituídos por lei garantem folga obrigatória (ou pagamento em dobro se trabalhado). Já Pontos Facultativos dependem de decreto local ou decisão/acordo da empresa.',
+        },
+        {
+          level: 'Intermediário',
+          question: 'Por que o sábado conta para o pagamento do 5º dia útil se eu só trabalho até sexta?',
+          answer:
+            'Porque a Instrução Normativa MTE nº 2 considera o sábado dia útil na contagem trabalhista salarial (exceto se cair em feriado). Já boletos e bancos seguem apenas segunda a sexta-feira.',
+        },
+        {
+          level: 'Avançado',
+          question: 'Como converter horas do ponto para calcular horas extras e sincronizar feriados em .ics?',
+          answer:
+            'Sempre divida os minutos por 60 (ex.: 8h45 = 8,75h decimais, nunca 8,45h) antes de multiplicar pelo valor da hora. E use o botão .ics em Feriados para importar todas as datas do seu estado e município direto para o Google Agenda ou Outlook.',
+        },
+      ],
+    },
     sections: [
       {
         heading: 'Feriado Nacional Obrigatório vs. Ponto Facultativo',
@@ -276,7 +423,7 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       { term: 'Ano Bissexto', meaning: 'Ano com 366 dias (29 de fevereiro), considerado em idades e prazos exatos.' },
     ],
     stepByStep: [
-      'Selecione as datas exatas de início e fim ou filtre entre feriados nacionais e pontos facultativos.',
+      'Selecione as datas exatas de início e fim ou filtre por Estado (27 UFs), Município e categoria de feriado.',
       'Verifique a contagem separada de dias corridos, dias úteis e horários com desconto de intervalo.',
       'Exporte o calendário em formato .ics para sua agenda ou gere o relatório em PDF para impressão.',
       'Cruze feriados trabalhados com a calculadora de Hora Extra 100% quando não houver folga compensatória.',
@@ -289,9 +436,36 @@ export const CATEGORY_BLOG_ARTICLES: Record<
   },
   utilidades: {
     headline: 'Eficiência no Dia a Dia: Energia Elétrica, Saúde, Descontos e Precificação',
-    readTime: '3 min de leitura',
+    readTime: '4 min de leitura',
     intro:
       'Pequenos cálculos cotidianos — como descobrir quantos kWh um aparelho consome com bandeira tarifária, dimensionar BTUs de ar-condicionado ou formar preço de venda sem prejuízo — trazem economia direta imediata.',
+    foundations: {
+      whatIsTitle: 'Como Dominar os Cálculos Práticos de Casa, Comércio e Saúde no Dia a Dia?',
+      whatIsBody:
+        'Decisões cotidianas — quanto um aparelho elétrico custa em reais na fatura de luz sob bandeira tarifária ANEEL, quantos BTUs escolher para climatizar um ambiente, qual o preço certo de venda para não ter prejuízo em marketplaces ou como interpretar o IMC — usam matemática aplicada simples, mas cheia de armadilhas quando feita "de cabeça".',
+      whoHasRightOrUses:
+        'Útil para consumidores que querem reduzir a conta de energia e negociar descontos, lojistas/MEIs que precisam formar preço com margem real e qualquer pessoa acompanhando metas de saúde.',
+      levels: [
+        {
+          level: 'Básico',
+          question: 'Como descobrir o gasto mensal de um eletrodoméstico na conta de luz?',
+          answer:
+            'Multiplique a potência em Watts pelas horas de uso por dia e pelos dias do mês, divida por 1.000 para achar os kWh e multiplique pelo valor do kWh da sua distribuidora (somado à bandeira tarifária).',
+        },
+        {
+          level: 'Intermediário',
+          question: 'Qual a diferença entre somar 30% no custo e ter 30% de margem de lucro na venda?',
+          answer:
+            'Somar 30% sobre um custo de R$ 100 dá preço de R$ 130 (markup). Mas se você vende por R$ 130 com R$ 30 de lucro, sua margem sobre a venda é R$ 30 ÷ R$ 130 = 23%, e ainda cai se houver comissão de marketplace ou taxa de cartão.',
+        },
+        {
+          level: 'Avançado',
+          question: 'Como dimensionar BTUs com carga térmica solar e aplicar descontos sucessivos reais?',
+          answer:
+            'Em locais com sol da tarde use 800 BTUs/m² mais 600 BTUs por pessoa extra e eletrônico, preferindo tecnologia Inverter. Em descontos sucessivos (D1 e D2), calcule o fator combinado 1 - (1 - D1) × (1 - D2) em vez de somar os percentuais.',
+        },
+      ],
+    },
     sections: [
       {
         heading: 'Conta de Luz: Como kWh e Bandeiras ANEEL Pesam na Fatura',
