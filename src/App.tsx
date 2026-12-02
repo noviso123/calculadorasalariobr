@@ -31,6 +31,9 @@ import SavingsYieldView from './components/views/SavingsYieldView';
 import IpvaView from './components/views/IpvaView';
 import DaysBetweenDatesView from './components/views/DaysBetweenDatesView';
 import AnnualSalaryView from './components/views/AnnualSalaryView';
+import PercentageView from './components/views/PercentageView';
+import SimpleInterestView from './components/views/SimpleInterestView';
+import FuelCompareView from './components/views/FuelCompareView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -87,6 +90,9 @@ const App: React.FC = () => {
           <Route path="simulador-ipva" element={<IpvaView />} />
           <Route path="dias-entre-datas" element={<DaysBetweenDatesView />} />
           <Route path="salario-anual" element={<AnnualSalaryView />} />
+          <Route path="porcentagem" element={<PercentageView />} />
+          <Route path="juros-simples" element={<SimpleInterestView />} />
+          <Route path="alcool-ou-gasolina" element={<FuelCompareView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

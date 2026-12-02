@@ -55,6 +55,9 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/simulador-ipva': { category: 'Veículos', title: `Simulador IPVA ${ACTIVE_YEAR}` },
   '/dias-entre-datas': { category: 'Datas', title: `Dias Entre Datas ${ACTIVE_YEAR}` },
   '/salario-anual': { category: 'Trabalhista', title: `Salário Anual ${ACTIVE_YEAR}` },
+  '/porcentagem': { category: 'Finanças', title: `Porcentagem ${ACTIVE_YEAR}` },
+  '/juros-simples': { category: 'Finanças', title: `Juros Simples ${ACTIVE_YEAR}` },
+  '/alcool-ou-gasolina': { category: 'Veículos', title: `Álcool ou Gasolina ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -94,6 +97,9 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'tools' },
   { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'tools' },
   { to: '/salario-anual', label: 'Salário Anual', shortLabel: 'Anual', icon: <Coins size={19} />, group: 'clt' },
+  { to: '/porcentagem', label: 'Porcentagem', shortLabel: '%', icon: <Calculator size={19} />, group: 'tools' },
+  { to: '/juros-simples', label: 'Juros Simples', shortLabel: 'Juros Simp.', icon: <Coins size={19} />, group: 'tools' },
+  { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'tools' },
 ];
 
 const NavItem = ({
