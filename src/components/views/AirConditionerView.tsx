@@ -239,7 +239,7 @@ const AirConditionerView: React.FC = () => {
               <InputGroup
                 label="Índice de Desempenho (IDRS da Etiqueta)"
                 value={idrsValue}
-                onChange={(v) => setIdrsValue(Math.max(1, Number(v)))}
+                onChange={(v) => setIdrsValue(Math.max(0, Number(v)))}
               />
               <p className="text-[11px] text-slate-500">
                 Informe o IDRS da etiqueta nova do INMETRO (ex.: <strong>7,01</strong>). O simulador cruza com os <strong>{btu.toLocaleString('pt-BR')} BTU</strong> acima para calcular a potência exata em kW.
@@ -252,7 +252,7 @@ const AirConditionerView: React.FC = () => {
               <InputGroup
                 label="Consumo Anual INMETRO IDRS (kWh/ano)"
                 value={inmetroKwhYear}
-                onChange={(v) => setInmetroKwhYear(Math.max(10, Number(v)))}
+                onChange={(v) => setInmetroKwhYear(Math.max(0, Number(v)))}
               />
               <p className="text-[11px] text-slate-500">
                 Na etiqueta ENCE nova (IDRS), o consumo anual padrão considera 2.080 horas/ano. O simulador calcula a potência real (kW) do seu aparelho.
@@ -263,7 +263,7 @@ const AirConditionerView: React.FC = () => {
           {!advancedMode ? (
             <>
               <InputGroup label="Horas por Dia" value={hoursPerDay} onChange={(v) => setHoursPerDay(Math.min(24, Math.max(0, Number(v))))} />
-              <InputGroup label="Dias no Mês" value={daysPerMonth} onChange={(v) => setDaysPerMonth(Math.min(31, Math.max(1, Number(v))))} />
+              <InputGroup label="Dias no Mês" value={daysPerMonth} onChange={(v) => setDaysPerMonth(Math.min(31, Math.max(0, Number(v))))} />
             </>
           ) : (
             <>
