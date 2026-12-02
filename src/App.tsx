@@ -38,6 +38,7 @@ import RuleOfThreeView from './components/views/RuleOfThreeView';
 import EnergyCostView from './components/views/EnergyCostView';
 import CashbackView from './components/views/CashbackView';
 import AgeCalculatorView from './components/views/AgeCalculatorView';
+import CreditCardsView from './components/views/CreditCardsView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -101,6 +102,7 @@ const App: React.FC = () => {
           <Route path="consumo-energia" element={<EnergyCostView />} />
           <Route path="cashback" element={<CashbackView />} />
           <Route path="calculadora-idade" element={<AgeCalculatorView />} />
+          <Route path="melhores-cartoes-credito" element={<CreditCardsView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />
