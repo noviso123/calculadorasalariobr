@@ -57,6 +57,8 @@ import MealVoucherDailyView from './components/views/MealVoucherDailyView';
 import AppDriverProfitView from './components/views/AppDriverProfitView';
 import SellingPriceView from './components/views/SellingPriceView';
 import NationalHolidaysView from './components/views/NationalHolidaysView';
+import AlimonyView from './components/views/AlimonyView';
+import CashVsInstallmentsView from './components/views/CashVsInstallmentsView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -139,6 +141,8 @@ const App: React.FC = () => {
           <Route path="lucro-motorista-app" element={<AppDriverProfitView />} />
           <Route path="preco-de-venda" element={<SellingPriceView />} />
           <Route path="feriados-nacionais" element={<NationalHolidaysView />} />
+          <Route path="pensao-alimenticia" element={<AlimonyView />} />
+          <Route path="vista-ou-parcelado" element={<CashVsInstallmentsView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

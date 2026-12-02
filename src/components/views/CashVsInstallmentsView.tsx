@@ -1,0 +1,102 @@
+import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { formatCurrency } from '../../utils/formatters';
+import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import Schema from '../Schema';
+import { ShoppingBag } from 'lucide-react';
+
+const CashVsInstallmentsView: React.FC = () => {
+  const [cashPrice, setCashPrice] = useState<number>(1800);
+  const [installmentsCount, setInstallmentsCount] = useState<number>(10);
+  const [installmentPrice, setInstallmentPrice] = useState<number>(200);
+  const [cdiMonthlyPct, setCdiMonthlyPct] = useState<number>(0.85);
+
+  const sim = useMemo(() => {
+    const totalInstallments = installmentsCount * installmentPrice;
+    const extraPaid = totalInstallments - cashPrice;
+    const monthlyRate = cdiMonthlyPct / 100;
+    // Valor presente das parcelas descontadas pelo rendimento do CDI
+    let presentValue = 0;
+    for (let k = 1; k <= installmentsCount; k++) {
+      presentValue += installmentPrice / Math.pow(1 + monthlyRate, k);
+    }
+    const isCashBetter = cashPrice <= presentValue;
+    return {
+      totalInstallments,
+      extraPaid,
+      presentValue,
+      isCashBetter,
+      bestLabel: isCashBetter ? 'Comprar à Vista' : 'Parcelar (e render o dinheiro)',
+    };
+  }, [cashPrice, installmentsCount, installmentPrice, cdiMonthlyPct]);
+
+  const pageTitle = `À Vista ou Parcelado ${ACTIVE_YEAR} | Calculadora de Compra Inteligente`;
+  const pageDesc = `Descubra se compensa mais pagar à vista com desconto ou parcelar deixando o dinheiro rendendo no CDI em ${ACTIVE_YEAR}.`;
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/vista-ou-parcelado" />
+      </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: pageTitle,
+          description: pageDesc,
+          url: 'https://calculadorasalariobr.com.br/vista-ou-parcelado',
+          applicationCategory: 'FinanceApplication',
+          operatingSystem: 'All',
+        }}
+      />
+
+      <header className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black uppercase tracking-wider">
+          <ShoppingBag size={14} /> Compras {ACTIVE_YEAR}
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          À Vista ou Parcelado? ({ACTIVE_YEAR})
+        </h1>
+        <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
+          Compare o desconto à vista com o rendimento do seu dinheiro no CDI/CDB caso escolha parcelar.
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+        <InputGroup label="Preço à Vista (R$)" value={cashPrice} onChange={(v) => setCashPrice(Math.max(0, Number(v)))} isCurrency />
+        <InputGroup label="Nº de Parcelas" value={installmentsCount} onChange={(v) => setInstallmentsCount(Math.max(1, Number(v)))} />
+        <InputGroup label="Valor de Cada Parcela (R$)" value={installmentPrice} onChange={(v) => setInstallmentPrice(Math.max(0, Number(v)))} isCurrency />
+        <div className="space-y-2">
+          <InputGroup label="Rendimento Mensal (%)" value={cdiMonthlyPct} onChange={(v) => setCdiMonthlyPct(Math.max(0, Number(v)))} />
+          <PresetChips
+            items={[0.5, 0.85, 1.0].map((r) => ({
+              label: `${r}% a.m.`,
+              active: cdiMonthlyPct === r,
+              onClick: () => setCdiMonthlyPct(r),
+            }))}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <ResultCard label="Total Parcelado" value={sim.totalInstallments} />
+        <ResultCard label="Valor Presente (Com CDI)" value={sim.presentValue} />
+        <div className="p-5 sm:p-6 rounded-[1.75rem] border bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl flex flex-col justify-between">
+          <span className="text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 text-blue-100">Melhor Opção</span>
+          <span className="text-lg sm:text-xl font-black">{sim.bestLabel}</span>
+        </div>
+      </div>
+
+      <ShareResultActions
+        summaryText={`À Vista (${formatCurrency(cashPrice)}) vs ${installmentsCount}x de ${formatCurrency(installmentPrice)} (${formatCurrency(sim.totalInstallments)}): Melhor opção -> ${sim.bestLabel}`}
+        shareUrl="https://calculadorasalariobr.com.br/vista-ou-parcelado"
+      />
+    </div>
+  );
+};
+
+export default CashVsInstallmentsView;

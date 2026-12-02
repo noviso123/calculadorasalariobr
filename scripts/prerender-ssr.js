@@ -60,6 +60,8 @@ const routesToPrerender = [
   '/lucro-motorista-app',
   '/preco-de-venda',
   '/feriados-nacionais',
+  '/pensao-alimenticia',
+  '/vista-ou-parcelado',
   '/politica-privacidade',
   '/termos',
   '/sobre',
