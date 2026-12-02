@@ -99,7 +99,7 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
         <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-100 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-3 h-3 rounded-full bg-emerald-600 shrink-0" />
-            <span className="text-xs font-bold text-emerald-900 truncate">Salário Líquido</span>
+            <span className="text-xs font-bold text-emerald-900 leading-snug">Salário Líquido</span>
           </div>
           <span className="text-sm font-black text-emerald-700 whitespace-nowrap shrink-0 tabular-nums">
             {formatCurrency(data.finalNetSalary)}
@@ -109,7 +109,7 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
         <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 border-b border-slate-100 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-3 h-3 rounded-full bg-red-600 shrink-0" />
-            <span className="text-xs font-semibold text-slate-600 truncate">INSS (Previdência)</span>
+            <span className="text-xs font-semibold text-slate-600 leading-snug">INSS (Previdência)</span>
           </div>
           <span className="text-sm font-bold text-slate-700 whitespace-nowrap shrink-0 tabular-nums">
             {formatCurrency(data.inss)}
@@ -119,7 +119,7 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
         <div className="flex items-center justify-between gap-3 px-3.5 py-2.5 border-b border-slate-100 min-w-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-3 h-3 rounded-full bg-orange-600 shrink-0" />
-            <span className="text-xs font-semibold text-slate-600 truncate">IRPF (Imposto de Renda)</span>
+            <span className="text-xs font-semibold text-slate-600 leading-snug">IRPF (Imposto)</span>
           </div>
           <span className="text-sm font-bold text-slate-700 whitespace-nowrap shrink-0 tabular-nums">
             {formatCurrency(data.irpf)}
