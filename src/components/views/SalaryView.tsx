@@ -6,7 +6,7 @@ import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, ResultCard, ShareResultActions } from '../Shared';
-import { Check } from 'lucide-react';
+import { Check, Calculator } from 'lucide-react';
 import ConsignedSection from '../ConsignedSection';
 import PayslipTable, { PayslipItem } from '../PayslipTable';
 import Schema from '../Schema';
@@ -156,6 +156,9 @@ const SalaryView: React.FC = () => {
       <Schema data={salarySchema} />
 
       <header className="mb-8 lg:mb-12">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider mb-3">
+          <Calculator size={14} /> INSS &amp; IRRF {ACTIVE_YEAR} (LEI 15.270/2025)
+        </span>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Salário Líquido <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>

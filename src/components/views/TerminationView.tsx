@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
+import { Briefcase } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus } from '../../types';
@@ -151,6 +152,9 @@ const TerminationView: React.FC = () => {
       <Schema data={terminationSchema} />
 
       <header className="mb-8 lg:mb-12">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider mb-3">
+          <Briefcase size={14} /> CLT ART. 477 E MULTA FGTS
+        </span>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Rescisão de <span className="text-blue-600">Contrato {ACTIVE_YEAR}</span>
         </h1>

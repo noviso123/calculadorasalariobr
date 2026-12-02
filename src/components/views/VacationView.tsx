@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
+import { Sun } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { VacationInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateVacation, getVacationEntitledDays } from '../../services/taxService';
@@ -153,6 +154,9 @@ const VacationView: React.FC = () => {
       <Schema data={vacationSchema} />
 
       <header className="mb-8 lg:mb-12">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider mb-3">
+          <Sun size={14} /> CLT ARTS. 129 A 145
+        </span>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Calculadora de <span className="text-blue-600">Férias {ACTIVE_YEAR}</span>
         </h1>

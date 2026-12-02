@@ -1,4 +1,5 @@
 import React, { useState, useRef, useMemo } from 'react';
+import { Coins } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { ThirteenthInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateThirteenth } from '../../services/taxService';
@@ -116,6 +117,9 @@ const ThirteenthView: React.FC = () => {
       <Schema data={thirteenthSchema} />
 
       <header className="mb-8 lg:mb-12">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider mb-3">
+          <Coins size={14} /> LEI Nº 4.090/1962 • 1ª E 2ª PARCELA
+        </span>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Décimo Terceiro <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
