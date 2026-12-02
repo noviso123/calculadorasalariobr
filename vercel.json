@@ -25,6 +25,11 @@
       ],
       "destination": "https://calculadorasalariobr.com.br/$1",
       "statusCode": 301
+    },
+    {
+      "source": "/salario-liquido",
+      "destination": "/",
+      "statusCode": 301
     }
   ],
   "headers": [
