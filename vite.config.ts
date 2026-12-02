@@ -11,6 +11,15 @@ export default defineConfig(({ isSsrBuild }) => ({
   build: {
     target: 'es2022',
     sourcemap: !isSsrBuild,
+    modulePreload: {
+      resolveDependencies: (_filename, deps) =>
+        deps.filter(
+          (d) =>
+            !d.includes('vendor-pdf') &&
+            !d.includes('vendor-charts') &&
+            !d.includes('vendor-markdown')
+        ),
+    },
     rollupOptions: isSsrBuild
       ? {
           input: 'src/entry-server.tsx',
