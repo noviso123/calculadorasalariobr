@@ -37,7 +37,7 @@ const AirConditionerView: React.FC = () => {
   const [roomArea, setRoomArea] = useState<number>(15);
   const [peopleCount, setPeopleCount] = useState<number>(2);
   const [electronicsCount, setElectronicsCount] = useState<number>(1);
-  const [strongSun, setStrongSun] = useState<boolean>(false);
+  const [sunExposure, setSunExposure] = useState<'shade' | 'morning' | 'afternoon'>('morning');
   const [highCeiling, setHighCeiling] = useState<boolean>(false);
   const [topFloorRoof, setTopFloorRoof] = useState<boolean>(false);
   const [largeWindow, setLargeWindow] = useState<boolean>(false);
@@ -76,7 +76,7 @@ const AirConditionerView: React.FC = () => {
   }, [btu, tier, inmetroKwhYear, kwhPrice, advancedMode, hoursPerDay, daysPerMonth, weekdayHours, weekendHours]);
 
   const btuSizing = useMemo(() => {
-    const basePerSqm = strongSun ? 800 : 600;
+    const basePerSqm = sunExposure === 'afternoon' ? 800 : sunExposure === 'morning' ? 700 : 600;
     const areaBtu = roomArea * basePerSqm;
     const peopleBtu = Math.max(0, peopleCount - 1) * 600;
     const electronicsBtu = electronicsCount * 600;
@@ -87,6 +87,7 @@ const AirConditionerView: React.FC = () => {
     const exactBtu = subtotal + ceilingBtu;
     const recommendedCommercial =
       BTU_OPTIONS.find((opt) => opt >= exactBtu) ?? BTU_OPTIONS[BTU_OPTIONS.length - 1];
+    const thermalLoadFactor = btu > 0 ? Math.min(1.35, Math.max(0.85, exactBtu / btu)) : 1;
     return {
       areaBtu,
       peopleBtu,
@@ -96,8 +97,9 @@ const AirConditionerView: React.FC = () => {
       ceilingBtu,
       exactBtu,
       recommendedCommercial,
+      thermalLoadFactor,
     };
-  }, [roomArea, peopleCount, electronicsCount, strongSun, highCeiling, topFloorRoof, largeWindow]);
+  }, [roomArea, peopleCount, electronicsCount, sunExposure, highCeiling, topFloorRoof, largeWindow, btu]);
 
   const pageTitle = `Simulador de Consumo de Ar-Condicionado ${ACTIVE_YEAR} | BTU, Inverter e INMETRO`;
   const pageDesc = `Calcule quanto gasta o ar-condicionado na conta de luz em ${ACTIVE_YEAR} pela etiqueta do INMETRO (kWh/mês ou kWh/ano), BTU, Inverter e horas de uso.`;
@@ -321,15 +323,15 @@ const AirConditionerView: React.FC = () => {
               </label>
               <div className="space-y-1">
                 <span className="block text-[11px] font-black uppercase text-slate-500">Incidência de Sol</span>
-                <button
-                  type="button"
-                  onClick={() => setStrongSun((prev) => !prev)}
-                  className={`w-full px-3 py-2 rounded-xl border text-xs font-black transition-colors ${
-                    strongSun ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-700'
-                  }`}
+                <select
+                  value={sunExposure}
+                  onChange={(e) => setSunExposure(e.target.value as 'shade' | 'morning' | 'afternoon')}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-slate-800 text-xs bg-white"
                 >
-                  {strongSun ? 'Sol forte à tarde' : 'Pouco sol / Sombra'}
-                </button>
+                  <option value="shade">Pouco sol / Sombra</option>
+                  <option value="morning">Sol da Manhã</option>
+                  <option value="afternoon">Sol da Tarde (Forte)</option>
+                </select>
               </div>
             </div>
 
@@ -388,6 +390,11 @@ const AirConditionerView: React.FC = () => {
                   <strong className="text-blue-700">{btuSizing.recommendedCommercial.toLocaleString('pt-BR')} BTU</strong>
                 </div>
               </div>
+              {advancedMode && (
+                <p className="text-[11px] text-slate-500 pt-1">
+                  Fator de carga térmica do ambiente sobre {btu.toLocaleString('pt-BR')} BTU: <strong>{(btuSizing.thermalLoadFactor * 100).toFixed(0)}%</strong>.
+                </p>
+              )}
             </div>
           </div>
         </section>
