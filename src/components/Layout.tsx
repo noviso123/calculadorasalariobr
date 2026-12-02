@@ -78,7 +78,7 @@ interface NavEntry {
   label: string;
   shortLabel: string;
   icon: React.ReactNode;
-  group: 'clt' | 'tools';
+  group: 'clt' | 'benefits' | 'business' | 'finance' | 'daily';
 }
 
 const NAV_ENTRIES: NavEntry[] = [
@@ -87,39 +87,39 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/decimo-terceiro', label: 'Décimo Terceiro', shortLabel: '13º Salário', icon: <Coins size={19} />, group: 'clt' },
   { to: '/rescisao', label: 'Rescisão CLT', shortLabel: 'Rescisão', icon: <Briefcase size={19} />, group: 'clt' },
   { to: '/horas-extras', label: 'Horas Extras & DSR', shortLabel: 'Horas Extras', icon: <Clock size={19} />, group: 'clt' },
-  { to: '/seguro-desemprego', label: 'Seguro-Desemprego', shortLabel: 'Seguro-Des.', icon: <Shield size={19} />, group: 'clt' },
-  { to: '/fgts', label: 'FGTS & Aniversário', shortLabel: 'FGTS', icon: <PiggyBank size={19} />, group: 'tools' },
-  { to: '/pis-pasep', label: 'PIS / PASEP 2027', shortLabel: 'PIS/PASEP', icon: <Award size={19} />, group: 'tools' },
-  { to: '/consignado', label: 'Margem Consignado', shortLabel: 'Consignado', icon: <Landmark size={19} />, group: 'tools' },
-  { to: '/comparar', label: 'CLT vs PJ', shortLabel: 'CLT x PJ', icon: <ArrowLeftRight size={19} />, group: 'tools' },
-  { to: '/irpf-simulador', label: 'Simulador IRPF', shortLabel: 'IRPF 2027', icon: <FileSpreadsheet size={19} />, group: 'tools' },
-  { to: '/custo-funcionario', label: 'Custo Funcionário', shortLabel: 'Custo CLT', icon: <Building2 size={19} />, group: 'tools' },
-  { to: '/tabela-inss-irrf', label: 'Tabelas 2027', shortLabel: 'Tabelas 2027', icon: <Table2 size={19} />, group: 'tools' },
-  { to: '/reajuste-salarial', label: 'Reajuste Salarial', shortLabel: 'Reajuste', icon: <Coins size={19} />, group: 'tools' },
-  { to: '/adicional-noturno-insalubridade', label: 'Noturno & Insalub.', shortLabel: 'Noturno', icon: <Clock size={19} />, group: 'tools' },
-  { to: '/inss-autonomo-mei', label: 'INSS Autônomo/MEI', shortLabel: 'INSS MEI', icon: <Shield size={19} />, group: 'tools' },
-  { to: '/calendario-trabalhista', label: `Calendário ${ACTIVE_YEAR}`, shortLabel: 'Calendário', icon: <Landmark size={19} />, group: 'tools' },
-  { to: '/trocar-emprego', label: 'Trocar de Emprego', shortLabel: 'Trocar Empr.', icon: <ArrowLeftRight size={19} />, group: 'tools' },
-  { to: '/escala-6x1', label: 'Simulador Escala 6x1', shortLabel: 'Escala 6x1', icon: <Building2 size={19} />, group: 'tools' },
-  { to: '/juros-compostos', label: 'Juros Compostos', shortLabel: 'Juros Comp.', icon: <Coins size={19} />, group: 'tools' },
-  { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'tools' },
-  { to: '/rendimento-poupanca', label: 'Rendimento Poupança', shortLabel: 'Poupança', icon: <PiggyBank size={19} />, group: 'tools' },
-  { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'tools' },
-  { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'tools' },
+  { to: '/seguro-desemprego', label: 'Seguro-Desemprego', shortLabel: 'Seguro-Des.', icon: <Shield size={19} />, group: 'benefits' },
+  { to: '/fgts', label: 'FGTS & Aniversário', shortLabel: 'FGTS', icon: <PiggyBank size={19} />, group: 'benefits' },
+  { to: '/pis-pasep', label: 'PIS / PASEP 2027', shortLabel: 'PIS/PASEP', icon: <Award size={19} />, group: 'benefits' },
+  { to: '/consignado', label: 'Margem Consignado', shortLabel: 'Consignado', icon: <Landmark size={19} />, group: 'finance' },
+  { to: '/comparar', label: 'CLT vs PJ', shortLabel: 'CLT x PJ', icon: <ArrowLeftRight size={19} />, group: 'business' },
+  { to: '/irpf-simulador', label: 'Simulador IRPF', shortLabel: 'IRPF 2027', icon: <FileSpreadsheet size={19} />, group: 'business' },
+  { to: '/custo-funcionario', label: 'Custo Funcionário', shortLabel: 'Custo CLT', icon: <Building2 size={19} />, group: 'business' },
+  { to: '/tabela-inss-irrf', label: 'Tabelas 2027', shortLabel: 'Tabelas 2027', icon: <Table2 size={19} />, group: 'business' },
+  { to: '/reajuste-salarial', label: 'Reajuste Salarial', shortLabel: 'Reajuste', icon: <Coins size={19} />, group: 'clt' },
+  { to: '/adicional-noturno-insalubridade', label: 'Noturno & Insalub.', shortLabel: 'Noturno', icon: <Clock size={19} />, group: 'clt' },
+  { to: '/inss-autonomo-mei', label: 'INSS Autônomo/MEI', shortLabel: 'INSS MEI', icon: <Shield size={19} />, group: 'benefits' },
+  { to: '/calendario-trabalhista', label: `Calendário ${ACTIVE_YEAR}`, shortLabel: 'Calendário', icon: <Landmark size={19} />, group: 'benefits' },
+  { to: '/trocar-emprego', label: 'Trocar de Emprego', shortLabel: 'Trocar Empr.', icon: <ArrowLeftRight size={19} />, group: 'business' },
+  { to: '/escala-6x1', label: 'Simulador Escala 6x1', shortLabel: 'Escala 6x1', icon: <Building2 size={19} />, group: 'business' },
+  { to: '/juros-compostos', label: 'Juros Compostos', shortLabel: 'Juros Comp.', icon: <Coins size={19} />, group: 'finance' },
+  { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'finance' },
+  { to: '/rendimento-poupanca', label: 'Rendimento Poupança', shortLabel: 'Poupança', icon: <PiggyBank size={19} />, group: 'finance' },
+  { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'daily' },
+  { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'daily' },
   { to: '/salario-anual', label: 'Salário Anual', shortLabel: 'Anual', icon: <Coins size={19} />, group: 'clt' },
-  { to: '/porcentagem', label: 'Porcentagem', shortLabel: '%', icon: <Calculator size={19} />, group: 'tools' },
-  { to: '/juros-simples', label: 'Juros Simples', shortLabel: 'Juros Simp.', icon: <Coins size={19} />, group: 'tools' },
-  { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'tools' },
-  { to: '/regra-de-tres', label: 'Regra de Três', shortLabel: 'Regra de 3', icon: <Calculator size={19} />, group: 'tools' },
-  { to: '/consumo-energia', label: 'Consumo de Energia', shortLabel: 'Energia kWh', icon: <Sun size={19} />, group: 'tools' },
-  { to: '/cashback', label: 'Cashback', shortLabel: 'Cashback', icon: <Coins size={19} />, group: 'tools' },
-  { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'tools' },
-  { to: '/melhores-cartoes-credito', label: 'Melhores Cartões', shortLabel: 'Cartões', icon: <Landmark size={19} />, group: 'tools' },
-  { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'tools' },
-  { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'tools' },
-  { to: '/simulador-cdb-lci', label: 'CDB vs LCI/LCA', shortLabel: 'CDB/LCI', icon: <PiggyBank size={19} />, group: 'tools' },
-  { to: '/calculadora-desconto', label: 'Desconto %', shortLabel: 'Desconto', icon: <Coins size={19} />, group: 'tools' },
-  { to: '/conversor-juros', label: 'Conversor de Juros', shortLabel: 'Taxas', icon: <ArrowLeftRight size={19} />, group: 'tools' },
+  { to: '/porcentagem', label: 'Porcentagem', shortLabel: '%', icon: <Calculator size={19} />, group: 'finance' },
+  { to: '/juros-simples', label: 'Juros Simples', shortLabel: 'Juros Simp.', icon: <Coins size={19} />, group: 'finance' },
+  { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'daily' },
+  { to: '/regra-de-tres', label: 'Regra de Três', shortLabel: 'Regra de 3', icon: <Calculator size={19} />, group: 'finance' },
+  { to: '/consumo-energia', label: 'Consumo de Energia', shortLabel: 'Energia kWh', icon: <Sun size={19} />, group: 'daily' },
+  { to: '/cashback', label: 'Cashback', shortLabel: 'Cashback', icon: <Coins size={19} />, group: 'finance' },
+  { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'daily' },
+  { to: '/melhores-cartoes-credito', label: 'Melhores Cartões', shortLabel: 'Cartões', icon: <Landmark size={19} />, group: 'finance' },
+  { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'daily' },
+  { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'daily' },
+  { to: '/simulador-cdb-lci', label: 'CDB vs LCI/LCA', shortLabel: 'CDB/LCI', icon: <PiggyBank size={19} />, group: 'finance' },
+  { to: '/calculadora-desconto', label: 'Desconto %', shortLabel: 'Desconto', icon: <Coins size={19} />, group: 'finance' },
+  { to: '/conversor-juros', label: 'Conversor de Juros', shortLabel: 'Taxas', icon: <ArrowLeftRight size={19} />, group: 'finance' },
 ];
 
 const NavItem = ({
@@ -221,8 +221,13 @@ const Layout: React.FC = () => {
     };
   }, [isDrawerOpen]);
 
-  const cltNav = NAV_ENTRIES.filter((n) => n.group === 'clt');
-  const toolsNav = NAV_ENTRIES.filter((n) => n.group === 'tools');
+  const navGroups = [
+    { id: 'clt', title: `CLT & Folha ${ACTIVE_YEAR}`, items: NAV_ENTRIES.filter((n) => n.group === 'clt') },
+    { id: 'benefits', title: 'Benefícios & INSS', items: NAV_ENTRIES.filter((n) => n.group === 'benefits') },
+    { id: 'business', title: 'Empresas & Tabelas', items: NAV_ENTRIES.filter((n) => n.group === 'business') },
+    { id: 'finance', title: 'Finanças & Crédito', items: NAV_ENTRIES.filter((n) => n.group === 'finance') },
+    { id: 'daily', title: 'Casa, Veículos & Datas', items: NAV_ENTRIES.filter((n) => n.group === 'daily') },
+  ];
 
   return (
     <div className="min-h-screen bg-[#F0F4F8] text-slate-800 font-sans flex flex-col lg:flex-row">
@@ -389,39 +394,30 @@ const Layout: React.FC = () => {
               </div>
             </div>
           )}
-          {!isSidebarCollapsed && (
-            <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
-              CLT & Folha 2027
-            </p>
-          )}
-          {cltNav
-            .filter((entry) => !menuSearch.trim() || entry.label.toLowerCase().includes(menuSearch.trim().toLowerCase()))
-            .map((entry) => (
-            <NavItem
-              key={entry.to}
-              entry={entry}
-              currentPath={location.pathname}
-              collapsed={isSidebarCollapsed}
-              onSelect={closeMobileMenu}
-            />
-          ))}
-
-          {!isSidebarCollapsed && (
-            <p className="px-4 pt-4 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
-              Benefícios & Tabelas
-            </p>
-          )}
-          {toolsNav
-            .filter((entry) => !menuSearch.trim() || entry.label.toLowerCase().includes(menuSearch.trim().toLowerCase()))
-            .map((entry) => (
-            <NavItem
-              key={entry.to}
-              entry={entry}
-              currentPath={location.pathname}
-              collapsed={isSidebarCollapsed}
-              onSelect={closeMobileMenu}
-            />
-          ))}
+          {navGroups.map((grp, idx) => {
+            const visibleItems = grp.items.filter(
+              (entry) => !menuSearch.trim() || entry.label.toLowerCase().includes(menuSearch.trim().toLowerCase())
+            );
+            if (visibleItems.length === 0) return null;
+            return (
+              <div key={grp.id} className={idx > 0 ? 'pt-3' : ''}>
+                {!isSidebarCollapsed && (
+                  <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
+                    {grp.title}
+                  </p>
+                )}
+                {visibleItems.map((entry) => (
+                  <NavItem
+                    key={entry.to}
+                    entry={entry}
+                    currentPath={location.pathname}
+                    collapsed={isSidebarCollapsed}
+                    onSelect={closeMobileMenu}
+                  />
+                ))}
+              </div>
+            );
+          })}
         </nav>
 
         {!isSidebarCollapsed && (
