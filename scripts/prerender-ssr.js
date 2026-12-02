@@ -18,6 +18,7 @@ const routesToPrerender = [
   '/fgts',
   '/pis-pasep',
   '/consignado',
+  '/portabilidade-consignado',
   '/comparar',
   '/irpf-simulador',
   '/custo-funcionario',
