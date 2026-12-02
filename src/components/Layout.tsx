@@ -27,11 +27,9 @@ import {
 } from 'lucide-react';
 import AdUnit from './AdUnit';
 import CookieConsent from './CookieConsent';
-import { ShareResultActions } from './Shared';
 import { useViewport } from '../hooks/useViewport';
 import { ACTIVE_YEAR } from '../config/taxConstants';
 import { openCookiePreferencesModal } from '../utils/cookieConsent';
-import { getShareUrl } from '../utils/siteUrl';
 
 const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/ferias': { category: 'Trabalhista', title: `Férias ${ACTIVE_YEAR}` },
@@ -226,6 +224,7 @@ const Layout: React.FC = () => {
   const [menuSearch, setMenuSearch] = useState('');
   const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const mobileQuickNavRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -265,6 +264,11 @@ const Layout: React.FC = () => {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    const nav = mobileQuickNavRef.current;
+    if (nav) {
+      const activePill = nav.querySelector<HTMLElement>('[data-active-pill="true"]');
+      activePill?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   }, [location.pathname]);
 
   useEffect(() => {
@@ -340,7 +344,7 @@ const Layout: React.FC = () => {
       </Helmet>
 
       {/* MOBILE & TABLET COMPACT HEADER (< 1024px) */}
-      <header className="lg:hidden bg-[#1e3a8a] text-white sticky top-0 z-50 shadow-[0_4px_16px_rgba(0,0,0,0.12)]">
+      <header className="lg:hidden bg-[#1e3a8a] text-white sticky top-0 z-50 shadow-[0_4px_16px_rgba(0,0,0,0.12)] print:hidden">
         <div className="h-14 px-4 sm:px-6 flex items-center justify-between">
           <Link to="/" className="font-bold flex items-center gap-2.5 min-w-0">
             <Calculator size={20} className="shrink-0 text-blue-300" />
@@ -378,6 +382,7 @@ const Layout: React.FC = () => {
 
         {/* BARRA DE ATALHO HORIZONTAL DINÂMICA PARA CELULAR/TABLET */}
         <nav
+          ref={mobileQuickNavRef}
           aria-label="Atalho rápido de calculadoras"
           className="flex items-center gap-2 px-4 sm:px-6 pb-2.5 overflow-x-auto no-scrollbar border-t border-white/10 pt-2"
         >
@@ -387,6 +392,7 @@ const Layout: React.FC = () => {
               <Link
                 key={entry.to}
                 to={entry.to}
+                data-active-pill={active ? 'true' : undefined}
                 className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
                   active
                     ? 'bg-white text-blue-900 shadow-sm'
@@ -403,7 +409,7 @@ const Layout: React.FC = () => {
       {/* BACKDROP DO DRAWER MOBILE/TABLET */}
       {isDrawerOpen && (
         <div
-          className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-md lg:hidden transition-opacity"
+          className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-md lg:hidden transition-opacity print:hidden"
           onClick={closeMobileMenu}
         />
       )}
@@ -411,7 +417,7 @@ const Layout: React.FC = () => {
       {/* SIDEBAR RESPONSIVA (DRAWER < 1024px | FIXA RETRÁTIL >= 1024px) */}
       <aside
         aria-label="Navegação principal"
-        className={`fixed inset-y-0 left-0 z-[9999] w-72 sm:w-80 bg-gradient-to-b from-[#1e3a8a] to-[#172554] text-white transform transition-all duration-300 shadow-2xl overflow-y-auto max-h-[100dvh] overscroll-contain safe-bottom
+        className={`fixed inset-y-0 left-0 z-[9999] w-72 sm:w-80 bg-gradient-to-b from-[#1e3a8a] to-[#172554] text-white transform transition-all duration-300 shadow-2xl overflow-y-auto max-h-[100dvh] overscroll-contain safe-bottom print:hidden
         ${isDrawerOpen ? 'translate-x-0 touch-pan-y' : '-translate-x-full'}
         lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:flex lg:flex-col lg:shadow-none lg:shrink-0 ${
           isSidebarCollapsed ? 'lg:w-20' : 'lg:w-64 xl:w-72'
@@ -551,7 +557,7 @@ const Layout: React.FC = () => {
               <p className="flex justify-between py-0.5"><span>Salário Mínimo:</span> <span className="text-white font-bold">R$ 1.741,00</span></p>
               <p className="flex justify-between py-0.5"><span>Teto INSS:</span> <span className="text-white font-bold">R$ 8.933,23</span></p>
               <p className="flex justify-between py-0.5"><span>Isenção IRRF:</span> <span className="text-white font-bold">Até R$ 5.000</span></p>
-              <p className="flex justify-between py-0.5"><span>Teto PIS 2027:</span> <span className="text-white font-bold">R$ 2.873,87</span></p>
+              <p className="flex justify-between py-0.5"><span>Teto PIS {ACTIVE_YEAR}:</span> <span className="text-white font-bold">R$ 2.873,87</span></p>
             </div>
             <div className="mt-4 text-center flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-[10px]">
               <Link to="/sobre" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Sobre</Link>
@@ -570,31 +576,17 @@ const Layout: React.FC = () => {
       <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 lg:p-10 xl:p-14 w-full flex flex-col pb-24 relative z-0 overflow-x-clip">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full min-w-0">
           {location.pathname !== '/' && ROUTE_BREADCRUMBS[location.pathname] && (
-            <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500">
+            <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-600 print:hidden">
               <Link to="/" className="inline-flex items-center gap-1 hover:text-blue-700 transition-colors">
                 <Home size={13} /> Início
               </Link>
-              <ChevronRight size={13} className="text-slate-300 shrink-0" />
-              <span className="text-slate-400">{ROUTE_BREADCRUMBS[location.pathname].category}</span>
-              <ChevronRight size={13} className="text-slate-300 shrink-0" />
-              <span className="text-slate-700 font-bold truncate">{ROUTE_BREADCRUMBS[location.pathname].title}</span>
+              <ChevronRight size={13} className="text-slate-400 shrink-0" />
+              <span className="text-slate-500">{ROUTE_BREADCRUMBS[location.pathname].category}</span>
+              <ChevronRight size={13} className="text-slate-400 shrink-0" />
+              <span className="text-slate-800 font-bold truncate">{ROUTE_BREADCRUMBS[location.pathname].title}</span>
             </nav>
           )}
           <Outlet />
-          <div className="mt-8 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-black uppercase tracking-wider text-slate-700">
-                Gostou da ferramenta? Compartilhe esta calculadora
-              </p>
-              <p className="text-xs text-slate-500">
-                Envie o link direto para colegas, RH ou família pelo WhatsApp.
-              </p>
-            </div>
-            <ShareResultActions
-              summaryText={`Confira ${ROUTE_BREADCRUMBS[location.pathname]?.title ?? `a Calculadora Salário BR ${ACTIVE_YEAR}`} — gratuita e atualizada para ${ACTIVE_YEAR}!`}
-              shareUrl={getShareUrl(location.pathname)}
-            />
-          </div>
           <AdUnit
             key={`footer-${location.pathname}`}
             slotId="7977197949"
@@ -605,7 +597,7 @@ const Layout: React.FC = () => {
         </div>
 
         {/* RODAPÉ DIRETORIO SEO COMPLETO (4 COLUNAS) */}
-        <footer className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full mt-12 pt-10 border-t border-slate-200 text-slate-500 text-xs">
+        <footer className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full mt-12 pt-10 border-t border-slate-200 text-slate-500 text-xs print:hidden">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8">
             <div className="space-y-3">
               <p className="font-black text-slate-800 text-sm uppercase tracking-wider">Calculadora Salário BR</p>

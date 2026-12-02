@@ -187,8 +187,8 @@ const PercentageView: React.FC = () => {
       {mode === 'proportion' && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-            <InputGroup label="Parte (X)" value={valueA} onChange={(v) => setValueA(Math.max(0, Number(v)))} />
-            <InputGroup label="Total (Y)" value={valueB} onChange={(v) => setValueB(Math.max(0, Number(v)))} />
+            <InputGroup label="Parte (X)" value={valueA} onChange={(v) => setValueA(Math.max(0, Number(v)))} isCurrency={false} />
+            <InputGroup label="Total (Y)" value={valueB} onChange={(v) => setValueB(Math.max(0, Number(v)))} isCurrency={false} />
           </div>
           <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl space-y-3">
             <span className="text-xs font-black uppercase tracking-widest text-blue-100">Participação Percentual</span>

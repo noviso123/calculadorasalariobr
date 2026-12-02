@@ -29,7 +29,7 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
     isCurrency !== undefined
       ? isCurrency
       : !isSmall &&
-        !/(%|meses|dias|horas|anos|km|watt|kwh|btu|idade|peso|altura|dependente|prazo|taxa|parcelas|consumo|qtd|quantidade|numero|número|fator|pessoas|alíquota|aliquota)/i.test(
+        !/(%|meses|dias|horas|anos|km|watt|kwh|btu|idade|peso|altura|dependente|prazo|taxa|parcelas|consumo|qtd|quantidade|numero|número|fator|pessoas|alíquota|aliquota|unid|parte|total \(y\)|valor a|equivale a b|novo valor c|porções|porcoes|litros|gramas)/i.test(
           label
         );
 
@@ -43,7 +43,7 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
       </label>
       <div className="relative group">
         {showPrefix && (
-          <span className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-slate-400 font-black pointer-events-none group-focus-within:text-blue-600 transition-colors text-sm sm:text-base">
+          <span className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-slate-500 font-black pointer-events-none group-focus-within:text-blue-600 transition-colors text-sm sm:text-base">
             R$
           </span>
         )}
@@ -121,7 +121,7 @@ export const PresetChips: React.FC<PresetChipsProps> = memo(({ title, items, acc
             key={item.label}
             type="button"
             onClick={item.onClick}
-            className={`px-3 py-1.5 min-h-[34px] rounded-xl text-[11px] sm:text-xs font-bold border transition-all active:scale-95 ${
+            className={`px-3 py-1.5 min-h-[34px] rounded-xl text-[11px] sm:text-xs font-bold border transition-all active:scale-95 cursor-pointer ${
               item.active ? palette.active : palette.idle
             }`}
           >
@@ -143,7 +143,7 @@ interface ExtrasSectionProps {
 
 export const ExtrasSection: React.FC<ExtrasSectionProps> = memo(({ isActive, onToggle, data, onChange, labelOverride }) => (
   <div className={`rounded-3xl border-2 transition-all duration-300 ${isActive ? 'bg-orange-50/50 border-orange-100' : 'bg-slate-50/50 border-slate-100'}`}>
-    <label className="flex items-center gap-4 p-4 sm:p-5 cursor-pointer select-none">
+    <label className="flex items-center gap-4 p-4 sm:p-5 cursor-pointer select-none rounded-3xl focus-within:ring-2 focus-within:ring-orange-400">
       <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition-all ${isActive ? 'bg-orange-600 border-orange-600 text-white' : 'bg-white border-slate-200'}`}>
         {isActive && (
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
@@ -151,7 +151,7 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = memo(({ isActive, onT
           </svg>
         )}
       </div>
-      <input type="checkbox" className="hidden" checked={isActive} onChange={(e) => onToggle(e.target.checked)} />
+      <input type="checkbox" className="sr-only" checked={isActive} onChange={(e) => onToggle(e.target.checked)} />
       <span className="text-sm font-bold text-slate-700">{labelOverride || 'Incluir Adicionais e Horas Extras'}</span>
     </label>
 
@@ -206,25 +206,25 @@ interface ResultCardProps {
 
 export const ResultCard: React.FC<ResultCardProps> = memo(({ label, value, isMain, isDanger, isConsigned }) => {
   let bgClass = 'bg-white/80 border-slate-200/80 shadow-sm';
-  let labelClass = 'text-slate-400';
+  let labelClass = 'text-slate-600';
   let valueClass = 'text-slate-900';
 
   if (isMain) {
     bgClass = 'bg-gradient-to-br from-blue-600 to-indigo-700 text-white border-transparent shadow-xl shadow-blue-500/20';
-    labelClass = 'text-blue-100/80';
+    labelClass = 'text-blue-100';
     valueClass = 'text-white drop-shadow-md';
   } else if (isDanger) {
     bgClass = 'bg-white/80 border-red-100 shadow-sm';
-    labelClass = 'text-red-400';
+    labelClass = 'text-red-600';
     valueClass = 'text-red-600';
   } else if (isConsigned) {
     bgClass = 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/20';
-    labelClass = 'text-indigo-100/80';
+    labelClass = 'text-indigo-100';
     valueClass = 'text-white';
   }
 
   return (
-    <div className={`p-5 sm:p-6 rounded-[1.75rem] border backdrop-blur-xl flex flex-col justify-between transition-all hover:-translate-y-0.5 hover:shadow-xl duration-300 animate-scale-in ${bgClass} min-w-0 overflow-hidden`}>
+    <div className={`p-5 sm:p-6 rounded-[1.75rem] border backdrop-blur-xl flex flex-col justify-between transition-shadow hover:shadow-md duration-300 animate-scale-in ${bgClass} min-w-0 overflow-hidden`}>
       <span className={`text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 ${labelClass}`}>{label}</span>
       <span className={`text-lg sm:text-xl xl:text-2xl font-black break-words tracking-tight leading-tight tabular-nums ${valueClass}`}>
         {formatCurrency(value)}
@@ -243,8 +243,8 @@ interface RowProps {
 }
 
 export const Row: React.FC<RowProps> = memo(({ label, value, isPositive, isNegative, highlight, informational }) => (
-  <div className={`flex justify-between items-center py-2 gap-3 min-w-0 ${highlight ? 'font-black text-blue-600' : ''} ${informational ? 'text-slate-400 text-xs' : ''}`}>
-    <span className={`${informational ? '' : 'text-slate-500 font-bold'} break-words text-xs sm:text-sm min-w-0`}>{label}</span>
+  <div className={`flex justify-between items-center py-2 gap-3 min-w-0 ${highlight ? 'font-black text-blue-600' : ''} ${informational ? 'text-slate-600 text-xs' : ''}`}>
+    <span className={`${informational ? '' : 'text-slate-700 font-bold'} break-words text-xs sm:text-sm min-w-0`}>{label}</span>
     <span className={`font-black whitespace-nowrap shrink-0 tabular-nums text-xs sm:text-sm ${isPositive ? 'text-emerald-600' : isNegative || value < 0 ? 'text-red-500' : informational ? '' : 'text-slate-800'}`}>
       {value === 0 ? 'R$ 0,00' : formatCurrency(value)}
     </span>
@@ -287,11 +287,11 @@ export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ sum
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(buildMessage())}`;
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div className="flex flex-wrap items-center gap-2.5 print:hidden">
       <button
         type="button"
         onClick={handleCopy}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all active:scale-95 shadow-xs"
+        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all active:scale-95 shadow-xs cursor-pointer"
       >
         {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} className="text-slate-500" />}
         {copied ? 'Copiado!' : 'Copiar Resumo'}

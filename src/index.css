@@ -213,3 +213,40 @@ button:focus-visible, a:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+/* Remove setas nativas de inputs numéricos para evitar sobreposição */
+input[type='number'].glass-input::-webkit-outer-spin-button,
+input[type='number'].glass-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type='number'].glass-input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #0f172a !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .glass-card {
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    break-inside: avoid;
+  }
+
+  table, tr, .responsive-table-wrap {
+    break-inside: avoid;
+  }
+}

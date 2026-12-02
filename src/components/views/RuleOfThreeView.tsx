@@ -142,9 +142,9 @@ const RuleOfThreeView: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-          <InputGroup label={`Valor A (${unitA})`} value={a} onChange={(v) => setA(Number(v))} />
-          <InputGroup label={`Equivale a B (${unitB})`} value={b} onChange={(v) => setB(Number(v))} />
-          <InputGroup label={`Novo Valor C (${unitA})`} value={c} onChange={(v) => setC(Number(v))} />
+          <InputGroup label={`Valor A (${unitA})`} value={a} onChange={(v) => setA(Number(v))} isCurrency={false} />
+          <InputGroup label={`Equivale a B (${unitB})`} value={b} onChange={(v) => setB(Number(v))} isCurrency={false} />
+          <InputGroup label={`Novo Valor C (${unitA})`} value={c} onChange={(v) => setC(Number(v))} isCurrency={false} />
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
               Incógnita X ({unitB})
