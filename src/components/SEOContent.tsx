@@ -602,6 +602,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'Quem pede demissão ou faz acordo tem direito ao Seguro-Desemprego?',
         a: 'Não. O benefício é restrito à dispensa sem justa causa (ou rescisão indireta) para quem não possui renda própria suficiente nem outro benefício previdenciário contínuo.',
       },
+      {
+        q: 'Qual o prazo para dar entrada no Seguro-Desemprego após a demissão?',
+        a: 'O trabalhador formal tem de 7 a 120 dias corridos após a data da dispensa para solicitar o benefício pelo aplicativo Carteira de Trabalho Digital ou portal Gov.br.',
+      },
     ],
     overtime: [
       {
@@ -616,6 +620,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'Como calcular o DSR sobre horas extras?',
         a: 'Soma-se o valor bruto das horas extras e adicionais do mês, divide-se pelo número de dias úteis e multiplica-se pela quantidade de domingos e feriados do mês.',
       },
+      {
+        q: 'Qual a diferença entre hora extra de 50% e 100%?',
+        a: 'A hora extra de 50% (acréscimo mínimo legal da Constituição) aplica-se em dias úteis de segunda a sábado; já a hora extra de 100% (em dobro) aplica-se a domingos e feriados não compensados.',
+      },
     ],
     fgts: [
       {
@@ -629,6 +637,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       {
         q: 'Se eu optar pelo Saque-Aniversário e for demitido, perco a multa de 40%?',
         a: 'Não perde a multa de 40%, mas você saca apenas a multa rescisória e não o saldo principal do FGTS (exceto nas regras transitórias publicadas por MP específica).',
+      },
+      {
+        q: 'Quanto rende R$ 10.000 no FGTS por ano?',
+        a: 'O FGTS rende 3% ao ano + TR (Taxa Referencial) + distribuição de lucros anual, ficando historicamente entre 5% e 7,5% ao ano (cerca de R$ 500 a R$ 750/ano para cada R$ 10 mil de saldo).',
       },
     ],
     pis: [
@@ -686,6 +698,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'Como funciona o Fator R no Simples Nacional (Anexo III vs V)?',
         a: 'Se o pró-labore + folha representar ao menos 28% do faturamento dos últimos 12 meses, atividades do Anexo V (15,5% inicial) migram para o Anexo III (6% inicial), gerando economia expressiva mesmo pagando 11% de INSS sobre o pró-labore.',
       },
+      {
+        q: 'Salário de R$ 5.000 CLT equivale a quanto como PJ?',
+        a: 'Considerando 13º salário, férias + 1/3, FGTS (8%), INSS e eventuais benefícios (VR/plano de saúde), um salário de R$ 5.000,00 CLT costuma exigir faturamento PJ entre R$ 6.800,00 e R$ 7.800,00 mensais para manter o mesmo padrão líquido e reserva.',
+      },
     ],
     irpf: [
       {
@@ -699,6 +715,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       {
         q: 'Qual a diferença entre alíquota nominal e alíquota efetiva?',
         a: 'A alíquota nominal (7,5% a 27,5%) incide apenas sobre cada fatia excedente da tabela; já a alíquota efetiva é o percentual real pago sobre todo o rendimento bruto.',
+      },
+      {
+        q: 'Quanto deduz por dependente no Imposto de Renda em 2027?',
+        a: 'A dedução legal por dependente no IRRF mensal é de R$ 189,59 (R$ 2.275,08 ao ano), aplicada apenas quando o cálculo pelas deduções legais supera o desconto simplificado mensal de R$ 607,20.',
       },
     ],
     employer_cost: [
