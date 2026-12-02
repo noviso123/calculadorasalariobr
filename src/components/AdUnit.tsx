@@ -92,7 +92,7 @@ const AdUnit: React.FC<AdUnitProps> = ({
 
   if (isPlaceholder) {
     return (
-      <div className={`w-full min-w-0 flex flex-col items-center my-6 ${className}`}>
+      <div data-nosnippet="" className={`w-full min-w-0 flex flex-col items-center my-6 ${className}`}>
         <span className="text-[10px] text-slate-300 uppercase font-black tracking-[0.2em] mb-2">{label} Placeholder</span>
         <div className="w-full h-28 bg-slate-50 border-2 border-dashed border-slate-200 rounded-[2rem] flex items-center justify-center text-slate-400 text-xs text-center p-6 italic">
           Configure o ID do AdSense para ativar monetização <br /> (Slot: {slotId})
@@ -106,6 +106,7 @@ const AdUnit: React.FC<AdUnitProps> = ({
 
   return (
     <div
+      data-nosnippet=""
       data-ad-placement={placement}
       className={`ad-slot-wrapper print:hidden w-full min-w-0 flex flex-col items-center ${isSidebar ? 'my-2' : 'my-6 sm:my-8'} ${className}`}
     >

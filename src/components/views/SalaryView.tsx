@@ -142,7 +142,7 @@ const SalaryView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>{`Calculadora Salário Líquido ${ACTIVE_YEAR} | Simulação CLT Oficial`}</title>
+        <title>{`Calculadora Salário BR ${ACTIVE_YEAR} — Salário Líquido CLT, INSS e IRRF 2026/2027`}</title>
         <meta
           name="description"
           content={`Calcule seu salário líquido ${ACTIVE_YEAR} com as tabelas de INSS (teto R$ 8.933,23, mínimo R$ 1.741) e IRRF (isenção até R$ 5.000). Simule horas extras, insalubridade, periculosidade e consignado.`}

@@ -137,7 +137,7 @@ const TerminationView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>{`Calculadora de Rescisão ${ACTIVE_YEAR} | Simulação de Contrato CLT`}</title>
+        <title>{`Calculadora de Rescisão Trabalhista CLT ${ACTIVE_YEAR} (FGTS e Multa) | Calculadora Salário BR`}</title>
         <meta
           name="description"
           content={`Simulador de Rescisão ${ACTIVE_YEAR} (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais e em dobro, multa de 40% do FGTS e Seguro-Desemprego.`}

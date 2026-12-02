@@ -673,7 +673,7 @@ const Layout: React.FC = () => {
             <div className="space-y-3">
               <p className="font-black text-slate-800 text-sm uppercase tracking-wider">Calculadora Salário BR</p>
               <p className="leading-relaxed text-slate-600">
-                Mais de 50 simuladores trabalhistas, tributários e financeiros atualizados para {ACTIVE_YEAR}: Lei nº 15.270/2025 (isenção IR até R$ 5 mil), EC nº 135/2024 (PIS) e projeções PLOA/INPC {ACTIVE_YEAR}.
+                Mais de 70 calculadoras, conversores e guias trabalhistas, tributários e financeiros atualizados para {ACTIVE_YEAR}: Lei nº 15.270/2025 (isenção IR até R$ 5 mil), EC nº 135/2024 (PIS) e projeções PLOA/INPC {ACTIVE_YEAR}.
               </p>
             </div>
 
