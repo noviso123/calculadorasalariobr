@@ -474,6 +474,42 @@ const SalaryView: React.FC = () => {
           </div>
         </section>
       )}
+
+      <article className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 md:p-8 space-y-5 text-sm text-slate-600 leading-relaxed">
+        <h2 className="text-xl font-black text-slate-900">
+          Como é Calculado o Salário Líquido ({ACTIVE_YEAR})? Entenda Cada Desconto
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">1. INSS Progressivo</h3>
+            <p>
+              O desconto do INSS é calculado por faixas salariais (de 7,5% a 14%), aplicando cada alíquota apenas
+              sobre a parcela do salário que cai dentro daquela faixa, respeitando o teto previdenciário.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">2. IRRF {ACTIVE_YEAR} e Redutor (Lei nº 15.270)</h3>
+            <p>
+              Após deduzir o INSS, dependentes (ou desconto simplificado mensal) e pensão alimentícia, aplica-se a
+              tabela progressiva do IRRF com o redutor oficial vigente em {ACTIVE_YEAR}.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">3. Vale-Transporte e Benefícios</h3>
+            <p>
+              O Vale-Transporte pode ser descontado em até 6% do salário-base (limitado ao valor total das
+              passagens). Plano de saúde, coparticipação e consignado seguem os valores informados no holerite.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">4. FGTS (8% — Não Desconta do Salário)</h3>
+            <p>
+              O depósito mensal de 8% do FGTS é obrigação exclusiva do empregador e não é descontado do seu
+              salário líquido.
+            </p>
+          </div>
+        </div>
+      </article>
     </div>
   );
 };
