@@ -1287,4 +1287,29 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       { to: '/conversor-moedas', label: 'Conversor de Moedas' },
     ],
   },
+  'consumo-agua': {
+    title: 'Como Calcular o Consumo de Água (m³) e o Valor da Conta com Esgoto?',
+    summary:
+      'Simule sua fatura residencial por hábitos e aparelhos ou pela leitura do hidrômetro, aplicando faixas progressivas (Sabesp, Copasa, Sanepar), taxa de esgoto e impacto de vazamentos.',
+    bullets: [
+      'A conta residencial é cobrada em blocos progressivos (0–10 m³ tarifa mínima fixa, depois faixas crescentes de 11–20, 21–30, 31–50 e >50 m³) + taxa de esgoto (até 100%).',
+      'Um simples filete de 2 mm ou vaso disparando pode adicionar mais de 4,5 a 9,6 m³/mês, empurrando toda a fatura para faixas mais caras.',
+    ],
+    faqs: [
+      {
+        q: 'Qual o consumo médio recomendado por pessoa segundo a ONU?',
+        a: 'A Organização das Nações Unidas (ONU) estima que 110 litros por pessoa por dia (~3,3 m³/mês por morador) atendem às necessidades básicas de higiene e consumo sem desperdício.',
+      },
+      {
+        q: 'Quanto 1 m³ equivale em litros?',
+        a: '1 metro cúbico (1 m³) equivale exatamente a 1.000 litros de água.',
+      },
+    ],
+    popularSearches: [
+      { to: '/consumo-energia', label: 'Consumo de Energia (kWh)' },
+      { to: '/ar-condicionado', label: 'Cálculo de BTUs' },
+      { to: '/orcamento-pessoal', label: 'Orçamento Doméstico' },
+      { to: '/calculadora-agua', label: 'Água Corporal Diária' },
+    ],
+  },
 };

@@ -73,6 +73,7 @@ import ExtraIncomeView from './components/views/ExtraIncomeView';
 import WaterIntakeView from './components/views/WaterIntakeView';
 import CalorieMacrosView from './components/views/CalorieMacrosView';
 import PasswordGeneratorView from './components/views/PasswordGeneratorView';
+import WaterBillView from './components/views/WaterBillView';
 import PrivacyView from './components/views/PrivacyView';
 import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
@@ -250,6 +251,7 @@ const App: React.FC = () => {
           <Route path="calculadora-agua" element={<CalculatorPage view="calculadora-agua"><WaterIntakeView /></CalculatorPage>} />
           <Route path="calculadora-calorias" element={<CalculatorPage view="calculadora-calorias"><CalorieMacrosView /></CalculatorPage>} />
           <Route path="gerador-senhas" element={<CalculatorPage view="gerador-senhas"><PasswordGeneratorView /></CalculatorPage>} />
+          <Route path="consumo-agua" element={<CalculatorPage view="consumo-agua"><WaterBillView /></CalculatorPage>} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
           <Route path="termos" element={<TermsView />} />

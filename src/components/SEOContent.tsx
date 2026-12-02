@@ -137,6 +137,7 @@ const getRouteCategory = (view: string): RouteCategory => {
   if (
     [
       'consumo-energia',
+      'consumo-agua',
       'ar-condicionado',
       'porcentagem',
       'regra-de-tres',
@@ -184,11 +185,11 @@ const CATEGORY_TOOLS: Record<RouteCategory, { to: string; title: string; desc: s
   ],
   utilidades: [
     { to: '/consumo-energia', title: 'Consumo de Energia (kWh)', desc: 'Conta de luz e bandeiras ANEEL' },
+    { to: '/consumo-agua', title: 'Consumo e Conta de Água', desc: 'Simule m³, faixas, esgoto e vazamentos' },
     { to: '/ar-condicionado', title: 'Cálculo de BTUs', desc: 'Potência ideal por ambiente' },
     { to: '/porcentagem', title: 'Calculadora de Porcentagem', desc: 'Variações, acréscimos e descontos' },
     { to: '/regra-de-tres', title: 'Regra de Três Simples', desc: 'Proporção direta e inversa' },
     { to: '/preco-de-venda', title: 'Preço de Venda e Margem', desc: 'Markup, taxas e lucro real' },
-    { to: '/calculadora-desconto', title: 'Calculadora de Desconto', desc: 'Abatimento % e descontos em cascata' },
   ],
   saude: [
     { to: '/calculadora-imc', title: 'Calculadora de IMC', desc: 'Classificação OMS, Idosos 60+ e TMB' },

@@ -97,6 +97,7 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/calculadora-agua': { category: 'Saúde & Bem-Estar', title: 'Calculadora de Água Diária' },
   '/calculadora-calorias': { category: 'Saúde & Bem-Estar', title: 'Calculadora de Calorias & Macros' },
   '/gerador-senhas': { category: 'Conversores & Utilidades', title: 'Gerador de Senhas Seguras' },
+  '/consumo-agua': { category: 'Casa & Energia', title: 'Consumo e Conta de Água (m³)' },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/politica-de-cookies': { category: 'Institucional', title: 'Política de Cookies' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
@@ -191,6 +192,7 @@ const NAV_ENTRIES: NavEntry[] = [
 
   // 9. Casa & Energia
   { to: '/consumo-energia', label: 'Consumo de Energia', shortLabel: 'Energia kWh', icon: <Sun size={19} />, group: 'daily', keywords: 'luz conta energia kwh aneel bandeira tarifaria eletrodomestico' },
+  { to: '/consumo-agua', label: 'Consumo de Água (m³)', shortLabel: 'Conta Água', icon: <Sun size={19} />, group: 'daily', keywords: 'conta agua m3 sabesp copasa sanepar esgoto vazamento hidrometro litros' },
   { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'daily', keywords: 'btu quarto sala climatizacao inverter energia' },
 
   // 10. Veículos & Mobilidade

@@ -467,4 +467,11 @@ export const ROUTE_FOUNDATIONS: Record<string, RouteFoundation> = {
     whoHasRightOrUses:
       'Usuários criando contas bancárias, e-mails, redes sociais, acessos corporativos e gerenciadores de senha.',
   },
+  'consumo-agua': {
+    whatIsTitle: 'O que é o Simulador Avançado de Consumo e Conta de Água (m³)?',
+    whatIsBody:
+      'Simulação completa de gasto residencial de água por hábitos (banho, descarga, máquina de lavar, louça, quintal e vazamentos) ou leitura do hidrômetro, aplicando tarifa progressiva por faixa (m³), taxa de esgoto, comparação à meta da ONU (110 L/pessoa/dia) e economia potencial.',
+    whoHasRightOrUses:
+      'Moradores, síndicos e famílias buscando controlar a conta de água/esgoto, detectar vazamentos e reduzir desperdícios.',
+  },
 };

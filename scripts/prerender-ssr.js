@@ -75,6 +75,7 @@ const routesToPrerender = [
   '/calculadora-agua',
   '/calculadora-calorias',
   '/gerador-senhas',
+  '/consumo-agua',
   '/politica-privacidade',
   '/politica-de-cookies',
   '/termos',
