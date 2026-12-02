@@ -52,6 +52,14 @@
           "value": "nosniff"
         },
         {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
           "key": "Referrer-Policy",
           "value": "strict-origin-when-cross-origin"
         },
@@ -68,7 +76,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|marketing/|ads\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json|ferias$|decimo-terceiro$|rescisao$|horas-extras$|seguro-desemprego$|fgts$|pis-pasep$|consignado$|comparar$|irpf-simulador$|custo-funcionario$|tabela-inss-irrf$|sobre$|politica-privacidade$|termos$).*)",
+      "source": "/((?!assets/|marketing/|ads\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json).*)",
       "destination": "/index.html"
     }
   ]
