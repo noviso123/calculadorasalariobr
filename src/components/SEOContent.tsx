@@ -4,7 +4,7 @@ import { ViewType } from '../types';
 import { ACTIVE_YEAR } from '../config/taxConstants';
 import { calculateSalary } from '../services/taxService';
 import { formatCurrency } from '../utils/formatters';
-import { ShieldCheck, ChevronRight, FileText, HelpCircle, ArrowRight } from 'lucide-react';
+import { ShieldCheck, ChevronRight, FileText, HelpCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
 import Schema from './Schema';
 import AdUnit from './AdUnit';
 import { ROUTE_GUIDES } from '../data/routeGuides';
@@ -161,6 +161,84 @@ const CATEGORY_TOOLS: Record<RouteCategory, { to: string; title: string; desc: s
     { to: '/preco-de-venda', title: 'Preço de Venda e Margem', desc: 'Markup, taxas e lucro real' },
   ],
   clt: RELATED_TOOLS.map(({ to, title, desc }) => ({ to, title, desc })),
+};
+
+const CATEGORY_DEEP_DIVE: Record<
+  RouteCategory,
+  { referenceLabel: string; referenceText: string; practicalTip: string; checklist: string[] }
+> = {
+  veiculos: {
+    referenceLabel: 'Fontes e Normas Automotivas',
+    referenceText:
+      'Referências baseadas na Tabela FIPE, alíquotas estaduais das SEFAZ, Código de Defesa do Consumidor e padrões de eficiência energética do INMETRO.',
+    practicalTip:
+      'Compare sempre o Custo Efetivo Total (CET) no financiamento e o gasto real por quilômetro rodado (combustível + manutenção + IPVA/seguro).',
+    checklist: [
+      'Conferir CET e seguros embutidos antes de assinar o contrato.',
+      'Simular entrada maior para reduzir drasticamente o total de juros.',
+      'Provisionar IPVA, licenciamento e manutenção preventiva por km.',
+    ],
+  },
+  financiamento: {
+    referenceLabel: 'Normas do Banco Central e Sistema Financeiro',
+    referenceText:
+      'Baseado em Matemática Financeira padrão (Sistemas Price e SAC), Resolução CMN/BACEN nº 4.292/2013 (Portabilidade) e diretrizes habitacionais do SFH.',
+    practicalTip:
+      'Evite comprometer mais de 30% a 35% da sua renda líquida em parcelas e avalie amortizações extras para cortar juros futuros pela raiz.',
+    checklist: [
+      'Comparar parcelas fixas (Price) contra decrescentes (SAC).',
+      'Solicitar o DED e comparar a taxa mensal equivalente com outro banco.',
+      'Verificar IOF, tarifas de registro e possibilidade de usar FGTS.',
+    ],
+  },
+  investimentos: {
+    referenceLabel: 'Indicadores BACEN, Receita Federal e IBGE',
+    referenceText:
+      'Utiliza juros compostos equivalentes, regra vigente da poupança (BACEN), tabela regressiva de IR da Receita Federal (22,5% a 15%) e IPCA oficial (IBGE).',
+    practicalTip:
+      'Olhe sempre para a rentabilidade líquida acima da inflação (ganho real) e respeite a liquidez necessária para a sua reserva de emergência.',
+    checklist: [
+      'Descontar Imposto de Renda e inflação ao comparar CDB vs LCI/LCA.',
+      'Manter a reserva de emergência em liquidez diária com FGC ou Tesouro.',
+      'Reavaliar aportes mensais aproveitando o efeito dos juros compostos.',
+    ],
+  },
+  tempo: {
+    referenceLabel: 'Legislação de Feriados e Calendário Oficial',
+    referenceText:
+      'Calculado pelo calendário gregoriano completo com base nas Leis Federais nº 662/1949, nº 9.093/1995 e nº 14.759/2023 (Consciência Negra) e IN MTE nº 2.',
+    practicalTip:
+      'Diferencie feriados nacionais obrigatórios de pontos facultativos e utilize a exportação .ics para sincronizar todas as datas no calendário.',
+    checklist: [
+      'Conferir se a data é feriado nacional, estadual/municipal ou facultativo.',
+      'Validar prazos trabalhistas e bancários considerando apenas dias úteis.',
+      'Exportar o calendário (.ics) ou salvar em PDF para planejamento anual.',
+    ],
+  },
+  utilidades: {
+    referenceLabel: 'Padrões Técnicos ANEEL, Procel, OMS e Varejo',
+    referenceText:
+      'Parâmetros alinhados às bandeiras tarifárias da ANEEL, tabelas de potência Procel/BTUs, classificação de IMC da OMS e matemática comercial de precificação.',
+    practicalTip:
+      'Pequenos ajustes no dia a dia (bandeira tarifária, potência de BTUs correta ou margem sobre preço final) geram grande economia mensal.',
+    checklist: [
+      'Conferir potência em Watts ou metragem real do ambiente antes de simular.',
+      'Aplicar bandeira tarifária e taxa de iluminação no cálculo de energia.',
+      'Diferenciar Markup sobre custo de Margem Real sobre preço de venda.',
+    ],
+  },
+  clt: {
+    referenceLabel: 'Legislação Trabalhista e Previdenciária',
+    referenceText:
+      'Parâmetros alinhados à CLT (Decreto-lei nº 5.452/1943), tabelas progressivas de INSS e IRRF vigentes em 2027 (Lei nº 15.270/2025) e regras de FGTS/MTE.',
+    practicalTip:
+      'Verifique sempre como horas extras habituais, adicionais e faltas impactam automaticamente férias, 13º salário, FGTS e eventual rescisão.',
+    checklist: [
+      'Conferir alíquota efetiva de INSS e dedução mais vantajosa no IRRF.',
+      'Validar reflexos em DSR, 13º salário, férias + 1/3 e FGTS (8%).',
+      'Guardar o resumo em PDF para comparar com seu holerite oficial.',
+    ],
+  },
 };
 
 const MethodologyFooter = ({ isGeneric }: { isGeneric?: boolean }) => (
@@ -595,15 +673,60 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       <div className="space-y-6">
         {contentMap[view as ViewType] ??
           (ROUTE_GUIDES[view] ? (
-            <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-4">
-              <h2 className="text-2xl font-black text-slate-800">{ROUTE_GUIDES[view].title}</h2>
-              <p className="text-slate-600 leading-relaxed text-sm md:text-base">{ROUTE_GUIDES[view].summary}</p>
-              <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-600">
-                {ROUTE_GUIDES[view].bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            </article>
+            (() => {
+              const guide = ROUTE_GUIDES[view];
+              const deepDive = CATEGORY_DEEP_DIVE[getRouteCategory(view)];
+              return (
+                <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+                  <div className="space-y-3">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-black border border-blue-200/80">
+                      <ShieldCheck size={13} />
+                      Conteúdo Técnico Verificado • Base {ACTIVE_YEAR}
+                    </span>
+                    <h2 className="text-2xl font-black text-slate-900 leading-tight">{guide.title}</h2>
+                    <p className="text-slate-600 leading-relaxed text-sm md:text-base">{guide.summary}</p>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {guide.bullets.map((b) => (
+                      <div
+                        key={b}
+                        className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs sm:text-sm text-slate-700 leading-relaxed flex items-start gap-2.5"
+                      >
+                        <CheckCircle2 size={16} className="text-blue-600 shrink-0 mt-0.5" />
+                        <span>{b}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/50 border border-blue-100 space-y-2">
+                      <h3 className="text-xs font-black uppercase tracking-wider text-blue-900">
+                        {deepDive.referenceLabel}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{deepDive.referenceText}</p>
+                      <p className="text-xs font-semibold text-blue-900 pt-1">
+                        Dica prática: <span className="font-normal text-slate-700">{deepDive.practicalTip}</span>
+                      </p>
+                    </div>
+
+                    <div className="p-4 sm:p-5 rounded-2xl bg-emerald-50/50 border border-emerald-100 space-y-2">
+                      <h3 className="text-xs font-black uppercase tracking-wider text-emerald-900">
+                        Checklist Antes de Tomar sua Decisão
+                      </h3>
+                      <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
+                        {deepDive.checklist.map((item) => (
+                          <li key={item} className="flex items-start gap-2">
+                            <CheckCircle2 size={15} className="text-emerald-600 shrink-0 mt-0.5" />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </article>
+              );
+            })()
           ) : (
             <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-4">
               <h2 className="text-2xl font-black text-slate-800">
