@@ -490,6 +490,42 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'Quem ganha 12 mil brutos recebe quanto líquido?',
         a: 'Em 2027, um salário bruto de R$ 12.000,00 atinge o teto do INSS (desconto máximo projetado de R$ 1.040,96 sobre o teto de R$ 8.933,23) e entra na alíquota máxima de 27,5% do IRRF (aproximadamente R$ 2.104,90, sem dependentes), resultando em cerca de R$ 8.854,14 líquidos.',
       },
+      {
+        q: 'Quem recebe R$ 1.700, R$ 1.900 ou R$ 2.000 bruto recebe quanto líquido?',
+        a: 'Com a isenção de IRRF até R$ 5.000,00 (Lei nº 15.270/2025), essas faixas pagam apenas o INSS progressivo (7,5% a 9%): quem ganha R$ 1.700,00 recebe cerca de R$ 1.572,50; R$ 1.900,00 recebe cerca de R$ 1.755,11; e R$ 2.000,00 recebe aproximadamente R$ 1.846,11 líquidos.',
+      },
+      {
+        q: 'Quem ganha R$ 2.400 desconta quanto?',
+        a: 'Sobre R$ 2.400,00 brutos não há desconto de IRRF (isento até R$ 5.000,00). O desconto obrigatório é apenas o INSS progressivo (cerca de R$ 191,42), sobrando aproximadamente R$ 2.208,58 líquidos antes de benefícios opcionais.',
+      },
+      {
+        q: 'Quem ganha R$ 5.000 ou R$ 5.300 bruto paga quanto de Imposto de Renda e recebe quanto líquido?',
+        a: 'Quem ganha até R$ 5.000,00 brutos tem isenção total de IRRF e paga apenas o INSS (cerca de R$ 505,42), recebendo aproximadamente R$ 4.494,58 líquidos. Já quem ganha R$ 5.300,00 entra na faixa de transição do redutor gradual (entre R$ 5.000,01 e R$ 7.350,00), pagando apenas uma fração reduzida de IRRF além do INSS.',
+      },
+      {
+        q: 'Quem ganha R$ 6.000, R$ 6.500 ou R$ 6.700 paga quanto de Imposto de Renda?',
+        a: 'Entre R$ 5.000,01 e R$ 7.350,00 aplica-se o redutor gradual da Lei nº 15.270/2025: o IRRF cresce progressivamente conforme a renda se aproxima de R$ 7.350,00, somado ao INSS progressivo. Use o simulador acima para ver o valor exato de INSS, IRRF e líquido para R$ 6.000, R$ 6.500 ou R$ 6.700.',
+      },
+      {
+        q: 'Quem ganha R$ 7.000 ou R$ 7.900 bruto recebe quanto líquido e paga quanto de IR?',
+        a: 'Para R$ 7.000,00 brutos ainda há redução parcial no IRRF (abaixo de R$ 7.350,00). A partir de R$ 7.900,00, o cálculo segue a tabela cheia de 27,5% após o INSS progressivo, resultando em aproximadamente R$ 5.880 a R$ 6.050 líquidos conforme dependentes.',
+      },
+      {
+        q: 'Quem ganha R$ 8.000, R$ 8.500 ou R$ 9.000 bruto recebe quanto líquido?',
+        a: 'Nessas faixas o INSS chega próximo ou atinge o teto (R$ 1.040,96 em 2027 sobre R$ 8.933,23) e o IRRF incide na alíquota de 27,5%. Em média, R$ 8.000,00 rende cerca de R$ 6.020 líquidos; R$ 8.500,00 cerca de R$ 6.350 líquidos; e R$ 9.000,00 cerca de R$ 6.680 líquidos (sem dependentes).',
+      },
+      {
+        q: 'Quem ganha R$ 10.000 ou R$ 11.000 CLT recebe quanto líquido e paga quanto de IR?',
+        a: 'Com R$ 10.000,00 brutos, o INSS fica no teto (R$ 1.040,96 em 2027) e o IRRF fica em torno de R$ 1.554,90, sobrando cerca de R$ 7.404,14 líquidos. Com R$ 11.000,00 brutos, o líquido fica próximo de R$ 8.129,14.',
+      },
+      {
+        q: 'Quem ganha R$ 15.000, R$ 16.000 ou R$ 20.000 bruto recebe quanto líquido?',
+        a: 'Acima do teto do INSS (R$ 1.040,96), o desconto previdenciário é fixo e apenas o IRRF (27,5%) cresce: R$ 15.000,00 gera cerca de R$ 11.029 líquidos (IRRF ~R$ 2.930); R$ 16.000,00 gera cerca de R$ 11.754 líquidos; e R$ 20.000,00 gera cerca de R$ 14.654 líquidos (sem dependentes).',
+      },
+      {
+        q: 'Quanto custa 1 hora de trabalho no CLT em 2026/2027?',
+        a: 'Para uma jornada padrão de 220 horas mensais (44h semanais), basta dividir o salário bruto por 220. Sobre o salário mínimo projetado de R$ 1.741,00 em 2027, 1 hora normal vale R$ 7,91 (e 1 hora extra de 50% vale R$ 11,87).',
+      },
     ],
     vacation: [
       {
