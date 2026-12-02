@@ -584,7 +584,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                 <tr key={row.grossSalary} className="hover:bg-slate-50">
                   <td className="px-4 py-2 font-bold">{formatCurrency(row.grossSalary)}</td>
                   <td className="px-4 py-2 text-right text-rose-600">{formatCurrency(row.inss)}</td>
-                  <td className="px-4 py-2 text-right text-orange-600">{formatCurrency(row.irpf)}</td>
+                  <td className="px-4 py-2 text-right text-orange-700">{formatCurrency(row.irpf)}</td>
                   <td className="px-4 py-2 text-right text-emerald-700">{formatCurrency(row.fgtsMonthly)}</td>
                   <td className="px-4 py-2 text-right font-black text-blue-700">{formatCurrency(row.finalNetSalary)}</td>
                 </tr>
@@ -720,7 +720,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
               ? `Guia Completo & Metodologia ${ACTIVE_YEAR}`
               : `Guia Trabalhista & Base Legal ${ACTIVE_YEAR}`}
           </h3>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1.5">Explicação Completa, Tabelas e Perguntas Frequentes</p>
+          <p className="text-[10px] font-bold text-slate-600 uppercase tracking-[0.2em] mt-1.5">Explicação Completa, Tabelas e Perguntas Frequentes</p>
         </div>
       </div>
 

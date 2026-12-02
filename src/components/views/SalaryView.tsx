@@ -159,7 +159,7 @@ const SalaryView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Salário Líquido <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Simule seus ganhos reais em {ACTIVE_YEAR}, descontos progressivos do INSS e o redutor do IRPF (Lei nº 15.270/2025) com precisão cirúrgica.
         </p>
       </header>
@@ -169,7 +169,7 @@ const SalaryView: React.FC = () => {
           <div className="mb-6 pl-1 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-xl font-black text-slate-800">Configuração de Ganhos</h2>
-              <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Dados oficiais CLT</p>
+              <p className="text-xs text-slate-600 font-bold uppercase tracking-widest mt-1">Dados oficiais CLT</p>
             </div>
             {data.grossSalary > 0 && (
               <button

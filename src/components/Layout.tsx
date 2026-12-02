@@ -632,11 +632,11 @@ const Layout: React.FC = () => {
         </div>
 
         {/* RODAPÉ DIRETORIO SEO COMPLETO (4 COLUNAS) */}
-        <footer className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full mt-12 pt-10 border-t border-slate-200 text-slate-500 text-xs print:hidden">
+        <footer className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full mt-12 pt-10 border-t border-slate-200 text-slate-600 text-xs print:hidden">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8">
             <div className="space-y-3">
               <p className="font-black text-slate-800 text-sm uppercase tracking-wider">Calculadora Salário BR</p>
-              <p className="leading-relaxed text-slate-500">
+              <p className="leading-relaxed text-slate-600">
                 Mais de 50 simuladores trabalhistas, tributários e financeiros atualizados para {ACTIVE_YEAR}: Lei nº 15.270/2025 (isenção IR até R$ 5 mil), EC nº 135/2024 (PIS) e projeções PLOA/INPC {ACTIVE_YEAR}.
               </p>
             </div>
