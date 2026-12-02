@@ -25,6 +25,8 @@ import InssAutonomousView from './components/views/InssAutonomousView';
 import Calendar2027View from './components/views/Calendar2027View';
 import JobOfferCompareView from './components/views/JobOfferCompareView';
 import WorkSchedule6x1View from './components/views/WorkSchedule6x1View';
+import CompoundInterestView from './components/views/CompoundInterestView';
+import FinancingView from './components/views/FinancingView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -75,6 +77,8 @@ const App: React.FC = () => {
           <Route path="calendario-trabalhista" element={<Calendar2027View />} />
           <Route path="trocar-emprego" element={<JobOfferCompareView />} />
           <Route path="escala-6x1" element={<WorkSchedule6x1View />} />
+          <Route path="juros-compostos" element={<CompoundInterestView />} />
+          <Route path="financiamento-price-sac" element={<FinancingView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

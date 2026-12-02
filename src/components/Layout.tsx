@@ -49,6 +49,8 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/calendario-trabalhista': { category: 'Calendário', title: `Calendário Trabalhista ${ACTIVE_YEAR}` },
   '/trocar-emprego': { category: 'Comparador', title: `Vale a Pena Trocar de Emprego ${ACTIVE_YEAR}` },
   '/escala-6x1': { category: 'Empresas', title: `Simulador Escala 6x1 ${ACTIVE_YEAR}` },
+  '/juros-compostos': { category: 'Finanças', title: `Juros Compostos ${ACTIVE_YEAR}` },
+  '/financiamento-price-sac': { category: 'Finanças', title: `Financiamento Price e SAC ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -82,6 +84,8 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/calendario-trabalhista', label: `Calendário ${ACTIVE_YEAR}`, shortLabel: 'Calendário', icon: <Landmark size={19} />, group: 'tools' },
   { to: '/trocar-emprego', label: 'Trocar de Emprego', shortLabel: 'Trocar Empr.', icon: <ArrowLeftRight size={19} />, group: 'tools' },
   { to: '/escala-6x1', label: 'Simulador Escala 6x1', shortLabel: 'Escala 6x1', icon: <Building2 size={19} />, group: 'tools' },
+  { to: '/juros-compostos', label: 'Juros Compostos', shortLabel: 'Juros Comp.', icon: <Coins size={19} />, group: 'tools' },
+  { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'tools' },
 ];
 
 const NavItem = ({

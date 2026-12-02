@@ -28,6 +28,8 @@ const routesToPrerender = [
   '/calendario-trabalhista',
   '/trocar-emprego',
   '/escala-6x1',
+  '/juros-compostos',
+  '/financiamento-price-sac',
   '/politica-privacidade',
   '/termos',
   '/sobre',
