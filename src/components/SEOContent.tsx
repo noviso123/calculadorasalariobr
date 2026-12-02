@@ -10,6 +10,7 @@ import AdUnit from './AdUnit';
 import { ROUTE_GUIDES } from '../data/routeGuides';
 import { CATEGORY_BLOG_ARTICLES } from '../data/categoryArticles';
 import { ROUTE_DEEP_CONTENT } from '../data/routeDeepContent';
+import { ROUTE_FOUNDATIONS } from '../data/routeFoundations';
 
 const InternalLink = ({ to, label }: { to: string; label: string }) => (
   <Link
@@ -892,50 +893,55 @@ const SEOContent: React.FC<Props> = ({ view }) => {
               </div>
 
               {/* COMEÇAR DO ZERO: DO BÁSICO AO AVANÇADO */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
-                <div className="space-y-2">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-blue-700">
-                    Comece do Zero • Do Básico ao Avançado
-                  </span>
-                  <h3 className="text-base sm:text-lg font-black text-slate-900">
-                    {blog.foundations.whatIsTitle}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    {blog.foundations.whatIsBody}
-                  </p>
-                  <p className="text-xs text-slate-600 leading-relaxed">
-                    <strong className="text-slate-800">Quem usa / Quem tem direito:</strong>{' '}
-                    {blog.foundations.whoHasRightOrUses}
-                  </p>
-                </div>
+              {(() => {
+                const foundation = ROUTE_FOUNDATIONS[view] ?? blog.foundations;
+                return (
+                  <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
+                    <div className="space-y-2">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-blue-700">
+                        Comece do Zero • Do Básico ao Avançado
+                      </span>
+                      <h3 className="text-base sm:text-lg font-black text-slate-900">
+                        {foundation.whatIsTitle}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        {foundation.whatIsBody}
+                      </p>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        <strong className="text-slate-800">Quem usa / Quem tem direito:</strong>{' '}
+                        {foundation.whoHasRightOrUses}
+                      </p>
+                    </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-                  {blog.foundations.levels.map((lvl) => {
-                    const badgeClass =
-                      lvl.level === 'Básico'
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : lvl.level === 'Intermediário'
-                          ? 'bg-blue-50 text-blue-700 border-blue-200'
-                          : 'bg-indigo-50 text-indigo-700 border-indigo-200';
-                    return (
-                      <div
-                        key={lvl.question}
-                        className="p-4 rounded-2xl bg-white border border-slate-200/80 space-y-2"
-                      >
-                        <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black border ${badgeClass}`}
-                        >
-                          Nível {lvl.level}
-                        </span>
-                        <h4 className="text-xs sm:text-sm font-black text-slate-800 leading-snug">
-                          {lvl.question}
-                        </h4>
-                        <p className="text-xs text-slate-600 leading-relaxed">{lvl.answer}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
+                      {blog.foundations.levels.map((lvl) => {
+                        const badgeClass =
+                          lvl.level === 'Básico'
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : lvl.level === 'Intermediário'
+                              ? 'bg-blue-50 text-blue-700 border-blue-200'
+                              : 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                        return (
+                          <div
+                            key={lvl.question}
+                            className="p-4 rounded-2xl bg-white border border-slate-200/80 space-y-2"
+                          >
+                            <span
+                              className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black border ${badgeClass}`}
+                            >
+                              Nível {lvl.level}
+                            </span>
+                            <h4 className="text-xs sm:text-sm font-black text-slate-800 leading-snug">
+                              {lvl.question}
+                            </h4>
+                            <p className="text-xs text-slate-600 leading-relaxed">{lvl.answer}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })()}
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {blog.sections.map((sec) => (
