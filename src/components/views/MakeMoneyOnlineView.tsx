@@ -1,0 +1,126 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Globe, CheckCircle2, ArrowRight, DollarSign, ShieldCheck } from 'lucide-react';
+
+export default function MakeMoneyOnlineView() {
+  const [monthlyGoal, setMonthlyGoal] = useState<number>(3000);
+  const [hoursPerDay, setHoursPerDay] = useState<number>(3);
+
+  const dailyGoal = monthlyGoal / 22;
+  const hourlyNeeded = hoursPerDay > 0 ? dailyGoal / hoursPerDay : 0;
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="p-3 bg-blue-100 text-blue-700 rounded-2xl">
+            <Globe className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Como Ganhar Dinheiro na Internet (Guia Completo)
+            </h1>
+            <p className="text-sm text-slate-500">
+              Passo a passo atualizado com modelos reais, ferramentas, tributação e calculadoras integradas.
+            </p>
+          </div>
+        </div>
+
+        {/* Simulador rápido de meta */}
+        <div className="mt-6 p-5 rounded-2xl bg-slate-50 border border-slate-200">
+          <h2 className="text-sm font-black uppercase tracking-wider text-slate-700 mb-3 flex items-center gap-2">
+            <DollarSign className="w-4 h-4 text-emerald-600" /> Planejador Rápido de Meta Online
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1">Meta Mensal (R$)</label>
+              <input
+                type="number"
+                min="100"
+                step="100"
+                value={monthlyGoal}
+                onChange={(e) => setMonthlyGoal(Number(e.target.value) || 0)}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 bg-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold text-slate-500 mb-1">Horas dedicadas / dia (22 dias)</label>
+              <input
+                type="number"
+                min="1"
+                max="16"
+                value={hoursPerDay}
+                onChange={(e) => setHoursPerDay(Number(e.target.value) || 1)}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 bg-white"
+              />
+            </div>
+            <div className="p-3 rounded-xl bg-emerald-100 text-emerald-950">
+              <div className="text-xs font-bold">Você precisa gerar:</div>
+              <div className="text-lg font-black">
+                R$ {dailyGoal.toFixed(2)}/dia (R$ {hourlyNeeded.toFixed(2)}/hora)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 5 Caminhos Principais */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-3">
+          <h2 className="text-lg font-black text-slate-900">1. Trabalho Remoto &amp; Freelancer em Dólar</h2>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Prestar serviços de programação, design, edição de vídeo, suporte ou assistência virtual para empresas de fora paga de <strong>US$ 10 a US$ 50/hora</strong>.
+          </p>
+          <ul className="text-xs text-slate-600 space-y-1.5">
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Plataformas: Upwork, Fiverr, Workana, LinkedIn Jobs.</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Recebimento: Wise, Payoneer, Nomad ou conta PJ global.</li>
+          </ul>
+          <Link to="/salario-exterior-home-office" className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-700 pt-1">
+            Simular Salário em Dólar/Euro e Impostos <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-3">
+          <h2 className="text-lg font-black text-slate-900">2. YouTube, TikTok, Kwai &amp; Monetização</h2>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Canais temáticos (finanças, curiosidades, tecnologia, tutoriais) monetizam com AdSense, bônus de visualizações e publis de marcas.
+          </p>
+          <ul className="text-xs text-slate-600 space-y-1.5">
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Preencha o formulário <strong>W-8BEN</strong> para evitar retenção de 24% global nos EUA.</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Combine vídeos longos (RPM maior) com Shorts/Reels para alcance.</li>
+          </ul>
+          <Link to="/ganhos-youtube-tiktok" className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-700 pt-1">
+            Simular Ganhos YouTube, TikTok &amp; Kwai <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-3">
+          <h2 className="text-lg font-black text-slate-900">3. E-commerce, Marketplace &amp; Afiliados</h2>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Venda produtos físicos no Mercado Livre, Shopee e Amazon, ou indique produtos digitais/físicos como afiliado ganhando comissão por venda.
+          </p>
+          <ul className="text-xs text-slate-600 space-y-1.5">
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Calcule taxas do marketplace, frete e impostos antes de precificar.</li>
+            <li className="flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Margem líquida saudável costuma ficar entre 15% e 30%.</li>
+          </ul>
+          <Link to="/preco-de-venda" className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-700 pt-1">
+            Calcular Preço de Venda e Margem <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-3">
+          <h2 className="text-lg font-black text-slate-900">4. Impostos: MEI, Simples Nacional ou Carnê-Leão</h2>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Ao faturar na internet, regularize seus ganhos para evitar multas da Receita Federal. Até R$ 81.000/ano, muitas atividades digitais cabem no MEI.
+          </p>
+          <ul className="text-xs text-slate-600 space-y-1.5">
+            <li className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" /> Compare se vale mais a pena atuar como Pessoa Física ou abrir CNPJ.</li>
+          </ul>
+          <Link to="/comparar" className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-700 pt-1">
+            Comparar CLT vs PJ / Impostos <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

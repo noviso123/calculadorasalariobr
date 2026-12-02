@@ -91,6 +91,9 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/conversor-medidas': { category: 'Utilidades', title: 'Conversor de Medidas & Temperatura' },
   '/conversor-texto': { category: 'Utilidades', title: 'Conversor de Texto (Maiúsculo/Minúsculo)' },
   '/calculadora-normal': { category: 'Utilidades', title: 'Calculadora Normal & Científica' },
+  '/como-ganhar-dinheiro-na-internet': { category: 'Finanças', title: 'Como Ganhar Dinheiro na Internet' },
+  '/como-ganhar-dinheiro-2027': { category: 'Finanças', title: 'Como Ganhar Dinheiro em 2027' },
+  '/como-ganhar-renda-extra': { category: 'Finanças', title: 'Como Ganhar Renda Extra' },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/politica-de-cookies': { category: 'Institucional', title: 'Política de Cookies' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
@@ -150,6 +153,9 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/conversor-medidas', label: 'Conversor de Medidas', shortLabel: 'Medidas', icon: <Calculator size={19} />, group: 'daily', keywords: 'celsius fahrenheit kelvin metro km kg litro area velocidade' },
   { to: '/conversor-texto', label: 'Conversor de Texto', shortLabel: 'Texto', icon: <FileSpreadsheet size={19} />, group: 'daily', keywords: 'maiusculo minusculo primeira letra slug caracteres' },
   { to: '/calculadora-normal', label: 'Calculadora Normal', shortLabel: 'Calc. Normal', icon: <Calculator size={19} />, group: 'daily', keywords: 'calculadora padrao cientifica somar multiplicar dividir historico' },
+  { to: '/como-ganhar-dinheiro-na-internet', label: 'Ganhar Dinheiro Online', shortLabel: 'Dinheiro Online', icon: <Coins size={19} />, group: 'business', keywords: 'como ganhar dinheiro na internet freelancer afiliados adsense' },
+  { to: '/como-ganhar-dinheiro-2027', label: 'Ganhar Dinheiro 2027', shortLabel: 'Dinheiro 2027', icon: <Award size={19} />, group: 'business', keywords: 'como ganhar dinheiro em 2027 ia dolar renda passiva' },
+  { to: '/como-ganhar-renda-extra', label: 'Como Ganhar Renda Extra', shortLabel: 'Renda Extra', icon: <Wallet size={19} />, group: 'business', keywords: 'renda extra fim de semana uber ifood revenda' },
 
   // 4. Crédito & Financiamentos
   { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'credit', keywords: 'parcela amortizacao prestacao emprestimo' },

@@ -67,6 +67,9 @@ import CurrencyConverterView from './components/views/CurrencyConverterView';
 import UnitConverterView from './components/views/UnitConverterView';
 import TextCaseConverterView from './components/views/TextCaseConverterView';
 import StandardCalculatorView from './components/views/StandardCalculatorView';
+import MakeMoneyOnlineView from './components/views/MakeMoneyOnlineView';
+import MakeMoney2027View from './components/views/MakeMoney2027View';
+import ExtraIncomeView from './components/views/ExtraIncomeView';
 import PrivacyView from './components/views/PrivacyView';
 import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
@@ -238,6 +241,9 @@ const App: React.FC = () => {
           <Route path="conversor-medidas" element={<CalculatorPage view="conversor-medidas"><UnitConverterView /></CalculatorPage>} />
           <Route path="conversor-texto" element={<CalculatorPage view="conversor-texto"><TextCaseConverterView /></CalculatorPage>} />
           <Route path="calculadora-normal" element={<CalculatorPage view="calculadora-normal"><StandardCalculatorView /></CalculatorPage>} />
+          <Route path="como-ganhar-dinheiro-na-internet" element={<CalculatorPage view="como-ganhar-dinheiro-na-internet"><MakeMoneyOnlineView /></CalculatorPage>} />
+          <Route path="como-ganhar-dinheiro-2027" element={<CalculatorPage view="como-ganhar-dinheiro-2027"><MakeMoney2027View /></CalculatorPage>} />
+          <Route path="como-ganhar-renda-extra" element={<CalculatorPage view="como-ganhar-renda-extra"><ExtraIncomeView /></CalculatorPage>} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
           <Route path="termos" element={<TermsView />} />
