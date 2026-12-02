@@ -51,6 +51,8 @@ const routesToPrerender = [
   '/financiamento-imobiliario',
   '/financiamento-veiculo',
   '/correcao-ipca',
+  '/orcamento-pessoal',
+  '/reserva-emergencia',
   '/politica-privacidade',
   '/termos',
   '/sobre',

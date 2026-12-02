@@ -48,6 +48,8 @@ import McmvSimulatorView from './components/views/McmvSimulatorView';
 import HomeFinancingView from './components/views/HomeFinancingView';
 import CarFinancingView from './components/views/CarFinancingView';
 import IpcaCorrectionView from './components/views/IpcaCorrectionView';
+import BudgetPlannerView from './components/views/BudgetPlannerView';
+import EmergencyFundView from './components/views/EmergencyFundView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -121,6 +123,8 @@ const App: React.FC = () => {
           <Route path="financiamento-imobiliario" element={<HomeFinancingView />} />
           <Route path="financiamento-veiculo" element={<CarFinancingView />} />
           <Route path="correcao-ipca" element={<IpcaCorrectionView />} />
+          <Route path="orcamento-pessoal" element={<BudgetPlannerView />} />
+          <Route path="reserva-emergencia" element={<EmergencyFundView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

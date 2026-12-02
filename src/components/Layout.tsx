@@ -23,6 +23,7 @@ import {
   Home,
   Search,
   Download,
+  Wallet,
 } from 'lucide-react';
 import AdUnit from './AdUnit';
 import CookieConsent from './CookieConsent';
@@ -72,6 +73,8 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/financiamento-imobiliario': { category: 'Imóveis', title: `Financiamento Imobiliário ${ACTIVE_YEAR}` },
   '/financiamento-veiculo': { category: 'Veículos', title: `Financiamento de Veículo ${ACTIVE_YEAR}` },
   '/correcao-ipca': { category: 'Finanças', title: `Correção IPCA / IGP-M ${ACTIVE_YEAR}` },
+  '/orcamento-pessoal': { category: 'Finanças', title: `Orçamento Pessoal ${ACTIVE_YEAR}` },
+  '/reserva-emergencia': { category: 'Finanças', title: `Reserva de Emergência ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -128,6 +131,8 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/financiamento-imobiliario', label: 'Financ. Imobiliário', shortLabel: 'Imóvel', icon: <Building2 size={19} />, group: 'finance' },
   { to: '/financiamento-veiculo', label: 'Financ. de Veículo', shortLabel: 'Veículo', icon: <Landmark size={19} />, group: 'daily' },
   { to: '/correcao-ipca', label: 'Correção IPCA/IGP-M', shortLabel: 'IPCA', icon: <Coins size={19} />, group: 'finance' },
+  { to: '/orcamento-pessoal', label: 'Orçamento (50-30-20)', shortLabel: 'Orçamento', icon: <Wallet size={19} />, group: 'finance' },
+  { to: '/reserva-emergencia', label: 'Reserva de Emergência', shortLabel: 'Reserva', icon: <Shield size={19} />, group: 'finance' },
 ];
 
 const NavItem = ({

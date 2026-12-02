@@ -1,0 +1,92 @@
+import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { formatCurrency } from '../../utils/formatters';
+import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import Schema from '../Schema';
+import { ShieldCheck } from 'lucide-react';
+
+const EmergencyFundView: React.FC = () => {
+  const [monthlyExpenses, setMonthlyExpenses] = useState<number>(2500);
+  const [targetMonths, setTargetMonths] = useState<number>(6);
+  const [monthlySavings, setMonthlySavings] = useState<number>(500);
+
+  const sim = useMemo(() => {
+    const targetAmount = monthlyExpenses * targetMonths;
+    const monthsToGoal = monthlySavings > 0 ? Math.ceil(targetAmount / monthlySavings) : 0;
+    return { targetAmount, monthsToGoal };
+  }, [monthlyExpenses, targetMonths, monthlySavings]);
+
+  const pageTitle = `Calculadora de Reserva de Emergência ${ACTIVE_YEAR} | Quanto Guardar`;
+  const pageDesc = `Calcule o valor ideal da sua reserva de emergência em ${ACTIVE_YEAR} e em quantos meses você atinge a meta.`;
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/reserva-emergencia" />
+      </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: pageTitle,
+          description: pageDesc,
+          url: 'https://calculadorasalariobr.com.br/reserva-emergencia',
+          applicationCategory: 'FinanceApplication',
+          operatingSystem: 'All',
+        }}
+      />
+
+      <header className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider">
+          <ShieldCheck size={14} /> Segurança Financeira {ACTIVE_YEAR}
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          Calculadora de Reserva de Emergência ({ACTIVE_YEAR})
+        </h1>
+        <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
+          Descubra quanto dinheiro guardar para ter tranquilidade em imprevistos e em quanto tempo você completa sua reserva.
+        </p>
+      </header>
+
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
+          <InputGroup label="Custo Mensal de Vida (R$)" value={monthlyExpenses} onChange={(v) => setMonthlyExpenses(Math.max(0, Number(v)))} isCurrency />
+          <div className="space-y-2">
+            <span className="block text-xs font-black uppercase tracking-wider text-slate-500">Meses de Proteção</span>
+            <PresetChips
+              items={[3, 6, 9, 12].map((m) => ({
+                label: `${m} meses`,
+                active: targetMonths === m,
+                onClick: () => setTargetMonths(m),
+              }))}
+            />
+          </div>
+          <InputGroup label="Quanto Consegue Guardar por Mês (R$)" value={monthlySavings} onChange={(v) => setMonthlySavings(Math.max(0, Number(v)))} isCurrency />
+        </section>
+
+        <section className="w-full lg:w-7/12 space-y-6 min-w-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <ResultCard label={`Reserva Ideal (${targetMonths} meses)`} value={sim.targetAmount} isMain />
+            <div className="p-5 sm:p-6 rounded-[1.75rem] border bg-white/80 border-slate-200/80 shadow-sm flex flex-col justify-between">
+              <span className="text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 text-slate-400">Tempo para Atingir</span>
+              <span className="text-lg sm:text-xl xl:text-2xl font-black text-slate-900 tabular-nums">
+                {sim.monthsToGoal > 0 ? `${sim.monthsToGoal} meses` : '—'}
+              </span>
+            </div>
+          </div>
+
+          <ShareResultActions
+            summaryText={`Reserva de Emergência (${targetMonths} meses): Meta ${formatCurrency(sim.targetAmount)} | Guardando ${formatCurrency(monthlySavings)}/mês -> ${sim.monthsToGoal} meses`}
+            shareUrl="https://calculadorasalariobr.com.br/reserva-emergencia"
+          />
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default EmergencyFundView;
