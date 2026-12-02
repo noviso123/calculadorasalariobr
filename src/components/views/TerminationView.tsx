@@ -65,6 +65,9 @@ const TerminationView: React.FC = () => {
     ],
   };
 
+  const [includeAlimony, setIncludeAlimony] = useState(false);
+  const [alimonyAmount, setAlimonyAmount] = useState<number>(0);
+
   const [data, setData] = useState<TerminationInput>({
     grossSalary: getSavedSalary(),
     startDate: '',
@@ -422,6 +425,29 @@ const TerminationView: React.FC = () => {
                   </div>
                 </label>
               )}
+
+              <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2.5">
+                <label className="flex items-center gap-3 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={includeAlimony}
+                    onChange={(e) => setIncludeAlimony(e.target.checked)}
+                    className="h-4 w-4 accent-blue-600 rounded"
+                  />
+                  <span className="text-sm font-semibold text-slate-700">Descontar Pensão Alimentícia na Rescisão</span>
+                </label>
+                {includeAlimony && (
+                  <div className="animate-fade-in">
+                    <InputGroup
+                      label="Valor da Pensão na Rescisão (R$)"
+                      value={alimonyAmount}
+                      onChange={(v) => setAlimonyAmount(Math.max(0, Number(v)))}
+                      isCurrency
+                      isSmall
+                    />
+                  </div>
+                )}
+              </div>
             </div>
 
             <button
@@ -437,13 +463,15 @@ const TerminationView: React.FC = () => {
           {result && (
             <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                <div className={`p-5 sm:p-7 rounded-[2rem] border shadow-2xl backdrop-blur-xl flex flex-col justify-between transition-all animate-scale-in duration-500 min-w-0 overflow-hidden ${result.finalNetTermination === 0 ? 'bg-slate-900 text-white' : 'bg-gradient-to-br from-slate-800 to-slate-950 text-white'}`}>
-                  <p className={`${result.finalNetTermination === 0 ? 'text-slate-400' : 'text-blue-100/70'} text-[10px] font-black uppercase tracking-[0.2em] mb-3`}>
+                <div className={`p-5 sm:p-7 rounded-[2rem] border shadow-2xl backdrop-blur-xl flex flex-col justify-between transition-all animate-scale-in duration-500 min-w-0 overflow-hidden ${Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)) === 0 ? 'bg-slate-900 text-white' : 'bg-gradient-to-br from-slate-800 to-slate-950 text-white'}`}>
+                  <p className={`${Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)) === 0 ? 'text-slate-400' : 'text-blue-100/70'} text-[10px] font-black uppercase tracking-[0.2em] mb-3`}>
                     Líquido Rescisório (TRCT)
                   </p>
-                  <p className="fluid-metric font-black tracking-tight tabular-nums break-words">{formatCurrency(result.finalNetTermination)}</p>
+                  <p className="fluid-metric font-black tracking-tight tabular-nums break-words">
+                    {formatCurrency(Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)))}
+                  </p>
                   <p className="text-[10px] text-slate-400 mt-4 leading-relaxed">
-                    {result.finalNetTermination === 0 ? 'Deduções superiores aos ganhos (Zerado)' : 'Valor aproximado a ser creditado em conta.'}
+                    {Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)) === 0 ? 'Deduções superiores aos ganhos (Zerado)' : 'Valor aproximado a ser creditado em conta.'}
                   </p>
                 </div>
 
@@ -501,6 +529,7 @@ const TerminationView: React.FC = () => {
 
                 {result.noticeDeduction > 0 && <Row label="Desconto Aviso Prévio" value={-result.noticeDeduction} />}
                 {result.thirteenthAdvanceDeduction > 0 && <Row label="Adiantamento 13º" value={-result.thirteenthAdvanceDeduction} />}
+                {includeAlimony && alimonyAmount > 0 && <Row label="Pensão Alimentícia" value={-alimonyAmount} isNegative />}
                 {result.consignedDiscount > 0 && <Row label="Empréstimo Consignado" value={-result.consignedDiscount} highlight />}
 
                 <div className="border-t border-slate-100 my-3"></div>
@@ -510,7 +539,7 @@ const TerminationView: React.FC = () => {
                 </div>
                 <div className="flex justify-between font-bold text-lg text-slate-700">
                   <span>Total Descontos</span>
-                  <span className="text-red-600">{formatCurrency(result.totalDiscounts + result.consignedDiscount)}</span>
+                  <span className="text-red-600">{formatCurrency(result.totalDiscounts + result.consignedDiscount + (includeAlimony ? Math.max(0, alimonyAmount) : 0))}</span>
                 </div>
               </div>
 
