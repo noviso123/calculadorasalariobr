@@ -49,8 +49,14 @@ const AirConditionerView: React.FC = () => {
       kwPerHour = inmetroKwhYear > 0 ? inmetroKwhYear / 2080 : 0;
     }
 
-    // IDRS calculado automaticamente a partir dos BTUs e da potência média (kW)
-    const computedIdrs = kwPerHour > 0 ? (btu * 0.293071) / 1000 / kwPerHour : 0;
+    // IDRS oficial INMETRO (Portaria nº 269/2021 — fator 827h equivalentes/ano)
+    const computedIdrs = advancedMode
+      ? inmetroKwhYear > 0
+        ? (btu * 0.293071 * 827) / (inmetroKwhYear * 1000)
+        : 0
+      : kwPerHour > 0
+        ? (btu * 0.293071) / 1000 / kwPerHour
+        : 0;
 
     const costPerHour = kwPerHour * kwhPrice;
 
