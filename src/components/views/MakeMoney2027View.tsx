@@ -79,6 +79,16 @@ export default function MakeMoney2027View() {
           </Link>
         </div>
       </div>
+
+      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-4">
+        <h2 className="text-xl font-black text-slate-900">Plano de Ação em 4 Etapas para 2027</h2>
+        <ol className="list-decimal pl-5 space-y-2 text-sm text-slate-600">
+          <li><strong>Domine uma ferramenta de IA</strong> aplicada à sua área (atendimento, código, vídeo, planilhas ou vendas).</li>
+          <li><strong>Busque receita em moeda forte</strong> (USD/EUR) ou escale audiência digital com conteúdo útil.</li>
+          <li><strong>Otimize sua carga tributária</strong> comparando CLT (com isenção até R$ 5.000), MEI e Simples Nacional.</li>
+          <li><strong>Direcione 15% a 30% do ganho</strong> para renda fixa/passiva aproveitando os juros compostos.</li>
+        </ol>
+      </div>
     </div>
   );
 }

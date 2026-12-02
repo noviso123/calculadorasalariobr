@@ -115,6 +115,15 @@ export default function ExtraIncomeView() {
           </Link>
         </div>
       </div>
+
+      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-4">
+        <h2 className="text-xl font-black text-slate-900">Dicas de Ouro para Não Perder Dinheiro na Renda Extra</h2>
+        <ul className="list-disc pl-5 space-y-2 text-sm text-slate-600">
+          <li><strong>Separe o dinheiro pessoal do negócio:</strong> use uma conta separada para saber se a renda extra está realmente dando lucro.</li>
+          <li><strong>Inclua todos os custos invisíveis:</strong> combustível, manutenção, embalagem, taxa de maquininha e seu próprio tempo.</li>
+          <li><strong>Use o ganho extra com propósito:</strong> quitar dívidas caras (cartão/cheque especial) ou montar sua <Link to="/reserva-emergencia" className="text-blue-600 font-bold hover:underline">Reserva de Emergência</Link>.</li>
+        </ul>
+      </div>
     </div>
   );
 }

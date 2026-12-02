@@ -121,6 +121,33 @@ export default function MakeMoneyOnlineView() {
           </Link>
         </div>
       </div>
+
+      {/* Passo a Passo e FAQ para SEO */}
+      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-6">
+        <div>
+          <h2 className="text-xl font-black text-slate-900 mb-3">Passo a Passo para Começar do Zero</h2>
+          <ol className="list-decimal pl-5 space-y-2 text-sm text-slate-600">
+            <li><strong>Escolha 1 modelo principal</strong> (serviço freelancer, criação de conteúdo ou vendas) para evitar dispersão nos primeiros 60 dias.</li>
+            <li><strong>Valide sua oferta rapidamente</strong> usando plataformas já existentes (Upwork, Workana, Mercado Livre, YouTube) antes de gastar com site próprio.</li>
+            <li><strong>Calcule sua margem e impostos</strong> desde o início para não trabalhar no prejuízo.</li>
+            <li><strong>Reinvista parte do lucro</strong> em ferramentas, anúncios ou reserva de emergência.</li>
+          </ol>
+        </div>
+
+        <div className="pt-4 border-t border-slate-100">
+          <h2 className="text-xl font-black text-slate-900 mb-3">Perguntas Frequentes (FAQ)</h2>
+          <div className="space-y-3 text-sm text-slate-600">
+            <div>
+              <strong className="text-slate-900">Preciso abrir CNPJ/MEI logo no começo?</strong>
+              <p>Não necessariamente no primeiro real, mas ao ter recorrência mensal vale abrir MEI (até R$ 81 mil/ano) ou Simples Nacional para pagar menos imposto que no Carnê-Leão PF (que chega a 27,5%).</p>
+            </div>
+            <div>
+              <strong className="text-slate-900">Quanto tempo leva para ganhar dinheiro na internet?</strong>
+              <p>Serviços freelancers podem gerar retorno em 1 a 4 semanas; canais de conteúdo (YouTube/TikTok) e blogs costumam levar de 3 a 6 meses para monetizar de forma consistente.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
