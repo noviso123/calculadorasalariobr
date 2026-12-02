@@ -9,6 +9,7 @@ import Schema from './Schema';
 import AdUnit from './AdUnit';
 import { ROUTE_GUIDES } from '../data/routeGuides';
 import { CATEGORY_BLOG_ARTICLES } from '../data/categoryArticles';
+import { ROUTE_DEEP_CONTENT } from '../data/routeDeepContent';
 
 const InternalLink = ({ to, label }: { to: string; label: string }) => (
   <Link
@@ -726,6 +727,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
             (() => {
               const guide = ROUTE_GUIDES[view];
               const deepDive = CATEGORY_DEEP_DIVE[getRouteCategory(view)];
+              const deepContent = ROUTE_DEEP_CONTENT[view];
               return (
                 <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
                   <div className="space-y-3">
@@ -748,6 +750,48 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                       </div>
                     ))}
                   </div>
+
+                  {deepContent && (
+                    <div className="space-y-5 pt-2 border-t border-slate-100">
+                      <div className="p-4 rounded-2xl bg-slate-900 text-slate-100 space-y-1">
+                        <p className="text-[10px] font-black uppercase tracking-widest text-blue-300">
+                          Fórmula e Regra Aplicada
+                        </p>
+                        <p className="font-mono text-xs sm:text-sm break-words leading-relaxed">
+                          {deepContent.formula}
+                        </p>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {deepContent.deepSections.map((sec) => (
+                          <div
+                            key={sec.heading}
+                            className="p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-200/70 space-y-2"
+                          >
+                            <h3 className="text-sm sm:text-base font-black text-slate-800">{sec.heading}</h3>
+                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{sec.body}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="space-y-2.5">
+                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                          Cenários Numéricos Reais ({ACTIVE_YEAR})
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {deepContent.scenarios.map((sc) => (
+                            <div
+                              key={sc.label}
+                              className="p-4 rounded-2xl bg-indigo-50/50 border border-indigo-200/70 space-y-1"
+                            >
+                              <p className="text-xs font-black text-indigo-900">{sc.label}</p>
+                              <p className="text-xs text-slate-700 leading-relaxed">{sc.detail}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
                     <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/50 border border-blue-100 space-y-2">
