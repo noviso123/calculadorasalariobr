@@ -57,15 +57,111 @@ const RELATED_TOOLS: { view: ViewType; to: string; title: string; desc: string }
   { view: 'employer_cost', to: '/custo-funcionario', title: 'Custo Funcionário', desc: 'Simples Nacional vs Lucro Real' },
 ];
 
-const FINANCE_UTILITY_TOOLS: { view: string; to: string; title: string; desc: string }[] = [
-  { view: 'financiamento-price-sac', to: '/financiamento-price-sac', title: 'Tabela Price vs SAC', desc: 'Compare parcelas fixas e decrescentes' },
-  { view: 'financiamento-veiculo', to: '/financiamento-veiculo', title: 'Financiamento de Veículo', desc: 'Parcelas, entrada e juros totais' },
-  { view: 'financiamento-imobiliario', to: '/financiamento-imobiliario', title: 'Financiamento Imobiliário', desc: 'Simule entrada, prazo e renda' },
-  { view: 'juros-compostos', to: '/juros-compostos', title: 'Juros Compostos', desc: 'Projeção de aportes e rendimentos' },
-  { view: 'simulador-cdb-lci', to: '/simulador-cdb-lci', title: 'CDB vs LCI/LCA', desc: 'Compare rendimento líquido com IR' },
-  { view: 'simulador-ipva', to: '/simulador-ipva', title: 'Simulador de IPVA', desc: 'Cota única com desconto ou parcelado' },
-  { view: 'portabilidade-consignado', to: '/portabilidade-consignado', title: 'Portabilidade Consignado', desc: 'Compare taxas e economia total' },
-];
+type RouteCategory = 'clt' | 'financiamento' | 'investimentos' | 'veiculos' | 'tempo' | 'utilidades';
+
+const getRouteCategory = (view: string): RouteCategory => {
+  if (['simulador-ipva', 'financiamento-veiculo', 'alcool-ou-gasolina', 'lucro-motorista-app'].includes(view)) {
+    return 'veiculos';
+  }
+  if (
+    [
+      'financiamento-price-sac',
+      'financiamento-imobiliario',
+      'minha-casa-minha-vida',
+      'consigned',
+      'consigned_portability',
+      'conversor-juros',
+    ].includes(view)
+  ) {
+    return 'financiamento';
+  }
+  if (
+    [
+      'juros-compostos',
+      'juros-simples',
+      'rendimento-poupanca',
+      'simulador-cdb-lci',
+      'correcao-ipca',
+      'orcamento-pessoal',
+      'reserva-emergencia',
+      'vista-ou-parcelado',
+      'cashback',
+      'melhores-cartoes-credito',
+    ].includes(view)
+  ) {
+    return 'investimentos';
+  }
+  if (
+    [
+      'feriados-nacionais',
+      'dias-entre-datas',
+      'dia-da-semana',
+      'calculadora-idade',
+      'calendario-trabalhista',
+      'horas-trabalhadas',
+    ].includes(view)
+  ) {
+    return 'tempo';
+  }
+  if (
+    [
+      'consumo-energia',
+      'ar-condicionado',
+      'calculadora-imc',
+      'porcentagem',
+      'regra-de-tres',
+      'calculadora-desconto',
+      'preco-de-venda',
+    ].includes(view)
+  ) {
+    return 'utilidades';
+  }
+  return 'clt';
+};
+
+const CATEGORY_TOOLS: Record<RouteCategory, { to: string; title: string; desc: string }[]> = {
+  veiculos: [
+    { to: '/financiamento-veiculo', title: 'Financiamento de Veículo', desc: 'Parcelas, entrada e juros totais' },
+    { to: '/simulador-ipva', title: 'Simulador de IPVA', desc: 'Cota única com desconto ou parcelado' },
+    { to: '/alcool-ou-gasolina', title: 'Álcool ou Gasolina', desc: 'Regra dos 70% e custo por km' },
+    { to: '/lucro-motorista-app', title: 'Motorista de App', desc: 'Carro alugado vs próprio e MEI' },
+    { to: '/financiamento-price-sac', title: 'Tabela Price vs SAC', desc: 'Compare amortizações e juros' },
+    { to: '/vista-ou-parcelado', title: 'À Vista ou Parcelado', desc: 'Vale a pena o desconto à vista?' },
+  ],
+  financiamento: [
+    { to: '/financiamento-price-sac', title: 'Tabela Price vs SAC', desc: 'Compare parcelas fixas e decrescentes' },
+    { to: '/financiamento-imobiliario', title: 'Financiamento Imobiliário', desc: 'Simule entrada, prazo e renda' },
+    { to: '/minha-casa-minha-vida', title: 'Minha Casa Minha Vida', desc: 'Faixas de renda e subsídio' },
+    { to: '/financiamento-veiculo', title: 'Financiamento de Veículo', desc: 'Parcelas, entrada e juros totais' },
+    { to: '/portabilidade-consignado', title: 'Portabilidade Consignado', desc: 'Compare taxas e economia total' },
+    { to: '/conversor-juros', title: 'Conversor de Taxas', desc: 'Juros mensais para anuais' },
+  ],
+  investimentos: [
+    { to: '/juros-compostos', title: 'Juros Compostos', desc: 'Projeção de aportes e rendimentos' },
+    { to: '/simulador-cdb-lci', title: 'CDB vs LCI/LCA', desc: 'Compare rendimento líquido com IR' },
+    { to: '/rendimento-poupanca', title: 'Rendimento da Poupança', desc: 'Regra Selic e aniversário mensal' },
+    { to: '/correcao-ipca', title: 'Correção pelo IPCA', desc: 'Poder de compra e ganho real' },
+    { to: '/reserva-emergencia', title: 'Reserva de Emergência', desc: 'Meta ideal de 6 a 12 meses' },
+    { to: '/orcamento-pessoal', title: 'Orçamento 50-30-20', desc: 'Planeje seus gastos mensais' },
+  ],
+  tempo: [
+    { to: '/feriados-nacionais', title: 'Feriados Nacionais 2027', desc: 'Obrigatórios, facultativos e .ics' },
+    { to: '/dias-entre-datas', title: 'Dias Entre Datas', desc: 'Contagem de dias corridos e úteis' },
+    { to: '/dia-da-semana', title: 'Dia da Semana', desc: 'Descubra o dia de qualquer data' },
+    { to: '/calculadora-idade', title: 'Calculadora de Idade', desc: 'Anos, meses, dias e aniversário' },
+    { to: '/calendario-trabalhista', title: 'Calendário Trabalhista', desc: 'Prazos de folha, 13º e férias' },
+    { to: '/horas-trabalhadas', title: 'Horas Trabalhadas', desc: 'Cartão de ponto e intervalos' },
+  ],
+  utilidades: [
+    { to: '/consumo-energia', title: 'Consumo de Energia (kWh)', desc: 'Conta de luz e bandeiras ANEEL' },
+    { to: '/ar-condicionado', title: 'Cálculo de BTUs', desc: 'Potência ideal por ambiente' },
+    { to: '/calculadora-imc', title: 'Calculadora de IMC', desc: 'Classificação OMS por peso e altura' },
+    { to: '/porcentagem', title: 'Calculadora de Porcentagem', desc: 'Variações, acréscimos e descontos' },
+    { to: '/regra-de-tres', title: 'Regra de Três Simples', desc: 'Proporção direta e inversa' },
+    { to: '/preco-de-venda', title: 'Preço de Venda e Margem', desc: 'Markup, taxas e lucro real' },
+  ],
+  clt: RELATED_TOOLS.map(({ to, title, desc }) => ({ to, title, desc })),
+};
 
 const MethodologyFooter = ({ isGeneric }: { isGeneric?: boolean }) => (
   <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500 bg-slate-50 p-4 sm:p-5 rounded-2xl flex items-start gap-3">
@@ -595,10 +691,8 @@ const SEOContent: React.FC<Props> = ({ view }) => {
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {(ROUTE_GUIDES[view]
-              ? FINANCE_UTILITY_TOOLS.filter((t) => t.to !== `/${view}`)
-              : RELATED_TOOLS.filter((t) => t.view !== view)
-            )
+            {CATEGORY_TOOLS[getRouteCategory(view)]
+              .filter((t) => t.to !== (view === 'salary' ? '/' : `/${view}`))
               .slice(0, 6)
               .map((tool) => (
                 <Link
