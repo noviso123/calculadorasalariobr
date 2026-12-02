@@ -34,6 +34,10 @@ import AnnualSalaryView from './components/views/AnnualSalaryView';
 import PercentageView from './components/views/PercentageView';
 import SimpleInterestView from './components/views/SimpleInterestView';
 import FuelCompareView from './components/views/FuelCompareView';
+import RuleOfThreeView from './components/views/RuleOfThreeView';
+import EnergyCostView from './components/views/EnergyCostView';
+import CashbackView from './components/views/CashbackView';
+import AgeCalculatorView from './components/views/AgeCalculatorView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -93,6 +97,10 @@ const App: React.FC = () => {
           <Route path="porcentagem" element={<PercentageView />} />
           <Route path="juros-simples" element={<SimpleInterestView />} />
           <Route path="alcool-ou-gasolina" element={<FuelCompareView />} />
+          <Route path="regra-de-tres" element={<RuleOfThreeView />} />
+          <Route path="consumo-energia" element={<EnergyCostView />} />
+          <Route path="cashback" element={<CashbackView />} />
+          <Route path="calculadora-idade" element={<AgeCalculatorView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

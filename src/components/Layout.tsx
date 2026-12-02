@@ -58,6 +58,10 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/porcentagem': { category: 'Finanças', title: `Porcentagem ${ACTIVE_YEAR}` },
   '/juros-simples': { category: 'Finanças', title: `Juros Simples ${ACTIVE_YEAR}` },
   '/alcool-ou-gasolina': { category: 'Veículos', title: `Álcool ou Gasolina ${ACTIVE_YEAR}` },
+  '/regra-de-tres': { category: 'Finanças', title: `Regra de Três ${ACTIVE_YEAR}` },
+  '/consumo-energia': { category: 'Casa', title: `Consumo de Energia ${ACTIVE_YEAR}` },
+  '/cashback': { category: 'Finanças', title: `Cashback ${ACTIVE_YEAR}` },
+  '/calculadora-idade': { category: 'Datas', title: `Calculadora de Idade ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -100,6 +104,10 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/porcentagem', label: 'Porcentagem', shortLabel: '%', icon: <Calculator size={19} />, group: 'tools' },
   { to: '/juros-simples', label: 'Juros Simples', shortLabel: 'Juros Simp.', icon: <Coins size={19} />, group: 'tools' },
   { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'tools' },
+  { to: '/regra-de-tres', label: 'Regra de Três', shortLabel: 'Regra de 3', icon: <Calculator size={19} />, group: 'tools' },
+  { to: '/consumo-energia', label: 'Consumo de Energia', shortLabel: 'Energia kWh', icon: <Sun size={19} />, group: 'tools' },
+  { to: '/cashback', label: 'Cashback', shortLabel: 'Cashback', icon: <Coins size={19} />, group: 'tools' },
+  { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'tools' },
 ];
 
 const NavItem = ({
