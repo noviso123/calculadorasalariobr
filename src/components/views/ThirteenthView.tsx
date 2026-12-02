@@ -5,6 +5,7 @@ import { calculateThirteenth } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
+import { getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
@@ -58,6 +59,9 @@ const ThirteenthView: React.FC = () => {
     ],
   };
 
+  const [includeAlimony, setIncludeAlimony] = useState(false);
+  const [alimonyAmount, setAlimonyAmount] = useState<number>(0);
+
   const [data, setData] = useState<ThirteenthInput>({
     grossSalary: getSavedSalary(),
     monthsWorked: 12,
@@ -73,6 +77,10 @@ const ThirteenthView: React.FC = () => {
     () => (data.grossSalary > 0 ? calculateThirteenth(data) : null),
     [data]
   );
+
+  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
+  const parcel2NetWithAlimony = result ? Math.max(0, result.parcel2.finalValue - effectiveAlimony) : 0;
+  const totalNetWithAlimony = result ? Math.max(0, result.finalTotalNet - effectiveAlimony) : 0;
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,6 +195,29 @@ const ThirteenthView: React.FC = () => {
               )}
             </div>
 
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={includeAlimony}
+                  onChange={(e) => setIncludeAlimony(e.target.checked)}
+                  className="h-4 w-4 accent-blue-600 rounded"
+                />
+                <span className="text-sm font-bold text-slate-700">Descontar Pensão Alimentícia no 13º</span>
+              </label>
+              {includeAlimony && (
+                <div className="animate-fade-in">
+                  <InputGroup
+                    label="Valor da Pensão no 13º (R$)"
+                    value={alimonyAmount}
+                    onChange={(v) => setAlimonyAmount(Math.max(0, Number(v)))}
+                    isCurrency
+                    isSmall
+                  />
+                </div>
+              )}
+            </div>
+
             <ExtrasSection
               isActive={data.includeExtras}
               onToggle={(v) => setData({ ...data, includeExtras: v })}
@@ -234,7 +265,7 @@ const ThirteenthView: React.FC = () => {
                 <div className="flex justify-between items-end mb-4">
                   <div className="min-w-0">
                     <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">2ª Parcela (Dez) - Líquida</p>
-                    <p className="fluid-metric font-extrabold text-slate-800 mt-1 tabular-nums break-words">{formatCurrency(result.parcel2.finalValue)}</p>
+                    <p className="fluid-metric font-extrabold text-slate-800 mt-1 tabular-nums break-words">{formatCurrency(parcel2NetWithAlimony)}</p>
                   </div>
                 </div>
 
@@ -249,6 +280,7 @@ const ThirteenthView: React.FC = () => {
                   <Row label="INSS" value={-result.parcel2.inss} />
                   <Row label="IRPF" value={-result.parcel2.irpf} />
                   <Row label="Desc. Adiantamento (1ª Parcela)" value={-result.parcel2.discountAdvance} />
+                  {effectiveAlimony > 0 && <Row label="Pensão Alimentícia" value={-effectiveAlimony} isNegative />}
                   {result.parcel2.consignedDiscount > 0 && <Row label="Empréstimo Consignado" value={-result.parcel2.consignedDiscount} highlight />}
                 </div>
               </div>
@@ -256,14 +288,14 @@ const ThirteenthView: React.FC = () => {
               <div className="mt-6 bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-5 sm:p-7 rounded-2xl shadow-xl border-t-4 border-blue-400 flex flex-col items-center justify-center min-w-0 overflow-hidden">
                 <p className="text-blue-200 text-xs font-bold uppercase tracking-widest text-center mb-1">Total Líquido (Soma das Parcelas)</p>
                 <p className="fluid-metric font-black text-center tracking-tight drop-shadow-sm tabular-nums break-words">
-                  {formatCurrency(result.finalTotalNet)}
+                  {formatCurrency(totalNetWithAlimony)}
                 </p>
               </div>
 
               <div className="flex flex-col items-center gap-3 mt-6">
                 <ShareResultActions
-                  summaryText={`13º Salário ${ACTIVE_YEAR}: Bruto ${formatCurrency(result.totalGross)} | 1ª Parcela: ${formatCurrency(result.parcel1.value)} | Total Líquido: ${formatCurrency(result.totalNet)}`}
-                  shareUrl={`https://calculadorasalariobr.com.br/decimo-terceiro?salario=${data.grossSalary}`}
+                  summaryText={`13º Salário ${ACTIVE_YEAR}: Bruto ${formatCurrency(result.totalGross)} | 1ª Parcela: ${formatCurrency(result.parcel1.value)} | Total Líquido: ${formatCurrency(totalNetWithAlimony)}`}
+                  shareUrl={getShareUrl(`/decimo-terceiro?salario=${data.grossSalary}`)}
                 />
                 <button
                   type="button"
