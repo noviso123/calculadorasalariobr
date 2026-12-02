@@ -656,6 +656,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'Qual o valor máximo do Abono Salarial em 2027?',
         a: 'Quem trabalhou os 12 meses de 2025 recebe 1 salário mínimo vigente em 2027 (projetado em R$ 1.741,00), enquanto quem trabalhou menos meses recebe 1/12 avo por mês.',
       },
+      {
+        q: 'Como saber se tenho direito ao PIS/PASEP pelo CPF?',
+        a: 'A consulta oficial é feita gratuitamente pelo aplicativo Carteira de Trabalho Digital (aba Benefícios → Abono Salarial) ou pelo portal Gov.br usando seu CPF e senha.',
+      },
     ],
     consigned: [
       {
@@ -734,6 +738,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'O Anexo IV do Simples Nacional paga INSS patronal?',
         a: 'Sim. Obras, limpeza, vigilância e advocacia enquadrados no Anexo IV recolhem 20% de CPP + RAT sobre a folha fora do DAS, ficando dispensados apenas das contribuições a Terceiros (Sistema S).',
       },
+      {
+        q: 'Quanto custa um funcionário que ganha 1 salário mínimo para a empresa?',
+        a: 'Sobre o salário mínimo projetado de R$ 1.741,00 em 2027, um funcionário no Simples Nacional (Anexos I–III) custa em média R$ 2.380 a R$ 2.470/mês com FGTS, 13º e férias + 1/3. No Lucro Presumido ou Real, o custo sobe para cerca de R$ 2.900 a R$ 3.030/mês antes de vale-transporte e vale-alimentação.',
+      },
     ],
     tables: [
       {
@@ -743,6 +751,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       {
         q: 'A tabela de alíquotas do IRRF mudou em 2027?',
         a: 'Mantêm-se as alíquotas tradicionais (0% até R$ 2.428,80; 7,5% a 27,5%) somadas ao mecanismo de redução que garante isenção mensal até R$ 5.000,00 e redução linear até R$ 7.350,00.',
+      },
+      {
+        q: 'Qual o teto máximo de desconto do INSS em 2027?',
+        a: 'Com o teto previdenciário projetado em R$ 8.933,23, o desconto máximo do INSS para empregados CLT em 2027 é de R$ 1.040,96 por mês (mesmo para salários de R$ 12.000, R$ 15.000 ou R$ 20.000).',
       },
     ],
   };
