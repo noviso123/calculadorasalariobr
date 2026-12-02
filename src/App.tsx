@@ -40,6 +40,10 @@ import CashbackView from './components/views/CashbackView';
 import AgeCalculatorView from './components/views/AgeCalculatorView';
 import CreditCardsView from './components/views/CreditCardsView';
 import AirConditionerView from './components/views/AirConditionerView';
+import BmiCalculatorView from './components/views/BmiCalculatorView';
+import FixedIncomeView from './components/views/FixedIncomeView';
+import DiscountView from './components/views/DiscountView';
+import InterestRateConverterView from './components/views/InterestRateConverterView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -105,6 +109,10 @@ const App: React.FC = () => {
           <Route path="calculadora-idade" element={<AgeCalculatorView />} />
           <Route path="melhores-cartoes-credito" element={<CreditCardsView />} />
           <Route path="ar-condicionado" element={<AirConditionerView />} />
+          <Route path="calculadora-imc" element={<BmiCalculatorView />} />
+          <Route path="simulador-cdb-lci" element={<FixedIncomeView />} />
+          <Route path="calculadora-desconto" element={<DiscountView />} />
+          <Route path="conversor-juros" element={<InterestRateConverterView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

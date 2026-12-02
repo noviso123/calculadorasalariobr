@@ -1,0 +1,109 @@
+import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { formatCurrency } from '../../utils/formatters';
+import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import Schema from '../Schema';
+import { TrendingUp } from 'lucide-react';
+
+const FixedIncomeView: React.FC = () => {
+  const [amount, setAmount] = useState<number>(10000);
+  const [months, setMonths] = useState<number>(12);
+  const [cdiAnnual, setCdiAnnual] = useState<number>(11.15);
+  const [cdbPctCdi, setCdbPctCdi] = useState<number>(100);
+  const [lciPctCdi, setLciPctCdi] = useState<number>(90);
+
+  const sim = useMemo(() => {
+    const years = months / 12;
+    const cdbGrossRate = (cdiAnnual * (cdbPctCdi / 100)) / 100;
+    const cdbGrossFinal = amount * Math.pow(1 + cdbGrossRate, years);
+    const cdbGrossProfit = cdbGrossFinal - amount;
+    const days = months * 30;
+    const irRate = days <= 180 ? 0.225 : days <= 360 ? 0.2 : days <= 720 ? 0.175 : 0.15;
+    const cdbNetFinal = amount + cdbGrossProfit * (1 - irRate);
+
+    const lciRate = (cdiAnnual * (lciPctCdi / 100)) / 100;
+    const lciNetFinal = amount * Math.pow(1 + lciRate, years);
+
+    return {
+      cdbNetFinal,
+      cdbNetProfit: cdbNetFinal - amount,
+      irRatePct: irRate * 100,
+      lciNetFinal,
+      lciNetProfit: lciNetFinal - amount,
+    };
+  }, [amount, months, cdiAnnual, cdbPctCdi, lciPctCdi]);
+
+  const pageTitle = `Simulador CDB, LCI e LCA ${ACTIVE_YEAR} | Renda Fixa Líquida`;
+  const pageDesc = `Compare CDB (com IR regressivo) vs LCI/LCA (isento de IR) em ${ACTIVE_YEAR} pelo % do CDI e prazo.`;
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/simulador-cdb-lci" />
+      </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: pageTitle,
+          description: pageDesc,
+          url: 'https://calculadorasalariobr.com.br/simulador-cdb-lci',
+          applicationCategory: 'FinanceApplication',
+          operatingSystem: 'All',
+        }}
+      />
+
+      <header className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black uppercase tracking-wider">
+          <TrendingUp size={14} /> Investimentos {ACTIVE_YEAR}
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          Simulador CDB vs LCI/LCA ({ACTIVE_YEAR})
+        </h1>
+        <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
+          Compare o rendimento líquido de CDB (descontando IR) e LCI/LCA (isento de IR).
+        </p>
+      </header>
+
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
+          <InputGroup label="Valor Aplicado (R$)" value={amount} onChange={(v) => setAmount(Math.max(0, Number(v)))} isCurrency />
+          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(Math.max(1, Number(v)))} />
+          <PresetChips
+            items={[6, 12, 24, 36].map((m) => ({
+              label: `${m} meses`,
+              active: months === m,
+              onClick: () => setMonths(m),
+            }))}
+          />
+          <InputGroup label="CDI Anual (%)" value={cdiAnnual} onChange={(v) => setCdiAnnual(Math.max(0, Number(v)))} />
+          <InputGroup label="CDB (% do CDI)" value={cdbPctCdi} onChange={(v) => setCdbPctCdi(Math.max(0, Number(v)))} />
+          <InputGroup label="LCI/LCA (% do CDI)" value={lciPctCdi} onChange={(v) => setLciPctCdi(Math.max(0, Number(v)))} />
+        </section>
+
+        <section className="w-full lg:w-7/12 space-y-6 min-w-0">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <ResultCard label={`CDB Líquido (${cdbPctCdi}% CDI)`} value={sim.cdbNetFinal} isMain={sim.cdbNetFinal >= sim.lciNetFinal} />
+            <ResultCard label={`LCI/LCA Líquido (${lciPctCdi}% CDI)`} value={sim.lciNetFinal} isMain={sim.lciNetFinal > sim.cdbNetFinal} />
+          </div>
+
+          <ShareResultActions
+            summaryText={`CDB vs LCI (${formatCurrency(amount)} em ${months} meses): CDB ${cdbPctCdi}% CDI = ${formatCurrency(sim.cdbNetFinal)} | LCI ${lciPctCdi}% CDI = ${formatCurrency(sim.lciNetFinal)}`}
+            shareUrl="https://calculadorasalariobr.com.br/simulador-cdb-lci"
+          />
+
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
+            <Row label={`Lucro Líquido CDB (IR ${sim.irRatePct}%)`} value={sim.cdbNetProfit} isPositive />
+            <Row label="Lucro Líquido LCI/LCA (Isento IR)" value={sim.lciNetProfit} isPositive />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default FixedIncomeView;

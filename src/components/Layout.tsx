@@ -64,6 +64,10 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/calculadora-idade': { category: 'Datas', title: `Calculadora de Idade ${ACTIVE_YEAR}` },
   '/melhores-cartoes-credito': { category: 'Crédito', title: `Melhores Cartões ${ACTIVE_YEAR}` },
   '/ar-condicionado': { category: 'Casa', title: `Consumo Ar-Condicionado ${ACTIVE_YEAR}` },
+  '/calculadora-imc': { category: 'Saúde', title: `Calculadora de IMC ${ACTIVE_YEAR}` },
+  '/simulador-cdb-lci': { category: 'Investimentos', title: `CDB vs LCI/LCA ${ACTIVE_YEAR}` },
+  '/calculadora-desconto': { category: 'Compras', title: `Calculadora de Desconto ${ACTIVE_YEAR}` },
+  '/conversor-juros': { category: 'Finanças', title: `Conversor de Juros ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -112,6 +116,10 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'tools' },
   { to: '/melhores-cartoes-credito', label: 'Melhores Cartões', shortLabel: 'Cartões', icon: <Landmark size={19} />, group: 'tools' },
   { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'tools' },
+  { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'tools' },
+  { to: '/simulador-cdb-lci', label: 'CDB vs LCI/LCA', shortLabel: 'CDB/LCI', icon: <PiggyBank size={19} />, group: 'tools' },
+  { to: '/calculadora-desconto', label: 'Desconto %', shortLabel: 'Desconto', icon: <Coins size={19} />, group: 'tools' },
+  { to: '/conversor-juros', label: 'Conversor de Juros', shortLabel: 'Taxas', icon: <ArrowLeftRight size={19} />, group: 'tools' },
 ];
 
 const NavItem = ({
