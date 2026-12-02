@@ -7,6 +7,7 @@ import { formatCurrency } from '../utils/formatters';
 import { ShieldCheck, ChevronRight, FileText, HelpCircle, ArrowRight } from 'lucide-react';
 import Schema from './Schema';
 import AdUnit from './AdUnit';
+import { ROUTE_GUIDES } from '../data/routeGuides';
 
 const InternalLink = ({ to, label }: { to: string; label: string }) => (
   <Link
@@ -465,18 +466,29 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       <Schema data={getFaqSchema()} />
 
       <div className="space-y-6">
-        {contentMap[view as ViewType] ?? (
-          <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-4">
-            <h2 className="text-2xl font-black text-slate-800">
-              Guia Prático e Metodologia de Cálculo ({ACTIVE_YEAR})
-            </h2>
-            <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-              Este simulador utiliza fórmulas matemáticas e parâmetros oficiais vigentes em {ACTIVE_YEAR} para
-              oferecer estimativas rápidas, gratuitas e transparentes diretamente no seu navegador. Compare cenários,
-              ajuste os valores de entrada e utilize as calculadoras relacionadas abaixo para planejar suas finanças.
-            </p>
-          </article>
-        )}
+        {contentMap[view as ViewType] ??
+          (ROUTE_GUIDES[view] ? (
+            <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-4">
+              <h2 className="text-2xl font-black text-slate-800">{ROUTE_GUIDES[view].title}</h2>
+              <p className="text-slate-600 leading-relaxed text-sm md:text-base">{ROUTE_GUIDES[view].summary}</p>
+              <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-600">
+                {ROUTE_GUIDES[view].bullets.map((b) => (
+                  <li key={b}>{b}</li>
+                ))}
+              </ul>
+            </article>
+          ) : (
+            <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-4">
+              <h2 className="text-2xl font-black text-slate-800">
+                Guia Prático e Metodologia de Cálculo ({ACTIVE_YEAR})
+              </h2>
+              <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+                Este simulador utiliza fórmulas matemáticas e parâmetros oficiais vigentes em {ACTIVE_YEAR} para
+                oferecer estimativas rápidas, gratuitas e transparentes diretamente no seu navegador. Compare cenários,
+                ajuste os valores de entrada e utilize as calculadoras relacionadas abaixo para planejar suas finanças.
+              </p>
+            </article>
+          ))}
 
         {/* IN-ARTICLE AD SLOT NO MEIO DO CONTEÚDO EDITORIAL */}
         <AdUnit key={`in-article-${view}`} slotId="7977197949" format="auto" placement="in-article" />
