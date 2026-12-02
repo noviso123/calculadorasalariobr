@@ -15,6 +15,7 @@ import OvertimeView from './components/views/OvertimeView';
 import FgtsView from './components/views/FgtsView';
 import PisPasepView from './components/views/PisPasepView';
 import ConsignedView from './components/views/ConsignedView';
+import ConsignedPortabilityView from './components/views/ConsignedPortabilityView';
 import CompareView from './components/views/CompareView';
 import IrpfView from './components/views/IrpfView';
 import EmployerCostView from './components/views/EmployerCostView';
@@ -99,6 +100,7 @@ const App: React.FC = () => {
           <Route path="fgts" element={<CalculatorPage view="fgts"><FgtsView /></CalculatorPage>} />
           <Route path="pis-pasep" element={<CalculatorPage view="pis"><PisPasepView /></CalculatorPage>} />
           <Route path="consignado" element={<CalculatorPage view="consigned"><ConsignedView /></CalculatorPage>} />
+          <Route path="portabilidade-consignado" element={<CalculatorPage view="consigned_portability"><ConsignedPortabilityView /></CalculatorPage>} />
           <Route path="comparar" element={<CalculatorPage view="compare"><CompareView /></CalculatorPage>} />
           <Route path="irpf-simulador" element={<CalculatorPage view="irpf"><IrpfView /></CalculatorPage>} />
           <Route path="custo-funcionario" element={<CalculatorPage view="employer_cost"><EmployerCostView /></CalculatorPage>} />

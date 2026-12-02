@@ -220,6 +220,20 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         a: 'Sim, contratos enquadrados podem vincular até 10% do saldo do FGTS mais 100% da multa rescisória de 40% em caso de demissão.',
       },
     ],
+    consigned_portability: [
+      {
+        q: 'Como funciona a portabilidade de crédito consignado CLT e INSS?',
+        a: 'A portabilidade permite transferir o saldo devedor de um empréstimo consignado para outro banco com taxa de juros menor, sem cobrança de multa contratual nem taxa de abertura de crédito (TAC).',
+      },
+      {
+        q: 'Quais documentos preciso para pedir portabilidade de consignado?',
+        a: 'Você precisa do Demonstrativo de Evolução da Dívida (DED) com o saldo devedor para quitação antecipada, número do contrato atual, documento de identidade (RG/CNH), CPF, comprovante de residência e contracheque recente.',
+      },
+      {
+        q: 'Quanto tempo demora a portabilidade de consignado?',
+        a: 'Pelas normas do Banco Central, o banco original tem até 5 dias úteis para informar o saldo devedor ou fazer uma contraproposta de retenção ao cliente.',
+      },
+    ],
     compare: [
       {
         q: 'Qual o limite e valor do DAS-MEI em 2027?',
@@ -388,6 +402,15 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <h2 className="text-2xl font-black text-slate-800">Margem Consignável CLT 2027 (Lei nº 14.431/2022)</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           A legislação permite comprometer até <strong>35% da remuneração líquida</strong> com parcelas de empréstimo pessoal consignado e <strong>5% adicionais</strong> exclusivos para cartão de crédito consignado.
+        </p>
+      </article>
+    ),
+    consigned_portability: (
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
+        <h2 className="text-2xl font-black text-slate-800">Portabilidade de Crédito Consignado &amp; CLT {ACTIVE_YEAR}</h2>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          A portabilidade permite migrar seu empréstimo consignado (CLT, INSS ou Servidor) para outro banco com
+          taxa de juros menor, reduzindo o valor da parcela ou o prazo total sem cobrança de multa rescisória.
         </p>
       </article>
     ),

@@ -4,6 +4,7 @@ export type ViewType =
   | 'termination'
   | 'vacation'
   | 'consigned'
+  | 'consigned_portability'
   | 'compare'
   | 'irpf'
   | 'unemployment'
