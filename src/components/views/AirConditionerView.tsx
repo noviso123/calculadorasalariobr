@@ -7,7 +7,7 @@ import Schema from '../Schema';
 import { Wind } from 'lucide-react';
 
 type InmetroTier = 'inverter_a_plus' | 'inverter_a' | 'convencional_a' | 'convencional_bc' | 'convencional_df';
-type EquipmentSource = 'btu' | 'inmetro_kwh_month' | 'inmetro_kwh_year';
+type EquipmentSource = 'btu' | 'idrs' | 'inmetro_kwh_year';
 
 const BTU_OPTIONS = [9000, 12000, 18000, 24000, 30000];
 
@@ -23,8 +23,8 @@ const AirConditionerView: React.FC = () => {
   const [sourceMode, setSourceMode] = useState<EquipmentSource>('btu');
   const [btu, setBtu] = useState<number>(12000);
   const [tier, setTier] = useState<InmetroTier>('inverter_a');
-  const [inmetroKwhMonth, setInmetroKwhMonth] = useState<number>(20.4);
-  const [inmetroKwhYear, setInmetroKwhYear] = useState<number>(480);
+  const [idrsValue, setIdrsValue] = useState<number>(7.01);
+  const [inmetroKwhYear, setInmetroKwhYear] = useState<number>(415);
   const [kwhPrice, setKwhPrice] = useState<number>(0.85);
   const [advancedMode, setAdvancedMode] = useState<boolean>(false);
 
@@ -47,10 +47,10 @@ const AirConditionerView: React.FC = () => {
 
   const sim = useMemo(() => {
     let kwPerHour = (btu / 1000) * INMETRO_FACTOR[tier].kwPer1000Btu;
-    if (sourceMode === 'inmetro_kwh_month') {
-      // Etiqueta INMETRO antiga: consumo mensal padrão baseado em 1h/dia x 30 dias = 30h/mês
-      kwPerHour = inmetroKwhMonth / 30;
-    } else if (sourceMode === 'inmetro_kwh_year') {
+    if (advancedMode && sourceMode === 'idrs') {
+      // Fórmula oficial IDRS (Wh/Wh): Potência (kW) = (BTU * 0,293071 / 1000) / IDRS
+      kwPerHour = idrsValue > 0 ? (btu * 0.293071) / 1000 / idrsValue : kwPerHour;
+    } else if (advancedMode && sourceMode === 'inmetro_kwh_year') {
       // Etiqueta INMETRO nova (IDRS): consumo anual padrão baseado em 2.080h/ano
       kwPerHour = inmetroKwhYear / 2080;
     }
@@ -75,7 +75,7 @@ const AirConditionerView: React.FC = () => {
       monthlyCost,
       annualCost: monthlyCost * 12,
     };
-  }, [sourceMode, btu, tier, inmetroKwhMonth, inmetroKwhYear, kwhPrice, advancedMode, hoursPerDay, daysPerMonth, weekdayHours, weekendHours]);
+  }, [sourceMode, btu, tier, idrsValue, inmetroKwhYear, kwhPrice, advancedMode, hoursPerDay, daysPerMonth, weekdayHours, weekendHours]);
 
   const btuSizing = useMemo(() => {
     const basePerSqm = strongSun ? 800 : 600;
@@ -105,11 +105,11 @@ const AirConditionerView: React.FC = () => {
   const pageDesc = `Calcule quanto gasta o ar-condicionado na conta de luz em ${ACTIVE_YEAR} pela etiqueta do INMETRO (kWh/mês ou kWh/ano), BTU, Inverter e horas de uso.`;
 
   const equipmentLabel =
-    sourceMode === 'btu'
+    !advancedMode || sourceMode === 'btu'
       ? `${btu.toLocaleString('pt-BR')} BTU (${INMETRO_FACTOR[tier].label})`
-      : sourceMode === 'inmetro_kwh_month'
-        ? `Etiqueta INMETRO (${inmetroKwhMonth.toLocaleString('pt-BR')} kWh/mês)`
-        : `Etiqueta INMETRO IDRS (${inmetroKwhYear.toLocaleString('pt-BR')} kWh/ano)`;
+      : sourceMode === 'idrs'
+        ? `${btu.toLocaleString('pt-BR')} BTU (IDRS ${idrsValue.toLocaleString('pt-BR')})`
+        : `${btu.toLocaleString('pt-BR')} BTU (INMETRO ${inmetroKwhYear.toLocaleString('pt-BR')} kWh/ano)`;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -170,16 +170,30 @@ const AirConditionerView: React.FC = () => {
             </button>
           </div>
 
+          {/* Capacidade (BTU/h) sempre visível nos 2 modos */}
+          <div className="space-y-2">
+            <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
+              Capacidade (BTU/h)
+            </span>
+            <PresetChips
+              items={BTU_OPTIONS.map((b) => ({
+                label: `${b.toLocaleString('pt-BR')} BTU`,
+                active: btu === b,
+                onClick: () => setBtu(b),
+              }))}
+            />
+          </div>
+
           {advancedMode && (
             <div className="space-y-2">
               <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
-                Origem do Consumo do Aparelho
+                Método de Eficiência (Avançado)
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 {[
-                  { id: 'btu', label: 'Por BTU + Selo' },
-                  { id: 'inmetro_kwh_month', label: 'INMETRO (kWh/mês)' },
+                  { id: 'idrs', label: 'Índice IDRS (ex: 7,01)' },
                   { id: 'inmetro_kwh_year', label: 'INMETRO (kWh/ano)' },
+                  { id: 'btu', label: 'Por Selo INMETRO' },
                 ].map((m) => (
                   <button
                     key={m.id}
@@ -198,57 +212,42 @@ const AirConditionerView: React.FC = () => {
             </div>
           )}
 
-          {sourceMode === 'btu' && (
-            <>
-              <div className="space-y-2">
-                <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
-                  Capacidade (BTU/h)
-                </span>
-                <PresetChips
-                  items={BTU_OPTIONS.map((b) => ({
-                    label: `${b.toLocaleString('pt-BR')} BTU`,
-                    active: btu === b,
-                    onClick: () => setBtu(b),
-                  }))}
-                />
+          {(!advancedMode || sourceMode === 'btu') && (
+            <div className="space-y-2">
+              <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
+                Tecnologia &amp; Selo INMETRO
+              </span>
+              <div className="grid grid-cols-1 gap-2">
+                {(Object.keys(INMETRO_FACTOR) as InmetroTier[]).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setTier(k)}
+                    className={`py-2.5 px-3.5 rounded-xl text-xs font-bold border text-left transition-all ${
+                      tier === k ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200'
+                    }`}
+                  >
+                    {INMETRO_FACTOR[k].label}
+                  </button>
+                ))}
               </div>
-
-              <div className="space-y-2">
-                <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
-                  Tecnologia &amp; Selo INMETRO
-                </span>
-                <div className="grid grid-cols-1 gap-2">
-                  {(Object.keys(INMETRO_FACTOR) as InmetroTier[]).map((k) => (
-                    <button
-                      key={k}
-                      type="button"
-                      onClick={() => setTier(k)}
-                      className={`py-2.5 px-3.5 rounded-xl text-xs font-bold border text-left transition-all ${
-                        tier === k ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200'
-                      }`}
-                    >
-                      {INMETRO_FACTOR[k].label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </>
+            </div>
           )}
 
-          {sourceMode === 'inmetro_kwh_month' && (
+          {advancedMode && sourceMode === 'idrs' && (
             <div className="space-y-2">
               <InputGroup
-                label="Consumo da Etiqueta INMETRO (kWh/mês)"
-                value={inmetroKwhMonth}
-                onChange={(v) => setInmetroKwhMonth(Math.max(1, Number(v)))}
+                label="Índice de Desempenho (IDRS da Etiqueta)"
+                value={idrsValue}
+                onChange={(v) => setIdrsValue(Math.max(1, Number(v)))}
               />
               <p className="text-[11px] text-slate-500">
-                Na etiqueta ENCE tradicional, o valor em kWh/mês considera 1h por dia (30h/mês). O simulador converte automaticamente para a sua rotina real abaixo.
+                Informe o IDRS da etiqueta nova do INMETRO (ex.: <strong>7,01</strong>). O simulador cruza com os <strong>{btu.toLocaleString('pt-BR')} BTU</strong> acima para calcular a potência exata em kW.
               </p>
             </div>
           )}
 
-          {sourceMode === 'inmetro_kwh_year' && (
+          {advancedMode && sourceMode === 'inmetro_kwh_year' && (
             <div className="space-y-2">
               <InputGroup
                 label="Consumo Anual INMETRO IDRS (kWh/ano)"
