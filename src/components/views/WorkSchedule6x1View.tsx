@@ -8,7 +8,7 @@ import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '..
 import Schema from '../Schema';
 import { CalendarClock, Download } from 'lucide-react';
 
-type TargetScale = '5x2_40h' | '5x2_44h_comp' | '4x3_36h';
+type TargetScale = '5x2_40h' | '5x2_44h_comp' | '4x3_36h' | '12x36' | '5x2_30h';
 
 const SCALE_CONFIG: Record<
   TargetScale,
@@ -34,6 +34,20 @@ const SCALE_CONFIG: Record<
     workDays: 4,
     dailyHours: 9,
     note: 'Reduz 8h/semana por colaborador (4 dias de 9h + almoço), com 3 folgas semanais.',
+  },
+  '12x36': {
+    label: '12x36 — Plantão (12h trabalho / 36h folga)',
+    weeklyHours: 42,
+    workDays: 3.5,
+    dailyHours: 12,
+    note: 'Escala de plantão (saúde, portaria, logística): 12h seguidas com 36h de descanso (média de 42h/semana).',
+  },
+  '5x2_30h': {
+    label: '5x2 — 30h semanais (6h/dia)',
+    weeklyHours: 30,
+    workDays: 5,
+    dailyHours: 6,
+    note: 'Jornada reduzida de 6h/dia (comum em teleatendimento, estágios e turnos parciais).',
   },
 };
 

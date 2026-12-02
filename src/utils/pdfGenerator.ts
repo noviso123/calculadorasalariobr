@@ -69,6 +69,22 @@ const getFinalY = (doc: jsPDF, fallback = 120): number => {
   return (doc as JsPDFWithAutoTable).lastAutoTable?.finalY ?? fallback;
 };
 
+const safeSavePdf = (doc: jsPDF, filename: string) => {
+  try {
+    const blob = doc.output('blob');
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  } catch {
+    safeSavePdf(doc, filename);
+  }
+};
+
 // 1. HOLERITE MENSAL
 export const generatePayslipPdf = (result: CalculationResult) => {
   const doc = new jsPDF();
@@ -115,7 +131,7 @@ export const generatePayslipPdf = (result: CalculationResult) => {
   doc.text(formatCurrency(result.finalNetSalary), 196, finalY + 11, { align: 'right' });
 
   drawFooter(doc);
-  doc.save('Holerite_2027_Simulado.pdf');
+  safeSavePdf(doc, 'Holerite_2027_Simulado.pdf');
 };
 
 // 2. DÉCIMO TERCEIRO (13º)
@@ -148,7 +164,7 @@ export const generateThirteenthPdf = (result: ThirteenthResult) => {
   doc.text(`VALOR TOTAL LÍQUIDO (1ª + 2ª PARCELA): ${formatCurrency(result.finalTotalNet)}`, 105, finalY, { align: 'center' });
 
   drawFooter(doc);
-  doc.save('Decimo_Terceiro_2027.pdf');
+  safeSavePdf(doc, 'Decimo_Terceiro_2027.pdf');
 };
 
 // 3. FÉRIAS
@@ -182,7 +198,7 @@ export const generateVacationPdf = (result: VacationResult) => {
   doc.text(`LÍQUIDO DE FÉRIAS: ${formatCurrency(result.finalNetVacation)}`, 195, finalY, { align: 'right' });
 
   drawFooter(doc);
-  doc.save('Ferias_2027_Simulado.pdf');
+  safeSavePdf(doc, 'Ferias_2027_Simulado.pdf');
 };
 
 // 4. RESCISÃO (TRCT SIMULADO)
@@ -229,7 +245,7 @@ export const generateTerminationPdf = (result: TerminationResult) => {
   doc.text(`TOTAL LÍQUIDO RESCISÃO (TRCT): ${formatCurrency(result.finalNetTermination)}`, 14, finalY + 14);
 
   drawFooter(doc);
-  doc.save('Rescisao_2027_Simulada.pdf');
+  safeSavePdf(doc, 'Rescisao_2027_Simulada.pdf');
 };
 
 // 5. SIMULADOR IRPF 2027
@@ -271,7 +287,7 @@ export const generateIrpfPdf = (result: IrpfResult) => {
   doc.text(`IMPOSTO DE RENDA FINAL: ${formatCurrency(result.taxValue)}`, 20, finalY + 22);
 
   drawFooter(doc);
-  doc.save('Simulacao_IRPF_2027.pdf');
+  safeSavePdf(doc, 'Simulacao_IRPF_2027.pdf');
 };
 
 // 6. COMPARATIVO CLT vs PJ 2027
@@ -323,7 +339,7 @@ export const generateComparePdf = (params: {
   );
 
   drawFooter(doc);
-  doc.save(`Comparativo_CLT_PJ_2027_${grossClt}.pdf`);
+  safeSavePdf(doc, `Comparativo_CLT_PJ_2027_${grossClt}.pdf`);
 };
 
 // 7. SEGURO-DESEMPREGO 2027
@@ -354,7 +370,7 @@ export const generateUnemploymentPdf = (result: UnemploymentResult) => {
   doc.text(result.reasonMessage, 14, finalY, { maxWidth: 182 });
 
   drawFooter(doc);
-  doc.save('Seguro_Desemprego_2027.pdf');
+  safeSavePdf(doc, 'Seguro_Desemprego_2027.pdf');
 };
 
 // 8. HORAS EXTRAS & DSR 2027
@@ -387,7 +403,7 @@ export const generateOvertimePdf = (result: OvertimeResult) => {
   });
 
   drawFooter(doc);
-  doc.save('Horas_Extras_2027.pdf');
+  safeSavePdf(doc, 'Horas_Extras_2027.pdf');
 };
 
 // 9. FGTS & SAQUE-ANIVERSÁRIO 2027
@@ -416,7 +432,7 @@ export const generateFgtsPdf = (result: FgtsResult) => {
   });
 
   drawFooter(doc);
-  doc.save('Simulacao_FGTS_2027.pdf');
+  safeSavePdf(doc, 'Simulacao_FGTS_2027.pdf');
 };
 
 // 10. CUSTO DO FUNCIONÁRIO 2027
@@ -449,7 +465,7 @@ export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
   });
 
   drawFooter(doc);
-  doc.save('Custo_Funcionario_CLT_2027.pdf');
+  safeSavePdf(doc, 'Custo_Funcionario_CLT_2027.pdf');
 };
 
 export interface WorkSchedule6x1PdfPayload {
@@ -513,5 +529,5 @@ export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
   });
 
   drawFooter(doc);
-  doc.save(`Simulacao_Escala_6x1_${ACTIVE_YEAR}.pdf`);
+  safeSavePdf(doc, `Simulacao_Escala_6x1_${ACTIVE_YEAR}.pdf`);
 };
