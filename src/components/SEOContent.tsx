@@ -4,7 +4,7 @@ import { ViewType } from '../types';
 import { ACTIVE_YEAR } from '../config/taxConstants';
 import { calculateSalary } from '../services/taxService';
 import { formatCurrency } from '../utils/formatters';
-import { ShieldCheck, ChevronRight, FileText, HelpCircle, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, ChevronRight, FileText, HelpCircle, ArrowRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 import Schema from './Schema';
 import AdUnit from './AdUnit';
 import { ROUTE_GUIDES } from '../data/routeGuides';
@@ -165,7 +165,14 @@ const CATEGORY_TOOLS: Record<RouteCategory, { to: string; title: string; desc: s
 
 const CATEGORY_DEEP_DIVE: Record<
   RouteCategory,
-  { referenceLabel: string; referenceText: string; practicalTip: string; checklist: string[] }
+  {
+    referenceLabel: string;
+    referenceText: string;
+    practicalTip: string;
+    checklist: string[];
+    howToInterpret: string;
+    commonMistakes: string[];
+  }
 > = {
   veiculos: {
     referenceLabel: 'Fontes e Normas Automotivas',
@@ -177,6 +184,13 @@ const CATEGORY_DEEP_DIVE: Record<
       'Conferir CET e seguros embutidos antes de assinar o contrato.',
       'Simular entrada maior para reduzir drasticamente o total de juros.',
       'Provisionar IPVA, licenciamento e manutenção preventiva por km.',
+    ],
+    howToInterpret:
+      'Observe principalmente o total de juros pagos ao longo do contrato e o custo real por km ou mês. Uma parcela aparentemente baixa em 60x pode custar quase dois veículos ao final.',
+    commonMistakes: [
+      'Olhar apenas o valor da parcela sem conferir a taxa mensal e o CET total.',
+      'Ignorar seguro, IPVA, pneus e depreciação ao calcular lucro ou gasto mensal.',
+      'Financiar com entrada muito baixa por prazos longos (48x a 60x).',
     ],
   },
   financiamento: {
@@ -190,6 +204,13 @@ const CATEGORY_DEEP_DIVE: Record<
       'Solicitar o DED e comparar a taxa mensal equivalente com outro banco.',
       'Verificar IOF, tarifas de registro e possibilidade de usar FGTS.',
     ],
+    howToInterpret:
+      'Compare o saldo total pago até a quitação (Principal + Juros), não só a primeira parcela. Na portabilidade ou amortização, confirme se há redução de prazo ou de taxa real.',
+    commonMistakes: [
+      'Alongar o prazo para baixar a parcela achando que houve economia (os juros totais sobem).',
+      'Desconsiderar seguros obrigatórios (MIP/DFI) e taxas administrativas no CET.',
+      'Não pesquisar portabilidade quando os juros de mercado caem.',
+    ],
   },
   investimentos: {
     referenceLabel: 'Indicadores BACEN, Receita Federal e IBGE',
@@ -201,6 +222,13 @@ const CATEGORY_DEEP_DIVE: Record<
       'Descontar Imposto de Renda e inflação ao comparar CDB vs LCI/LCA.',
       'Manter a reserva de emergência em liquidez diária com FGC ou Tesouro.',
       'Reavaliar aportes mensais aproveitando o efeito dos juros compostos.',
+    ],
+    howToInterpret:
+      'Separe o rendimento nominal do ganho real (acima do IPCA) e confira a liquidez antes de aplicar. Pequenas diferenças de taxa anual mudam muito o saldo em 5 a 20 anos.',
+    commonMistakes: [
+      'Comparar CDB tributado com LCI/LCA isenta olhando apenas o % do CDI bruto.',
+      'Multiplicar taxa mensal por 12 em vez de usar juros compostos equivalentes.',
+      'Imobilizar a reserva de emergência em títulos sem liquidez diária.',
     ],
   },
   tempo: {
@@ -214,6 +242,13 @@ const CATEGORY_DEEP_DIVE: Record<
       'Validar prazos trabalhistas e bancários considerando apenas dias úteis.',
       'Exportar o calendário (.ics) ou salvar em PDF para planejamento anual.',
     ],
+    howToInterpret:
+      'Confira sempre se a contagem usa dias corridos ou dias úteis e lembre que feriados estaduais/municipais (como aniversário da cidade) também afetam prazos locais.',
+    commonMistakes: [
+      'Tratar ponto facultativo (Carnaval/Corpus Christi) como feriado nacional obrigatório.',
+      'Esquecer que sábado conta como dia útil para pagamento salarial (IN MTE nº 2).',
+      'Somar horas e minutos de ponto na base decimal (1h30 = 1,5h, e não 1,30h).',
+    ],
   },
   utilidades: {
     referenceLabel: 'Padrões Técnicos ANEEL, Procel, OMS e Varejo',
@@ -226,6 +261,13 @@ const CATEGORY_DEEP_DIVE: Record<
       'Aplicar bandeira tarifária e taxa de iluminação no cálculo de energia.',
       'Diferenciar Markup sobre custo de Margem Real sobre preço de venda.',
     ],
+    howToInterpret:
+      'Valide cada premissa de entrada (Watts do aparelho, metragem e sol direto, tarifa real de kWh na fatura ou taxa total do marketplace) para obter previsões fiéis à sua realidade.',
+    commonMistakes: [
+      'Confundir Markup sobre custo com Margem de Lucro sobre o preço final de venda.',
+      'Calcular conta de luz ignorando bandeira tarifária e taxa de iluminação pública.',
+      'Somar descontos sucessivos diretamente (10% + 10% dá 19%, e não 20%).',
+    ],
   },
   clt: {
     referenceLabel: 'Legislação Trabalhista e Previdenciária',
@@ -237,6 +279,13 @@ const CATEGORY_DEEP_DIVE: Record<
       'Conferir alíquota efetiva de INSS e dedução mais vantajosa no IRRF.',
       'Validar reflexos em DSR, 13º salário, férias + 1/3 e FGTS (8%).',
       'Guardar o resumo em PDF para comparar com seu holerite oficial.',
+    ],
+    howToInterpret:
+      'Note a diferença entre alíquota nominal da faixa e alíquota efetiva descontada no holerite, além do patrimônio indireto formado pelo FGTS (8%) e 13º/férias proporcionais.',
+    commonMistakes: [
+      'Aplicar a alíquota máxima de INSS/IRRF sobre todo o salário em vez do cálculo progressivo.',
+      'Esquecer que o desconto de FGTS (8%) não sai do salário líquido do trabalhador.',
+      'Comparar salário CLT mensal com proposta PJ sem incluir 13º, férias + 1/3, FGTS e INSS.',
     ],
   },
 };
@@ -739,6 +788,32 @@ const SEOContent: React.FC<Props> = ({ view }) => {
               </p>
             </article>
           ))}
+
+        {/* COMO INTERPRETAR E ERROS COMUNS (TODAS AS 54 ROTAS) */}
+        <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="space-y-2">
+            <h3 className="text-base sm:text-lg font-black text-slate-800">
+              Como Interpretar os Resultados ({ACTIVE_YEAR})
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              {CATEGORY_DEEP_DIVE[getRouteCategory(view)].howToInterpret}
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70 space-y-2">
+            <h3 className="text-xs font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
+              <AlertTriangle size={14} className="text-amber-600 shrink-0" />
+              Erros Comuns a Evitar
+            </h3>
+            <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
+              {CATEGORY_DEEP_DIVE[getRouteCategory(view)].commonMistakes.map((mistake) => (
+                <li key={mistake} className="flex items-start gap-2">
+                  <span className="text-amber-600 font-black">•</span>
+                  <span>{mistake}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         {/* IN-ARTICLE AD SLOT NO MEIO DO CONTEÚDO EDITORIAL */}
         <AdUnit key={`in-article-${view}`} slotId="7977197949" format="auto" placement="in-article" />
