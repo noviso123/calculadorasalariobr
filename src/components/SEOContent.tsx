@@ -67,11 +67,28 @@ const FINANCE_UTILITY_TOOLS: { view: string; to: string; title: string; desc: st
   { view: 'portabilidade-consignado', to: '/portabilidade-consignado', title: 'Portabilidade Consignado', desc: 'Compare taxas e economia total' },
 ];
 
-const MethodologyFooter = () => (
+const MethodologyFooter = ({ isGeneric }: { isGeneric?: boolean }) => (
   <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500 bg-slate-50 p-4 sm:p-5 rounded-2xl flex items-start gap-3">
     <ShieldCheck size={18} className="text-blue-500 mt-0.5 shrink-0" />
     <p className="leading-relaxed">
-      <strong>Transparência Legal e Metodologia 2027:</strong> Os cálculos combinam normas já vigentes — <strong>CLT</strong> (Decreto-lei nº 5.452/1943), <strong>Lei nº 15.270/2025</strong> (isenção de IRRF até R$ 5.000,00, redutor linear até R$ 7.350,00 e tributação mínima alta renda), <strong>EC nº 135/2024</strong> (limite de R$ 2.873,87 para o PIS/PASEP 2027, ano-base 2025), <strong>Lei nº 13.932/2019</strong> (FGTS Saque-Aniversário) e <strong>Lei nº 14.431/2022</strong> (Consignado) — com os parâmetros projetados no PLOA 2027 / INPC (~5,40%): salário mínimo de R$ 1.741,00 e teto do INSS estimado em R$ 8.933,23, atualizados automaticamente assim que publicada a Portaria Interministerial MPS/MF de janeiro/2027.
+      {isGeneric ? (
+        <>
+          <strong>Transparência e Metodologia {ACTIVE_YEAR}:</strong> Os cálculos são executados 100% localmente
+          no seu navegador com fórmulas matemáticas e financeiras padronizadas (Tabela Price, SAC, juros compostos
+          e indicadores públicos de {ACTIVE_YEAR}). Os resultados têm caráter informativo e educacional.
+        </>
+      ) : (
+        <>
+          <strong>Transparência Legal e Metodologia 2027:</strong> Os cálculos combinam normas já vigentes —{' '}
+          <strong>CLT</strong> (Decreto-lei nº 5.452/1943), <strong>Lei nº 15.270/2025</strong> (isenção de IRRF
+          até R$ 5.000,00, redutor linear até R$ 7.350,00 e tributação mínima alta renda),{' '}
+          <strong>EC nº 135/2024</strong> (limite de R$ 2.873,87 para o PIS/PASEP 2027, ano-base 2025),{' '}
+          <strong>Lei nº 13.932/2019</strong> (FGTS Saque-Aniversário) e <strong>Lei nº 14.431/2022</strong>{' '}
+          (Consignado) — com os parâmetros projetados no PLOA 2027 / INPC (~5,40%): salário mínimo de R$ 1.741,00
+          e teto do INSS estimado em R$ 8.933,23, atualizados automaticamente assim que publicada a Portaria
+          Interministerial MPS/MF de janeiro/2027.
+        </>
+      )}
     </p>
   </div>
 );
@@ -601,7 +618,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       </div>
 
       <div className="pb-6">
-        <MethodologyFooter />
+        <MethodologyFooter isGeneric={Boolean(ROUTE_GUIDES[view])} />
       </div>
     </div>
   );
