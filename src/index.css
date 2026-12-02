@@ -98,16 +98,17 @@
   }
 
   .glass-input {
-    background: rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(4px);
-    border: 1.5px solid rgba(203, 213, 225, 0.45);
+    border: 1.5px solid #cbd5e1;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
     transition: all 0.2s ease;
   }
 
   .glass-input:focus {
-    background: rgba(255, 255, 255, 0.92);
-    border-color: var(--brand-accent);
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+    background: #ffffff;
+    border-color: var(--brand-primary);
+    box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.14);
   }
 
   .nav-active-pill {
@@ -198,6 +199,11 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 /* Base interactive transitions */
 button, a {
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

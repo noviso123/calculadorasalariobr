@@ -25,19 +25,25 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
   isCurrency,
 }) => {
   const inputId = useId();
-  const showPrefix = isCurrency ?? !isSmall;
+  const showPrefix =
+    isCurrency !== undefined
+      ? isCurrency
+      : !isSmall &&
+        !/(%|meses|dias|horas|anos|km|watt|kwh|btu|idade|peso|altura|dependente|prazo|taxa|parcelas|consumo|qtd|quantidade|numero|número|fator|pessoas|alíquota|aliquota)/i.test(
+          label
+        );
 
   return (
     <div className="w-full min-w-0">
       <label
         htmlFor={inputId}
-        className="block text-xs font-black text-slate-400 uppercase tracking-[0.08em] mb-2 ml-1 leading-snug"
+        className="block text-xs font-black text-slate-600 uppercase tracking-[0.08em] mb-2 ml-1 leading-snug"
       >
         {label}
       </label>
       <div className="relative group">
         {showPrefix && (
-          <span className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-slate-300 font-black pointer-events-none group-focus-within:text-blue-500 transition-colors text-sm sm:text-base">
+          <span className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-slate-400 font-black pointer-events-none group-focus-within:text-blue-600 transition-colors text-sm sm:text-base">
             R$
           </span>
         )}
@@ -57,7 +63,7 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
               : isSmall
                 ? 'px-4 py-3 text-sm'
                 : 'px-4 py-3.5 text-base sm:text-lg'
-          } rounded-2xl sm:rounded-3xl glass-input outline-none text-slate-800 font-black placeholder:text-slate-300`}
+          } rounded-2xl sm:rounded-3xl glass-input outline-none text-slate-800 font-black placeholder:text-slate-400`}
           required={required}
         />
       </div>
@@ -105,7 +111,7 @@ export const PresetChips: React.FC<PresetChipsProps> = memo(({ title, items, acc
   return (
     <div className="space-y-1.5 min-w-0">
       {title && (
-        <p className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-400 ml-1">
+        <p className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-600 ml-1">
           {title}
         </p>
       )}
