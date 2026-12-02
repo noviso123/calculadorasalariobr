@@ -8,6 +8,12 @@ export interface CategoryBlogArticle {
     scenario: string;
     takeaway: string;
   };
+  comparisonTable: {
+    title: string;
+    columns: [string, string, string];
+    rows: [string, string, string][];
+  };
+  glossary: { term: string; meaning: string }[];
 }
 
 export const CATEGORY_BLOG_ARTICLES: Record<
@@ -40,6 +46,21 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       takeaway:
         'Conferir médias e reflexos garante que nenhum valor devido deixe de entrar na folha, nas férias ou na rescisão.',
     },
+    comparisonTable: {
+      title: 'Resumo de Encargos e Benefícios CLT vs. PJ',
+      columns: ['Item / Verba', 'Regime CLT', 'Regime PJ / MEI'],
+      rows: [
+        ['13º Salário e Férias + 1/3', 'Obrigatórios por lei', 'Precisa incluir no preço/hora'],
+        ['FGTS (8% + Multa 40%)', 'Depositado pela empresa', 'Inexistente'],
+        ['INSS / Previdência', '7,5% a 14% progressivo em folha', 'DAS-MEI ou pró-labore 11%'],
+        ['IRRF / Imposto', 'Tabela progressiva com redutor', 'DAS fixo (MEI) ou Simples Nacional'],
+      ],
+    },
+    glossary: [
+      { term: 'DSR', meaning: 'Descanso Semanal Remunerado: reflexo obrigatório das horas extras nos dias de folga.' },
+      { term: 'Base de Cálculo', meaning: 'Valor bruto ajustado por deduções legais sobre o qual incide INSS ou IRRF.' },
+      { term: 'Divisor 220h', meaning: 'Total padrão mensal de horas usado para jornada de 44h semanais na CLT.' },
+    ],
   },
   financiamento: {
     headline: 'Como Funcionam Juros, Amortização, Portabilidade e Custo Efetivo Total (CET)',
@@ -67,6 +88,21 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       takeaway:
         'Compare sempre mantendo o mesmo prazo restante para ter certeza de que a nova proposta gera economia total real.',
     },
+    comparisonTable: {
+      title: 'Comparativo Técnico: Tabela SAC vs. Tabela Price',
+      columns: ['Característica', 'Sistema SAC', 'Tabela Price'],
+      rows: [
+        ['Valor das Parcelas', 'Começam maiores e diminuem', 'Fixas do início ao fim'],
+        ['Amortização do Saldo', 'Constante todo mês', 'Crescente (menor no início)'],
+        ['Total de Juros Pagos', 'Menor ao final do contrato', 'Maior ao final do contrato'],
+        ['Indicação Principal', 'Imóveis e longos prazos', 'Parcela fixa previsível'],
+      ],
+    },
+    glossary: [
+      { term: 'CET', meaning: 'Custo Efetivo Total: reúne juros, seguros, IOF e tarifas em uma única taxa anual.' },
+      { term: 'DED', meaning: 'Demonstrativo de Evolução da Dívida: documento oficial para solicitar portabilidade.' },
+      { term: 'Amortização', meaning: 'Parte da parcela que efetivamente reduz o saldo devedor principal.' },
+    ],
   },
   investimentos: {
     headline: 'Guia Completo de Juros Compostos, Renda Fixa e Planejamento Patrimonial',
@@ -94,6 +130,21 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       takeaway:
         'Tempo e regularidade de aportes pesam mais no resultado final do que tentar acertar grandes saltos de curto prazo.',
     },
+    comparisonTable: {
+      title: 'Tabela Regressiva de IR e Isenção na Renda Fixa',
+      columns: ['Prazo da Aplicação', 'CDB / Tesouro Direto', 'LCI / LCA / Poupança'],
+      rows: [
+        ['Até 180 dias', '22,5% de IR sobre lucro', 'Isento de IR (respeitar carência)'],
+        ['181 a 360 dias', '20,0% de IR sobre lucro', 'Isento de IR'],
+        ['361 a 720 dias', '17,5% de IR sobre lucro', 'Isento de IR'],
+        ['Acima de 720 dias', '15,0% de IR sobre lucro', 'Isento de IR'],
+      ],
+    },
+    glossary: [
+      { term: 'CDI', meaning: 'Taxa de referência interbancária que anda muito próxima à taxa básica Selic.' },
+      { term: 'Ganho Real', meaning: 'Rentabilidade líquida obtida acima da inflação (IPCA) no mesmo período.' },
+      { term: 'Liquidez Diária', meaning: 'Capacidade de resgatar o investimento no mesmo dia útil ou em D+1 sem perda.' },
+    ],
   },
   veiculos: {
     headline: 'Custos Reais de Ter, Financiar ou Trabalhar com Carro no Brasil',
@@ -121,6 +172,21 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       takeaway:
         'Acompanhe sempre o lucro líquido por km e por hora trabalhada, nunca apenas o valor bruto exibido no aplicativo.',
     },
+    comparisonTable: {
+      title: 'Comparativo: Carro Próprio vs. Carro Alugado',
+      columns: ['Critério', 'Carro Próprio', 'Carro Alugado (Locadora)'],
+      rows: [
+        ['IPVA e Seguro App', 'Por conta do proprietário', 'Inclusos na mensalidade/semana'],
+        ['Manutenção / Pneus', 'Reserva média R$ 0,25/km', 'Coberta pela locadora'],
+        ['Capital Imobilizado', 'Alto (compra/entrada)', 'Baixo (apenas caução inicial)'],
+        ['Custo Fixo Diário', 'Menor (se quitado)', 'Alto (aluguel semanal fixo)'],
+      ],
+    },
+    glossary: [
+      { term: 'Ponto de Equilíbrio', meaning: 'Faturamento mínimo diário necessário apenas para empatar custos fixos e combustível.' },
+      { term: 'Depreciação', meaning: 'Perda anual de valor de mercado do veículo na Tabela FIPE pelo uso e idade.' },
+      { term: 'Cota Única IPVA', meaning: 'Pagamento integral antecipado do IPVA que costuma oferecer 3% a 10% de desconto.' },
+    ],
   },
   tempo: {
     headline: 'Planejamento de Datas, Feriados Nacionais, Dias Úteis e Controle de Jornada',
@@ -148,6 +214,21 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       takeaway:
         'Sincronize os feriados no seu calendário (.ics) para planejar folgas, viagens e escalas sem surpresas.',
     },
+    comparisonTable: {
+      title: 'Regras de Feriados e Contagem de Dias na Prática',
+      columns: ['Tipo de Data', 'Trabalho Obrigatório CLT?', 'Remuneração se Trabalhar'],
+      rows: [
+        ['Feriado Nacional (Lei Federal)', 'Não (folga remunerada)', 'Hora em dobro (+100%) ou folga'],
+        ['Ponto Facultativo (ex.: Carnaval)', 'Sim, salvo acordo/decreto', 'Hora normal (salvo CCT/estado)'],
+        ['Domingo Trabalhado sem Folga', 'Exige autorização/escala', 'Pagamento em dobro (+100%)'],
+        ['Sábado (para 5º dia útil)', 'Conta como dia útil CLT', 'Exceto se cair em feriado'],
+      ],
+    },
+    glossary: [
+      { term: 'Arquivo .ICS', meaning: 'Formato universal iCalendar compatível com Google Agenda, Outlook e Apple Calendar.' },
+      { term: 'Hora Sexagesimal', meaning: 'Sistema de 60 minutos (ex.: 01h30) diferente da hora decimal (1,50h).' },
+      { term: 'Ano Bissexto', meaning: 'Ano com 366 dias (29 de fevereiro), considerado em idades e prazos exatos.' },
+    ],
   },
   utilidades: {
     headline: 'Eficiência no Dia a Dia: Energia Elétrica, Saúde, Descontos e Precificação',
@@ -175,5 +256,20 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       takeaway:
         'Simular cenários reais antes de comprar aparelhos ou definir preços evita desperdícios mensais invisíveis.',
     },
+    comparisonTable: {
+      title: 'Referência Rápida: Bandeiras Tarifárias ANEEL',
+      columns: ['Bandeira ANEEL', 'Adicional por kWh', 'Impacto em 200 kWh/mês'],
+      rows: [
+        ['Verde (Favorável)', 'R$ 0,00', 'Sem cobrança adicional'],
+        ['Amarela (Atenção)', '+R$ 0,01885 / kWh', '+R$ 3,77 na conta'],
+        ['Vermelha Patamar 1', '+R$ 0,04463 / kWh', '+R$ 8,93 na conta'],
+        ['Vermelha Patamar 2', '+R$ 0,07877 / kWh', '+R$ 15,75 na conta'],
+      ],
+    },
+    glossary: [
+      { term: 'kWh', meaning: 'Quilowatt-hora: unidade padrão cobrada na conta de energia elétrica (1.000 W por 1h).' },
+      { term: 'BTU', meaning: 'Unidade térmica que mede a capacidade de refrigeração do ar-condicionado.' },
+      { term: 'Markup vs. Margem', meaning: 'Markup multiplica o custo; Margem mede o lucro percentual sobre o preço final.' },
+    ],
   },
 };

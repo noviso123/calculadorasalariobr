@@ -846,6 +846,46 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                 <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{blog.practicalExample.scenario}</p>
                 <p className="text-xs font-bold text-indigo-800 pt-1">{blog.practicalExample.takeaway}</p>
               </div>
+
+              <div className="space-y-2.5">
+                <h3 className="text-sm sm:text-base font-black text-slate-800">{blog.comparisonTable.title}</h3>
+                <div className="responsive-table-wrap rounded-2xl border border-slate-200/80">
+                  <table className="w-full text-left border-collapse text-xs sm:text-sm min-w-[480px]">
+                    <thead className="bg-slate-100 text-slate-800 font-black">
+                      <tr>
+                        {blog.comparisonTable.columns.map((col) => (
+                          <th key={col} className="px-4 py-3 border-b border-slate-200">
+                            {col}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {blog.comparisonTable.rows.map((row) => (
+                        <tr key={row[0]} className="hover:bg-slate-50/70">
+                          <td className="px-4 py-2.5 font-bold text-slate-800">{row[0]}</td>
+                          <td className="px-4 py-2.5 text-slate-600">{row[1]}</td>
+                          <td className="px-4 py-2.5 text-slate-600">{row[2]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 pt-2 border-t border-slate-100">
+                <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  Glossário Rápido do Tema
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {blog.glossary.map((g) => (
+                    <div key={g.term} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                      <p className="text-xs font-black text-slate-800">{g.term}</p>
+                      <p className="text-xs text-slate-600 mt-1 leading-relaxed">{g.meaning}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </article>
           );
         })()}
