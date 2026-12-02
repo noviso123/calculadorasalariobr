@@ -76,17 +76,6 @@ const routesToPrerender = [
 
 const headBlockRegex = /<!--app-head-start-->[\s\S]*?<!--app-head-end-->/;
 
-// Inline main stylesheet to eliminate render-blocking CSS request on Mobile
-const cssLinkMatch = template.match(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/);
-if (cssLinkMatch) {
-  const cssRelPath = cssLinkMatch[1].replace(/^\//, '');
-  const cssFullPath = toAbsolute(`dist/${cssRelPath}`);
-  if (fs.existsSync(cssFullPath)) {
-    const cssContent = fs.readFileSync(cssFullPath, 'utf-8');
-    template = template.replace(cssLinkMatch[0], `<style>${cssContent}</style>`);
-  }
-}
-
 (async () => {
   console.log('🚀 Starting Native SSR Prerendering...');
 
