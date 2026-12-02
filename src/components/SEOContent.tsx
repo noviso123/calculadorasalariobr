@@ -57,6 +57,16 @@ const RELATED_TOOLS: { view: ViewType; to: string; title: string; desc: string }
   { view: 'employer_cost', to: '/custo-funcionario', title: 'Custo Funcionário', desc: 'Simples Nacional vs Lucro Real' },
 ];
 
+const FINANCE_UTILITY_TOOLS: { view: string; to: string; title: string; desc: string }[] = [
+  { view: 'financiamento-price-sac', to: '/financiamento-price-sac', title: 'Tabela Price vs SAC', desc: 'Compare parcelas fixas e decrescentes' },
+  { view: 'financiamento-veiculo', to: '/financiamento-veiculo', title: 'Financiamento de Veículo', desc: 'Parcelas, entrada e juros totais' },
+  { view: 'financiamento-imobiliario', to: '/financiamento-imobiliario', title: 'Financiamento Imobiliário', desc: 'Simule entrada, prazo e renda' },
+  { view: 'juros-compostos', to: '/juros-compostos', title: 'Juros Compostos', desc: 'Projeção de aportes e rendimentos' },
+  { view: 'simulador-cdb-lci', to: '/simulador-cdb-lci', title: 'CDB vs LCI/LCA', desc: 'Compare rendimento líquido com IR' },
+  { view: 'simulador-ipva', to: '/simulador-ipva', title: 'Simulador de IPVA', desc: 'Cota única com desconto ou parcelado' },
+  { view: 'portabilidade-consignado', to: '/portabilidade-consignado', title: 'Portabilidade Consignado', desc: 'Compare taxas e economia total' },
+];
+
 const MethodologyFooter = () => (
   <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500 bg-slate-50 p-4 sm:p-5 rounded-2xl flex items-start gap-3">
     <ShieldCheck size={18} className="text-blue-500 mt-0.5 shrink-0" />
@@ -458,7 +468,11 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           <FileText className="text-white" size={22} />
         </div>
         <div>
-          <h3 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-none">Guia Trabalhista & Base Legal {ACTIVE_YEAR}</h3>
+          <h3 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-none">
+            {ROUTE_GUIDES[view]
+              ? `Guia Completo & Metodologia ${ACTIVE_YEAR}`
+              : `Guia Trabalhista & Base Legal ${ACTIVE_YEAR}`}
+          </h3>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1.5">Explicação Completa, Tabelas e Perguntas Frequentes</p>
         </div>
       </div>
@@ -551,13 +565,23 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         {/* MALHA DE LINKAGEM INTERNA ENTRE CALCULADORAS */}
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base sm:text-lg font-black text-slate-800">Outras Calculadoras e Tabelas 2027</h3>
-            <Link to="/tabela-inss-irrf" className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1">
-              Ver todas as tabelas <ArrowRight size={12} />
+            <h3 className="text-base sm:text-lg font-black text-slate-800">
+              {ROUTE_GUIDES[view]
+                ? `Outras Calculadoras Relacionadas ${ACTIVE_YEAR}`
+                : `Outras Calculadoras e Tabelas ${ACTIVE_YEAR}`}
+            </h3>
+            <Link
+              to={ROUTE_GUIDES[view] ? '/juros-compostos' : '/tabela-inss-irrf'}
+              className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1"
+            >
+              {ROUTE_GUIDES[view] ? 'Simuladores financeiros' : 'Ver todas as tabelas'} <ArrowRight size={12} />
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {RELATED_TOOLS.filter((t) => t.view !== view)
+            {(ROUTE_GUIDES[view]
+              ? FINANCE_UTILITY_TOOLS.filter((t) => t.to !== `/${view}`)
+              : RELATED_TOOLS.filter((t) => t.view !== view)
+            )
               .slice(0, 6)
               .map((tool) => (
                 <Link
