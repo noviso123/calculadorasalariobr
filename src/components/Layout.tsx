@@ -688,7 +688,7 @@ const Layout: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-400">
+          <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-600">
             <span>&copy; {ACTIVE_YEAR} Calculadora Salário BR — Portal informativo independente, sem vínculo governamental. Cálculos executados localmente no dispositivo.</span>
             <span className="text-[11px]">Simulações educativas baseadas em leis vigentes (CLT, Lei 15.270/2025, EC 135/2024) e projeções PLOA/INPC. Não substitui contador ou advogado.</span>
           </div>

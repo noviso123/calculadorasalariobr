@@ -10,7 +10,7 @@ export default defineConfig(({ isSsrBuild }) => ({
   },
   build: {
     target: 'es2022',
-    sourcemap: false,
+    sourcemap: !isSsrBuild,
     rollupOptions: isSsrBuild
       ? {
           input: 'src/entry-server.tsx',
