@@ -30,12 +30,14 @@ const PrivacyView: React.FC = () => {
             </p>
           </div>
 
-          <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">1. Simulações Anônimas</h2>
-          <p>Diferente de sistemas bancários, o Calculadora Salário BR 2027 não exige login. Os valores inseridos para cálculos de Margem Consignável, FGTS, PIS ou Salário são processados localmente e descartados quando você fecha a aba do navegador.</p>
-
-          <h2 className="text-2xl font-black text-slate-800 mb-6 tracking-tight mt-12">2. Google AdSense, Cookies e Consent Mode v2</h2>
+          <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">1. Simulações Anônimas e Armazenamento Local</h2>
           <p>
-            Utilizamos o <strong>Google AdSense</strong> para exibir anúncios que mantêm todas as calculadoras gratuitas. O Google, como fornecedor terceirizado, utiliza cookies (incluindo o cookie de publicidade) para veicular anúncios com base em suas visitas anteriores a este ou a outros sites, respeitando a sua escolha no banner de consentimento LGPD/Consent Mode v2 (<em>Aceitar Cookies</em> ou <em>Apenas Essenciais</em>).
+            Diferente de sistemas bancários, o Calculadora Salário BR {ACTIVE_YEAR} não exige login nem cadastro. Todos os mais de 50 simuladores do portal — incluindo cálculos trabalhistas (CLT, Férias, 13º, Rescisão, FGTS, PIS/PASEP e Consignado/Portabilidade), financiamentos (Price/SAC, MCMV, Imobiliário e Veículos), investimentos (Juros Compostos, CDB/LCI, Poupança e IPCA), veículos/app (IPVA e Motorista de App), energia elétrica (kWh e bandeiras ANEEL), feriados nacionais/estaduais/municipais, saúde (IMC) e utilitários — são executados <strong>100% localmente no seu navegador</strong>. Apenas preferências opcionais (como sua escolha de cookies ou salário salvo localmente) ficam armazenadas no <code>localStorage</code> do próprio dispositivo.
+          </p>
+
+          <h2 className="text-2xl font-black text-slate-800 mb-6 tracking-tight mt-12">2. Google AdSense, Vercel Analytics, Cookies e Consent Mode v2</h2>
+          <p>
+            Utilizamos o <strong>Google AdSense</strong> para exibir anúncios que mantêm todas as calculadoras gratuitas, e o <strong>Vercel Analytics &amp; Speed Insights</strong> para métricas anônimas e agregadas de desempenho (sem identificação pessoal). O Google, como fornecedor terceirizado, utiliza cookies (incluindo o cookie de publicidade) para veicular anúncios com base em suas visitas anteriores a este ou a outros sites, respeitando a sua escolha no banner de consentimento LGPD/Consent Mode v2 (<em>Aceitar Cookies</em> ou <em>Apenas Essenciais</em>).
           </p>
           <p className="mt-3">
             Você pode gerenciar ou desativar a publicidade personalizada a qualquer momento acessando as{' '}
