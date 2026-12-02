@@ -145,31 +145,58 @@ const AirConditionerView: React.FC = () => {
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
-          <div className="space-y-2">
-            <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
-              Origem do Consumo do Aparelho
-            </span>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              {[
-                { id: 'btu', label: 'Por BTU + Selo' },
-                { id: 'inmetro_kwh_month', label: 'INMETRO (kWh/mês)' },
-                { id: 'inmetro_kwh_year', label: 'INMETRO (kWh/ano)' },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setSourceMode(m.id as EquipmentSource)}
-                  className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all ${
-                    sourceMode === m.id
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
-            </div>
+          {/* Seletor Principal: Simples vs Avançado Completo */}
+          <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
+            <button
+              type="button"
+              onClick={() => {
+                setAdvancedMode(false);
+                setSourceMode('btu');
+              }}
+              className={`py-2.5 px-3 rounded-xl text-xs font-black transition-all ${
+                !advancedMode ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Cálculo Simples
+            </button>
+            <button
+              type="button"
+              onClick={() => setAdvancedMode(true)}
+              className={`py-2.5 px-3 rounded-xl text-xs font-black transition-all ${
+                advancedMode ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Avançado Completo
+            </button>
           </div>
+
+          {advancedMode && (
+            <div className="space-y-2">
+              <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
+                Origem do Consumo do Aparelho
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {[
+                  { id: 'btu', label: 'Por BTU + Selo' },
+                  { id: 'inmetro_kwh_month', label: 'INMETRO (kWh/mês)' },
+                  { id: 'inmetro_kwh_year', label: 'INMETRO (kWh/ano)' },
+                ].map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSourceMode(m.id as EquipmentSource)}
+                    className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all ${
+                      sourceMode === m.id
+                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {sourceMode === 'btu' && (
             <>
@@ -233,27 +260,6 @@ const AirConditionerView: React.FC = () => {
               </p>
             </div>
           )}
-
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setAdvancedMode(false)}
-              className={`py-2 px-3 rounded-xl text-xs font-bold border ${
-                !advancedMode ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200'
-              }`}
-            >
-              Cálculo Rápido
-            </button>
-            <button
-              type="button"
-              onClick={() => setAdvancedMode(true)}
-              className={`py-2 px-3 rounded-xl text-xs font-bold border ${
-                advancedMode ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200'
-              }`}
-            >
-              Avançado (Semanal)
-            </button>
-          </div>
 
           {!advancedMode ? (
             <>
