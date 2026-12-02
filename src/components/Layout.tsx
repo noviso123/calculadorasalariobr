@@ -223,8 +223,14 @@ const Layout: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [menuSearch, setMenuSearch] = useState('');
   const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
+  const [showIosInstallHelp, setShowIosInstallHelp] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const mobileQuickNavRef = useRef<HTMLElement>(null);
+
+  const isIosSafari =
+    typeof window !== 'undefined' &&
+    /iphone|ipad|ipod/i.test(window.navigator.userAgent) &&
+    !(window.navigator as Navigator & { standalone?: boolean }).standalone;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -354,6 +360,23 @@ const Layout: React.FC = () => {
             </div>
           </Link>
           <div className="flex items-center gap-1">
+            {(installPrompt || isIosSafari) && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (installPrompt) {
+                    void handleInstallApp();
+                  } else {
+                    setShowIosInstallHelp(true);
+                  }
+                }}
+                aria-label="Instalar aplicativo no celular ou tablet"
+                className="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] inline-flex items-center gap-1 shadow-sm cursor-pointer mr-1"
+              >
+                <Download size={14} />
+                <span>App</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => {
@@ -661,6 +684,50 @@ const Layout: React.FC = () => {
       </main>
 
       <CookieConsent />
+
+      {showIosInstallHelp && (
+        <div
+          className="fixed inset-0 z-[10001] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 print:hidden"
+          onClick={() => setShowIosInstallHelp(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="ios-install-title"
+            className="bg-slate-900 text-white w-full max-w-sm rounded-3xl border border-slate-700 shadow-2xl p-6 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <h2 id="ios-install-title" className="text-base font-black">
+                Instalar App no iPhone / iPad
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowIosInstallHelp(false)}
+                aria-label="Fechar instruções"
+                className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <ol className="text-xs text-slate-300 space-y-2 list-decimal pl-4 leading-relaxed">
+              <li>
+                Toque no botão <strong className="text-white">Compartilhar</strong> (ícone de quadrado com seta para cima) na barra do Safari.
+              </li>
+              <li>
+                Role e selecione <strong className="text-white">Adicionar à Tela de Início</strong> e confirme em <strong className="text-white">Adicionar</strong>.
+              </li>
+            </ol>
+            <button
+              type="button"
+              onClick={() => setShowIosInstallHelp(false)}
+              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black cursor-pointer"
+            >
+              Entendi
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
