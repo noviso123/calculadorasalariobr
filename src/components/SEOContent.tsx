@@ -540,6 +540,14 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'O abono pecuniário (venda de até 10 dias) sofre desconto de INSS e IRRF?',
         a: 'Não. Por ter natureza indenizatória, os dias vendidos e o respectivo 1/3 sobre o abono são totalmente isentos de INSS e Imposto de Renda.',
       },
+      {
+        q: 'Quanto recebo de férias ganhando 1 salário mínimo ou R$ 3.000?',
+        a: 'Sobre 30 dias de férias aplica-se o adicional de 1/3 constitucional: com salário mínimo de R$ 1.741,00, o bruto das férias é de R$ 2.321,33 (líquido próximo de R$ 2.138 após INSS). Com salário de R$ 3.000,00, o bruto é de R$ 4.000,00 (líquido próximo de R$ 3.634, isento de IRRF até R$ 5.000).',
+      },
+      {
+        q: 'Posso dividir as férias em quantos períodos na CLT?',
+        a: 'Desde que haja concordância do empregado, as férias podem ser fracionadas em até 3 períodos, sendo que um deles não pode ser inferior a 14 dias corridos e os demais não podem ser inferiores a 5 dias corridos cada um (Art. 134 §1º da CLT).',
+      },
     ],
     thirteenth: [
       {
@@ -554,11 +562,23 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'A isenção de IR até R$ 5.000 vale também no 13º salário?',
         a: 'Sim. A tributação exclusiva na fonte do 13º salário segue a tabela mensal vigente do IRRF, aplicando o redutor da Lei nº 15.270/2025.',
       },
+      {
+        q: 'Quem ganha R$ 2.000 ou R$ 3.000 recebe quanto de 13º salário?',
+        a: 'Com R$ 2.000,00 brutos (12 meses trabalhados), a 1ª parcela é de R$ 1.000,00 sem descontos e a 2ª fica em torno de R$ 846,11 (total líquido ~R$ 1.846,11). Com R$ 3.000,00, a 1ª parcela é de R$ 1.500,00 e a 2ª fica em torno de R$ 1.254,58 (total líquido ~R$ 2.754,58).',
+      },
     ],
     termination: [
       {
         q: 'Qual o prazo legal para pagamento da rescisão CLT?',
         a: 'A empresa tem o prazo de até 10 dias corridos após o término do contrato para quitar todas as verbas rescisórias (Art. 477 §6º da CLT).',
+      },
+      {
+        q: 'Quem pede demissão perde o FGTS e o Seguro-Desemprego?',
+        a: 'Sim. No pedido de demissão o trabalhador recebe saldo de salário, férias proporcionais/vencidas + 1/3 e 13º proporcional, mas não saca o FGTS, não recebe a multa de 40% e não tem direito ao Seguro-Desemprego.',
+      },
+      {
+        q: 'Qual a diferença entre aviso prévio trabalhado e indenizado na rescisão?',
+        a: 'No aviso prévio trabalhado, o funcionário cumpre os 30 dias (com redução de 2h/dia ou 7 dias corridos na demissão sem justa causa). No indenizado, a empresa dispensa o trabalho imediato e paga o valor correspondente na rescisão, incluindo os 3 dias extras por ano trabalhado (Lei nº 12.506/2011).',
       },
       {
         q: 'Quais as verbas no Acordo Comum (Art. 484-A da CLT)?',
