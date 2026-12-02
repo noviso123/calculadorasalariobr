@@ -6,6 +6,7 @@ import { calculateOvertime } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
+import { getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 
@@ -20,6 +21,9 @@ const OVERTIME_PRESETS = [
 
 const OvertimeView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
+
+  const [includeAlimony, setIncludeAlimony] = useState(false);
+  const [alimonyAmount, setAlimonyAmount] = useState<number>(0);
 
   const [data, setData] = useState<OvertimeInput>({
     grossSalary: getSavedSalary(),
@@ -40,6 +44,9 @@ const OvertimeView: React.FC = () => {
     () => (data.grossSalary > 0 ? calculateOvertime(data) : null),
     [data]
   );
+
+  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
+  const netExtrasWithAlimony = result ? Math.max(0, result.netExtras - effectiveAlimony) : 0;
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,6 +236,29 @@ const OvertimeView: React.FC = () => {
               )}
             </div>
 
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={includeAlimony}
+                  onChange={(e) => setIncludeAlimony(e.target.checked)}
+                  className="h-4 w-4 accent-orange-600 rounded"
+                />
+                <span className="text-xs font-bold text-slate-700">Descontar Pensão Alimentícia sobre Extras</span>
+              </label>
+              {includeAlimony && (
+                <div className="animate-fade-in">
+                  <InputGroup
+                    label="Valor da Pensão sobre Extras (R$)"
+                    value={alimonyAmount}
+                    onChange={(v) => setAlimonyAmount(Math.max(0, Number(v)))}
+                    isCurrency
+                    isSmall
+                  />
+                </div>
+              )}
+            </div>
+
             <button
               type="submit"
               className="w-full touch-target bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-bold py-4 rounded-2xl shadow-xl shadow-orange-500/20 transition-all text-base sm:text-lg"
@@ -247,7 +277,7 @@ const OvertimeView: React.FC = () => {
                     <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-white/15 px-3 py-1 rounded-full">
                       Líquido Extra no Bolso
                     </span>
-                    <p className="fluid-metric font-black mt-3 tracking-tight">{formatCurrency(result.netExtras)}</p>
+                    <p className="fluid-metric font-black mt-3 tracking-tight">{formatCurrency(netExtrasWithAlimony)}</p>
                     <p className="text-xs text-orange-100 mt-1">
                       Bruto das extras + DSR: <strong>{formatCurrency(result.totalGrossExtras)}</strong>
                     </p>
@@ -280,7 +310,8 @@ const OvertimeView: React.FC = () => {
                 <Row label="Subtotal Bruto das Extras" value={result.totalGrossExtras} highlight />
                 <Row label="INSS Adicional (Tabela 2027)" value={-result.additionalInss} isNegative />
                 <Row label="IRRF Adicional (Lei 15.270)" value={-result.additionalIrpf} isNegative />
-                <Row label="Ganho Líquido Real no Contracheque" value={result.netExtras} highlight isPositive />
+                {effectiveAlimony > 0 && <Row label="Pensão Alimentícia sobre Extras" value={-effectiveAlimony} isNegative />}
+                <Row label="Ganho Líquido Real no Contracheque" value={netExtrasWithAlimony} highlight isPositive />
 
                 <div className="pt-4 mt-4 border-t border-slate-100">
                   <p className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
@@ -304,8 +335,8 @@ const OvertimeView: React.FC = () => {
 
                 <div className="flex flex-col items-center gap-3 pt-5">
                   <ShareResultActions
-                    summaryText={`Horas Extras ${ACTIVE_YEAR}: Valor Hora ${formatCurrency(result.hourlyRate)} | Total Bruto Extras: ${formatCurrency(result.totalGrossExtras)} | DSR: ${formatCurrency(result.dsrValue)}`}
-                    shareUrl={`https://calculadorasalariobr.com.br/horas-extras?salario=${data.grossSalary}`}
+                    summaryText={`Horas Extras ${ACTIVE_YEAR}: Valor Hora ${formatCurrency(result.hourlyRate)} | Total Bruto Extras: ${formatCurrency(result.totalGrossExtras)} | Líquido: ${formatCurrency(netExtrasWithAlimony)}`}
+                    shareUrl={getShareUrl(`/horas-extras?salario=${data.grossSalary}`)}
                   />
                   <button
                     type="button"
