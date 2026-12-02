@@ -511,4 +511,418 @@ export const ROUTE_DEEP_CONTENT: Record<string, RouteDeepContent> = {
       },
     ],
   },
+  'calendario-trabalhista': {
+    formula: 'Pagamento Salarial ≤ 5º dia útil (sábado incluso, exceto feriado) | 13º: 30/11 e 20/12 | Rescisão ≤ 10 dias corridos',
+    deepSections: [
+      {
+        heading: 'Contagem Oficial do 5º Dia Útil na Legislação Brasileira',
+        body: 'Segundo a Instrução Normativa MTE nº 2, o sábado é contado como dia útil para efeito de pagamento mensal de salários — mesmo que a empresa trabalhe na escala 5x2 e não abra aos sábados. Somente domingos e feriados são excluídos da contagem do 1º ao 5º dia útil de cada mês.',
+      },
+      {
+        heading: 'Prazos Críticos de Férias, FGTS e Verbas Rescisórias',
+        body: 'O depósito mensal do FGTS (8%) vence até o dia 20 do mês seguinte via FGTS Digital. O pagamento das férias + 1/3 deve ocorrer até 2 dias antes do início do descanso, e o acerto rescisório deve ser quitado em até 10 dias corridos após o desligamento.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Mês começando na Quinta-feira (sem feriado)',
+        detail: '1º útil Qui, 2º Sex, 3º Sáb, 4º Seg, 5º Terça-feira (dia 6 é o limite legal de pagamento).',
+      },
+      {
+        label: '1ª e 2ª Parcelas do 13º Salário',
+        detail: '1ª parcela até 30 de novembro (ou véspera útil); 2ª parcela até 20 de dezembro (com INSS/IRRF).',
+      },
+    ],
+  },
+  'trocar-emprego': {
+    formula: 'Saldo Real = (Novo Líquido + VR/VA + Benefícios + PLR/12) - (Atual + Custo Deslocamento + Perda Rescisória/12)',
+    deepSections: [
+      {
+        heading: 'O Custo Oculto do Pedido de Demissão ao Trocar de Empresa',
+        body: 'Quando você pede demissão para assumir uma vaga nova, deixa de receber a multa rescisória de 40% sobre o FGTS acumulado e não pode sacar o saldo imediatamente na demissão (nem acionar o seguro-desemprego). Por isso, avalie em quantos meses o ganho líquido mensal extra do novo emprego compensa o saldo deixado para trás.',
+      },
+      {
+        heading: 'Benefícios Isentos que Valem Mais do que Aumento Bruto',
+        body: 'Vale-refeição/alimentação, plano de saúde sem coparticipação para dependentes, previdência privada com contrapartida e home office integral (reduzindo gasto de transporte e alimentação fora) não sofrem desconto de INSS nem IRRF — valendo proporcionalmente mais no bolso do que um acréscimo equivalente no salário bruto.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Aumento de R$ 4.000 para R$ 5.200 Bruto',
+        detail: 'Ganho líquido mensal próximo de +R$ 950 a R$ 1.050 dependendo do redutor de IRRF e dependentes.',
+      },
+      {
+        label: 'Saldo FGTS acumulado de R$ 15 mil (Multa 40% = R$ 6 mil)',
+        detail: 'Um aumento líquido de R$ 1.000/mês recupera o equivalente à multa em ~6 meses no novo cargo.',
+      },
+    ],
+  },
+  'dias-entre-datas': {
+    formula: 'Dias Corridos = (Data_Fim - Data_Início) ÷ 86.400.000 ms | Dias Úteis = Seg a Sex entre as datas',
+    deepSections: [
+      {
+        heading: 'Contagem de Prazos Civis, Bancários e Trabalhistas',
+        body: 'Na legislação civil e processual brasileira, salvo disposição contrária, exclui-se o dia do começo e inclui-se o dia do vencimento. Já em contratos comerciais, aviso prévio indenizado/trabalhado e férias, os dias são contados de forma contínua (corridos), iniciando sempre no dia seguinte à notificação.',
+      },
+      {
+        heading: 'Diferença Entre Dias Úteis Bancários e Trabalhistas',
+        body: 'Para vencimento de boletos e transferências bancárias, consideram-se dias úteis apenas de segunda a sexta-feira (excluindo feriados nacionais e locais). Já na CLT, como vimos na IN nº 2, o sábado entra na contagem salarial.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Aviso Prévio de 30 Dias (mais 3 dias/ano)',
+        detail: '1 ano completo = 33 dias; 5 anos = 45 dias; teto legal de 90 dias para 20 anos ou mais de empresa.',
+      },
+      {
+        label: 'Mês Comercial Padrão vs. Calendário Real',
+        detail: 'Meses alternam entre 28, 29, 30 e 31 dias corridos, com média de 20 a 23 dias úteis bancários.',
+      },
+    ],
+  },
+  'salario-anual': {
+    formula: 'Pacote Anual Direto = (12 × Líquido Mensal) + 13º Líquido + (1/3 Férias Líquido) | + FGTS Anual (13 × 8%)',
+    deepSections: [
+      {
+        heading: 'Por que Analisar sua Renda no Horizonte de 12 Meses',
+        body: 'Olhar apenas para o depósito mensal do holerite faz parecer que um salário CLT de R$ 5.000 equivale a R$ 5.000 PJ. Na visão anual, somam-se 13º salário, adicional constitucional de 1/3 sobre férias, FGTS mensal e eventuais benefícios (VR/VA/PLR), revelando o pacote total verdadeiro de compensação anual.',
+      },
+      {
+        heading: 'Planejamento do 13º e 1/3 de Férias no Orçamento Anual',
+        body: 'Como as parcelas extras concentram-se em períodos específicos (férias, novembro e dezembro), utilizá-las integralmente para IPVA, IPTU, material escolar e aportes de investimentos evita endividamento nos meses mais pesados do início do ano.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Salário Bruto de R$ 4.000/mês na CLT',
+        detail: 'Gera 13,33 salários diretos no ano (~R$ 53.333 brutos) + ~R$ 4.160 depositados de FGTS no ano.',
+      },
+      {
+        label: 'Comparação com VR de R$ 800/mês + PLR de 1 salário',
+        detail: 'Adiciona +R$ 13.600 livres/ano no pacote total de remuneração anual do trabalhador.',
+      },
+    ],
+  },
+  porcentagem: {
+    formula: 'Parte = Total × (P ÷ 100) | Variação% = [(Final - Inicial) ÷ Inicial] × 100 | Reverso = Final ÷ (1 + P ÷ 100)',
+    deepSections: [
+      {
+        heading: 'Os Três Problemas Clássicos de Porcentagem (Direta, Variação e Reversa)',
+        body: 'Além de descobrir quanto é X% de um valor, o cálculo mais errôneo no dia a dia é tentar reverter um aumento subtraindo o mesmo percentual: se um produto subiu 25% (de R$ 100 para R$ 125), ele só precisa cair 20% para voltar a R$ 100. Sempre divida por (1 + taxa) para achar o valor original antes do acréscimo.',
+      },
+      {
+        heading: 'Acréscimos e Descontos Sucessivos Não se Somam Diretamente',
+        body: 'Aplicar dois aumentos de 10% seguidos gera 21% acumulados (1,10 × 1,10 = 1,21), e não 20%. Já dois descontos de 10% equivalem a 19% de abatimento total sobre o preço inicial (0,90 × 0,90 = 0,81).',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Variação de R$ 1.200 para R$ 1.500',
+        detail: 'Aumento de (300 ÷ 1.200) × 100 = +25% | Para voltar de R$ 1.500 a R$ 1.200, a queda é de -20%.',
+      },
+      {
+        label: 'Dois descontos sucessivos de 15% + 10% sobre R$ 500',
+        detail: '500 × 0,85 × 0,90 = R$ 382,50 (desconto efetivo de 23,5%, e não 25%).',
+      },
+    ],
+  },
+  'juros-simples': {
+    formula: 'Juros = Capital × Taxa × Tempo (J = C × i × t) | Montante = C × (1 + i × t)',
+    deepSections: [
+      {
+        heading: 'Diferença Prática Entre Regime Linear (Simples) e Exponencial (Compostos)',
+        body: 'Nos juros simples, o rendimento ou encargo mensal é sempre calculado sobre o capital original, crescendo em linha reta (mesmo valor em reais todos os meses). É o padrão usado em juros de mora diários de boletos vencidos (ex.: 1% ao mês = 0,0333% por dia de atraso) e operações de curtíssimo prazo.',
+      },
+      {
+        heading: 'Cuidado ao Converter Taxa e Prazo para a Mesma Unidade',
+        body: 'Para a fórmula J = C × i × t funcionar corretamente, taxa e tempo devem estar obrigatoriamente na mesma unidade: se a taxa for mensal (ex.: 2% a.m.), o tempo precisa estar em meses; se a taxa for anual, divida por 12 (no regime simples) para obter a taxa mensal linear.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Boleto de R$ 1.000 com 15 dias de atraso (multa 2% + mora 1%/mês)',
+        detail: 'Multa fixa R$ 20,00 + juros simples de 0,5% (15d) R$ 5,00 = R$ 1.025,00 no total.',
+      },
+      {
+        label: 'R$ 10.000 a 1%/mês simples por 12 meses',
+        detail: 'Gera exatamente R$ 100,00/mês = R$ 11.200,00 ao final (frente a R$ 11.268,25 nos compostos).',
+      },
+    ],
+  },
+  'regra-de-tres': {
+    formula: 'Direta: A/B = C/X → X = (B × C) ÷ A | Inversa: A × B = C × X → X = (A × B) ÷ C',
+    deepSections: [
+      {
+        heading: 'Como Identificar Imediatamente se a Proporção é Direta ou Inversa',
+        body: 'Pergunte sempre: "se a primeira grandeza dobrar, a segunda dobra ou cai pela metade?". Se aumentar uma faz a outra aumentar (ex.: mais peças produzidas exigem mais matéria-prima), é direta e multiplica em cruz. Se aumentar uma reduz a outra (ex.: dobrar a velocidade cai o tempo de viagem pela metade), é inversa e multiplica em linha.',
+      },
+      {
+        heading: 'Aplicações Cotidianas em Finanças, Cozinha e Trabalho',
+        body: 'A regra de três resolve rapidamente conversões de escalas em receitas, cálculos de comissões proporcionais, estimativa de dias trabalhados no mês e rateio proporcional de despesas compartilhadas.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Direta: 12 dias trabalhados em mês de 30 dias (Salário R$ 3.000)',
+        detail: 'X = (3.000 × 12) ÷ 30 = R$ 1.200,00 proporcionais aos dias trabalhados.',
+      },
+      {
+        label: 'Inversa: 4 analistas fazem um projeto em 15 dias; com 6 analistas?',
+        detail: 'X = (4 × 15) ÷ 6 = 10 dias no total (mais gente, menor prazo).',
+      },
+    ],
+  },
+  cashback: {
+    formula: 'Retorno (R$) = Valor_Compra × (Cashback% ÷ 100) | Preço Efetivo = Valor_Compra - Retorno (R$)',
+    deepSections: [
+      {
+        heading: 'Cashback Livre vs. Crédito Preso em Loja ou Programa de Pontos',
+        body: 'Nem todo cashback tem o mesmo valor financeiro. O cashback depositado em dinheiro livre na conta digital (que pode ser sacado via Pix ou rendendo CDI imediatamente) vale mais do que crédito que expira em 30 dias e obriga uma segunda compra na mesma loja.',
+      },
+      {
+        heading: 'Quando o Desconto Direto no Pix Vence o Cashback no Cartão',
+        body: 'Sempre compare o preço líquido final após o retorno. Como o dinheiro de um desconto à vista já sai menor do seu bolso no ato da compra — e se parcelado no cartão com cashback você ainda acumula pontos — verifique o teto máximo em reais por campanha antes de comprar.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Produto R$ 2.000 com 12% de cashback (R$ 240 de volta)',
+        detail: 'Custo efetivo real cai para R$ 1.760 — equivalente a um desconto direto de 12% caso o saldo seja livre.',
+      },
+      {
+        label: '8% de desconto no Pix (R$ 1.840) vs. 10% cashback preso em loja',
+        detail: 'O Pix garante R$ 160 líquidos imediatos sem obrigar nova compra futura dentro do prazo de validade.',
+      },
+    ],
+  },
+  'calculadora-idade': {
+    formula: 'Idade Exata = Diferença calendário gregoriano (Anos completos, Meses completos, Dias restantes + Bissextos)',
+    deepSections: [
+      {
+        heading: 'Anos Bissextos e Meses de 28, 30 e 31 Dias no Cálculo Exato',
+        body: 'Dividir o total de dias vividos por 365 gera distorções de vários dias ao longo de décadas por causa dos anos bissextos (a cada 4 anos, exceto séculos não divisíveis por 400). Nossa ferramenta percorre o calendário civil real mês a mês para exibir idade exata em anos, meses, dias, semanas totais vividas e contagem regressiva do próximo aniversário.',
+      },
+      {
+        heading: 'Uso Prático em Regras de Aposentadoria, Concursos e Seguros',
+        body: 'Saber a idade precisa em uma data futura específica (como posse em concurso público, vigência previdenciária ou mudança de faixa etária de plano de saúde) evita erros de planejamento por diferença de dias.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Pessoa nascida em 15/05/1995 em Dezembro/2026',
+        detail: 'Tem 31 anos, 6 meses e dias exatos contabilizando todos os anos bissextos (1996 a 2024).',
+      },
+      {
+        label: 'Planejamento Previdenciário (Idade Mínima INSS)',
+        detail: 'Simule uma data futura para ver exatamente quando atingirá 62 ou 65 anos completos.',
+      },
+    ],
+  },
+  'melhores-cartoes-credito': {
+    formula: 'Retorno Anual Líquido = (Gasto Mensal × 12 × %Cashback_ou_Milhas) - Anuidade Anual',
+    deepSections: [
+      {
+        heading: 'Como Comparar Cartões de Pontos/Milhas Contra Cartões de Cashback',
+        body: 'Um cartão que oferece 2,0 pontos por dólar gasto exige converter o valor dos pontos em reais (em média R$ 17 a R$ 35 por milheiro na venda/resgate de passagens) e dividir pelo dólar atual para achar o cashback equivalente. Para faturas abaixo de R$ 4.000/mês, cartões sem anuidade com 1% a 1,5% de cashback costumam render mais líquido com menos trabalho.',
+      },
+      {
+        heading: 'Regras de Isenção de Anuidade por Fatura ou Investimento',
+        body: 'Grande parte dos cartões Black/Infinite isenta 100% da anuidade quando você atinge uma meta mensal de gastos ou mantém valor investido na instituição financeira. Nunca pague R$ 1.200/ano de anuidade se seus pontos geram apenas R$ 500/ano em retorno.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Fatura de R$ 3.000/mês com 1% Cashback (Sem Anuidade)',
+        detail: 'Gera R$ 30/mês = R$ 360,00 livres garantidos no ano sem risco de expiração de pontos.',
+      },
+      {
+        label: 'Fatura de R$ 8.000/mês (2,2 pts/US$ — isento de anuidade)',
+        detail: 'Com dólar a ~R$ 5,70, acumula ~37.000 pontos/ano (~R$ 740–1.000 em passagens ou bônus de transferência).',
+      },
+    ],
+  },
+  'ar-condicionado': {
+    formula: 'BTUs = (Área_m² × 600 [ou 800 c/ sol]) + (Pessoas_extras × 600) + (Eletrônicos × 600)',
+    deepSections: [
+      {
+        heading: 'Por que Subdimensionar ou Superdimensionar BTUs Custa Caro',
+        body: 'Um aparelho fraco demais para a metragem do cômodo (especialmente em salas com sol da tarde ou janelas grandes) mantém o compressor em potência máxima continuamente, aumentando a conta de luz e desgastando o motor. Já a tecnologia Inverter ajusta a rotação conforme a temperatura estabiliza, economizando até 40%–60% de energia frente a modelos convencionais on/off.',
+      },
+      {
+        heading: 'Fatores Térmicos Adicionais: Pé-Direito Alto, Sol Poente e Cozinhas',
+        body: 'Ambientes com incidência solar direta à tarde pedem 800 BTUs por m² em vez dos 600 BTUs padrão. Cada pessoa adicional além da primeira e cada computador, TV grande ou equipamento que emite calor somam +600 BTUs ao dimensionamento final para arredondar ao modelo comercial (9.000, 12.000, 18.000 ou 24.000 BTUs).',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Quarto de 12 m² sem sol direto (2 pessoas + 1 TV)',
+        detail: '(12 × 600) + 600 (2ª pessoa) + 600 (TV) = 8.400 BTUs → Modelo ideal: 9.000 BTUs Inverter.',
+      },
+      {
+        label: 'Sala de 20 m² com sol à tarde (3 pessoas + TV/PC)',
+        detail: '(20 × 800) + 1.200 + 1.200 = 18.400 BTUs → Recomenda-se 18.000 ou 24.000 BTUs.',
+      },
+    ],
+  },
+  'calculadora-desconto': {
+    formula: 'Economia = Preço Original × (D% ÷ 100) | Preço Final = Preço Original × (1 - D% ÷ 100)',
+    deepSections: [
+      {
+        heading: 'Conferindo Promoções Reais vs. "Metade do Dobro"',
+        body: 'No varejo e em datas como Black Friday, muitos lojistas elevam o preço dias antes para anunciar descontos percentuais altos. Saber calcular tanto o valor final quanto a porcentagem reversa real entre o preço histórico e o preço promocional ajuda a identificar ofertas legítimas.',
+      },
+      {
+        heading: 'Aplicando Cupons Sobre Preços Já Remarcados (Descontos em Cascata)',
+        body: 'Quando você usa um cupom adicional (ex.: +10%) sobre um produto que já está com 30% de desconto na vitrine, os descontos operam de forma multiplicativa: 0,70 × 0,90 = 0,63 (desconto total de 37%, e não 40%).',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Produto R$ 1.200 com 25% de Desconto Direto',
+        detail: 'Economia de R$ 300,00 → Preço final cai para R$ 900,00.',
+      },
+      {
+        label: 'Desconto 30% + Cupom Extra 10% sobre R$ 1.000',
+        detail: 'Vai para R$ 700 e depois R$ 630,00 (economia total de R$ 370 = 37% efetivo).',
+      },
+    ],
+  },
+  'conversor-juros': {
+    formula: 'Anual = (1 + i_mensal)^12 - 1 | Mensal = (1 + i_anual)^(1/12) - 1',
+    deepSections: [
+      {
+        heading: 'Juros Compostos Equivalentes vs. Divisão Simples por 12',
+        body: 'Bancos costumam anunciar aplicações em taxa ANUAL (ex.: 13% ao ano) e empréstimos ou cartões em taxa MENSAL (ex.: 1,99% ao mês) justamente porque o cérebro subestima a capitalização composta. Converter tudo para a mesma unidade usando exponenciação mostra o custo ou ganho verdadeiro sem distorções.',
+      },
+      {
+        heading: 'Exemplos Clássicos do Mercado Brasileiro',
+        body: 'Uma taxa de 1,00% ao mês em juros compostos corresponde a 12,68% ao ano. Já 2,00% ao mês salta para 26,82% ao ano, e 10% ao mês no rotativo explode para mais de 213,84% em apenas 12 meses.',
+      },
+    ],
+    scenarios: [
+      {
+        label: '1,50% ao mês em empréstimo/investimento',
+        detail: 'Equivale exatamente a (1,015)^12 - 1 = 19,56% ao ano.',
+      },
+      {
+        label: 'Selic / CDI de 11,75% ao ano',
+        detail: 'Equivale a (1,1175)^(1/12) - 1 = 0,930% ao mês (bruto antes de IR).',
+      },
+    ],
+  },
+  'correcao-ipca': {
+    formula: 'Valor Corrigido = Valor Original × (1 + IPCA_Acumulado%) | Ganho Real = [(1 + Rendimento) ÷ (1 + IPCA)] - 1',
+    deepSections: [
+      {
+        heading: 'O Efeito Silencioso da Inflação Sobre Dinheiro Parado em Conta',
+        body: 'Deixar R$ 10.000 parados em conta corrente sem rendimento por 5 anos com inflação média de 5% ao ano não muda o número do saldo na tela, mas reduz seu poder de compra para ~R$ 7.835 em valores reais — uma perda invisível superior a 21% em bens e serviços.',
+      },
+      {
+        heading: 'Uso em Reajustes de Aluguéis, Contratos e Salários',
+        body: 'O IPCA (medido mensalmente pelo IBGE) serve de referência para metas de juros do Banco Central, atualização de contratos de prestação de serviços, títulos Tesouro IPCA+ e análise de ganho real de reajustes salariais.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Valor R$ 1.000 com IPCA acumulado de 25% em alguns anos',
+        detail: 'Para manter o mesmo poder de compra, o valor corrigido precisa ser R$ 1.250,00.',
+      },
+      {
+        label: 'Aplicação que rendeu 11% no ano com IPCA de 4,5%',
+        detail: 'Ganho real efetivo = (1,11 ÷ 1,045) - 1 = +6,22% acima da inflação.',
+      },
+    ],
+  },
+  'dia-da-semana': {
+    formula: 'Cálculo exato pelo Calendário Gregoriano (Zeller / Date API) considerando anos bissextos',
+    deepSections: [
+      {
+        heading: 'Para que Conferir o Dia da Semana de Datas Futuras e Passadas',
+        body: 'Verificar rapidamente em qual dia da semana cairá um aniversário, feriado nacional, vencimento de contrato ou data histórica ajuda no planejamento de viagens (emendar feriados de terça/quinta), audiências, escalas de trabalho e eventos familiares.',
+      },
+      {
+        heading: 'Por que uma Mesma Data Muda de Dia da Semana a Cada Ano',
+        body: 'Como 365 dias divididos por 7 deixam resto 1 (e 366 dias no ano bissexto deixam resto 2), qualquer data fixa avança 1 dia da semana em anos comuns e 2 dias da semana após o dia 29 de fevereiro dos anos bissextos.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Feriado em Quinta-feira ou Terça-feira',
+        detail: 'Gera possibilidade de emenda ("ponte") mediante acordo de banco de horas ou compensação.',
+      },
+      {
+        label: 'Feriado caindo no Sábado ou Domingo',
+        detail: 'Na CLT não há transferência automática para segunda-feira nem pagamento extra se não houver trabalho.',
+      },
+    ],
+  },
+  'horas-trabalhadas': {
+    formula: 'Horas Líquidas = (Saída - Entrada) - Intervalo_Almoço | Decimal = Horas + (Minutos ÷ 60)',
+    deepSections: [
+      {
+        heading: 'Regra de Tolerância no Cartão de Ponto (Art. 58 §1º CLT)',
+        body: 'Pela CLT, variações de horário no registro de ponto que não excedam 5 minutos por batida — observando o limite máximo de 10 minutos diários na soma total do dia — não são descontadas por atraso nem pagas como hora extra. Passando desse limite, conta-se a totalidade do tempo excedente.',
+      },
+      {
+        heading: 'Cuidado na Conversão de Minutos para Decimal ao Calcular Extras',
+        body: 'Um erro muito comum é digitar 8 horas e 45 minutos como "8,45 horas" na calculadora. Na folha de pagamento, 45 minutos equivalem a 45 ÷ 60 = 0,75 hora — portanto o multiplicador correto é 8,75 horas.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Turno 08:00 às 17:48 com 1h00 de almoço',
+        detail: 'Jornada diária = 8h48min = 8,80 horas/dia × 5 dias = exatamente 44h00 semanais (escala 5x2 compensada).',
+      },
+      {
+        label: 'Entrada 08:00, Almoço 12:00–13:00, Saída 19:30',
+        detail: 'Total trabalhado = 10h30min (2h30min = 2,50h extras além das 8h regulares).',
+      },
+    ],
+  },
+  'salario-por-hora': {
+    formula: 'Valor Hora Bruto = Salário Mensal ÷ Divisor Mensal (220h / 200h / 180h) | Extra 50% = Hora × 1,50',
+    deepSections: [
+      {
+        heading: 'Entendendo os Divisores Oficiais CLT (220h, 200h, 180h e 150h)',
+        body: 'O divisor mensal já inclui o Descanso Semanal Remunerado (DSR). Quem trabalha 44h por semana tem divisor 220 (e não 176h); quem trabalha 40h/semana usa 200h; em escalas de 36h/semana (como 6h/dia em 6 dias ou certos turnos) o divisor é 180h; e em jornadas de 30h semanais (5 dias de 6h), o divisor é 150h.',
+      },
+      {
+        heading: 'Usando o Valor da Sua Hora Líquida Para Precificar Projetos e Horas Extras',
+        body: 'Além do valor bruto contratual, calcular o valor líquido efetivo da sua hora trabalhada ajuda a avaliar se uma hora extra realmente compensa o cansaço ou quanto você precisa cobrar por hora em trabalhos extras como autônomo/freelancer.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'Salário R$ 3.300,00 em Jornada de 44h (Divisor 220h)',
+        detail: 'Hora normal: R$ 15,00/h | Hora Extra 50%: R$ 22,50/h | Hora Extra 100%: R$ 30,00/h.',
+      },
+      {
+        label: 'Mesmo Salário R$ 3.300,00 em Jornada de 40h (Divisor 200h)',
+        detail: 'Hora normal sobe para R$ 16,50/h (+10% por hora trabalhada).',
+      },
+    ],
+  },
+  'vale-refeicao-diario': {
+    formula: 'Orçamento Diário = Crédito Mensal de VR/VA ÷ Dias Úteis / Presenciais Trabalhados no Mês',
+    deepSections: [
+      {
+        heading: 'Planejamento Semanal Para o Saldo Não Acabar Antes do Dia 20',
+        body: 'Meses no Brasil variam entre 19 e 23 dias úteis de trabalho presencial. Dividir o benefício mensal exatamente pelos dias que você almoçará fora define um teto diário realista — evitando gastar demais nas primeiras duas semanas e precisar completar com dinheiro do salário líquido no fim do mês.',
+      },
+      {
+        heading: 'Regras Legais do PAT Sobre Desconto e Uso de VR/VA',
+        body: 'Empresas inscritas no Programa de Alimentação do Trabalhador (PAT) podem descontar até 20% do valor do benefício concedido (embora muitas descontem valores simbólicos menores), mantendo isenção de INSS e FGTS sobre o benefício. Pelo decreto vigente, o saldo destina-se exclusivamente à alimentação/refeições.',
+      },
+    ],
+    scenarios: [
+      {
+        label: 'VR de R$ 880,00/mês em Mês com 22 Dias Úteis',
+        detail: 'Orçamento exato de R$ 40,00 por refeição diária (ou R$ 50,00/dia se trabalhar híbrido 4x/sem em ~17,5 dias).',
+      },
+      {
+        label: 'Economizando R$ 5/dia Levando Marmita 2x na Semana',
+        detail: 'Libera ~R$ 40 a R$ 100/mês extras que acumulam para compras de supermercado no VA.',
+      },
+    ],
+  },
 };
