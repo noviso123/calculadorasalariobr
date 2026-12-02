@@ -70,7 +70,7 @@ const CalculatorPage = ({
   view,
   children,
 }: {
-  view: ViewType;
+  view: ViewType | string;
   children: React.ReactNode;
 }) => (
   <>
@@ -105,46 +105,46 @@ const App: React.FC = () => {
           <Route path="irpf-simulador" element={<CalculatorPage view="irpf"><IrpfView /></CalculatorPage>} />
           <Route path="custo-funcionario" element={<CalculatorPage view="employer_cost"><EmployerCostView /></CalculatorPage>} />
           <Route path="tabela-inss-irrf" element={<CalculatorPage view="tables"><TaxTablesView /></CalculatorPage>} />
-          <Route path="reajuste-salarial" element={<SalaryRaiseView />} />
-          <Route path="adicional-noturno-insalubridade" element={<NightHazardView />} />
-          <Route path="inss-autonomo-mei" element={<InssAutonomousView />} />
-          <Route path="calendario-trabalhista" element={<Calendar2027View />} />
-          <Route path="trocar-emprego" element={<JobOfferCompareView />} />
-          <Route path="escala-6x1" element={<WorkSchedule6x1View />} />
-          <Route path="juros-compostos" element={<CompoundInterestView />} />
-          <Route path="financiamento-price-sac" element={<FinancingView />} />
-          <Route path="rendimento-poupanca" element={<SavingsYieldView />} />
-          <Route path="simulador-ipva" element={<IpvaView />} />
-          <Route path="dias-entre-datas" element={<DaysBetweenDatesView />} />
-          <Route path="salario-anual" element={<AnnualSalaryView />} />
-          <Route path="porcentagem" element={<PercentageView />} />
-          <Route path="juros-simples" element={<SimpleInterestView />} />
-          <Route path="alcool-ou-gasolina" element={<FuelCompareView />} />
-          <Route path="regra-de-tres" element={<RuleOfThreeView />} />
-          <Route path="consumo-energia" element={<EnergyCostView />} />
-          <Route path="cashback" element={<CashbackView />} />
-          <Route path="calculadora-idade" element={<AgeCalculatorView />} />
-          <Route path="melhores-cartoes-credito" element={<CreditCardsView />} />
-          <Route path="ar-condicionado" element={<AirConditionerView />} />
-          <Route path="calculadora-imc" element={<BmiCalculatorView />} />
-          <Route path="simulador-cdb-lci" element={<FixedIncomeView />} />
-          <Route path="calculadora-desconto" element={<DiscountView />} />
-          <Route path="conversor-juros" element={<InterestRateConverterView />} />
-          <Route path="minha-casa-minha-vida" element={<McmvSimulatorView />} />
-          <Route path="financiamento-imobiliario" element={<HomeFinancingView />} />
-          <Route path="financiamento-veiculo" element={<CarFinancingView />} />
-          <Route path="correcao-ipca" element={<IpcaCorrectionView />} />
-          <Route path="orcamento-pessoal" element={<BudgetPlannerView />} />
-          <Route path="reserva-emergencia" element={<EmergencyFundView />} />
-          <Route path="dia-da-semana" element={<WeekdayCountdownView />} />
-          <Route path="horas-trabalhadas" element={<WorkedHoursView />} />
-          <Route path="salario-por-hora" element={<HourlyRateView />} />
-          <Route path="vale-refeicao-diario" element={<MealVoucherDailyView />} />
-          <Route path="lucro-motorista-app" element={<AppDriverProfitView />} />
-          <Route path="preco-de-venda" element={<SellingPriceView />} />
-          <Route path="feriados-nacionais" element={<NationalHolidaysView />} />
-          <Route path="pensao-alimenticia" element={<AlimonyView />} />
-          <Route path="vista-ou-parcelado" element={<CashVsInstallmentsView />} />
+          <Route path="reajuste-salarial" element={<CalculatorPage view="reajuste-salarial"><SalaryRaiseView /></CalculatorPage>} />
+          <Route path="adicional-noturno-insalubridade" element={<CalculatorPage view="adicional-noturno-insalubridade"><NightHazardView /></CalculatorPage>} />
+          <Route path="inss-autonomo-mei" element={<CalculatorPage view="inss-autonomo-mei"><InssAutonomousView /></CalculatorPage>} />
+          <Route path="calendario-trabalhista" element={<CalculatorPage view="calendario-trabalhista"><Calendar2027View /></CalculatorPage>} />
+          <Route path="trocar-emprego" element={<CalculatorPage view="trocar-emprego"><JobOfferCompareView /></CalculatorPage>} />
+          <Route path="escala-6x1" element={<CalculatorPage view="escala-6x1"><WorkSchedule6x1View /></CalculatorPage>} />
+          <Route path="juros-compostos" element={<CalculatorPage view="juros-compostos"><CompoundInterestView /></CalculatorPage>} />
+          <Route path="financiamento-price-sac" element={<CalculatorPage view="financiamento-price-sac"><FinancingView /></CalculatorPage>} />
+          <Route path="rendimento-poupanca" element={<CalculatorPage view="rendimento-poupanca"><SavingsYieldView /></CalculatorPage>} />
+          <Route path="simulador-ipva" element={<CalculatorPage view="simulador-ipva"><IpvaView /></CalculatorPage>} />
+          <Route path="dias-entre-datas" element={<CalculatorPage view="dias-entre-datas"><DaysBetweenDatesView /></CalculatorPage>} />
+          <Route path="salario-anual" element={<CalculatorPage view="salario-anual"><AnnualSalaryView /></CalculatorPage>} />
+          <Route path="porcentagem" element={<CalculatorPage view="porcentagem"><PercentageView /></CalculatorPage>} />
+          <Route path="juros-simples" element={<CalculatorPage view="juros-simples"><SimpleInterestView /></CalculatorPage>} />
+          <Route path="alcool-ou-gasolina" element={<CalculatorPage view="alcool-ou-gasolina"><FuelCompareView /></CalculatorPage>} />
+          <Route path="regra-de-tres" element={<CalculatorPage view="regra-de-tres"><RuleOfThreeView /></CalculatorPage>} />
+          <Route path="consumo-energia" element={<CalculatorPage view="consumo-energia"><EnergyCostView /></CalculatorPage>} />
+          <Route path="cashback" element={<CalculatorPage view="cashback"><CashbackView /></CalculatorPage>} />
+          <Route path="calculadora-idade" element={<CalculatorPage view="calculadora-idade"><AgeCalculatorView /></CalculatorPage>} />
+          <Route path="melhores-cartoes-credito" element={<CalculatorPage view="melhores-cartoes-credito"><CreditCardsView /></CalculatorPage>} />
+          <Route path="ar-condicionado" element={<CalculatorPage view="ar-condicionado"><AirConditionerView /></CalculatorPage>} />
+          <Route path="calculadora-imc" element={<CalculatorPage view="calculadora-imc"><BmiCalculatorView /></CalculatorPage>} />
+          <Route path="simulador-cdb-lci" element={<CalculatorPage view="simulador-cdb-lci"><FixedIncomeView /></CalculatorPage>} />
+          <Route path="calculadora-desconto" element={<CalculatorPage view="calculadora-desconto"><DiscountView /></CalculatorPage>} />
+          <Route path="conversor-juros" element={<CalculatorPage view="conversor-juros"><InterestRateConverterView /></CalculatorPage>} />
+          <Route path="minha-casa-minha-vida" element={<CalculatorPage view="minha-casa-minha-vida"><McmvSimulatorView /></CalculatorPage>} />
+          <Route path="financiamento-imobiliario" element={<CalculatorPage view="financiamento-imobiliario"><HomeFinancingView /></CalculatorPage>} />
+          <Route path="financiamento-veiculo" element={<CalculatorPage view="financiamento-veiculo"><CarFinancingView /></CalculatorPage>} />
+          <Route path="correcao-ipca" element={<CalculatorPage view="correcao-ipca"><IpcaCorrectionView /></CalculatorPage>} />
+          <Route path="orcamento-pessoal" element={<CalculatorPage view="orcamento-pessoal"><BudgetPlannerView /></CalculatorPage>} />
+          <Route path="reserva-emergencia" element={<CalculatorPage view="reserva-emergencia"><EmergencyFundView /></CalculatorPage>} />
+          <Route path="dia-da-semana" element={<CalculatorPage view="dia-da-semana"><WeekdayCountdownView /></CalculatorPage>} />
+          <Route path="horas-trabalhadas" element={<CalculatorPage view="horas-trabalhadas"><WorkedHoursView /></CalculatorPage>} />
+          <Route path="salario-por-hora" element={<CalculatorPage view="salario-por-hora"><HourlyRateView /></CalculatorPage>} />
+          <Route path="vale-refeicao-diario" element={<CalculatorPage view="vale-refeicao-diario"><MealVoucherDailyView /></CalculatorPage>} />
+          <Route path="lucro-motorista-app" element={<CalculatorPage view="lucro-motorista-app"><AppDriverProfitView /></CalculatorPage>} />
+          <Route path="preco-de-venda" element={<CalculatorPage view="preco-de-venda"><SellingPriceView /></CalculatorPage>} />
+          <Route path="feriados-nacionais" element={<CalculatorPage view="feriados-nacionais"><NationalHolidaysView /></CalculatorPage>} />
+          <Route path="pensao-alimenticia" element={<CalculatorPage view="pensao-alimenticia"><AlimonyView /></CalculatorPage>} />
+          <Route path="vista-ou-parcelado" element={<CalculatorPage view="vista-ou-parcelado"><CashVsInstallmentsView /></CalculatorPage>} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

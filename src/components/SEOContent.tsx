@@ -66,7 +66,7 @@ const MethodologyFooter = () => (
 );
 
 interface Props {
-  view: ViewType;
+  view: ViewType | string;
 }
 
 const SEOContent: React.FC<Props> = ({ view }) => {
@@ -288,10 +288,12 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     ],
   };
 
+  const faqs = faqMap[view as ViewType] ?? faqMap.salary;
+
   const getFaqSchema = () => ({
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: faqMap[view].map((item) => ({
+    mainEntity: faqs.map((item) => ({
       '@type': 'Question',
       name: item.q,
       acceptedAnswer: { '@type': 'Answer', text: item.a },
@@ -463,7 +465,18 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       <Schema data={getFaqSchema()} />
 
       <div className="space-y-6">
-        {contentMap[view]}
+        {contentMap[view as ViewType] ?? (
+          <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-4">
+            <h2 className="text-2xl font-black text-slate-800">
+              Guia Prático e Metodologia de Cálculo ({ACTIVE_YEAR})
+            </h2>
+            <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+              Este simulador utiliza fórmulas matemáticas e parâmetros oficiais vigentes em {ACTIVE_YEAR} para
+              oferecer estimativas rápidas, gratuitas e transparentes diretamente no seu navegador. Compare cenários,
+              ajuste os valores de entrada e utilize as calculadoras relacionadas abaixo para planejar suas finanças.
+            </p>
+          </article>
+        )}
 
         {/* IN-ARTICLE AD SLOT NO MEIO DO CONTEÚDO EDITORIAL */}
         <AdUnit key={`in-article-${view}`} slotId="7977197949" format="auto" placement="in-article" />
@@ -472,7 +485,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10">
           <h3 className="text-lg sm:text-xl font-black text-slate-800 mb-3">Perguntas Frequentes (FAQ {ACTIVE_YEAR})</h3>
           <div>
-            {faqMap[view].map((item) => (
+            {faqs.map((item) => (
               <FaqDetails key={item.q} title={item.q}>
                 <p>{item.a}</p>
               </FaqDetails>
@@ -513,7 +526,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                     { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
                     { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina' },
                   ],
-                } as Partial<Record<ViewType, { to: string; label: string }[]>>
+                } as Partial<Record<string, { to: string; label: string }[]>>
               )[view] ?? [
                 { to: '/?salario=1741', label: `Salário de ${formatCurrency(1741)} líquido` },
                 { to: '/?salario=2500', label: `Salário de ${formatCurrency(2500)} líquido` },
