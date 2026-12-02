@@ -386,23 +386,6 @@ const Layout: React.FC = () => {
             </div>
           </Link>
           <div className="flex items-center gap-1">
-            {(installPrompt || isIosSafari) && (
-              <button
-                type="button"
-                onClick={() => {
-                  if (installPrompt) {
-                    void handleInstallApp();
-                  } else {
-                    setShowIosInstallHelp(true);
-                  }
-                }}
-                aria-label="Instalar aplicativo no celular ou tablet"
-                className="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px] inline-flex items-center gap-1 shadow-sm cursor-pointer mr-1"
-              >
-                <Download size={14} />
-                <span>App</span>
-              </button>
-            )}
             <button
               type="button"
               onClick={() => {
@@ -593,13 +576,20 @@ const Layout: React.FC = () => {
           <div className="p-5 border-t border-white/10">
             <div className="bg-white/5 p-4 rounded-3xl text-xs text-blue-200 border border-white/10 backdrop-blur-3xl relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-400 to-transparent opacity-50" />
-              {installPrompt && (
+              {(installPrompt || isIosSafari) && (
                 <button
                   type="button"
-                  onClick={handleInstallApp}
+                  onClick={() => {
+                    if (installPrompt) {
+                      void handleInstallApp();
+                    } else {
+                      setIsMobileMenuOpen(false);
+                      setShowIosInstallHelp(true);
+                    }
+                  }}
                   className="w-full mb-3 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all shadow-md"
                 >
-                  <Download size={14} /> Instalar App (PC / Celular)
+                  <Download size={14} /> Baixar / Instalar App
                 </button>
               )}
               <p className="font-black text-white mb-2 text-xs tracking-tight uppercase">Base Legal & Projeção {ACTIVE_YEAR}</p>
