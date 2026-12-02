@@ -5,6 +5,7 @@ import { calculateVacation, getVacationEntitledDays } from '../../services/taxSe
 import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
+import { getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
@@ -53,6 +54,9 @@ const VacationView: React.FC = () => {
     ],
   };
 
+  const [includeAlimony, setIncludeAlimony] = useState(false);
+  const [alimonyAmount, setAlimonyAmount] = useState<number>(0);
+
   const [data, setData] = useState<VacationInput>({
     grossSalary: getSavedSalary(),
     includeDependents: false,
@@ -75,6 +79,10 @@ const VacationView: React.FC = () => {
     () => (data.grossSalary > 0 ? calculateVacation(data) : null),
     [data]
   );
+
+  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
+  const finalNetWithAlimony = result ? Math.max(0, result.finalNetVacation - effectiveAlimony) : 0;
+  const totalDiscountsWithAlimony = result ? result.totalDiscounts + result.consignedDiscount + effectiveAlimony : 0;
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -314,6 +322,29 @@ const VacationView: React.FC = () => {
               <span className="text-sm font-semibold text-slate-700">Adiantar 1ª Parcela 13º?</span>
             </label>
 
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={includeAlimony}
+                  onChange={(e) => setIncludeAlimony(e.target.checked)}
+                  className="h-4 w-4 accent-blue-600 rounded"
+                />
+                <span className="text-sm font-semibold text-slate-700">Descontar Pensão Alimentícia nas Férias</span>
+              </label>
+              {includeAlimony && (
+                <div className="animate-fade-in">
+                  <InputGroup
+                    label="Valor da Pensão nas Férias (R$)"
+                    value={alimonyAmount}
+                    onChange={(v) => setAlimonyAmount(Math.max(0, Number(v)))}
+                    isCurrency
+                    isSmall
+                  />
+                </div>
+              )}
+            </div>
+
             <ExtrasSection
               isActive={data.includeExtras}
               onToggle={(v) => setData({ ...data, includeExtras: v })}
@@ -346,7 +377,7 @@ const VacationView: React.FC = () => {
                   Total Líquido a Receber ({result.effectiveDaysTaken}d gozo{result.effectiveDaysSold > 0 ? ` + ${result.effectiveDaysSold}d abono` : ''})
                 </p>
                 <p className="fluid-metric font-black text-center tracking-tight drop-shadow-sm tabular-nums break-words">
-                  {formatCurrency(result.finalNetVacation)}
+                  {formatCurrency(finalNetWithAlimony)}
                 </p>
               </div>
 
@@ -366,18 +397,19 @@ const VacationView: React.FC = () => {
 
                 <Row label="INSS" value={-result.discountInss} />
                 <Row label="IRPF" value={-result.discountIr} />
+                {effectiveAlimony > 0 && <Row label="Pensão Alimentícia" value={-effectiveAlimony} isNegative />}
                 {result.consignedDiscount > 0 && <Row label="Empréstimo Consignado" value={-result.consignedDiscount} highlight />}
 
                 <div className="border-t border-slate-100 my-3"></div>
                 <div className="flex justify-between font-bold text-lg text-slate-700">
                   <span>Total Descontos</span>
-                  <span className="text-red-600">{formatCurrency(result.totalDiscounts + result.consignedDiscount)}</span>
+                  <span className="text-red-600">{formatCurrency(totalDiscountsWithAlimony)}</span>
                 </div>
 
                 <div className="flex flex-col items-center gap-3 mt-6">
                   <ShareResultActions
-                    summaryText={`Férias ${ACTIVE_YEAR}: Salário Férias ${formatCurrency(result.vacationGross)} + 1/3 Constitucional ${formatCurrency(result.vacationThird)} | Total Bruto: ${formatCurrency(result.totalGross)}`}
-                    shareUrl={`https://calculadorasalariobr.com.br/ferias?salario=${data.grossSalary}`}
+                    summaryText={`Férias ${ACTIVE_YEAR}: Salário Férias ${formatCurrency(result.vacationGross)} + 1/3 Constitucional ${formatCurrency(result.vacationThird)} | Líquido: ${formatCurrency(finalNetWithAlimony)}`}
+                    shareUrl={getShareUrl(`/ferias?salario=${data.grossSalary}`)}
                   />
                   <button
                     type="button"
