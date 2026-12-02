@@ -480,19 +480,55 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           </div>
         </section>
 
-        {/* BUSCAS POPULARES POR FAIXA SALARIAL */}
+        {/* BUSCAS POPULARES CONTEXTUAIS */}
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8">
           <h3 className="text-base sm:text-lg font-black text-slate-800 mb-3">
-            Buscas Populares: Quanto é o Salário Líquido em {ACTIVE_YEAR}?
+            Buscas Populares e Simulações Relacionadas ({ACTIVE_YEAR})
           </h3>
           <div className="flex flex-wrap gap-2">
-            {[1741, 2500, 3000, 5000, 7500, 10000].map((val) => (
+            {(
+              (
+                {
+                  consigned: [
+                    { to: '/portabilidade-consignado', label: 'Portabilidade de Consignado CLT' },
+                    { to: '/consignado', label: 'Margem Consignável 35%' },
+                    { to: '/fgts', label: 'Garantia FGTS no Consignado' },
+                    { to: '/', label: 'Salário Líquido 2027' },
+                  ],
+                  consigned_portability: [
+                    { to: '/consignado', label: 'Calcular Margem 35% CLT' },
+                    { to: '/financiamento-price-sac', label: 'Simular Tabela Price vs SAC' },
+                    { to: '/conversor-juros', label: 'Converter Juros Mensal/Anual' },
+                    { to: '/fgts', label: 'Saldo FGTS e Saque-Aniversário' },
+                  ],
+                  national_holidays: [
+                    { to: '/horas-extras', label: 'Hora Extra 100% em Feriado' },
+                    { to: '/calendario-trabalhista', label: 'Calendário Trabalhista 2027' },
+                    { to: '/dias-entre-datas', label: 'Dias Úteis entre Datas' },
+                    { to: '/escala-6x1', label: 'Simulador Escala 6x1' },
+                  ],
+                  energy_cost: [
+                    { to: '/ar-condicionado', label: 'Consumo Ar-Condicionado (BTUs)' },
+                    { to: '/orcamento-pessoal', label: 'Orçamento Pessoal 50-30-20' },
+                    { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
+                    { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina' },
+                  ],
+                } as Partial<Record<ViewType, { to: string; label: string }[]>>
+              )[view] ?? [
+                { to: '/?salario=1741', label: `Salário de ${formatCurrency(1741)} líquido` },
+                { to: '/?salario=2500', label: `Salário de ${formatCurrency(2500)} líquido` },
+                { to: '/?salario=3000', label: `Salário de ${formatCurrency(3000)} líquido` },
+                { to: '/?salario=5000', label: `Salário de ${formatCurrency(5000)} líquido` },
+                { to: '/?salario=7500', label: `Salário de ${formatCurrency(7500)} líquido` },
+                { to: '/?salario=10000', label: `Salário de ${formatCurrency(10000)} líquido` },
+              ]
+            ).map((item) => (
               <Link
-                key={val}
-                to={`/?salario=${val}`}
+                key={item.to + item.label}
+                to={item.to}
                 className="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-slate-700 hover:text-blue-700 transition-colors"
               >
-                Salário de {formatCurrency(val)} líquido {ACTIVE_YEAR}
+                {item.label}
               </Link>
             ))}
           </div>
