@@ -27,6 +27,10 @@ import JobOfferCompareView from './components/views/JobOfferCompareView';
 import WorkSchedule6x1View from './components/views/WorkSchedule6x1View';
 import CompoundInterestView from './components/views/CompoundInterestView';
 import FinancingView from './components/views/FinancingView';
+import SavingsYieldView from './components/views/SavingsYieldView';
+import IpvaView from './components/views/IpvaView';
+import DaysBetweenDatesView from './components/views/DaysBetweenDatesView';
+import AnnualSalaryView from './components/views/AnnualSalaryView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -79,6 +83,10 @@ const App: React.FC = () => {
           <Route path="escala-6x1" element={<WorkSchedule6x1View />} />
           <Route path="juros-compostos" element={<CompoundInterestView />} />
           <Route path="financiamento-price-sac" element={<FinancingView />} />
+          <Route path="rendimento-poupanca" element={<SavingsYieldView />} />
+          <Route path="simulador-ipva" element={<IpvaView />} />
+          <Route path="dias-entre-datas" element={<DaysBetweenDatesView />} />
+          <Route path="salario-anual" element={<AnnualSalaryView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

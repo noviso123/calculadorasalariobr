@@ -51,6 +51,10 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/escala-6x1': { category: 'Empresas', title: `Simulador Escala 6x1 ${ACTIVE_YEAR}` },
   '/juros-compostos': { category: 'Finanças', title: `Juros Compostos ${ACTIVE_YEAR}` },
   '/financiamento-price-sac': { category: 'Finanças', title: `Financiamento Price e SAC ${ACTIVE_YEAR}` },
+  '/rendimento-poupanca': { category: 'Finanças', title: `Rendimento da Poupança ${ACTIVE_YEAR}` },
+  '/simulador-ipva': { category: 'Veículos', title: `Simulador IPVA ${ACTIVE_YEAR}` },
+  '/dias-entre-datas': { category: 'Datas', title: `Dias Entre Datas ${ACTIVE_YEAR}` },
+  '/salario-anual': { category: 'Trabalhista', title: `Salário Anual ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -86,6 +90,10 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/escala-6x1', label: 'Simulador Escala 6x1', shortLabel: 'Escala 6x1', icon: <Building2 size={19} />, group: 'tools' },
   { to: '/juros-compostos', label: 'Juros Compostos', shortLabel: 'Juros Comp.', icon: <Coins size={19} />, group: 'tools' },
   { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'tools' },
+  { to: '/rendimento-poupanca', label: 'Rendimento Poupança', shortLabel: 'Poupança', icon: <PiggyBank size={19} />, group: 'tools' },
+  { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'tools' },
+  { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'tools' },
+  { to: '/salario-anual', label: 'Salário Anual', shortLabel: 'Anual', icon: <Coins size={19} />, group: 'clt' },
 ];
 
 const NavItem = ({

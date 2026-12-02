@@ -1,0 +1,108 @@
+import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { formatCurrency } from '../../utils/formatters';
+import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import Schema from '../Schema';
+import { PiggyBank } from 'lucide-react';
+
+const SavingsYieldView: React.FC = () => {
+  const [initialDeposit, setInitialDeposit] = useState<number>(5000);
+  const [monthlyDeposit, setMonthlyDeposit] = useState<number>(300);
+  const [months, setMonths] = useState<number>(12);
+  const [selicRate, setSelicRate] = useState<number>(11.25);
+
+  const sim = useMemo(() => {
+    // Regra oficial da Poupança: Selic > 8,5% -> 0,5% a.m. + TR (~0,1% est.); Selic <= 8,5% -> 70% Selic + TR
+    const monthlyRate =
+      selicRate > 8.5 ? 0.005 + 0.001 : (Math.pow(1 + (selicRate * 0.7) / 100, 1 / 12) - 1) + 0.001;
+
+    let balance = initialDeposit;
+    for (let i = 0; i < months; i++) {
+      balance = balance * (1 + monthlyRate) + monthlyDeposit;
+    }
+    const totalInvested = initialDeposit + monthlyDeposit * months;
+    const totalYield = Math.max(0, balance - totalInvested);
+
+    return {
+      monthlyRatePct: monthlyRate * 100,
+      finalBalance: balance,
+      totalInvested,
+      totalYield,
+    };
+  }, [initialDeposit, monthlyDeposit, months, selicRate]);
+
+  const pageTitle = `Calculadora de Rendimento da Poupança ${ACTIVE_YEAR} | Simulador`;
+  const pageDesc = `Calcule quanto rende a poupança hoje em ${ACTIVE_YEAR} por mês e por ano com base na taxa Selic vigente.`;
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/rendimento-poupanca" />
+      </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: pageTitle,
+          description: pageDesc,
+          url: 'https://calculadorasalariobr.com.br/rendimento-poupanca',
+          applicationCategory: 'FinanceApplication',
+          operatingSystem: 'All',
+        }}
+      />
+
+      <header className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-black uppercase tracking-wider">
+          <PiggyBank size={14} /> Poupança {ACTIVE_YEAR}
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          Rendimento da Poupança ({ACTIVE_YEAR})
+        </h1>
+        <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
+          Simule quanto rende seu dinheiro na caderneta de poupança com isenção de Imposto de Renda.
+        </p>
+      </header>
+
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
+          <InputGroup label="Valor Inicial (R$)" value={initialDeposit} onChange={(v) => setInitialDeposit(Math.max(0, Number(v)))} isCurrency />
+          <InputGroup label="Depósito Mensal (R$)" value={monthlyDeposit} onChange={(v) => setMonthlyDeposit(Math.max(0, Number(v)))} isCurrency />
+          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(Math.max(1, Number(v)))} />
+          <PresetChips
+            items={[6, 12, 24, 36, 60].map((m) => ({
+              label: `${m} meses`,
+              active: months === m,
+              onClick: () => setMonths(m),
+            }))}
+          />
+          <InputGroup label="Taxa Selic Anual (%)" value={selicRate} onChange={(v) => setSelicRate(Math.max(0, Number(v)))} />
+        </section>
+
+        <section className="w-full lg:w-7/12 space-y-6 min-w-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <ResultCard label="Total Depositado" value={sim.totalInvested} />
+            <ResultCard label="Rendimento (Isento IR)" value={sim.totalYield} />
+            <ResultCard label="Saldo Final" value={sim.finalBalance} isMain />
+          </div>
+
+          <ShareResultActions
+            summaryText={`Rendimento da Poupança ${ACTIVE_YEAR} (${months} meses): Depositado ${formatCurrency(sim.totalInvested)} | Rendimento ${formatCurrency(sim.totalYield)} | Saldo Final: ${formatCurrency(sim.finalBalance)}`}
+            shareUrl="https://calculadorasalariobr.com.br/rendimento-poupanca"
+          />
+
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
+            <Row label="Total Depositado" value={sim.totalInvested} />
+            <Row label="Rendimento Estimado" value={sim.totalYield} isPositive />
+            <Row label="Saldo Final" value={sim.finalBalance} highlight />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default SavingsYieldView;

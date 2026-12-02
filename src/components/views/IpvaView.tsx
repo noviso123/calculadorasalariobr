@@ -1,0 +1,108 @@
+import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { formatCurrency } from '../../utils/formatters';
+import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import Schema from '../Schema';
+import { Car } from 'lucide-react';
+
+const IpvaView: React.FC = () => {
+  const [fipeValue, setFipeValue] = useState<number>(75000);
+  const [ratePercent, setRatePercent] = useState<number>(4);
+  const [cashDiscountPercent, setCashDiscountPercent] = useState<number>(3);
+
+  const sim = useMemo(() => {
+    const fullIpva = fipeValue * (ratePercent / 100);
+    const cashValue = fullIpva * (1 - cashDiscountPercent / 100);
+    const installment3x = fullIpva / 3;
+    const installment5x = fullIpva / 5;
+    return {
+      fullIpva,
+      cashValue,
+      cashSavings: fullIpva - cashValue,
+      installment3x,
+      installment5x,
+    };
+  }, [fipeValue, ratePercent, cashDiscountPercent]);
+
+  const pageTitle = `Simulador de IPVA ${ACTIVE_YEAR} | Cálculo por Tabela FIPE e Alíquota`;
+  const pageDesc = `Calcule o IPVA ${ACTIVE_YEAR} do seu carro ou moto pelo valor da Tabela FIPE, alíquota do estado (1% a 4%) e desconto à vista.`;
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/simulador-ipva" />
+      </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: pageTitle,
+          description: pageDesc,
+          url: 'https://calculadorasalariobr.com.br/simulador-ipva',
+          applicationCategory: 'FinanceApplication',
+          operatingSystem: 'All',
+        }}
+      />
+
+      <header className="space-y-2">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider">
+          <Car size={14} /> Veículos {ACTIVE_YEAR}
+        </span>
+        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
+          Simulador de IPVA ({ACTIVE_YEAR})
+        </h1>
+        <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
+          Estime o valor do IPVA {ACTIVE_YEAR} pela Tabela FIPE, alíquota estadual e desconto para pagamento em cota única.
+        </p>
+      </header>
+
+      <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
+          <InputGroup label="Valor do Veículo na FIPE (R$)" value={fipeValue} onChange={(v) => setFipeValue(Math.max(0, Number(v)))} isCurrency />
+          <PresetChips
+            items={[35000, 60000, 90000, 140000].map((v) => ({
+              label: formatCurrency(v),
+              active: fipeValue === v,
+              onClick: () => setFipeValue(v),
+            }))}
+          />
+          <InputGroup label="Alíquota do Estado (%)" value={ratePercent} onChange={(v) => setRatePercent(Math.max(0, Number(v)))} />
+          <PresetChips
+            items={[2, 2.5, 3, 3.5, 4].map((r) => ({
+              label: `${r}%`,
+              active: ratePercent === r,
+              onClick: () => setRatePercent(r),
+            }))}
+          />
+          <InputGroup label="Desconto Cota Única (%)" value={cashDiscountPercent} onChange={(v) => setCashDiscountPercent(Math.max(0, Number(v)))} />
+        </section>
+
+        <section className="w-full lg:w-7/12 space-y-6 min-w-0">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <ResultCard label="IPVA Total (Parcelado)" value={sim.fullIpva} />
+            <ResultCard label="À Vista (Com Desconto)" value={sim.cashValue} isMain />
+            <ResultCard label="Economia à Vista" value={sim.cashSavings} />
+          </div>
+
+          <ShareResultActions
+            summaryText={`Simulador IPVA ${ACTIVE_YEAR}: Veículo ${formatCurrency(fipeValue)} (${ratePercent}%) | Total: ${formatCurrency(sim.fullIpva)} | À Vista: ${formatCurrency(sim.cashValue)}`}
+            shareUrl="https://calculadorasalariobr.com.br/simulador-ipva"
+          />
+
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
+            <Row label="IPVA Integral" value={sim.fullIpva} />
+            <Row label="Parcelamento em 3x" value={sim.installment3x} />
+            <Row label="Parcelamento em 5x" value={sim.installment5x} />
+            <Row label="Cota Única com Desconto" value={sim.cashValue} highlight />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+};
+
+export default IpvaView;
