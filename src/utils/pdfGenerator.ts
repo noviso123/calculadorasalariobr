@@ -531,3 +531,40 @@ export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
   drawFooter(doc);
   safeSavePdf(doc, `Simulacao_Escala_6x1_${ACTIVE_YEAR}.pdf`);
 };
+
+// 12. EXPORTAÇÃO GENÉRICA PARA QUALQUER SIMULADOR
+export const generateGenericSimulationPdf = (
+  title: string,
+  pageUrl: string,
+  rows: [string, string][]
+) => {
+  const doc = new jsPDF();
+  const cleanTitle = (title || `Simulação ${ACTIVE_YEAR}`).trim();
+  drawHeader(doc, cleanTitle.slice(0, 42).toUpperCase());
+
+  autoTable(doc, {
+    startY: 45,
+    head: [['Item / Campo', 'Valor / Resultado']],
+    body: rows.length > 0 ? rows : [['Simulador', cleanTitle], ['Link', pageUrl]],
+    theme: 'striped',
+    headStyles: { fillColor: BRAND_PRIMARY },
+    columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } },
+    styles: { fontSize: 9, cellPadding: 3 },
+  });
+
+  const finalY = getFinalY(doc, 120) + 10;
+  doc.setFontSize(8.5);
+  doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
+  doc.text(`Simulador: ${cleanTitle}`, 14, Math.min(finalY, 268));
+  doc.text(`Link direto: ${pageUrl}`, 14, Math.min(finalY + 5, 273));
+
+  drawFooter(doc);
+  const slug = cleanTitle
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/gi, '_')
+    .replace(/^_|_$/g, '')
+    .slice(0, 32);
+  safeSavePdf(doc, `Simulacao_${slug || 'Resultado'}_${ACTIVE_YEAR}.pdf`);
+};

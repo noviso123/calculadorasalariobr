@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { Download, Share2 } from 'lucide-react';
 
 import Layout from './components/Layout';
 import SEOContent from './components/SEOContent';
@@ -72,13 +73,83 @@ const CalculatorPage = ({
 }: {
   view: ViewType | string;
   children: React.ReactNode;
-}) => (
-  <>
-    <div className="flex-1 min-w-0">{children}</div>
-    <AdUnit key={`in-content-${view}`} slotId="7977197949" format="horizontal" placement="in-content" />
-    <SEOContent view={view} />
-  </>
-);
+}) => {
+  const calcRef = useRef<HTMLDivElement>(null);
+
+  const handleDownloadPdf = async () => {
+    const root = calcRef.current;
+    const h1 = root?.querySelector('h1')?.textContent?.trim() || document.title || 'Simulação';
+    const rows: [string, string][] = [];
+
+    if (root) {
+      root.querySelectorAll('label').forEach((lbl) => {
+        const labelText = lbl.textContent?.trim();
+        const container = lbl.parentElement;
+        const input = container?.querySelector('input, select') as HTMLInputElement | HTMLSelectElement | null;
+        if (labelText && input && input.value !== undefined && input.value !== '') {
+          rows.push([labelText.slice(0, 65), String(input.value).slice(0, 45)]);
+        }
+      });
+
+      root.querySelectorAll('h2, h3').forEach((heading) => {
+        const card = heading.parentElement;
+        if (!card) return;
+        const bigVal = card.querySelector('.text-2xl, .text-3xl, .text-xl');
+        if (bigVal && bigVal !== heading && bigVal.textContent) {
+          const k = heading.textContent?.trim();
+          const v = bigVal.textContent?.trim();
+          if (k && v && rows.length < 30) {
+            rows.push([k.slice(0, 65), v.slice(0, 45)]);
+          }
+        }
+      });
+    }
+
+    const mod = await import('./utils/pdfGenerator');
+    mod.generateGenericSimulationPdf(h1, window.location.href, rows.slice(0, 30));
+  };
+
+  const handleShareWhatsapp = () => {
+    const h1 = calcRef.current?.querySelector('h1')?.textContent?.trim() || document.title || 'Simulador';
+    const text = `Confira esta simulação (${h1}) na Calculadora Salário BR: ${window.location.href}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
+
+  return (
+    <>
+      <div ref={calcRef} className="flex-1 min-w-0">
+        {children}
+      </div>
+
+      <div className="mt-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 print:hidden">
+        <p className="text-xs sm:text-sm font-bold text-slate-700 text-center sm:text-left">
+          Salve ou envie esta simulação agora mesmo:
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <Download size={15} />
+            Baixar PDF
+          </button>
+          <button
+            type="button"
+            onClick={handleShareWhatsapp}
+            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <Share2 size={15} />
+            Compartilhar WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <AdUnit key={`in-content-${view}`} slotId="7977197949" format="horizontal" placement="in-content" />
+      <SEOContent view={view} />
+    </>
+  );
+};
 
 const App: React.FC = () => {
   const isMaintenance = false;
