@@ -413,6 +413,42 @@ const VacationView: React.FC = () => {
           </div>
         </section>
       )}
+
+      <article className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 md:p-8 space-y-5 text-sm text-slate-600 leading-relaxed">
+        <h2 className="text-xl font-black text-slate-900">
+          Guia Completo de Férias CLT ({ACTIVE_YEAR}): Regras, Prazos e Direitos
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">1. Adicional de 1/3 Constitucional</h3>
+            <p>
+              Todo trabalhador CLT tem direito a receber o salário correspondente aos dias de férias acrescido de
+              1/3 (33,33%) do valor. O INSS e o IRRF incidem sobre o total bruto das férias + 1/3.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">2. Vender Férias (Abono Pecuniário)</h3>
+            <p>
+              É direito do empregado converter até 1/3 das férias (máximo de 10 dias) em dinheiro. O abono
+              pecuniário e seu 1/3 são <strong>isentos de INSS e Imposto de Renda</strong>.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">3. Tabela de Faltas Injustificadas (Art. 130 CLT)</h3>
+            <p>
+              Até 5 faltas: 30 dias | 6 a 14 faltas: 24 dias | 15 a 23 faltas: 18 dias | 24 a 32 faltas: 12 dias |
+              Acima de 32 faltas: perde o direito às férias do período.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">4. Prazo de Pagamento e Fracionamento</h3>
+            <p>
+              O pagamento deve ser feito até <strong>2 dias antes</strong> do início do descanso (Art. 145 CLT).
+              As férias podem ser divididas em até 3 períodos (um com pelo menos 14 dias e os demais com no mínimo 5 dias).
+            </p>
+          </div>
+        </div>
+      </article>
     </div>
   );
 };
