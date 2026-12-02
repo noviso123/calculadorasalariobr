@@ -31,7 +31,7 @@ export interface CategoryBlogArticle {
 }
 
 export const CATEGORY_BLOG_ARTICLES: Record<
-  'clt' | 'financiamento' | 'investimentos' | 'veiculos' | 'tempo' | 'utilidades',
+  'clt' | 'financiamento' | 'investimentos' | 'veiculos' | 'tempo' | 'utilidades' | 'saude' | 'renda_digital' | 'conversores',
   CategoryBlogArticle
 > = {
   clt: {
@@ -511,7 +511,244 @@ export const CATEGORY_BLOG_ARTICLES: Record<
     officialSources: [
       { name: 'ANEEL (Agência Nacional de Energia Elétrica)', note: 'Valores vigentes dos adicionais das Bandeiras Tarifárias e faturamento em kWh.' },
       { name: 'INMETRO / Programa Procel', note: 'Etiquetagem de eficiência energética e dimensionamento térmico em BTUs.' },
-      { name: 'Organização Mundial da Saúde (OMS)', note: 'Faixas padrão internacionais de classificação do Índice de Massa Corporal (IMC).' },
+      { name: 'Receita Federal / Legislação Comercial', note: 'Tributação sobre vendas, margem real e formação de preço em marketplaces.' },
+    ],
+  },
+  saude: {
+    headline: 'Saúde, IMC por Idade, Metabolismo Basal (TMB) e Gasto Calórico Diário',
+    readTime: '4 min de leitura',
+    intro:
+      'Entender como o Índice de Massa Corporal (IMC), os critérios diferenciados para idosos (60+ anos) e a Taxa Metabólica Basal funcionam ajuda a acompanhar metas de saúde com base científica.',
+    foundations: {
+      whatIsTitle: 'O que é o IMC (OMS vs. Lipschitz 60+) e a Taxa Metabólica Basal (TMB)?',
+      whatIsBody:
+        'O IMC (Peso ÷ Altura²) é a triagem nutricional adotada pela Organização Mundial da Saúde (OMS) para adultos de 18 a 59 anos. Para idosos (60+ anos), o critério de Lipschitz/OPAS ajusta a faixa adequada para 22 a 27 kg/m². Já a TMB (Mifflin-St Jeor) estima quantas calorias seu corpo gasta em repouso absoluto por dia.',
+      whoHasRightOrUses:
+        'Adultos, idosos (60+) e praticantes de atividade física acompanhando faixa de peso saudável, déficit ou superávit calórico (TDEE).',
+      levels: [
+        {
+          level: 'Básico',
+          question: 'Qual a faixa de IMC saudável para adultos e para idosos (60+)?',
+          answer:
+            'Para adultos (18–59 anos), a OMS considera adequado o IMC entre 18,5 e 24,9 kg/m². Para idosos (60+ anos), a classificação de Lipschitz/OPAS considera eutrófico/adequado o IMC entre 22,0 e 27,0 kg/m².',
+        },
+        {
+          level: 'Intermediário',
+          question: 'Como calcular o gasto calórico diário total (TDEE)?',
+          answer:
+            'Multiplica-se a Taxa Metabólica Basal (equação de Mifflin-St Jeor: 10×peso + 6,25×altura_cm − 5×idade +5 para homens ou −161 para mulheres) pelo fator de atividade física (1,2 sedentário a 1,725 intenso).',
+        },
+        {
+          level: 'Avançado',
+          question: 'Por que atletas e pessoas com alta massa muscular têm IMC elevado?',
+          answer:
+            'O IMC não diferencia músculo de gordura nem avalia gordura visceral. Pessoas muito musculosas podem marcar sobrepeso no IMC mesmo com baixo percentual de gordura, exigindo bioimpedância ou dobras cutâneas.',
+        },
+      ],
+    },
+    sections: [
+      {
+        heading: 'Critério OMS (Adultos) vs. Critério Lipschitz/OPAS (Idosos 60+)',
+        body: 'Com o envelhecimento, há redução natural de massa muscular e maior importância da reserva energética protetora. Por isso, a Organização Pan-Americana da Saúde (OPAS) adota os pontos de corte de Lipschitz a partir dos 60 anos: abaixo de 22 indica baixo peso, entre 22 e 27 é adequado, e acima de 27 indica sobrepeso.',
+      },
+      {
+        heading: 'Crianças e Adolescentes (< 18 anos)',
+        body: 'Antes dos 18 anos, o crescimento em estatura e composição corporal varia por mês de vida e sexo. Nessa faixa, pediatras e nutricionistas utilizam curvas de percentil/escore-Z da OMS em vez das faixas fixas de adultos.',
+      },
+      {
+        heading: 'TMB e Gasto Energético Diário (Mifflin-St Jeor)',
+        body: 'Para emagrecer com saúde sem perda excessiva de massa magra, recomenda-se déficit moderado de 300 a 500 kcal/dia abaixo do TDEE, priorizando proteínas adequadas e acompanhamento profissional.',
+      },
+    ],
+    practicalExample: {
+      title: 'Exemplo Prático: Adulto 30 anos vs. Idoso 65 anos com IMC 25,5',
+      scenario:
+        'Uma pessoa com 1,70 m e 73,7 kg tem IMC = 25,5 kg/m². Aos 30 anos (critério OMS adulto), entra na faixa de Sobrepeso (25,0 a 29,9). Aos 65 anos (critério Lipschitz/OPAS), o mesmo IMC de 25,5 está dentro da faixa adequada/eutrófica (22 a 27).',
+      takeaway:
+        'A idade altera os parâmetros saudáveis: sempre selecione sua idade exata e combine o IMC com circunferência abdominal e avaliação médica.',
+    },
+    comparisonTable: {
+      title: 'Classificação IMC: Adultos (OMS) vs. Idosos 60+ (Lipschitz)',
+      columns: ['Classificação', 'Adultos (18–59 anos OMS)', 'Idosos (60+ anos Lipschitz)'],
+      rows: [
+        ['Baixo peso', 'Abaixo de 18,5', 'Abaixo de 22,0'],
+        ['Peso adequado / Eutrófico', '18,5 a 24,9', '22,0 a 27,0'],
+        ['Sobrepeso', '25,0 a 29,9', 'Acima de 27,0'],
+        ['Obesidade (Graus I, II, III)', '30,0 ou mais', 'Avaliação clínica complementar'],
+      ],
+    },
+    glossary: [
+      { term: 'IMC', meaning: 'Índice de Massa Corporal: Peso (kg) dividido pela Altura ao quadrado (m²).' },
+      { term: 'TMB', meaning: 'Taxa Metabólica Basal: calorias gastas em repouso absoluto em 24 horas.' },
+      { term: 'TDEE', meaning: 'Gasto Energético Diário Total: TMB multiplicada pelo fator de atividade física.' },
+    ],
+    stepByStep: [
+      'Informe peso (kg), altura (cm), idade exata e sexo biológico.',
+      'Selecione seu nível semanal de atividade física para calcular o gasto calórico diário (TDEE).',
+      'Compare sua faixa de peso saudável (OMS para adultos ou Lipschitz para 60+ anos).',
+      'Use os resultados como triagem informativa e consulte médico ou nutricionista para plano individual.',
+    ],
+    officialSources: [
+      { name: 'Organização Mundial da Saúde (OMS / WHO)', note: 'Faixas de referência internacional de IMC adulto e curvas pediátricas.' },
+      { name: 'OPAS / Lipschitz (1994)', note: 'Pontos de corte específicos de IMC para avaliação nutricional de idosos (60+ anos).' },
+      { name: 'Equação de Mifflin-St Jeor', note: 'Fórmula clínica validada para estimativa de Taxa Metabólica Basal.' },
+    ],
+  },
+  renda_digital: {
+    headline: 'Renda Digital, Trabalho em Dólar, Criadores e Monetização em 2027',
+    readTime: '5 min de leitura',
+    intro:
+      'Ganhar em dólar trabalhando remoto do Brasil, monetizar YouTube/TikTok/Kwai ou construir renda extra exige dominar três pilares: geração de receita, taxas de recebimento/retenção (W-8BEN) e eficiência tributária.',
+    foundations: {
+      whatIsTitle: 'Como Funcionam a Tributação Digital, Exportação de Serviços e W-8BEN?',
+      whatIsBody:
+        'Ao receber do exterior como Pessoa Física (Carnê-Leão), o imposto segue a tabela progressiva do IRPF até 27,5% + INSS. Já como PJ no Simples Nacional (exportação de serviços), há isenção legal de PIS, COFINS e ISS, reduzindo a carga total para perto de 6% a 10% com Fator R (28% de pró-labore).',
+      whoHasRightOrUses:
+        'Desenvolvedores, designers, freelancers em dólar/euro, YouTubers, TikTokers, afiliados e profissionais buscando renda extra.',
+      levels: [
+        {
+          level: 'Básico',
+          question: 'Posso começar como Pessoa Física ou MEI?',
+          answer:
+            'Sim. Valores baixos no início podem ser apurados no Carnê-Leão (com isenção até R$ 5.000/mês pela tabela 2027) ou no MEI até R$ 81.000/ano quando o CNAE da atividade for permitido.',
+        },
+        {
+          level: 'Intermediário',
+          question: 'O que é o formulário W-8BEN no YouTube/AdSense?',
+          answer:
+            'É a declaração fiscal dos EUA que evita a retenção padrão de 24% sobre todo o ganho global do canal. Com ele enviado, os EUA retêm 30% apenas sobre a parcela de visualizações vindas de espectadores americanos.',
+        },
+        {
+          level: 'Avançado',
+          question: 'Como funciona o Fator R na exportação de serviços (Simples Nacional)?',
+          answer:
+            'Mantendo pró-labore (folha de salários) igual ou superior a 28% do faturamento bruto, empresas de TI, engenharia, marketing e criação enquadradas no Anexo V passam ao Anexo III (alíquota inicial de 6%, ainda menor com isenção de PIS/COFINS/ISS na exportação).',
+        },
+      ],
+    },
+    sections: [
+      {
+        heading: 'Home Office Internacional: Spread Cambial e Impostos no Brasil',
+        body: 'Ao fechar um contrato de US$ 3.000 ou € 3.000, o primeiro desconto acontece no câmbio (spread da plataforma entre 0,4% e 2%). O segundo é o imposto brasileiro: na Pessoa Física, o Carnê-Leão exige recolhimento mensal obrigatório até o último dia útil do mês seguinte; na PJ exportadora, a nota fiscal de exportação gera economia substancial.',
+      },
+      {
+        heading: 'YouTube, TikTok, Kwai e Twitch: RPM, Publis e Retenção Americana',
+        body: 'No YouTube, vídeos longos de finanças, software e educação pagam RPM bem superior a vídeos curtos (Shorts/TikTok). Além do AdSense, publis e links de afiliados costumam dobrar a receita do criador. Não esqueça de preencher o W-8BEN no painel de pagamentos.',
+      },
+      {
+        heading: 'Renda Extra Prática: Apps, Revenda e Serviços com IA',
+        body: 'Para quem busca caixa rápido após o expediente ou nos fins de semana, entregas/aplicativos, revenda com margem correta e serviços digitais potencializados por IA geram retorno imediato sem exigir alto capital inicial.',
+      },
+    ],
+    practicalExample: {
+      title: 'Exemplo Prático: Contrato Remoto de US$ 3.000/mês (PF vs. PJ Simples Nacional)',
+      scenario:
+        'Com dólar a R$ 5,75 e spread de 1%, US$ 3.000 geram R$ 17.077,50 líquidos recebidos. Como PJ Simples Nacional Anexo III (exportação com Fator R 28%), o imposto total (DAS + INSS/IRRF do pró-labore) fica muito abaixo dos ~20%+ efetivos do Carnê-Leão na Pessoa Física.',
+      takeaway:
+        'Antes de aceitar proposta em moeda estrangeira ou escalar receita de canal, simule o líquido nos três regimes (MEI, Simples Nacional e Carnê-Leão).',
+    },
+    comparisonTable: {
+      title: 'Regimes Tributários para Renda Digital e Exterior',
+      columns: ['Regime', 'Limite / Aplicação', 'Carga Tributária Estimada'],
+      rows: [
+        ['PF Carnê-Leão', 'Qualquer valor (sem CNPJ)', 'IRPF progressivo até 27,5% + INSS'],
+        ['MEI (2027)', 'Até R$ 81.000/ano (CNAEs permitidos)', 'Guia mensal fixa (~R$ 92/mês)'],
+        ['Simples Nacional (Exportação)', 'Serviços para fora + Fator R', 'Aprox. 3,05% DAS + encargos pró-labore'],
+      ],
+    },
+    glossary: [
+      { term: 'W-8BEN', meaning: 'Formulário do IRS (EUA) que comprova residência fiscal fora dos EUA e reduz retenções no AdSense.' },
+      { term: 'RPM', meaning: 'Receita Por Mil visualizações monetizadas (valor efetivo pago ao criador).' },
+      { term: 'Fator R', meaning: 'Razão entre folha/pró-labore e faturamento (≥ 28%) para pagar menos imposto no Simples Nacional.' },
+    ],
+    stepByStep: [
+      'Informe sua receita estimada em moeda estrangeira ou visualizações + RPM.',
+      'Configure o percentual de taxa/spread da plataforma ou audiência dos EUA (W-8BEN).',
+      'Compare o lucro líquido em MEI, Simples Nacional (com Fator R) e PF Carnê-Leão.',
+      'Consulte um contador especializado em negócios digitais/exportação para formalizar seu CNPJ.',
+    ],
+    officialSources: [
+      { name: 'Receita Federal do Brasil', note: 'Regras de Carnê-Leão (PF), tributação de rendimentos do exterior e Simples Nacional.' },
+      { name: 'LC nº 116/2003 e Leis 10.637/10.833', note: 'Isenção de ISS, PIS e COFINS sobre exportação de serviços com ingresso de divisas.' },
+      { name: 'Google AdSense / IRS Form W-8BEN', note: 'Diretrizes de retenção tributária na fonte para criadores fora dos Estados Unidos.' },
+    ],
+  },
+  conversores: {
+    headline: 'Guia Completo de Conversores: Moedas, Medidas, Temperatura, Texto e Cálculos',
+    readTime: '4 min de leitura',
+    intro:
+      'Ferramentas de conversão precisas economizam tempo em viagens, compras internacionais, estudos, receitas, obras e formatação de textos — tudo calculado instantaneamente no navegador.',
+    foundations: {
+      whatIsTitle: 'Como Funcionam Conversões Cambiais (IOF), Unidades e Formatação de Texto?',
+      whatIsBody:
+        'Na conversão de moedas, além da cotação comercial, operações reais incluem IOF (0,38% em remessas, 1,10% em espécie/conta global ou 3,38% em cartão internacional) e spread bancário. Já nas medidas físicas (temperatura, comprimento, massa, volume e dados), aplicam-se fatores exatos do Sistema Internacional (SI) e escalas termométricas (°C, °F, K).',
+      whoHasRightOrUses:
+        'Viajantes, compradores internacionais, estudantes, engenheiros, redatores, programadores e profissionais de escritório.',
+      levels: [
+        {
+          level: 'Básico',
+          question: 'Como converter Celsius (°C) para Fahrenheit (°F) e Kelvin (K)?',
+          answer:
+            'De °C para °F: multiplique por 1,8 e some 32 (ex.: 25 °C = 77 °F). De °C para K: some 273,15 (ex.: 25 °C = 298,15 K).',
+        },
+        {
+          level: 'Intermediário',
+          question: 'Qual a diferença entre 1 KB/MB/GB em dados digitais (base binária 1.024)?',
+          answer:
+            'Em computação e sistemas operacionais, cada múltiplo equivale a 1.024 unidades anteriores (1 GB = 1.024 MB; 1 TB = 1.024 GB).',
+        },
+        {
+          level: 'Avançado',
+          question: 'Quando usar Sentence Case, Title Case ou URL Slug no conversor de texto?',
+          answer:
+            'Sentence Case (Primeira letra maiúscula) corrige parágrafos digitados com Caps Lock ativo; Title Case destaca títulos; Slug remove acentos e substitui espaços por hífen para links de sites e SEO.',
+        },
+      ],
+    },
+    sections: [
+      {
+        heading: 'Câmbio Real: Cotação Comercial vs. Cartão Internacional e Spread',
+        body: 'Muitos compradores olham apenas a cotação do dólar comercial no Google e se surpreendem com a fatura do cartão. Além do IOF vigente, bancos tradicionais costumam cobrar spread de 2% a 5% sobre a cotação PTAX. Nossa ferramenta permite simular exatamente esse custo total.',
+      },
+      {
+        heading: 'Medidas Métricas, Imperiais e Agrárias (Alqueire, Hectare, Polegada)',
+        body: 'Manuais técnicos, receitas americanas e anúncios de imóveis usam unidades diferentes do padrão brasileiro (polegadas, pés, milhas, onças, libras, xícaras, galões ou alqueire paulista de 24.200 m²). O conversor exibe todas as equivalências da categoria ao mesmo tempo.',
+      },
+      {
+        heading: 'Produtividade com Texto e Calculadora Científica no Teclado',
+        body: 'No Conversor de Texto você limpa espaços duplicados, remove acentos, conta caracteres com/sem espaço e ajusta maiúsculas com 1 clique. Na Calculadora Normal & Científica, o teclado físico funciona diretamente com histórico clicável e memória (MC/MR/M+/M-).',
+      },
+    ],
+    practicalExample: {
+      title: 'Exemplo Prático: Compra de US$ 200 no Cartão vs. Conta Global',
+      scenario:
+        'Com dólar a R$ 5,75, US$ 200 equivalem a R$ 1.150,00 na cotação pura. No cartão com IOF + spread total de 5,38%, sobe para R$ 1.211,87; já com conta global a 1,10% de IOF, fica em R$ 1.162,65.',
+      takeaway:
+        'Simular câmbio com IOF/spread ou converter medidas exatas antes de comprar evita erros caros de orçamento e dimensionamento.',
+    },
+    comparisonTable: {
+      title: 'Referência Rápida de Conversões Comuns',
+      columns: ['Grandeza', 'Fator / Fórmula Principal', 'Exemplo Prático'],
+      rows: [
+        ['Temperatura (°C → °F)', '(°C × 1,8) + 32', '100 °C = 212 °F (ebulição da água)'],
+        ['Comprimento (pol → cm)', '1 polegada = 2,54 cm', '55 pol (TV) = 139,7 cm diagonal'],
+        ['Área (Alqueire SP → m²)', '1 alqueire paulista = 24.200 m²', '1 alqueire = 2,42 hectares'],
+      ],
+    },
+    glossary: [
+      { term: 'IOF', meaning: 'Imposto sobre Operações Financeiras incidente sobre compra de moeda estrangeira e câmbio.' },
+      { term: 'Spread Cambial', meaning: 'Diferença cobrada pelo banco ou plataforma acima da taxa comercial de referência.' },
+      { term: 'Slug', meaning: 'Texto em minúsculas, sem acentos e separado por hífens, padrão para URLs amigáveis.' },
+    ],
+    stepByStep: [
+      'Escolha o conversor desejado (Moedas, Medidas/Temperatura, Texto ou Calculadora Normal).',
+      'Digite o valor ou cole o texto na área principal para ver a transformação em tempo real.',
+      'Para câmbio, ajuste opcionalmente a cotação personalizada e selecione o percentual de IOF/spread.',
+      'Copie o resultado ou confira toda a tabela de equivalências abaixo do painel.',
+    ],
+    officialSources: [
+      { name: 'INMETRO / BIPM (Sistema Internacional SI)', note: 'Definições oficiais de metro, quilograma, litro, kelvin e fatores de conversão.' },
+      { name: 'Banco Central do Brasil (PTAX)', note: 'Metodologia de referência cambial e alíquotas vigentes de IOF sobre câmbio.' },
     ],
   },
 };

@@ -383,4 +383,67 @@ export const ROUTE_FOUNDATIONS: Record<string, RouteFoundation> = {
     whoHasRightOrUses:
       'Consumidores antes de compras de maior valor (eletrônicos, eletrodomésticos, móveis, cursos ou serviços).',
   },
+  'salario-exterior-home-office': {
+    whatIsTitle: 'O que é Salário Home Office no Exterior (USD, EUR, GBP, CAD)?',
+    whatIsBody:
+      'Simulação completa de recebimento internacional para quem trabalha remotamente do Brasil: conversão cambial com taxa/spread da plataforma e comparativo entre PJ Simples Nacional (exportação de serviços isenta de PIS/COFINS/ISS + Fator R), PF Carnê-Leão e elegibilidade ao MEI.',
+    whoHasRightOrUses:
+      'Desenvolvedores, designers, freelancers e profissionais contratados por empresas dos EUA, Europa ou Canadá.',
+  },
+  'ganhos-youtube-tiktok': {
+    whatIsTitle: 'O que é Simulador de Ganhos YouTube, TikTok, Kwai e Twitch?',
+    whatIsBody:
+      'Estimador de receita mensal por visualizações e RPM em dólar somado a patrocínios em real, considerando retenção tributária dos EUA (formulário W-8BEN: 30% sobre audiência americana vs. 24% global) e impostos no Brasil (MEI, Simples Nacional ou Carnê-Leão).',
+    whoHasRightOrUses:
+      'Criadores de conteúdo, YouTubers, TikTokers, streamers e editores monetizando canais digitais.',
+  },
+  'conversor-moedas': {
+    whatIsTitle: 'O que é o Conversor de Moedas com IOF e Cotação Personalizada?',
+    whatIsBody:
+      'Ferramenta interativa para converter entre 15 moedas internacionais (Dólar, Euro, Libra, Iene, Peso, Bitcoin etc.) com inversão instantânea, simulação de IOF/spread bancário e tabela rápida de equivalências.',
+    whoHasRightOrUses:
+      'Viajantes, compradores em sites internacionais, freelancers em dólar e investidores acompanhando câmbio.',
+  },
+  'conversor-medidas': {
+    whatIsTitle: 'O que é o Conversor de Medidas e Temperatura Completo?',
+    whatIsBody:
+      'Conversor universal de Temperatura (Celsius, Fahrenheit, Kelvin), Comprimento, Peso/Massa, Volume, Área (incluindo Alqueire Paulista e Hectare), Velocidade e Dados Digitais (KB, MB, GB, TB).',
+    whoHasRightOrUses:
+      'Estudantes, cozinheiros, profissionais de engenharia/TI e qualquer pessoa precisando converter unidades rapidamente.',
+  },
+  'conversor-texto': {
+    whatIsTitle: 'O que é o Conversor de Texto (Maiúsculo, Minúsculo e Slug)?',
+    whatIsBody:
+      'Utilitário instantâneo para transformar textos colados em MAIÚSCULO, minúsculo, Primeira letra maiúscula, Título, Alternado, URL slug amigável, remover acentos ou espaços extras, com contador de caracteres e palavras.',
+    whoHasRightOrUses:
+      'Redatores, estudantes, analistas de SEO, programadores e qualquer pessoa ajustando formatação de texto.',
+  },
+  'calculadora-normal': {
+    whatIsTitle: 'O que é a Calculadora Normal & Científica Online?',
+    whatIsBody:
+      'Calculadora rápida para uso diário no computador ou celular com suporte a teclado físico, memória (MC, MR, M+, M-), histórico clicável e modo científico alternável (raiz, potência, log, seno, cosseno, tangente, π e e).',
+    whoHasRightOrUses:
+      'Qualquer usuário precisando fazer contas rápidas do dia a dia ou cálculos científicos sem sair do navegador.',
+  },
+  'como-ganhar-dinheiro-na-internet': {
+    whatIsTitle: 'O que é o Guia Completo de Como Ganhar Dinheiro na Internet?',
+    whatIsBody:
+      'Guia passo a passo com planejador de meta mensal (R$/dia e R$/hora), comparativo de modelos digitais (freelancer em dólar, YouTube/TikTok, afiliados e e-commerce), erros comuns e regularização fiscal (MEI, Simples e Carnê-Leão).',
+    whoHasRightOrUses:
+      'Iniciantes e profissionais buscando estruturar fontes de renda online com clareza financeira e tributária.',
+  },
+  'como-ganhar-dinheiro-2027': {
+    whatIsTitle: 'O que é o Guia de Estratégias para Ganhar Dinheiro em 2027?',
+    whatIsBody:
+      'Roteiro atualizado para 2027 reunindo as oportunidades de maior alavancagem: serviços com Inteligência Artificial, trabalho remoto em dólar/euro, renda passiva com juros compostos e planejamento tributário com isenção de IRRF até R$ 5.000.',
+    whoHasRightOrUses:
+      'Profissionais, autônomos e investidores planejando aumentar a renda líquida e o patrimônio em 2027.',
+  },
+  'como-ganhar-renda-extra': {
+    whatIsTitle: 'O que é o Guia Prático de Como Ganhar Renda Extra?',
+    whatIsBody:
+      'Guia com calculadora de meta diária (dias úteis ou fins de semana) e estratégias práticas para faturar no tempo livre com aplicativos (Uber/99/iFood), venda de alimentos e revenda, cashback/milhas e comparação com horas extras CLT.',
+    whoHasRightOrUses:
+      'Trabalhadores CLT e autônomos querendo complementar a renda mensal para quitar dívidas ou montar reserva.',
+  },
 };

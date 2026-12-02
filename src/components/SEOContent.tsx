@@ -60,9 +60,37 @@ const RELATED_TOOLS: { view: ViewType; to: string; title: string; desc: string }
   { view: 'employer_cost', to: '/custo-funcionario', title: 'Custo Funcionário', desc: 'Simples Nacional vs Lucro Real' },
 ];
 
-type RouteCategory = 'clt' | 'financiamento' | 'investimentos' | 'veiculos' | 'tempo' | 'utilidades';
+type RouteCategory =
+  | 'clt'
+  | 'financiamento'
+  | 'investimentos'
+  | 'veiculos'
+  | 'tempo'
+  | 'utilidades'
+  | 'saude'
+  | 'renda_digital'
+  | 'conversores';
 
 const getRouteCategory = (view: string): RouteCategory => {
+  if (view === 'calculadora-imc') {
+    return 'saude';
+  }
+  if (
+    [
+      'como-ganhar-dinheiro-na-internet',
+      'como-ganhar-dinheiro-2027',
+      'como-ganhar-renda-extra',
+      'salario-exterior-home-office',
+      'ganhos-youtube-tiktok',
+    ].includes(view)
+  ) {
+    return 'renda_digital';
+  }
+  if (
+    ['conversor-moedas', 'conversor-medidas', 'conversor-texto', 'calculadora-normal'].includes(view)
+  ) {
+    return 'conversores';
+  }
   if (['simulador-ipva', 'financiamento-veiculo', 'alcool-ou-gasolina', 'lucro-motorista-app'].includes(view)) {
     return 'veiculos';
   }
@@ -110,7 +138,6 @@ const getRouteCategory = (view: string): RouteCategory => {
     [
       'consumo-energia',
       'ar-condicionado',
-      'calculadora-imc',
       'porcentagem',
       'regra-de-tres',
       'calculadora-desconto',
@@ -158,10 +185,34 @@ const CATEGORY_TOOLS: Record<RouteCategory, { to: string; title: string; desc: s
   utilidades: [
     { to: '/consumo-energia', title: 'Consumo de Energia (kWh)', desc: 'Conta de luz e bandeiras ANEEL' },
     { to: '/ar-condicionado', title: 'Cálculo de BTUs', desc: 'Potência ideal por ambiente' },
-    { to: '/calculadora-imc', title: 'Calculadora de IMC', desc: 'Classificação OMS por peso e altura' },
     { to: '/porcentagem', title: 'Calculadora de Porcentagem', desc: 'Variações, acréscimos e descontos' },
     { to: '/regra-de-tres', title: 'Regra de Três Simples', desc: 'Proporção direta e inversa' },
     { to: '/preco-de-venda', title: 'Preço de Venda e Margem', desc: 'Markup, taxas e lucro real' },
+    { to: '/calculadora-desconto', title: 'Calculadora de Desconto', desc: 'Abatimento % e descontos em cascata' },
+  ],
+  saude: [
+    { to: '/calculadora-imc', title: 'Calculadora de IMC', desc: 'Classificação OMS, Idosos 60+ e TMB' },
+    { to: '/calculadora-idade', title: 'Calculadora de Idade', desc: 'Anos, meses, dias e próximo aniversário' },
+    { to: '/orcamento-pessoal', title: 'Orçamento 50-30-20', desc: 'Organize gastos com saúde e bem-estar' },
+    { to: '/reserva-emergencia', title: 'Reserva de Emergência', desc: 'Segurança financeira para imprevistos' },
+    { to: '/consumo-energia', title: 'Consumo de Energia (kWh)', desc: 'Conta de luz e eficiência em casa' },
+    { to: '/conversor-medidas', title: 'Conversor de Medidas', desc: 'Peso, altura, volume e temperatura' },
+  ],
+  renda_digital: [
+    { to: '/salario-exterior-home-office', title: 'Salário Exterior (USD/EUR)', desc: 'Simples Nacional exportação vs Carnê-Leão' },
+    { to: '/ganhos-youtube-tiktok', title: 'YouTube, TikTok & Kwai', desc: 'RPM em dólar, W-8BEN e impostos' },
+    { to: '/como-ganhar-dinheiro-na-internet', title: 'Ganhar Dinheiro Online', desc: 'Guia completo + planejador de meta' },
+    { to: '/como-ganhar-dinheiro-2027', title: 'Ganhar Dinheiro em 2027', desc: 'IA, moeda forte e isenção IRRF 2027' },
+    { to: '/como-ganhar-renda-extra', title: 'Como Ganhar Renda Extra', desc: 'Apps, revenda, milhas e meta diária' },
+    { to: '/preco-de-venda', title: 'Preço de Venda e Margem', desc: 'Taxas de marketplace e lucro líquido' },
+  ],
+  conversores: [
+    { to: '/conversor-moedas', title: 'Conversor de Moedas', desc: '15 moedas, IOF, spread e cotação livre' },
+    { to: '/conversor-medidas', title: 'Conversor de Medidas', desc: 'Celsius, Fahrenheit, Kelvin, km, kg, GB' },
+    { to: '/conversor-texto', title: 'Conversor de Texto', desc: 'Maiúsculo, minúsculo, slug e contador' },
+    { to: '/calculadora-normal', title: 'Calculadora Normal', desc: 'Básica, científica, memória e histórico' },
+    { to: '/porcentagem', title: 'Calculadora de Porcentagem', desc: 'Acréscimos, descontos e variações' },
+    { to: '/regra-de-tres', title: 'Regra de Três', desc: 'Proporção direta e inversa rápida' },
   ],
   clt: RELATED_TOOLS.map(({ to, title, desc }) => ({ to, title, desc })),
 };
@@ -254,9 +305,9 @@ const CATEGORY_DEEP_DIVE: Record<
     ],
   },
   utilidades: {
-    referenceLabel: 'Padrões Técnicos ANEEL, Procel, OMS e Varejo',
+    referenceLabel: 'Padrões Técnicos ANEEL, Procel e Varejo',
     referenceText:
-      'Parâmetros alinhados às bandeiras tarifárias da ANEEL, tabelas de potência Procel/BTUs, classificação de IMC da OMS e matemática comercial de precificação.',
+      'Parâmetros alinhados às bandeiras tarifárias da ANEEL, tabelas de potência Procel/BTUs e matemática comercial de precificação.',
     practicalTip:
       'Pequenos ajustes no dia a dia (bandeira tarifária, potência de BTUs correta ou margem sobre preço final) geram grande economia mensal.',
     checklist: [
@@ -270,6 +321,63 @@ const CATEGORY_DEEP_DIVE: Record<
       'Confundir Markup sobre custo com Margem de Lucro sobre o preço final de venda.',
       'Calcular conta de luz ignorando bandeira tarifária e taxa de iluminação pública.',
       'Somar descontos sucessivos diretamente (10% + 10% dá 19%, e não 20%).',
+    ],
+  },
+  saude: {
+    referenceLabel: 'Diretrizes OMS, OPAS/Lipschitz e Mifflin-St Jeor',
+    referenceText:
+      'Classificação baseada nos padrões da Organização Mundial da Saúde (OMS) para adultos, critério de Lipschitz/OPAS para idosos (60+ anos) e equação de Mifflin-St Jeor para TMB.',
+    practicalTip:
+      'Utilize o IMC como triagem inicial junto à sua idade exata e ao gasto calórico diário (TDEE), sempre validando metas nutricionais com profissional de saúde.',
+    checklist: [
+      'Informar idade exata para aplicar automaticamente a faixa de adulto (OMS) ou idoso 60+ (Lipschitz).',
+      'Selecionar o nível real de atividade física semanal para calcular o TDEE.',
+      'Complementar o IMC com circunferência abdominal ou bioimpedância se tiver alta massa muscular.',
+    ],
+    howToInterpret:
+      'Observe sua classificação ajustada à faixa etária, o intervalo de peso saudável em kg e a estimativa de calorias diárias (TMB e TDEE) para manutenção ou déficit moderado.',
+    commonMistakes: [
+      'Aplicar a mesma régua de IMC adulto (18,5–24,9) em idosos com 60+ anos (o adequado é 22–27).',
+      'Usar o IMC isolado para atletas ou praticantes avançados de musculação.',
+      'Adotar dietas restritivas abaixo da Taxa Metabólica Basal sem acompanhamento médico.',
+    ],
+  },
+  renda_digital: {
+    referenceLabel: 'Legislação Tributária Digital, Exportação e W-8BEN',
+    referenceText:
+      'Baseado nas regras de Carnê-Leão 2027 (Lei nº 15.270/2025), MEI, Simples Nacional (Anexo III/V + Fator R com isenção de PIS/COFINS/ISS na exportação) e retenção IRS W-8BEN.',
+    practicalTip:
+      'Compare sempre o ganho líquido final após spread cambial, taxas de plataforma e imposto brasileiro antes de escolher entre PF, MEI ou Simples Nacional.',
+    checklist: [
+      'Enviar o formulário fiscal W-8BEN no AdSense/YouTube para evitar retenção global de 24%.',
+      'Comparar Carnê-Leão (PF) contra Simples Nacional (Fator R 28%) ao superar a faixa de isenção.',
+      'Calcular todas as despesas e metas diárias antes de precificar serviços ou vendas.',
+    ],
+    howToInterpret:
+      'Analise a diferença entre o valor bruto em moeda estrangeira ou faturamento e o valor líquido que realmente sobra após spread cambial, retenções na fonte e tributos.',
+    commonMistakes: [
+      'Esquecer de enviar o W-8BEN e perder 24% de toda a receita mundial no YouTube/AdSense.',
+      'Receber salários altos do exterior na Pessoa Física pagando até 27,5% de IR sem comparar o CNPJ exportador.',
+      'Ignorar taxas de plataformas, câmbio e custos invisíveis ao estipular metas de renda extra.',
+    ],
+  },
+  conversores: {
+    referenceLabel: 'Padrões SI (INMETRO/BIPM) e Regras de Câmbio/IOF',
+    referenceText:
+      'Fatores exatos do Sistema Internacional de Unidades (SI), escalas termométricas (°C, °F, K), base binária de dados (1.024) e referência cambial com simulação de IOF.',
+    practicalTip:
+      'Ao converter moedas para compras ou viagens, adicione o percentual real de IOF e spread bancário para evitar surpresas na fatura.',
+    checklist: [
+      'Conferir se a cotação de moeda inclui IOF e spread do cartão ou conta global.',
+      'Usar o conversor simultâneo de medidas para comparar unidades métricas e imperiais.',
+      'Validar caracteres, acentos e slugs no conversor de texto antes de publicar.',
+    ],
+    howToInterpret:
+      'Confira os valores convertidos tanto na unidade principal quanto na tabela rápida de equivalências, observando eventuais arredondamentos decimais ou incidência de IOF.',
+    commonMistakes: [
+      'Usar o dólar comercial puro como custo final de compra no cartão de crédito internacional (que tem IOF + spread).',
+      'Confundir escala Celsius/Fahrenheit sem somar/subtrair o deslocamento de 32 graus.',
+      'Misturar MB decimal (1.000) com MiB/MB binário de sistemas operacionais (1.024).',
     ],
   },
   clt: {

@@ -105,7 +105,7 @@ interface NavEntry {
   label: string;
   shortLabel: string;
   icon: React.ReactNode;
-  group: 'clt' | 'benefits' | 'business' | 'credit' | 'investments' | 'daily' | 'health' | 'guides' | 'converters';
+  group: 'clt' | 'benefits' | 'business' | 'credit' | 'investments' | 'daily' | 'dates' | 'saude' | 'guides' | 'converters';
   keywords?: string;
 }
 
@@ -181,16 +181,20 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/cashback', label: 'Cashback', shortLabel: 'Cashback', icon: <Coins size={19} />, group: 'investments', keywords: 'dinheiro volta cartao desconto compra' },
   { to: '/regra-de-tres', label: 'Regra de Três', shortLabel: 'Regra de 3', icon: <Calculator size={19} />, group: 'investments', keywords: 'direta inversa proporcional receita escala' },
 
-  // 6. Casa, Veículos, Saúde & Datas
+  // 6. Casa & Veículos
   { to: '/consumo-energia', label: 'Consumo de Energia', shortLabel: 'Energia kWh', icon: <Sun size={19} />, group: 'daily', keywords: 'luz conta energia kwh aneel bandeira tarifaria eletrodomestico' },
   { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'daily', keywords: 'btu quarto sala climatizacao inverter energia' },
   { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'daily', keywords: 'carro moto veiculo estado detran imposto' },
   { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'daily', keywords: 'etanol posto abastecer consumo km litro 70%' },
-  { to: '/feriados-nacionais', label: `Feriados ${ACTIVE_YEAR}`, shortLabel: 'Feriados', icon: <Sun size={19} />, group: 'health', keywords: 'estadual municipal cidade ibge ponto facultativo emenda' },
-  { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'health', keywords: 'prazo dias uteis contagem calendario vencimento' },
-  { to: '/dia-da-semana', label: 'Dia da Semana', shortLabel: 'Dia Semana', icon: <Clock size={19} />, group: 'health', keywords: 'data regressiva contagem evento' },
-  { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'health', keywords: 'nascimento anos meses dias aniversario' },
-  { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'health', keywords: 'peso altura saude calorias tmb oms' },
+
+  // 7. Datas & Feriados
+  { to: '/feriados-nacionais', label: `Feriados ${ACTIVE_YEAR}`, shortLabel: 'Feriados', icon: <Sun size={19} />, group: 'dates', keywords: 'estadual municipal cidade ibge ponto facultativo emenda' },
+  { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'dates', keywords: 'prazo dias uteis contagem calendario vencimento' },
+  { to: '/dia-da-semana', label: 'Dia da Semana', shortLabel: 'Dia Semana', icon: <Clock size={19} />, group: 'dates', keywords: 'data regressiva contagem evento' },
+  { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'dates', keywords: 'nascimento anos meses dias aniversario' },
+
+  // 8. Saúde & Bem-Estar
+  { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'saude', keywords: 'peso altura saude calorias tmb oms idoso lipschitz' },
 ];
 
 const NavItem = ({
@@ -331,7 +335,8 @@ const Layout: React.FC = () => {
     { id: 'credit', title: 'Crédito & Financiamentos', items: NAV_ENTRIES.filter((n) => n.group === 'credit') },
     { id: 'investments', title: 'Investimentos & Finanças', items: NAV_ENTRIES.filter((n) => n.group === 'investments') },
     { id: 'daily', title: 'Casa & Veículos', items: NAV_ENTRIES.filter((n) => n.group === 'daily') },
-    { id: 'health', title: 'Saúde, Idade & Datas', items: NAV_ENTRIES.filter((n) => n.group === 'health') },
+    { id: 'dates', title: 'Datas & Feriados', items: NAV_ENTRIES.filter((n) => n.group === 'dates') },
+    { id: 'saude', title: 'Saúde & Bem-Estar', items: NAV_ENTRIES.filter((n) => n.group === 'saude') },
   ];
 
   const normalizedQuery = normalizeSearch(menuSearch.trim());
