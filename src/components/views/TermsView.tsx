@@ -11,17 +11,17 @@ const TermsView: React.FC = () => {
         <title>{`Termos de Uso e Isenções Legais - Calculadora Salário ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
-          content={`Termos de Uso, limitações de responsabilidade e isenções legais do portal Calculadora Salário BR ${ACTIVE_YEAR} para todos os simuladores trabalhistas, financeiros e utilitários.`}
+          content={`Termos de Uso, cláusulas de isenção integral e limitações de responsabilidade do portal Calculadora Salário BR ${ACTIVE_YEAR} para todos os simuladores trabalhistas, financeiros, renda digital, energia, água, saúde e utilitários.`}
         />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/termos`} />
       </Helmet>
 
       <header className="mb-10 md:mb-14">
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          Termos de <span className="text-blue-600">Uso</span>
+          Termos de <span className="text-blue-600">Uso e Isenções</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Regras de utilização, transparência metodológica e isenções de responsabilidade aplicáveis a todas as calculadoras e conteúdos do portal.
+          Condições gerais de acesso, proteção jurídica, transparência metodológica e limitações de responsabilidade aplicáveis a todas as mais de 70 calculadoras, conversores e guias do portal.
         </p>
       </header>
 
@@ -32,7 +32,7 @@ const TermsView: React.FC = () => {
               Última atualização: 02 de dezembro de 2026 • Vigência {ACTIVE_YEAR}
             </p>
             <span className="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
-              Portal Informativo Independente
+              Portal Informativo Independente • 70+ Ferramentas
             </span>
           </div>
 
@@ -43,92 +43,116 @@ const TermsView: React.FC = () => {
                 <line x1="12" y1="8" x2="12" y2="12" />
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
-              Aviso Importante de Natureza Informativa e Isenção Legal
+              Aviso Fundamental de Natureza Educativa e Isenção Integral
             </h2>
             <p className="text-amber-900 font-medium leading-relaxed text-sm sm:text-base">
-              Todas as ferramentas e artigos do Calculadora Salário BR possuem caráter <strong>exclusivamente educativo, simulatório e informativo</strong>. Os valores calculados <strong>não constituem</strong> parecer jurídico, contábil, fiscal, previdenciário, financeiro, recomendação de investimento (CVM), oferta de crédito (BACEN) ou diagnóstico médico, e <strong>não substituem</strong> a conferência formal por advogado, contador habilitado (CRC), Departamento Pessoal/RH ou profissional especializado.
+              Todas as ferramentas, simuladores, guias editoriais, tabelas comparativas, calculadoras, conversores e relatórios do <strong>Calculadora Salário BR</strong> têm caráter <strong>exclusivamente educativo, simulatório e informativo preliminar</strong>. Os valores e conteúdos apresentados <strong>não constituem</strong> parecer jurídico, consultoria contábil (CRC), assessoria tributária, recomendação de investimento ou valores mobiliários (CVM), oferta ou intermediação de crédito (BACEN), cotação cambial vinculante, aconselhamento profissional de carreira nem diagnóstico médico ou prescrição nutricional (CRM/CRN), e <strong>jamais substituem</strong> a validação formal por advogado, contador habilitado, Departamento Pessoal/RH, gerente bancário ou profissional de saúde.
             </p>
           </div>
 
           <h2 className="font-black text-slate-800 mb-4 uppercase tracking-widest text-sm">
-            1. Aceitação e Condições de Uso
+            1. Aceitação, Licença de Uso e Condutas Expressamente Proibidas
           </h2>
           <p>
-            Ao acessar ou utilizar qualquer página deste portal, você declara ter lido, compreendido e concordado integralmente com estes Termos de Uso, com a{' '}
+            Ao acessar, navegar ou utilizar qualquer rota do domínio <code>calculadorasalariobr.com.br</code>, o usuário declara ter capacidade civil plena (ou estar devidamente assistido/representado na forma da lei) e ter lido, compreendido e aceito integralmente estes Termos de Uso, em conjunto com a{' '}
             <Link to="/politica-privacidade" className="text-blue-600 font-bold hover:underline">
-              Política de Privacidade
+              Política de Privacidade (LGPD)
             </Link>{' '}
-            e com a{' '}
+            e a{' '}
             <Link to="/politica-de-cookies" className="text-blue-600 font-bold hover:underline">
               Política de Cookies
             </Link>
-            . É concedida licença gratuita, não exclusiva e intransferível para uso pessoal, acadêmico e de planejamento interno. São expressamente proibidos: extração automatizada em massa (<em>scraping</em> abusivo), cópia comercial do código-fonte ou conteúdo editorial, engenharia reversa maliciosa e qualquer uso ilícito.
+            . Caso discorde de qualquer cláusula, deve interromper o uso imediatamente.
+          </p>
+          <p className="mt-3">
+            Concede-se ao usuário licença gratuita, revogável, não exclusiva e intransferível exclusivamente para consultas pessoais, acadêmicas e conferências internas. São <strong>expressamente vedados</strong>: (i) extração automatizada em massa (<em>scraping</em>, <em>crawling</em> abusivo ou sobrecarga de infraestrutura); (ii) reprodução comercial não autorizada do código-fonte, layout ou textos editoriais; (iii) uso de simulações em PDF ou capturas de tela como prova documental oficial, laudo pericial ou comprovante de renda perante terceiros, empregadores, bancos ou órgãos públicos; e (iv) qualquer tentativa de exploração técnica ou engenharia reversa ilícita.
           </p>
 
           <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
-            2. Ausência de Vínculo Governamental ou Sindical
+            2. Ausência Total de Vínculo Governamental, Sindical, Bancário ou Comercial
           </h2>
           <p>
-            O Calculadora Salário BR é um portal privado e independente. <strong>Não possuímos qualquer vínculo, representação ou endosso</strong> da Receita Federal do Brasil, Ministério do Trabalho e Emprego (MTE), INSS, Caixa Econômica Federal, Banco Central do Brasil, ANEEL, IBGE ou sindicatos patronais/laborais.
-          </p>
-
-          <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
-            3. Abrangência e Limitações Específicas dos Simuladores ({ACTIVE_YEAR})
-          </h2>
-          <p>
-            Embora auditemos continuamente nossas fórmulas para refletir a legislação vigente e parâmetros publicados, cada categoria de calculadora possui variáveis externas que fogem ao controle do portal:
+            O Calculadora Salário BR é uma iniciativa editorial privada e independente. <strong>Não possuímos qualquer vínculo jurídico, societário, administrativo, representação ou endosso</strong> de:
           </p>
           <ul>
             <li>
-              <strong>Simuladores Trabalhistas, Tributários e Previdenciários:</strong> Salário Líquido, Férias, 13º, Rescisão, Horas Extras, INSS, IRRF (Lei nº 15.270/2025), FGTS, PIS/PASEP (EC nº 135/2024), Seguro-Desemprego, Custo de Funcionário, Escala 6x1 e Pensão Alimentícia. Os resultados dependem de convenções e acordos coletivos (CCT/ACT), adicionais específicos, médias de comissões, decisões judiciais (no caso de pensão) e decretos/portarias anuais do Salário Mínimo e Teto do INSS (valores marcados como projeção {ACTIVE_YEAR}/PLOA/INPC estão sujeitos a alteração até publicação oficial no Diário Oficial da União).
+              <strong>Órgãos Públicos e Autarquias:</strong> Receita Federal do Brasil (RFB), Ministério do Trabalho e Emprego (MTE), Instituto Nacional do Seguro Social (INSS), Caixa Econômica Federal, Banco Central do Brasil (BACEN), IBGE, ANEEL, Detran/SEFAZ estaduais e IRS (Internal Revenue Service — EUA);
             </li>
             <li>
-              <strong>Financiamentos, Crédito e Investimentos:</strong> Tabela Price/SAC, MCMV, Financiamento Imobiliário e de Veículos, Consignado e Portabilidade, Juros Compostos, CDB/LCI/LCA, Poupança, Correção IPCA/IGP-M e Cartões. Não realizamos intermediação financeira nem aprovação de crédito. Taxas efetivas dependem do CET (Custo Efetivo Total), IOF, seguros obrigatórios (MIP/DFI), tarifas bancárias e política de cada instituição. Simulações de rentabilidade passadas ou projetadas não garantem retorno futuro nem configuram recomendação de investimento.
+              <strong>Concessionárias e Instituições Financeiras:</strong> Sabesp, Copasa, Sanepar ou demais empresas de água/energia, bancos comerciais, cooperativas de crédito e fintechs;
             </li>
             <li>
-              <strong>Veículos, Mobilidade e Negócios:</strong> IPVA, Álcool ou Gasolina, Lucro Motorista de App e Preço de Venda. Alíquotas estaduais de IPVA, regras de isenção, repasses de plataformas e custos tributários municipais/estaduais variam conforme UF, município e enquadramento fiscal.
-            </li>
-            <li>
-              <strong>Energia Elétrica, Feriados e Utilidades:</strong> Consumo em kWh, Ar-Condicionado (BTUs) e Feriados Nacionais, Estaduais e Municipais. Bandeiras tarifárias e tarifas regionais da ANEEL sofrem reajustes periódicos pelas distribuidoras locais; feriados estaduais, municipais e pontos facultativos podem ser criados, alterados ou transferidos por leis e decretos municipais/estaduais locais.
-            </li>
-            <li>
-              <strong>Calculadora de Saúde (IMC):</strong> fornece apenas referência matemática padronizada pela Organização Mundial da Saúde (OMS) para adultos. <strong>Não constitui diagnóstico médico, avaliação clínica ou recomendação nutricional</strong>; consulte sempre um médico ou nutricionista.
+              <strong>Plataformas Digitais e Aplicativos Mencionados nos Guias:</strong> Google/YouTube/AdSense, TikTok, Kwai, Twitch, Uber, 99, inDrive, iFood, Mercado Livre, Shopee, Amazon, Wise ou Payoneer. Todas as marcas citadas pertencem aos respectivos titulares e são referidas estritamente em caráter informativo.
             </li>
           </ul>
 
           <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
-            4. Relatórios em PDF, Exportações (.ics) e Compartilhamentos
+            3. Abrangência e Limitações Específicas por Categoria ({ACTIVE_YEAR})
           </h2>
           <p>
-            Os arquivos em PDF, eventos de calendário (<code>.ics</code>) e resumos copiados ou compartilhados via WhatsApp são gerados integralmente no dispositivo do próprio usuário a partir dos números por ele informados. O portal não audita nem valida a veracidade dos dados preenchidos. Esses arquivos têm finalidade estritamente pessoal e de conferência preliminar, <strong>não possuem validade fiscal, contábil, trabalhista ou jurídica</strong> e não substituem holerites oficiais, Termos de Rescisão (TRCT), propostas bancárias ou laudos técnicos.
+            Embora nossos algoritmos sejam continuamente auditados frente à legislação e parâmetros públicos, o usuário reconhece que cada área possui variáveis externas, exceções individuais e alterações normativas que fogem ao controle do portal:
+          </p>
+          <ul>
+            <li>
+              <strong>Simuladores Trabalhistas, Tributários e Previdenciários:</strong> Salário Líquido, Férias, 13º, Rescisão (TRCT), Horas Extras, Ponto, Valor/Hora, Salário Anual, Reajuste, Noturno/Insalubridade/Periculosidade, Pensão Alimentícia, FGTS, Seguro-Desemprego, PIS/PASEP (EC nº 135/2024), INSS Autônomo/MEI, Calendário Trabalhista, CLT vs PJ, IRPF ({ACTIVE_YEAR} — Lei nº 15.270/2025), Tabelas INSS/IRRF, Custo de Funcionário e Escala 6x1. Os valores reais dependem de Convenções ou Acordos Coletivos de Trabalho (CCT/ACT), médias variáveis de comissões/adicionais, faltas justificadas, decisões judiciais específicas (pensão alimentícia) e portarias oficiais. Parâmetros marcados como projeção {ACTIVE_YEAR}/PLOA/INPC (como salário mínimo e teto do INSS) estão sujeitos a alteração até publicação oficial no Diário Oficial da União.
+            </li>
+            <li>
+              <strong>Financiamentos, Crédito, Cartões e Investimentos:</strong> Tabela Price/SAC, Financiamento Imobiliário, Minha Casa Minha Vida (MCMV), Financiamento de Veículo, Margem e Portabilidade Consignado, Conversor de Taxas, Juros Compostos/Simples, CDB vs LCI/LCA, Poupança, Reserva de Emergência, Orçamento 50-30-20, Correção IPCA/IGP-M e À Vista ou Parcelado. O portal <strong>não é instituição financeira, correspondente bancário nem consultor CVM</strong>. Condições finais dependem de análise de crédito, CET (Custo Efetivo Total), IOF, seguros obrigatórios (MIP/DFI) e tarifas de cada banco. Simulações de rendimento não representam garantia de rentabilidade futura.
+            </li>
+            <li>
+              <strong>Renda Digital, Salário no Exterior, Criadores e Renda Extra:</strong> Salário Home Office em Moeda Estrangeira (USD, EUR, GBP, CAD), Ganhos YouTube/TikTok/Kwai/Twitch, e guias editoriais (<em>Como Ganhar Dinheiro na Internet</em>, <em>em 2027</em> e <em>Renda Extra</em>). Os exemplos de RPM, faturamento, custos em aplicativos (Uber, 99, iFood), margens em marketplaces e impostos (Simples Nacional, Fator R, MEI, Carnê-Leão e retenção americana W-8BEN) são <strong>estimativas hipotéticas e educacionais</strong>. <strong>Não garantimos aprovação em programas de parceiros (YPP/AdSense/TikTok), volume de visualizações, contratação remota, lucro ou qualquer resultado financeiro.</strong> Regras de plataformas e alíquotas mudam sem aviso prévio.
+            </li>
+            <li>
+              <strong>Casa, Energia, Água, Veículos e Mobilidade:</strong> Consumo de Energia (kWh), Consumo e Conta de Água (m³), Ar-Condicionado (BTU), Simulador IPVA, Álcool ou Gasolina e Lucro Motorista de App. Tarifas de distribuição elétrica, faixas e valores de água/esgoto (Sabesp, Copasa, Sanepar e concessionárias locais), bandeiras ANEEL, tributos estaduais/municipais (ICMS, COSIP, IPVA) e custos de manutenção veicular variam por estado, município e perfil de uso; confirme sempre com sua fatura real e a SEFAZ do seu estado.
+            </li>
+            <li>
+              <strong>Datas, Feriados, Conversores e Gerador de Senhas:</strong> Feriados Nacionais/Estaduais/Municipais, Dias Entre Datas, Dia da Semana, Idade, Conversor de Moedas (cotações referenciais estáticas salvo entrada personalizada do usuário — <strong>não são taxas de câmbio em tempo real</strong> nem oferta de compra/venda de moeda ou criptoativos), Conversor de Medidas, Conversor de Texto, Calculadora Normal/Científica e Gerador de Senhas Seguras. Feriados municipais e pontos facultativos dependem de decretos locais vigentes. As senhas são geradas exclusivamente na memória do navegador via <code>Web Crypto API</code> sem transmissão ou backup: o usuário é o único responsável por copiá-las e armazená-las com segurança.
+            </li>
+            <li>
+              <strong>Saúde &amp; Bem-Estar (IMC, Água Diária e Calorias/Macronutrientes):</strong> utilizam equações referenciais amplamente difundidas (OMS adultos, critério Lipschitz/OPAS para idosos 60+, Mifflin-St Jeor para TMB e referências de mL/kg). <strong>Não constituem diagnóstico médico, prescrição clínica, plano alimentar ou orientação terapêutica.</strong> Gestantes, lactantes, crianças e adolescentes (&lt;18 anos), idosos frágeis, atletas de alto rendimento e portadores de doenças renais, cardíacas, endócrinas ou metabólicas devem obrigatoriamente buscar avaliação presencial de médico ou nutricionista antes de alterar dieta ou ingestão hídrica.
+            </li>
+          </ul>
+
+          <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
+            4. Relatórios em PDF, Exportações (.ics), Guias e Compartilhamentos
+          </h2>
+          <p>
+            Os PDFs, arquivos de calendário (<code>.ics</code>) e resumos copiados/compartilhados são gerados integralmente no navegador do usuário com base nos valores que ele mesmo inseriu. O Calculadora Salário BR não audita, certifica nem autentica os dados preenchidos. Tais arquivos <strong>não têm validade fiscal, trabalhista, bancária, contábil ou jurídica</strong> e não substituem contracheques, TRCTs, notas fiscais ou contratos oficiais.
+          </p>
+
+          <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
+            5. Publicidade Programática e Links Externos (Google AdSense)
+          </h2>
+          <p>
+            A gratuidade do portal é viabilizada por publicidade programática exibida por redes parceiras (como o Google AdSense). Os anúncios são veiculados de forma automatizada e são de responsabilidade exclusiva dos respectivos anunciantes. O Calculadora Salário BR não endossa, audita nem se responsabiliza por ofertas comerciais, produtos financeiros, serviços ou sites acessados por links ou banners de terceiros.
+          </p>
+
+          <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
+            6. Limitação Integral de Responsabilidade, Indenização e Disponibilidade (&ldquo;As Is&rdquo;)
+          </h2>
+          <p>
+            O portal é disponibilizado gratuitamente &ldquo;no estado em que se encontra&rdquo; (<em>as is</em>) e conforme disponibilidade técnica, podendo passar por manutenções, atualizações de fórmulas ou indisponibilidades temporárias sem prévio aviso. Na máxima extensão permitida pelo ordenamento jurídico brasileiro, os desenvolvedores e mantenedores do Calculadora Salário BR <strong>não respondem</strong> por perdas financeiras, diferenças em folhas de pagamento/rescisões, autuações ou multas fiscais, decisões de investimento/empréstimo, oscilações cambiais, bloqueios em plataformas de terceiros, perda de senhas, danos à saúde por interpretação indevida ou quaisquer danos diretos, indiretos, incidentais ou lucros cessantes decorrentes do uso das ferramentas sem conferência profissional habilitada.
           </p>
           <p className="mt-3">
-            Os guias explicativos, tabelas comparativas, glossários e perguntas frequentes (FAQs) publicados nas páginas têm caráter exclusivamente educacional geral e não configuram consultoria jurídica, contábil, tributária, financeira ou médica personalizada.
+            O usuário compromete-se a utilizar as informações de modo diligente e a manter os mantenedores indenes de reclamações de terceiros originadas de uso fraudulento, comercialização indevida ou violação destes Termos.
           </p>
 
           <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
-            5. Publicidade e Conteúdo de Terceiros (Google AdSense)
+            7. Propriedade Intelectual (Lei nº 9.610/1998) e Canal de Retificação
           </h2>
           <p>
-            A gratuidade do portal é sustentada pela veiculação de anúncios gerenciados por redes parceiras, como o Google AdSense. Os anúncios exibidos são de responsabilidade exclusiva dos respectivos anunciantes. O Calculadora Salário BR não endossa, garante ou responde por produtos, serviços, ofertas de crédito ou promessas veiculadas em links ou banners externos.
-          </p>
-
-          <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
-            6. Limitação de Responsabilidade, Uso Indevido e Disponibilidade
-          </h2>
-          <p>
-            O portal é disponibilizado &ldquo;no estado em que se encontra&rdquo; (<em>as is</em>), podendo passar por manutenções, atualizações de tabelas ou interrupções temporárias sem aviso prévio. Na máxima extensão permitida pela legislação brasileira, os mantenedores do Calculadora Salário BR não respondem por quaisquer perdas financeiras, diferenças em holerites/TRCTs, multas fiscais, decisões contratuais, lucros cessantes ou danos diretos ou indiretos decorrentes do uso exclusivo das estimativas sem conferência técnica profissional prévia. O usuário é integralmente responsável pelos dados inseridos, pela validação final antes de tomar decisões e por eventual uso indevido de PDFs ou resumos perante terceiros.
-          </p>
-
-          <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
-            7. Propriedade Intelectual, Alterações e Legislação Aplicável
-          </h2>
-          <p>
-            Todos os textos explicativos, estrutura visual, marca, algoritmos de interface e relatórios gerados neste domínio são protegidos pela Lei de Direitos Autorais (Lei nº 9.610/1998). Estes Termos podem ser atualizados a qualquer momento, entrando em vigor a partir da publicação nesta página. Aplica-se integralmente a legislação da República Federativa do Brasil (inclusive Código Civil, Marco Civil da Internet e Código de Defesa do Consumidor, no que couber), elegendo-se o foro competente na forma da lei brasileira. Dúvidas jurídicas ou notificações:{' '}
+            Todo o código-fonte, estrutura visual, marca, textos editoriais, guias, tabelas e arranjo de dados são protegidos pela Lei de Direitos Autorais (Lei nº 9.610/1998) e pela legislação de propriedade intelectual aplicável. Caso qualquer usuário ou instituição identifique eventual desatualização normativa, erro material ou solicitação de esclarecimento/retificação, disponibilizamos canal direto e prioritário antes de qualquer medida contenciosa pelo e-mail:{' '}
             <a href="mailto:jtsatiro@hotmail.com" className="text-blue-600 font-bold hover:underline">
               jtsatiro@hotmail.com
             </a>
             .
+          </p>
+
+          <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
+            8. Independência das Cláusulas, Vigência e Legislação Aplicável
+          </h2>
+          <p>
+            Estes Termos podem ser atualizados a qualquer momento, passando a vigorar a partir de sua publicação nesta página com a respectiva data de revisão. Se qualquer disposição for considerada inválida ou inexequível por autoridade competente, as demais cláusulas permanecerão em pleno vigor e efeito (independência das cláusulas). Aplica-se integralmente a legislação da República Federativa do Brasil — em especial o Código Civil (Lei nº 10.406/2002), o Marco Civil da Internet (Lei nº 12.965/2014), a LGPD (Lei nº 13.709/2018) e, no que couber, o Código de Defesa do Consumidor — elegendo-se o foro competente na forma da lei brasileira.
           </p>
         </div>
       </div>

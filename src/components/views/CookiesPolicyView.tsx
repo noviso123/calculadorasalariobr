@@ -68,10 +68,10 @@ const CookiesPolicyView: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
-        <title>{`Política de Cookies - Calculadora Salário ${ACTIVE_YEAR}`}</title>
+        <title>{`Política de Cookies e Consent Mode - Calculadora Salário ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
-          content={`Política de Cookies completa do Calculadora Salário BR ${ACTIVE_YEAR}. Inventário de cookies, Google Consent Mode v2, armazenamento local e controle LGPD/ANPD.`}
+          content={`Política de Cookies detalhada do Calculadora Salário BR ${ACTIVE_YEAR}. Inventário completo, Google Consent Mode v2, localStorage, instruções por navegador e conformidade LGPD/ANPD.`}
         />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/politica-de-cookies`} />
       </Helmet>
@@ -81,7 +81,7 @@ const CookiesPolicyView: React.FC = () => {
           Política de <span className="text-blue-600">Cookies</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Transparência total sobre cookies, armazenamento local e controles de consentimento em conformidade com a LGPD e o Guia da ANPD.
+          Transparência absoluta sobre cookies, armazenamento local (<code>localStorage</code>), Google Consent Mode v2 e controles granulares em conformidade com a LGPD e o Guia Orientativo da ANPD.
         </p>
       </header>
 
@@ -92,7 +92,7 @@ const CookiesPolicyView: React.FC = () => {
               Última atualização: 02 de dezembro de 2026 • Vigência {ACTIVE_YEAR}
             </span>
             <span className="text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
-              LGPD + Google Consent Mode v2
+              LGPD + ANPD + Google Consent Mode v2
             </span>
           </div>
 
@@ -100,9 +100,9 @@ const CookiesPolicyView: React.FC = () => {
             <div className="flex items-start gap-3 mb-4">
               <Cookie className="text-blue-600 shrink-0 mt-1" size={22} />
               <div>
-                <h2 className="font-black text-blue-950 text-lg">Gerencie suas Preferências Agora</h2>
+                <h2 className="font-black text-blue-950 text-lg">Gerencie ou Revogue Suas Preferências Agora</h2>
                 <p className="text-sm text-blue-900/80 mt-1 leading-relaxed">
-                  Você pode revisar, personalizar ou revogar seu consentimento a qualquer momento, bem como apagar os dados salvos localmente no seu navegador.
+                  Conforme o Guia da ANPD, o consentimento pode ser ajustado por categoria ou revogado com a mesma facilidade com que foi concedido, sem prejuízo de acesso às mais de 70 calculadoras gratuitas.
                 </p>
               </div>
             </div>
@@ -135,28 +135,31 @@ const CookiesPolicyView: React.FC = () => {
           </div>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">
-            1. O que são Cookies e Armazenamento Local (localStorage)?
+            1. Diferença entre Cookies HTTP e Armazenamento Local (localStorage)
           </h2>
           <p>
-            <strong>Cookies</strong> são pequenos arquivos de texto gravados pelo navegador durante a navegação. Já o{' '}
-            <strong>localStorage</strong> é uma área de armazenamento local do próprio navegador usada exclusivamente no seu dispositivo. No Calculadora Salário BR, utilizamos o armazenamento local para lembrar suas preferências de privacidade e cálculos recentes sem enviar seus dados salariais a nenhum servidor.
+            <strong>Cookies HTTP</strong> são pequenos arquivos de texto armazenados pelo navegador e lidos em requisições web (como controles de sessão ou mensuração de anúncios autorizados). Já o{' '}
+            <strong>localStorage</strong> é uma área estritamente local no dispositivo do usuário cujos dados <strong>não trafegam automaticamente em cabeçalhos HTTP</strong> para nossos servidores. No Calculadora Salário BR, valores digitados nas calculadoras (salário, peso, consumo de energia/água, senhas) jamais são gravados em cookies.
           </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
-            2. Categorias que Utilizamos
+            2. Categorias de Consentimento e Google Consent Mode v2
           </h2>
+          <p>
+            Nossa Central de Privacidade implementa integralmente os 4 parâmetros oficiais do <strong>Google Consent Mode v2</strong> antes mesmo do carregamento do script de anúncios:
+          </p>
           <ul>
             <li>
-              <strong>Estritamente Necessários:</strong> indispensáveis para registrar sua escolha de privacidade e garantir a integridade básica da navegação. Não podem ser desativados nos controles do banner, mas não realizam rastreamento publicitário.
+              <strong>Estritamente Necessários:</strong> indispensáveis para registrar sua preferência de consentimento e manter a segurança básica da navegação. Não realizam rastreamento publicitário nem exigem consentimento opcional (Art. 7º, V e IX, LGPD).
             </li>
             <li>
-              <strong>Desempenho e Análise (Vercel Analytics &amp; Speed Insights):</strong> fornecem estatísticas agregadas de tempo de carregamento e estabilidade das 54+ calculadoras. Podem ser desativados livremente.
+              <strong>Desempenho e Análise (<code>analytics_storage</code> — Vercel Analytics &amp; Speed Insights):</strong> fornecem métricas técnicas agregadas de velocidade (Web Vitals) e estabilidade das mais de 70 calculadoras. Se recusados, permanecem desativados.
             </li>
             <li>
-              <strong>Publicidade e Mensuração (Google AdSense):</strong> permitem a exibição de anúncios que financiam o acesso gratuito ao portal. Caso você recuse, ativamos o modo restrito com redação de dados (<code>ads_data_redaction</code>) via Google Consent Mode v2.
+              <strong>Publicidade e Mensuração (<code>ad_storage</code> e <code>ad_user_data</code> — Google AdSense):</strong> viabilizam a exibição gratuita do portal combatendo fraude/cliques inválidos e controlando limite de frequência de anúncios. Quando recusados, enviamos sinal <code>denied</code> e ativamos a redação de dados (<code>ads_data_redaction: true</code>).
             </li>
             <li>
-              <strong>Personalização de Anúncios:</strong> controla se o Google pode usar sinais de contexto/interesses para personalizar anúncios. Quando desativada, apenas anúncios não personalizados são elegíveis.
+              <strong>Personalização de Anúncios (<code>ad_personalization</code>):</strong> define se o Google pode adaptar anúncios com base em interesses. Quando desativada, apenas publicidade não personalizada ou contextual básica é elegível.
             </li>
           </ul>
 
@@ -189,13 +192,19 @@ const CookiesPolicyView: React.FC = () => {
           </div>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
-            4. Como Bloquear Cookies Diretamente no Navegador ou no Google
+            4. Como Gerenciar ou Bloquear Cookies por Navegador e no Google
           </h2>
           <p>
-            Além da nossa Central de Preferências, você pode bloquear, limpar ou receber alertas sobre cookies diretamente nas configurações do seu navegador (Google Chrome, Microsoft Edge, Mozilla Firefox ou Apple Safari). Observe que o bloqueio total de armazenamento local pode impedir que o site lembre suas preferências de consentimento entre visitas.
+            Além do botão <em>Gerenciar Preferências de Cookies</em> acima (e do link permanente no rodapé), você pode bloquear, apagar ou configurar alertas sobre cookies diretamente no seu navegador:
           </p>
+          <ul>
+            <li><strong>Google Chrome / Android:</strong> Configurações → Privacidade e segurança → Cookies de terceiros / Limpar dados de navegação.</li>
+            <li><strong>Microsoft Edge:</strong> Configurações → Cookies e permissões de site → Gerenciar e excluir cookies.</li>
+            <li><strong>Apple Safari (iPhone / Mac):</strong> Ajustes / Preferências → Safari → Privacidade e Segurança (Bloquear todos os cookies).</li>
+            <li><strong>Mozilla Firefox:</strong> Configurações → Privacidade e Segurança → Cookies e dados de sites.</li>
+          </ul>
           <p className="mt-3">
-            Para controlar anúncios personalizados do Google ou de terceiros em toda a web, acesse:{' '}
+            Para gerenciar preferências de anúncios em toda a internet, utilize os portais oficiais:{' '}
             <a
               href="https://adssettings.google.com"
               target="_blank"
@@ -213,7 +222,7 @@ const CookiesPolicyView: React.FC = () => {
             >
               Como o Google utiliza cookies
             </a>{' '}
-            ou{' '}
+            e{' '}
             <a
               href="https://optout.aboutads.info"
               target="_blank"
@@ -229,7 +238,7 @@ const CookiesPolicyView: React.FC = () => {
             <div className="flex items-start gap-3">
               <ShieldCheck className="text-emerald-600 shrink-0 mt-0.5" size={20} />
               <div className="text-xs text-slate-600 leading-relaxed">
-                <p className="font-black text-slate-800 text-sm">Dúvidas ou requisições LGPD?</p>
+                <p className="font-black text-slate-800 text-sm">Dúvidas, revogação ou requisições LGPD?</p>
                 <p className="mt-1">
                   Leia também nossa{' '}
                   <Link to="/politica-privacidade" className="text-blue-600 font-bold underline">
@@ -237,7 +246,7 @@ const CookiesPolicyView: React.FC = () => {
                   </Link>{' '}
                   e os{' '}
                   <Link to="/termos" className="text-blue-600 font-bold underline">
-                    Termos de Uso
+                    Termos de Uso e Isenções
                   </Link>{' '}
                   ou escreva para{' '}
                   <a href="mailto:jtsatiro@hotmail.com" className="text-blue-600 font-bold underline">

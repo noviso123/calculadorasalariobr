@@ -8,10 +8,10 @@ const AboutView: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
-        <title>{`Sobre Nós e Metodologia - Calculadora Salário ${ACTIVE_YEAR}`}</title>
+        <title>{`Sobre Nós, Metodologia e Fontes Oficiais - Calculadora Salário ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
-          content={`Conheça a missão, metodologia editorial e independência do Calculadora Salário BR ${ACTIVE_YEAR}. Transparência, legislação atualizada e educação financeira gratuita.`}
+          content={`Conheça a missão, metodologia auditada, onde conferir as fontes oficiais e a independência editorial do Calculadora Salário BR ${ACTIVE_YEAR} (+70 calculadoras e conversores).`}
         />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/sobre`} />
       </Helmet>
@@ -21,7 +21,7 @@ const AboutView: React.FC = () => {
           Sobre o <span className="text-blue-600">Projeto</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Nossa missão é democratizar a educação financeira, tributária e o entendimento dos direitos trabalhistas no Brasil com total transparência.
+          Nossa missão é democratizar a educação financeira, trabalhista, tributária e prática no Brasil com mais de 70 calculadoras, conversores e guias gratuitos e transparentes.
         </p>
       </header>
 
@@ -30,39 +30,39 @@ const AboutView: React.FC = () => {
 
         <div className="prose prose-slate prose-lg max-w-none text-slate-600 relative z-10">
           <section className="mb-10">
-            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">Propósito, Alcance e Missão</h2>
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">Propósito, Alcance e Organização</h2>
             <p className="leading-relaxed">
-              O <strong>Calculadora Salário BR {ACTIVE_YEAR}</strong> nasceu para descomplicar cálculos trabalhistas, tributários e financeiros no Brasil. Com a vigência da isenção de IRPF até R$ 5.000 (Lei nº 15.270/2025), as regras atualizadas do PIS/PASEP (EC nº 135/2024) e a ampliação para mais de 50 calculadoras práticas (incluindo financiamentos, investimentos, energia elétrica, veículos e feriados em todos os municípios brasileiros), entregamos uma suíte rápida, acessível e transparente.
+              O <strong>Calculadora Salário BR {ACTIVE_YEAR}</strong> nasceu para tornar cálculos complexos simples e auditáveis por qualquer cidadão. Hoje o portal reúne <strong>mais de 70 ferramentas e guias organizados em 12 categorias temáticas</strong>: CLT &amp; Salário {ACTIVE_YEAR}, Benefícios &amp; INSS, Empresas &amp; Tabelas, Renda Digital &amp; Extra, Conversores &amp; Utilidades, Crédito &amp; Financiamentos, Investimentos &amp; Finanças, Matemática &amp; Compras, Casa &amp; Energia (incluindo conta de luz e conta de água em m³), Veículos &amp; Mobilidade, Datas &amp; Feriados e Saúde &amp; Bem-Estar.
             </p>
             <p className="mt-4 leading-relaxed">
-              Todos os cálculos rodam localmente no dispositivo do usuário, sem cadastro, preservando a privacidade enquanto oferecemos guias didáticos do nível básico ao avançado em cada ferramenta.
+              Todos os cálculos executam localmente no navegador do usuário sob arquitetura <em>Privacy by Design</em>, sem exigir cadastro ou coleta de dados pessoais, acompanhados de guias explicativos detalhados em cada rota.
             </p>
           </section>
 
           <section className="mb-10">
             <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">
-              Metodologia e Fontes Legais ({ACTIVE_YEAR})
+              Metodologia Técnica e Base Legal ({ACTIVE_YEAR})
             </h2>
             <p>
-              Nossos algoritmos são revisados periodicamente com base em legislação federal vigente, normas regulatórias e projeções orçamentárias oficiais:
+              Nossos cálculos combinam fórmulas matemáticas padronizadas e legislação pública aplicável:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 not-prose">
               {[
                 {
-                  title: 'CLT Atualizada',
-                  desc: 'Decreto-lei nº 5.452/1943 para horas extras, adicional noturno, férias, 13º, escalas e rescisão.',
+                  title: 'CLT e Benefícios',
+                  desc: 'Decreto-lei nº 5.452/1943 para horas extras, adicional noturno, férias, 13º, escalas, seguro-desemprego e rescisão.',
                 },
                 {
                   title: `Base ${ACTIVE_YEAR} (PLOA / INPC)`,
-                  desc: 'Salário mínimo projetado de R$ 1.741,00 e teto do INSS estimado em R$ 8.933,23 até Portaria MPS/MF.',
+                  desc: 'Salário mínimo projetado de R$ 1.741,00 e teto do INSS estimado em R$ 8.933,23 até Portaria Interministerial MPS/MF.',
                 },
                 {
-                  title: 'Lei nº 15.270/2025',
-                  desc: 'Isenção de IRPF até R$ 5.000,00, redutor linear até R$ 7.350,00 e IRPF Mínimo Alta Renda.',
+                  title: 'Lei nº 15.270/2025 (IRPF)',
+                  desc: 'Isenção mensal de IRRF até R$ 5.000,00, redutor linear até R$ 7.350,00 e regras de tributação mínima de alta renda.',
                 },
                 {
-                  title: 'EC 135/2024, BACEN, ANEEL & IBGE',
-                  desc: 'PIS/PASEP, FGTS (Lei 13.932), Consignado/Portabilidade, Price/SAC, bandeiras ANEEL e malha municipal IBGE.',
+                  title: 'EC 135, BACEN, ANEEL, Saneamento & OMS',
+                  desc: 'PIS/PASEP (R$ 2.873,87), FGTS, Price/SAC, ANEEL, faixas residenciais de água/esgoto, OMS/Lipschitz 60+ e Mifflin-St Jeor.',
                 },
               ].map((item, i) => (
                 <div key={i} className="p-5 bg-slate-50/70 rounded-2xl border border-slate-100">
@@ -73,12 +73,38 @@ const AboutView: React.FC = () => {
             </div>
           </section>
 
+          <section className="mb-10">
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">
+              Onde Conferir as Fontes Oficiais (Passo a Passo)
+            </h2>
+            <p>
+              Recomendamos sempre validar seus resultados finais diretamente nos portais oficiais das instituições competentes:
+            </p>
+            <ul>
+              <li><strong>INSS, Extrato CNIS e Meu INSS:</strong> consulte <code>gov.br/inss</code> ou aplicativo Meu INSS para conferência de contribuições e alíquotas oficiais publicadas por Portaria MPS/MF.</li>
+              <li><strong>IRRF, Carnê-Leão, MEI e Simples Nacional:</strong> confira tabelas, limites anuais e declarações em <code>gov.br/receitafederal</code> e Portal do Simples Nacional.</li>
+              <li><strong>FGTS, PIS/PASEP e Carteira Digital (CTPS):</strong> acompanhe saldos, saques e abono salarial nos aplicativos oficiais Carteira de Trabalho Digital e FGTS (Caixa / Banco do Brasil).</li>
+              <li><strong>Crédito, Juros e Câmbio (PTAX/IOF):</strong> compare taxas CET e normas de portabilidade no portal do Banco Central do Brasil (<code>bcb.gov.br</code>).</li>
+              <li><strong>Energia, Água e Feriados Locais:</strong> confira bandeiras tarifárias em <code>gov.br/aneel</code>, a tabela tarifária vigente da concessionária de água/esgoto do seu estado e leis municipais da sua prefeitura.</li>
+              <li><strong>Saúde e Nutrição:</strong> utilize as calculadoras apenas como triagem preliminar e consulte médicos (CRM) ou nutricionistas (CRN) para avaliação clínica individual.</li>
+            </ul>
+          </section>
+
+          <section className="mb-10">
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">
+              Política Editorial, Independência e Correções
+            </h2>
+            <p className="leading-relaxed">
+              Todas as fórmulas principais contam com bateria de testes automatizados antes de cada publicação e são atualizadas sempre que novas leis, portarias ou tabelas anuais entram em vigor. O portal mantém independência editorial total, sendo financiado por anúncios do Google AdSense sem interferência nos resultados matemáticos das calculadoras.
+            </p>
+          </section>
+
           <section className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 md:p-10 rounded-[2rem] not-prose mb-12 shadow-xl shadow-blue-500/10">
             <h3 className="font-black text-white text-xl mb-4 tracking-tight">
-              Transparência Editorial, Independência e Sustentabilidade
+              Blindagem de Transparência e Documentos Legais
             </h3>
             <p className="text-blue-100 leading-relaxed font-medium text-sm sm:text-base">
-              Este portal é mantido de forma independente e <strong>não possui vínculo com órgãos governamentais, bancos ou sindicatos</strong>. O projeto é financiado de maneira transparente por meio de publicidade programática (Google AdSense), garantindo que 100% das calculadoras permaneçam gratuitas. Os resultados têm caráter educativo e não substituem contadores, advogados ou profissionais habilitados.
+              Este portal <strong>não possui vínculo com órgãos governamentais, bancos, sindicatos ou plataformas privadas</strong>. Os resultados têm finalidade estritamente educativa e não substituem contadores, advogados ou profissionais habilitados. Conheça todos os detalhes nos nossos documentos oficiais:
             </p>
             <div className="flex flex-wrap gap-3 mt-5 text-xs font-bold">
               <Link to="/politica-privacidade" className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors">
@@ -94,9 +120,9 @@ const AboutView: React.FC = () => {
           </section>
 
           <section>
-            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">Contato e Canal LGPD</h2>
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">Contato, Correções Editoriais e Canal LGPD</h2>
             <p className="mb-6">
-              Dúvidas sobre cálculos, sugestões de melhorias ou solicitações relacionadas à LGPD? Fale diretamente conosco:
+              Encontrou alguma atualização legislativa, sugestão de nova calculadora ou deseja exercer direitos previstos na LGPD? Entre em contato diretamente pelo canal oficial:
             </p>
             <a
               href="mailto:jtsatiro@hotmail.com"

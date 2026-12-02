@@ -19,7 +19,7 @@ const PrivacyView: React.FC = () => {
         <title>{`Política de Privacidade e LGPD - Calculadora Salário ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
-          content={`Política de Privacidade do Calculadora Salário BR ${ACTIVE_YEAR} em conformidade com a LGPD (Lei 13.709/2018), Marco Civil da Internet e Google AdSense Consent Mode v2.`}
+          content={`Política de Privacidade completa do Calculadora Salário BR ${ACTIVE_YEAR} em conformidade com a LGPD (Lei 13.709/2018), Marco Civil da Internet e Google AdSense Consent Mode v2.`}
         />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/politica-privacidade`} />
       </Helmet>
@@ -29,7 +29,7 @@ const PrivacyView: React.FC = () => {
           Privacidade e <span className="text-blue-600">Dados (LGPD)</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Sua segurança e autodeterminação informativa são prioridades. Entenda como operamos sob Privacy by Design, sem cadastro e com controle total de cookies.
+          Sua privacidade e autodeterminação informativa são prioridades absolutas. Entenda em detalhes como operamos sob Privacy by Design, sem cadastro, sem banco de dados de usuários e com controle granular de cookies.
         </p>
       </header>
 
@@ -40,7 +40,7 @@ const PrivacyView: React.FC = () => {
               Atualizado em 02 de dezembro de 2026 • Exercício {ACTIVE_YEAR}
             </p>
             <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
-              Lei nº 13.709/2018 (LGPD)
+              Conformidade Integral LGPD (Lei nº 13.709/2018)
             </span>
           </div>
 
@@ -49,10 +49,10 @@ const PrivacyView: React.FC = () => {
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
-              Compromisso de Minimização de Dados e Processamento Local
+              Arquitetura Zero-Coleta: Minimização de Dados e Processamento 100% Local
             </h2>
             <p className="text-emerald-800 font-medium leading-relaxed text-sm sm:text-base">
-              Nós <strong>não possuímos banco de dados próprio de usuários</strong>, <strong>não exigimos cadastro, login ou envio de documentos</strong> e <strong>não coletamos</strong> dados pessoais identificados ou sensíveis (nome, CPF, RG, dados bancários ou biometria). Todas as mais de 50 calculadoras executam os cálculos matematicamente <strong>no próprio navegador do usuário</strong>.
+              Nós <strong>não possuímos banco de dados próprio de usuários</strong>, <strong>não exigimos cadastro, login ou envio de documentos</strong> e <strong>não coletamos, armazenamos nem comercializamos</strong> dados pessoais identificados ou sensíveis (nome, CPF, RG, holerite, dados bancários, peso/altura clínicos ou senhas). Todas as mais de 70 calculadoras, conversores e utilitários executam os cálculos matematicamente <strong>exclusivamente no navegador do usuário</strong>.
             </p>
             <div className="flex flex-wrap gap-2.5 mt-4">
               <button
@@ -69,7 +69,7 @@ const PrivacyView: React.FC = () => {
                 className="px-4 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-black inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Trash2 size={14} />
-                Apagar Dados Locais
+                Apagar Dados Locais Deste Navegador
               </button>
             </div>
             {clearedCount !== null && (
@@ -77,30 +77,33 @@ const PrivacyView: React.FC = () => {
                 <Check size={14} />
                 {clearedCount > 0
                   ? `${clearedCount} registro(s) salvo(s) localmente foram removidos.`
-                  : 'Nenhum dado local estava salvo neste navegador.'}
+                  : 'Nenhum dado local opcional estava salvo neste navegador.'}
               </p>
             )}
           </div>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">
-            1. Identificação do Controlador e Canal do Encarregado (DPO)
+            1. Identificação do Controlador e Canal do Encarregado (DPO — Art. 41 da LGPD)
           </h2>
           <p>
-            O portal <strong>Calculadora Salário BR</strong> é uma iniciativa editorial independente sem vínculo governamental. Para fins da Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD), solicitações relacionadas a privacidade, esclarecimentos ou exercício de direitos do titular podem ser enviadas diretamente ao canal oficial de atendimento:{' '}
+            O portal <strong>Calculadora Salário BR</strong> (<code>calculadorasalariobr.com.br</code>) é uma iniciativa editorial privada e independente, sem vínculo governamental. Para fins da Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD), solicitações de confirmação, acesso, eliminação, revogação de consentimento ou esclarecimentos podem ser encaminhadas diretamente ao Encarregado pelo Tratamento de Dados (DPO) no canal oficial:{' '}
             <a href="mailto:jtsatiro@hotmail.com" className="text-blue-600 font-bold hover:underline">
               jtsatiro@hotmail.com
             </a>
-            , com prazo de resposta de até 15 (quinze) dias conforme o Art. 19 da LGPD.
+            , com prazo máximo de resposta de até 15 (quinze) dias conforme o Art. 19 da LGPD.
           </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
-            2. Simulações Locais vs. Dados Técnicos de Navegação
+            2. Simulações Locais, Dados Sensíveis (Art. 5º, II) e Consultas Públicas
           </h2>
           <p>
-            Todos os mais de 50 simuladores do portal — trabalhistas (CLT, Férias, 13º, Rescisão, FGTS, PIS/PASEP, Seguro-Desemprego, Escala 6x1, Consignado e Portabilidade), financiamentos (Price/SAC, MCMV, Imobiliário e Veículos), investimentos (Juros Compostos, CDB/LCI, Poupança e IPCA), veículos/mobilidade (IPVA, Álcool ou Gasolina e Motorista de App), energia elétrica (tarifas e bandeiras ANEEL), feriados nacionais/estaduais/municipais, saúde (IMC) e utilitários — processam os valores digitados exclusivamente na memória do seu dispositivo.
+            Todas as mais de 70 ferramentas do portal — trabalhistas e previdenciárias (CLT, Férias, 13º, Rescisão, FGTS, PIS/PASEP, Seguro-Desemprego, Escala 6x1, Consignado e Portabilidade), empresas/renda digital (Salário Exterior USD/EUR, Ganhos YouTube/TikTok/Kwai, CLT vs PJ, IRPF {ACTIVE_YEAR}, Preço de Venda), crédito e investimentos (Price/SAC, MCMV, Imóvel, Veículo, Juros Compostos, CDB/LCI, Poupança e IPCA), casa e mobilidade (Energia kWh, Conta de Água m³, BTUs, IPVA, Combustível, Motorista de App), datas/feriados, conversores (Moedas, Medidas, Texto, Calculadora Normal, Gerador de Senhas) e saúde (IMC, Água Diária, Calorias/Macros) — processam os valores digitados <strong>exclusivamente na memória local (RAM) do seu dispositivo</strong>.
           </p>
           <p className="mt-3">
-            Preferências opcionais de conveniência (último salário bruto informado, histórico das últimas 5 simulações, feriados municipais personalizados e sua escolha de consentimento) permanecem exclusivamente no <code>localStorage</code> do seu navegador, sob seu total controle. Caso você utilize a tela de Feriados, o navegador realiza apenas consultas anônimas de leitura à API pública oficial do IBGE (<code>servicodados.ibge.gov.br</code>) para listar os municípios brasileiros, sem transmissão de dados pessoais.
+            <strong>Proteção especial para dados sensíveis de saúde e credenciais:</strong> parâmetros corporais digitados nas calculadoras de IMC, Água Diária e Calorias (Art. 5º, II, LGPD), textos colados no Conversor de Texto e senhas geradas via <code>window.crypto.getRandomValues</code> no Gerador de Senhas <strong>nunca são transmitidos pela rede, registrados em logs ou armazenados em servidores</strong>.
+          </p>
+          <p className="mt-3">
+            Preferências opcionais de conveniência (último salário bruto informado, histórico recente das últimas 5 simulações, feriados municipais personalizados e sua escolha de consentimento) permanecem exclusivamente no <code>localStorage</code> do próprio navegador, podendo ser apagadas com um clique pelo botão <em>Apagar Dados Locais</em> acima. Na tela de Feriados, o navegador realiza apenas consultas anônimas de leitura à API pública do IBGE (<code>servicodados.ibge.gov.br</code>) para listar municípios por UF, sem envio de informações pessoais.
           </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
@@ -108,31 +111,31 @@ const PrivacyView: React.FC = () => {
           </h2>
           <ul>
             <li>
-              <strong>Consentimento do Titular (Art. 7º, I):</strong> utilizado para habilitar cookies de publicidade/personalização (Google AdSense) e métricas de desempenho (Vercel Analytics &amp; Speed Insights), configuráveis granularmente na nossa{' '}
+              <strong>Consentimento do Titular (Art. 7º, I):</strong> habilitação opcional de cookies publicitários/personalização (Google AdSense) e métricas agregadas de desempenho (Vercel Analytics &amp; Speed Insights), configuráveis e revogáveis a qualquer momento na{' '}
               <Link to="/politica-de-cookies" className="text-blue-600 font-bold hover:underline">
                 Política de Cookies
               </Link>
               .
             </li>
             <li>
-              <strong>Legítimo Interesse (Art. 7º, IX):</strong> proteção da infraestrutura contra ataques automatizados, fraudes de tráfego e garantia da estabilidade técnica das páginas.
+              <strong>Legítimo Interesse (Art. 7º, IX):</strong> defesa da infraestrutura contra ataques automatizados (DDoS/bots), prevenção a tráfego inválido em anúncios e preservação da estabilidade e velocidade do portal.
             </li>
             <li>
-              <strong>Cumprimento de Obrigação Legal (Art. 7º, II):</strong> manutenção transitória de registros técnicos de requisição na infraestrutura de hospedagem (CDN), em consonância com o Marco Civil da Internet (Lei nº 12.965/2014).
+              <strong>Cumprimento de Obrigação Legal ou Regulatória (Art. 7º, II):</strong> retenção transitória mínima de metadados técnicos de conexão na rede de entrega de conteúdo (CDN), em consonância com o Marco Civil da Internet (Lei nº 12.965/2014).
             </li>
           </ul>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
-            4. Google AdSense, Consent Mode v2, Vercel e Transferência Internacional
+            4. Google AdSense, Consent Mode v2, Vercel e Transferência Internacional (Art. 33)
           </h2>
           <p>
-            Para manter o acesso 100% gratuito a todas as calculadoras, exibimos anúncios via <strong>Google AdSense</strong> (Google LLC) e monitoramos estabilidade via <strong>Vercel Analytics &amp; Speed Insights</strong> (Vercel Inc.). O Google pode utilizar cookies publicitários (como <code>__gads</code> e <code>IDE</code>) conforme a sua escolha registrada no banner LGPD e transmitida em tempo real pelo padrão oficial <strong>Google Consent Mode v2</strong>. Quando você recusa cookies de publicidade, sinalizamos <code>ad_storage: denied</code> e ativamos a redação de dados de anúncios (<code>ads_data_redaction</code>).
+            Para financiar 100% gratuitamente todas as calculadoras, veiculamos publicidade pelo <strong>Google AdSense</strong> (Google LLC) e monitoramos Web Vitals via <strong>Vercel Analytics &amp; Speed Insights</strong> (Vercel Inc.). O Google respeita em tempo real os 4 sinais do padrão oficial <strong>Google Consent Mode v2</strong> (<code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code> e <code>analytics_storage</code>). Quando o visitante recusa publicidade ou personalização, os sinais são enviados como <code>denied</code> e ativamos a redação técnica de dados (<code>ads_data_redaction</code>).
           </p>
           <p className="mt-3">
-            Como Google LLC e Vercel Inc. operam infraestrutura global de entrega de conteúdo e servidores fora do Brasil, eventuais dados técnicos de conexão (como endereço IP truncado/cabeçalhos HTTP necessários à entrega da página ou do anúncio) podem ser objeto de transferência internacional em conformidade com o Art. 33 da LGPD, sob salvaguardas contratuais padrão e políticas de segurança desses provedores.
+            Como Google LLC e Vercel Inc. mantêm servidores distribuídos globalmente (incluindo Estados Unidos e União Europeia), cabeçalhos técnicos HTTP ou identificadores publicitários autorizados podem envolver transferência internacional de dados conforme o Art. 33 da LGPD, amparada por cláusulas contratuais padrão, criptografia em trânsito e políticas globais de privacidade desses provedores.
           </p>
           <p className="mt-3">
-            Você pode ajustar ou desativar a publicidade personalizada diretamente nas{' '}
+            Você pode revisar ou desativar anúncios personalizados diretamente nas{' '}
             <a
               href="https://adssettings.google.com"
               target="_blank"
@@ -141,7 +144,7 @@ const PrivacyView: React.FC = () => {
             >
               Configurações de Anúncios do Google
             </a>{' '}
-            e consultar os detalhes na página de{' '}
+            e ler detalhes técnicos em{' '}
             <a
               href="https://policies.google.com/technologies/ads"
               target="_blank"
@@ -157,23 +160,23 @@ const PrivacyView: React.FC = () => {
             5. Direitos do Titular dos Dados (Art. 18 da LGPD)
           </h2>
           <p>
-            Nos termos do Art. 18 da LGPD, você tem direito a: (i) confirmar a existência de tratamento; (ii) acessar eventuais dados mantidos; (iii) corrigir dados incompletos ou desatualizados; (iv) solicitar anonimização, bloqueio ou eliminação de dados desnecessários; (v) obter informações sobre compartilhamento com terceiros; (vi) revogar o consentimento a qualquer momento através do botão <em>Gerenciar Cookies</em> no rodapé ou na Política de Cookies; e (vii) peticionar perante a Autoridade Nacional de Proteção de Dados (ANPD).
+            Em total cumprimento ao Art. 18 da Lei nº 13.709/2018, você pode exercer a qualquer momento: (i) confirmação da existência de tratamento; (ii) acesso e esclarecimento sobre quais chaves locais existem; (iii) correção de preferências; (iv) anonimização, bloqueio ou eliminação imediata via botão local ou solicitação por e-mail; (v) informação sobre compartilhamento com terceiros (Google LLC e Vercel Inc., conforme descrito na Seção 4); (vi) revogação facilitada do consentimento via botão <em>Gerenciar Cookies</em> no rodapé; e (vii) direito de petição à Autoridade Nacional de Proteção de Dados (ANPD).
           </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
             6. Crianças e Adolescentes (Art. 14 da LGPD)
           </h2>
           <p>
-            O Calculadora Salário BR destina-se a trabalhadores, estudantes adultos, empreendedores e profissionais de RH. Não direcionamos serviços nem coletamos intencionalmente dados pessoais de crianças ou adolescentes.
+            O Calculadora Salário BR destina-se a trabalhadores, empreendedores, estudantes adultos e público geral interessado em planejamento financeiro e trabalhista. Não direcionamos conteúdo nem realizamos cadastro ou coleta intencional de dados pessoais de crianças ou adolescentes.
           </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
-            7. Segurança da Informação e Atualizações desta Política
+            7. Segurança da Informação, Retenção e Disposições Finais
           </h2>
           <p>
-            Todo o tráfego é protegido por criptografia HTTPS/TLS com cabeçalhos rigorosos de segurança (<code>Strict-Transport-Security</code>, <code>X-Content-Type-Options</code>, <code>X-Frame-Options</code> e <code>Referrer-Policy</code>). Não vendemos, trocamos ou alugamos dados de usuários. Esta política pode ser atualizada periodicamente para refletir mudanças legislativas ou técnicas, mantendo sempre a data da última revisão visível no topo desta página. Consulte também nossos{' '}
+            Todo o tráfego do portal é protegido por criptografia HTTPS/TLS com cabeçalhos de segurança rígidos (<code>Strict-Transport-Security</code>, <code>X-Content-Type-Options</code>, <code>X-Frame-Options</code>, <code>Referrer-Policy</code> e <code>Permissions-Policy</code> bloqueando câmera, microfone e geolocalização). Nunca vendemos, alugamos ou cedemos dados de visitantes. Esta Política pode ser atualizada periodicamente para manter aderência legal e transparência integral. Leia também nossos{' '}
             <Link to="/termos" className="text-blue-600 font-bold hover:underline">
-              Termos de Uso
+              Termos de Uso e Isenções
             </Link>
             .
           </p>
