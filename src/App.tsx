@@ -66,6 +66,7 @@ import CreatorIncomeView from './components/views/CreatorIncomeView';
 import CurrencyConverterView from './components/views/CurrencyConverterView';
 import UnitConverterView from './components/views/UnitConverterView';
 import TextCaseConverterView from './components/views/TextCaseConverterView';
+import StandardCalculatorView from './components/views/StandardCalculatorView';
 import PrivacyView from './components/views/PrivacyView';
 import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
@@ -236,6 +237,7 @@ const App: React.FC = () => {
           <Route path="conversor-moedas" element={<CalculatorPage view="conversor-moedas"><CurrencyConverterView /></CalculatorPage>} />
           <Route path="conversor-medidas" element={<CalculatorPage view="conversor-medidas"><UnitConverterView /></CalculatorPage>} />
           <Route path="conversor-texto" element={<CalculatorPage view="conversor-texto"><TextCaseConverterView /></CalculatorPage>} />
+          <Route path="calculadora-normal" element={<CalculatorPage view="calculadora-normal"><StandardCalculatorView /></CalculatorPage>} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
           <Route path="termos" element={<TermsView />} />

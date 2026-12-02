@@ -363,4 +363,5 @@
   <url><loc>https://calculadorasalariobr.com.br/conversor-moedas</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://calculadorasalariobr.com.br/conversor-medidas</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://calculadorasalariobr.com.br/conversor-texto</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://calculadorasalariobr.com.br/calculadora-normal</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
 </urlset>

@@ -68,6 +68,7 @@ const routesToPrerender = [
   '/conversor-moedas',
   '/conversor-medidas',
   '/conversor-texto',
+  '/calculadora-normal',
   '/politica-privacidade',
   '/politica-de-cookies',
   '/termos',

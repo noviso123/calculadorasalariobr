@@ -90,6 +90,7 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/conversor-moedas': { category: 'Finanças', title: 'Conversor de Moedas Completo' },
   '/conversor-medidas': { category: 'Utilidades', title: 'Conversor de Medidas & Temperatura' },
   '/conversor-texto': { category: 'Utilidades', title: 'Conversor de Texto (Maiúsculo/Minúsculo)' },
+  '/calculadora-normal': { category: 'Utilidades', title: 'Calculadora Normal & Científica' },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/politica-de-cookies': { category: 'Institucional', title: 'Política de Cookies' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
@@ -148,6 +149,7 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/conversor-moedas', label: 'Conversor de Moedas', shortLabel: 'Moedas', icon: <Coins size={19} />, group: 'investments', keywords: 'dolar euro libra iene peso bitcoin iof cambio' },
   { to: '/conversor-medidas', label: 'Conversor de Medidas', shortLabel: 'Medidas', icon: <Calculator size={19} />, group: 'daily', keywords: 'celsius fahrenheit kelvin metro km kg litro area velocidade' },
   { to: '/conversor-texto', label: 'Conversor de Texto', shortLabel: 'Texto', icon: <FileSpreadsheet size={19} />, group: 'daily', keywords: 'maiusculo minusculo primeira letra slug caracteres' },
+  { to: '/calculadora-normal', label: 'Calculadora Normal', shortLabel: 'Calc. Normal', icon: <Calculator size={19} />, group: 'daily', keywords: 'calculadora padrao cientifica somar multiplicar dividir historico' },
 
   // 4. Crédito & Financiamentos
   { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'credit', keywords: 'parcela amortizacao prestacao emprestimo' },
