@@ -289,7 +289,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     ],
   };
 
-  const faqs = faqMap[view as ViewType] ?? faqMap.salary;
+  const faqs = faqMap[view as ViewType] ?? ROUTE_GUIDES[view]?.faqs ?? faqMap.salary;
 
   const getFaqSchema = () => ({
     '@context': 'https://schema.org',
@@ -512,6 +512,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           </h3>
           <div className="flex flex-wrap gap-2">
             {(
+              ROUTE_GUIDES[view]?.popularSearches ??
               (
                 {
                   consigned: [
@@ -525,42 +526,6 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                     { to: '/financiamento-price-sac', label: 'Simular Tabela Price vs SAC' },
                     { to: '/conversor-juros', label: 'Converter Juros Mensal/Anual' },
                     { to: '/fgts', label: 'Saldo FGTS e Saque-Aniversário' },
-                  ],
-                  'lucro-motorista-app': [
-                    { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina' },
-                    { to: '/inss-autonomo-mei', label: 'INSS Autônomo / DAS-MEI' },
-                    { to: '/simulador-ipva', label: 'Simulador de IPVA' },
-                    { to: '/financiamento-veiculo', label: 'Financiamento de Veículo' },
-                  ],
-                  'juros-compostos': [
-                    { to: '/simulador-cdb-lci', label: 'Simulador CDB vs LCI/LCA' },
-                    { to: '/rendimento-poupanca', label: 'Rendimento da Poupança' },
-                    { to: '/correcao-ipca', label: 'Correção pelo IPCA' },
-                    { to: '/reserva-emergencia', label: 'Reserva de Emergência' },
-                  ],
-                  'financiamento-price-sac': [
-                    { to: '/financiamento-imobiliario', label: 'Financiamento Imobiliário' },
-                    { to: '/minha-casa-minha-vida', label: 'Minha Casa Minha Vida' },
-                    { to: '/financiamento-veiculo', label: 'Financiamento de Veículo' },
-                    { to: '/conversor-juros', label: 'Conversor de Taxas de Juros' },
-                  ],
-                  'calculadora-imc': [
-                    { to: '/calculadora-idade', label: 'Calculadora de Idade' },
-                    { to: '/orcamento-pessoal', label: 'Orçamento Pessoal 50-30-20' },
-                    { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
-                    { to: '/regra-de-tres', label: 'Regra de Três Simples' },
-                  ],
-                  'feriados-nacionais': [
-                    { to: '/horas-extras', label: 'Hora Extra 100% em Feriado' },
-                    { to: '/calendario-trabalhista', label: 'Calendário Trabalhista 2027' },
-                    { to: '/dias-entre-datas', label: 'Dias Úteis entre Datas' },
-                    { to: '/escala-6x1', label: 'Simulador Escala 6x1' },
-                  ],
-                  'consumo-energia': [
-                    { to: '/ar-condicionado', label: 'Consumo Ar-Condicionado (BTUs)' },
-                    { to: '/orcamento-pessoal', label: 'Orçamento Pessoal 50-30-20' },
-                    { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
-                    { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina' },
                   ],
                 } as Partial<Record<string, { to: string; label: string }[]>>
               )[view] ?? [

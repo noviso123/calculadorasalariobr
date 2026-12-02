@@ -2,6 +2,8 @@ export interface RouteGuide {
   title: string;
   summary: string;
   bullets: string[];
+  faqs: { q: string; a: string }[];
+  popularSearches: { to: string; label: string }[];
 }
 
 export const ROUTE_GUIDES: Record<string, RouteGuide> = {
@@ -14,25 +16,151 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'Impacto no Líquido: mudanças de faixa no INSS e no IRRF podem alterar o ganho líquido final.',
       'Data-base: definida em Convenção Coletiva de Trabalho (CCT) do sindicato da categoria.',
     ],
+    faqs: [
+      {
+        q: 'Qual a diferença entre reajuste salarial e ganho real?',
+        a: 'O reajuste apenas repõe a inflação do período (como INPC ou IPCA). Existe ganho real somente quando o percentual de aumento supera a inflação acumulada.',
+      },
+      {
+        q: 'Um aumento salarial pode diminuir ou neutralizar parte do salário líquido?',
+        a: 'No INSS e no IRRF progressivos, você só paga alíquota maior sobre a fatia excedente, então o líquido sempre sobe — porém o ganho líquido pode ser menor que o percentual bruto se cruzar uma faixa de imposto.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Calcular Novo Salário Líquido 2027' },
+      { to: '/tabela-inss-irrf', label: 'Tabela INSS e IRRF 2027' },
+      { to: '/correcao-ipca', label: 'Correção pela Inflação (IPCA)' },
+      { to: '/salario-anual', label: 'Simulador de Salário Anual' },
+    ],
   },
   'adicional-noturno-insalubridade': {
     title: 'Regras de Adicional Noturno, Insalubridade e Periculosidade',
     summary:
-      'Adicionais remuneram condições especiais de trabalho previstas na CLT e integram férias, 13º e FGTS.',
+      'Adicionais remuneram condições especiais de trabalho previstas na CLT e integram férias, 13º salário e FGTS.',
     bullets: [
       'Adicional Noturno Urbano: mínimo de 20% sobre a hora diurna (das 22h às 5h) com hora reduzida de 52m30s.',
       'Insalubridade: 10% (mínimo), 20% (médio) ou 40% (máximo) sobre o salário mínimo vigente.',
-      'Periculosidade: 30% sobre o salário-base (não acumulável com insalubridade, salvo norma específica).',
+      'Periculosidade: 30% sobre o salário-base (em regra não acumulável com insalubridade).',
+    ],
+    faqs: [
+      {
+        q: 'Como funciona a hora noturna reduzida de 52m30s?',
+        a: 'Cada 52 minutos e 30 segundos trabalhados entre 22h e 5h equivalem a 1 hora cheia na CLT, aumentando o número de horas pagas em cerca de 14,28% além do adicional de 20%.',
+      },
+      {
+        q: 'Posso acumular insalubridade e periculosidade?',
+        a: 'Pela Súmula e Art. 193 §2º da CLT, o trabalhador deve optar pelo adicional mais vantajoso entre insalubridade e periculosidade.',
+      },
+    ],
+    popularSearches: [
+      { to: '/horas-extras', label: 'Calculadora de Horas Extras e DSR' },
+      { to: '/', label: 'Holerite Líquido 2027' },
+      { to: '/ferias', label: 'Reflexo nas Férias CLT' },
+      { to: '/decimo-terceiro', label: 'Reflexo no 13º Salário' },
+    ],
+  },
+  'inss-autonomo-mei': {
+    title: 'Contribuição INSS para Autônomo e DAS-MEI (2027)',
+    summary:
+      'Autônomos contribuem via GPS/Carnê-Leão (11% ou 20%) e o MEI recolhe valor fixo mensal via DAS com acesso à Previdência.',
+    bullets: [
+      'Plano Simplificado (11% do mínimo): garante aposentadoria por idade no valor de 1 salário mínimo.',
+      'Plano Normal (20% até o teto do INSS): permite contar para aposentadoria por tempo de contribuição e valores acima do mínimo.',
+      'DAS-MEI: reúne INSS reduzido (5% do salário mínimo) + ISS/ICMS fixo em boleto único mensal.',
+    ],
+    faqs: [
+      {
+        q: 'Qual a diferença entre contribuir com 11% e 20% como autônomo?',
+        a: 'A alíquota de 11% incide sobre o salário mínimo e dá direito à aposentadoria por idade de 1 salário mínimo. Já a de 20% permite contribuir até o teto do INSS e aproveitar tempo de contribuição.',
+      },
+      {
+        q: 'O MEI tem direito a auxílio-doença e salário-maternidade?',
+        a: 'Sim, desde que o pagamento do DAS-MEI esteja em dia e cumprida a carência mínima exigida pelo INSS para cada benefício.',
+      },
+    ],
+    popularSearches: [
+      { to: '/comparar', label: 'Comparador CLT vs PJ / MEI' },
+      { to: '/tabela-inss-irrf', label: 'Tabela Oficial INSS 2027' },
+      { to: '/lucro-motorista-app', label: 'Lucro Motorista de App + MEI' },
+      { to: '/irpf-simulador', label: 'Simulador IRPF 2027' },
+    ],
+  },
+  'calendario-trabalhista': {
+    title: 'Calendário Trabalhista e Obrigações CLT',
+    summary:
+      'Acompanhe datas-limite de pagamento de salário, FGTS, 13º salário, férias e descanso semanal remunerado.',
+    bullets: [
+      'Salário mensal: deve ser pago até o 5º dia útil do mês seguinte ao trabalhado.',
+      '13º Salário: 1ª parcela até 30 de novembro e 2ª parcela até 20 de dezembro.',
+      'Férias: pagamento até 2 dias antes do início do período de descanso.',
+    ],
+    faqs: [
+      {
+        q: 'Sábado conta como dia útil para pagamento do salário?',
+        a: 'Sim, pela Instrução Normativa nº 2 do MTE, o sábado é considerado dia útil para fins de contagem do 5º dia útil, exceto quando cai em feriado.',
+      },
+      {
+        q: 'Qual o prazo de pagamento das verbas rescisórias?',
+        a: 'Independentemente de aviso prévio trabalhado ou indenizado, a empresa tem até 10 dias corridos após o término do contrato para quitar a rescisão.',
+      },
+    ],
+    popularSearches: [
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais e Facultativos 2027' },
+      { to: '/dias-entre-datas', label: 'Contador de Dias Úteis' },
+      { to: '/decimo-terceiro', label: 'Calcular 13º Salário' },
+      { to: '/ferias', label: 'Calcular Férias CLT' },
+    ],
+  },
+  'trocar-emprego': {
+    title: 'Simulador de Troca de Emprego: Salário, Benefícios e Carreira',
+    summary:
+      'Compare a remuneração líquida real e o pacote de benefícios antes de aceitar uma nova proposta CLT.',
+    bullets: [
+      'Considere VR/VA, plano de saúde, PLR, previdência privada e custo de deslocamento.',
+      'Ao pedir demissão, você abre mão do saque imediato do FGTS e da multa de 40%.',
+      'Analise se o novo salário compensa a perda de saldo rescisório acumulado.',
+    ],
+    faqs: [
+      {
+        q: 'O que perco ao pedir demissão para trocar de emprego?',
+        a: 'No pedido de demissão não há multa de 40% do FGTS nem direito ao seguro-desemprego, além de o saldo do FGTS permanecer retido (exceto modalidades específicas como saque-aniversário).',
+      },
+      {
+        q: 'Como comparar benefícios como VR/VA na proposta?',
+        a: 'Some o valor mensal líquido de vale-refeição/alimentação, plano de saúde subsidiado e bônus anual dividido por 12 ao salário líquido para achar a remuneração total.',
+      },
+    ],
+    popularSearches: [
+      { to: '/comparar', label: 'Comparar CLT vs PJ' },
+      { to: '/rescisao', label: 'Simular Pedido de Demissão' },
+      { to: '/salario-anual', label: 'Comparar Remuneração Anual' },
+      { to: '/', label: 'Salário Líquido da Nova Proposta' },
     ],
   },
   'escala-6x1': {
-    title: 'Escala 6x1, 5x2, 4x3 e 12x36 na CLT',
+    title: 'Escala 6x1, 5x2, 4x3 e 12x36 na CLT e Impacto Empresarial',
     summary:
-      'A Constituição limita a jornada padrão a 44 horas semanais e 8 horas diárias, com pelo menos 1 folga semanal.',
+      'Compare jornadas semanais (44h, 40h, 36h, 30h e plantão 12x36), valor da hora trabalhada e impacto no custo de equipe.',
     bullets: [
-      'Escala 6x1: 6 dias trabalhados para 1 folga (preferencialmente aos domingos).',
-      'Escala 5x2: 5 dias úteis com 2 folgas semanais (40h ou 44h compensadas).',
-      'Escala 12x36: 12h de trabalho por 36h de descanso mediante acordo individual ou coletivo.',
+      'Escala 6x1: 6 dias trabalhados para 1 folga semanal remunerada (limite padrão de 44h/semana).',
+      'Escala 5x2: 40h (8h/dia) ou 44h compensadas (8h48/dia) com sábado livre.',
+      'Escala 12x36: 12 horas de plantão por 36 horas de descanso, comum em saúde, portaria e logística.',
+    ],
+    faqs: [
+      {
+        q: 'Qual a carga horária máxima mensal considerada na CLT?',
+        a: 'Para jornadas de 44 horas semanais, utiliza-se o divisor padrão de 220 horas mensais; para 40 horas semanais, o divisor é de 200 horas mensais.',
+      },
+      {
+        q: 'Reduzir de 6x1 para 5x2 reduz o salário do trabalhador?',
+        a: 'Não. A Constituição proíbe irredutibilidade salarial; portanto, se a jornada cair sem redução salarial, o valor da hora trabalhada do funcionário aumenta e a empresa pode precisar ajustar escalas.',
+      },
+    ],
+    popularSearches: [
+      { to: '/salario-por-hora', label: 'Calcular Valor da Hora Trabalhada' },
+      { to: '/horas-extras', label: 'Simulador de Horas Extras e DSR' },
+      { to: '/custo-funcionario', label: 'Custo Total do Funcionário' },
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais na CLT' },
     ],
   },
   'juros-compostos': {
@@ -42,7 +170,23 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     bullets: [
       'Fórmula: M = C × (1 + i)^t + aportes mensais capitalizados.',
       'Tempo é o fator mais poderoso: quanto maior o prazo, maior o peso dos juros sobre o total.',
-      'Sempre compare a taxa líquida já descontando inflação (IPCA) e Imposto de Renda.',
+      'Sempre compare a taxa líquida descontando inflação (IPCA) e Imposto de Renda.',
+    ],
+    faqs: [
+      {
+        q: 'Qual a diferença entre juros simples e juros compostos?',
+        a: 'Nos juros simples a taxa incide apenas sobre o valor inicial. Nos juros compostos ("juros sobre juros"), o rendimento mensal é somado ao saldo e passa a gerar novos rendimentos nos meses seguintes.',
+      },
+      {
+        q: 'Como converter juros anuais para mensais corretamente?',
+        a: 'Use a fórmula equivalente: taxa mensal = (1 + taxa anual)^(1/12) - 1, e nunca a divisão simples por 12.',
+      },
+    ],
+    popularSearches: [
+      { to: '/simulador-cdb-lci', label: 'Simulador CDB vs LCI/LCA' },
+      { to: '/rendimento-poupanca', label: 'Rendimento da Poupança' },
+      { to: '/conversor-juros', label: 'Conversor de Taxa Anual/Mensal' },
+      { to: '/reserva-emergencia', label: 'Reserva de Emergência' },
     ],
   },
   'financiamento-price-sac': {
@@ -54,6 +198,22 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'Price: parcela fixa do início ao fim, facilitando o planejamento mensal, porém com juros totais maiores.',
       'Amortização extra: antecipar parcelas reduz diretamente o saldo devedor e elimina juros futuros.',
     ],
+    faqs: [
+      {
+        q: 'Por que a Tabela SAC paga menos juros no total do financiamento?',
+        a: 'Porque na SAC você amortiza o mesmo valor da dívida desde a primeira parcela, fazendo o saldo devedor (base dos juros) cair mais rápido do que na Tabela Price.',
+      },
+      {
+        q: 'Vale a pena amortizar parcelas usando o FGTS ou 13º?',
+        a: 'Sim, amortizar reduz diretamente o saldo devedor principal e elimina os juros compostos que seriam cobrados sobre aquele valor até o fim do contrato.',
+      },
+    ],
+    popularSearches: [
+      { to: '/financiamento-imobiliario', label: 'Financiamento Imobiliário' },
+      { to: '/minha-casa-minha-vida', label: 'Minha Casa Minha Vida' },
+      { to: '/financiamento-veiculo', label: 'Financiamento de Veículo' },
+      { to: '/portabilidade-consignado', label: 'Portabilidade de Consignado' },
+    ],
   },
   'rendimento-poupanca': {
     title: 'Regra Atual da Poupança (Selic > 8,5% vs. ≤ 8,5%)',
@@ -63,6 +223,22 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'Com Selic acima de 8,5% ao ano: rende 0,5% ao mês + Taxa Referencial (TR).',
       'Com Selic igual ou menor que 8,5% ao ano: rende 70% da Selic + TR.',
       'Aniversário da poupança: o rendimento só é creditado na data de aniversário mensal do depósito.',
+    ],
+    faqs: [
+      {
+        q: 'Se eu sacar antes do aniversário da poupança, perco o rendimento do mês?',
+        a: 'Sim. Na poupança tradicional, valores sacados antes da data de aniversário mensal não recebem o rendimento daquele ciclo.',
+      },
+      {
+        q: 'Poupança rende mais que CDB 100% do CDI ou Tesouro Selic?',
+        a: 'Em cenários de Selic acima de 8,5% ao ano, CDBs a 100% do CDI e Tesouro Selic costumam render mais do que a poupança, mesmo após o desconto do IR.',
+      },
+    ],
+    popularSearches: [
+      { to: '/simulador-cdb-lci', label: 'Comparar com CDB e LCI/LCA' },
+      { to: '/juros-compostos', label: 'Simulador de Juros Compostos' },
+      { to: '/reserva-emergencia', label: 'Calcular Reserva de Emergência' },
+      { to: '/correcao-ipca', label: 'Correção pela Inflação (IPCA)' },
     ],
   },
   'simulador-ipva': {
@@ -74,6 +250,22 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'Cota única: muitos estados oferecem desconto de 3% a 10% para pagamento à vista em janeiro.',
       'Isenções: veículos antigos (10 a 20+ anos, dependendo da UF) e PCD têm regras próprias.',
     ],
+    faqs: [
+      {
+        q: 'Vale a pena pagar o IPVA à vista com desconto ou parcelar?',
+        a: 'Se o desconto da cota única for de 3% ou mais frente ao parcelamento em 3 a 5 vezes, pagar à vista geralmente supera o rendimento líquido de aplicações conservadoras no mesmo curto prazo.',
+      },
+      {
+        q: 'Como é definida a alíquota do IPVA?',
+        a: 'Cada estado define sua própria alíquota sobre o valor venal da Tabela FIPE, variando conforme o tipo de veículo (carro, moto, utilitário, elétrico ou frota).',
+      },
+    ],
+    popularSearches: [
+      { to: '/financiamento-veiculo', label: 'Simulador Financiamento de Veículo' },
+      { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina' },
+      { to: '/lucro-motorista-app', label: 'Lucro Motorista de App' },
+      { to: '/vista-ou-parcelado', label: 'À Vista ou Parcelado' },
+    ],
   },
   'dias-entre-datas': {
     title: 'Contagem de Dias Corridos e Dias Úteis',
@@ -83,6 +275,22 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'Dias corridos incluem sábados, domingos e feriados.',
       'Dias úteis consideram apenas segunda a sexta-feira (excluindo finais de semana).',
       'Prazos processuais e trabalhistas costumam excluir o dia do início e incluir o do vencimento.',
+    ],
+    faqs: [
+      {
+        q: 'Qual a diferença entre dias úteis e dias corridos?',
+        a: 'Dias corridos contabilizam todos os dias do calendário. Dias úteis excluem sábados, domingos e feriados aplicáveis.',
+      },
+      {
+        q: 'Como calcular prazo de aviso prévio ou férias entre datas?',
+        a: 'Informe a data inicial e a data final no simulador para ver instantaneamente o total exato em dias corridos, dias úteis, semanas e meses.',
+      },
+    ],
+    popularSearches: [
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2027' },
+      { to: '/dia-da-semana', label: 'Descobrir Dia da Semana' },
+      { to: '/calculadora-idade', label: 'Calculadora de Idade Exata' },
+      { to: '/calendario-trabalhista', label: 'Calendário Trabalhista CLT' },
     ],
   },
   'salario-anual': {
@@ -94,6 +302,22 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'O FGTS (8% ao mês) também compõe seu patrimônio anual, embora fique retido na conta vinculada.',
       'Benefícios como VA/VR e plano de saúde aumentam significativamente o pacote anual.',
     ],
+    faqs: [
+      {
+        q: 'Quantos salários um trabalhador CLT ganha por ano na prática?',
+        a: 'Considerando 12 meses + 13º salário + 1/3 constitucional de férias (além de 8% mensais de FGTS), o pacote CLT equivale a aproximadamente 13,33 salários diretos mais cerca de 1,07 salário em FGTS.',
+      },
+      {
+        q: 'Por que calcular o salário anual antes de aceitar vaga PJ?',
+        a: 'Porque o PJ geralmente não recebe 13º salário, férias remuneradas com 1/3 nem FGTS — comparar no horizonte anual evita prejuízos.',
+      },
+    ],
+    popularSearches: [
+      { to: '/comparar', label: 'Comparador CLT vs PJ 2027' },
+      { to: '/', label: 'Salário Líquido Mensal' },
+      { to: '/decimo-terceiro', label: 'Simulador de 13º Salário' },
+      { to: '/ferias', label: 'Simulador de Férias' },
+    ],
   },
   porcentagem: {
     title: 'Cálculos de Porcentagem no Dia a Dia',
@@ -104,6 +328,22 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'Acréscimo: Valor × (1 + taxa/100).',
       'Variação percentual: ((Valor Final - Valor Inicial) / Valor Inicial) × 100.',
     ],
+    faqs: [
+      {
+        q: 'Como calcular quanto um valor subiu ou caiu em porcentagem?',
+        a: 'Subtraia o valor inicial do valor final, divida o resultado pelo valor inicial e multiplique por 100.',
+      },
+      {
+        q: 'Aumentar 10% e depois descontar 10% volta ao mesmo valor?',
+        a: 'Não! Se você tem 100 e soma 10%, vai para 110. Ao tirar 10% de 110 (que é 11), o resultado final será 99.',
+      },
+    ],
+    popularSearches: [
+      { to: '/calculadora-desconto', label: 'Calculadora de Desconto' },
+      { to: '/regra-de-tres', label: 'Regra de Três Simples' },
+      { to: '/reajuste-salarial', label: 'Simulador de Aumento Salarial' },
+      { to: '/preco-de-venda', label: 'Preço de Venda e Margem' },
+    ],
   },
   'juros-simples': {
     title: 'Juros Simples: Fórmula e Aplicações',
@@ -113,6 +353,22 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'Fórmula: J = C × i × t (Juros = Capital × Taxa × Tempo).',
       'Comum em cálculos de atraso de boletos, multas contratuais curtas e operações de curto prazo.',
     ],
+    faqs: [
+      {
+        q: 'Onde os juros simples são mais usados na prática?',
+        a: 'Em multas de mora diária em boletos bancários (ex.: 1% ao mês pro-rata), notas promissórias curtas e problemas financeiros básicos.',
+      },
+      {
+        q: 'Juros simples rendem menos que juros compostos?',
+        a: 'Para períodos maiores que 1 ciclo (ex.: acima de 1 mês em taxa mensal), os juros compostos sempre crescem mais rápido do que os juros simples.',
+      },
+    ],
+    popularSearches: [
+      { to: '/juros-compostos', label: 'Calculadora de Juros Compostos' },
+      { to: '/conversor-juros', label: 'Conversor de Taxas de Juros' },
+      { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
+      { to: '/vista-ou-parcelado', label: 'À Vista ou Parcelado' },
+    ],
   },
   'alcool-ou-gasolina': {
     title: 'Regra dos 70%: Álcool (Etanol) ou Gasolina?',
@@ -120,7 +376,23 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'O etanol tem menor poder calorífico que a gasolina; por isso, em média rende cerca de 70% da autonomia.',
     bullets: [
       'Se Preço do Etanol ÷ Preço da Gasolina ≤ 0,70, o etanol costuma ser mais vantajoso.',
-      'Carros modernos podem ter relação real entre 68% e 75% dependendo do motor.',
+      'Carros flex modernos podem ter eficiência real de etanol entre 68% e 75% conforme o motor.',
+    ],
+    faqs: [
+      {
+        q: 'Por que se usa a regra dos 70% entre álcool e gasolina?',
+        a: 'Porque um carro flex consome em média cerca de 30% a mais de volume de etanol do que de gasolina para rodar a mesma distância.',
+      },
+      {
+        q: 'E se eu souber o consumo exato do meu carro na cidade/estrada?',
+        a: 'Dividindo o preço do combustível pelo consumo em km/L de cada um no seu próprio veículo, você descobre o custo exato por quilômetro rodado.',
+      },
+    ],
+    popularSearches: [
+      { to: '/lucro-motorista-app', label: 'Lucro Motorista de App' },
+      { to: '/simulador-ipva', label: 'Simulador de IPVA' },
+      { to: '/financiamento-veiculo', label: 'Financiamento de Veículo' },
+      { to: '/orcamento-pessoal', label: 'Orçamento Pessoal' },
     ],
   },
   'regra-de-tres': {
@@ -130,6 +402,149 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     bullets: [
       'Diretamente proporcional: quando uma grandeza aumenta, a outra também aumenta.',
       'Inversamente proporcional: quando uma grandeza aumenta, a outra diminui na mesma razão.',
+    ],
+    faqs: [
+      {
+        q: 'Quando usar regra de três direta vs. inversa?',
+        a: 'Use direta quando mais quantidade gera mais resultado (ex.: mais horas, maior salário). Use inversa quando mais recurso reduz o tempo (ex.: mais trabalhadores concluem uma tarefa em menos dias).',
+      },
+      {
+        q: 'Posso usar regra de três para proporção de receitas e comissões?',
+        a: 'Sim, ela é ideal para escalar quantidades em receitas, calcular proporções financeiras e converter escalas.',
+      },
+    ],
+    popularSearches: [
+      { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
+      { to: '/calculadora-desconto', label: 'Calculadora de Desconto' },
+      { to: '/preco-de-venda', label: 'Margem e Preço de Venda' },
+      { to: '/horas-trabalhadas', label: 'Calculadora de Horas Trabalhadas' },
+    ],
+  },
+  'consumo-energia': {
+    title: 'Cálculo de Consumo de Energia Elétrica (kWh) e Bandeiras ANEEL',
+    summary:
+      'Estime o gasto mensal na conta de luz considerando potência em Watts, horas de uso, tarifa e bandeira tarifária.',
+    bullets: [
+      'Fórmula: Consumo (kWh) = (Potência em W × Horas por dia × Dias) ÷ 1.000.',
+      'Bandeiras ANEEL: Verde (R$ 0), Amarela (+R$ 0,01885/kWh), Vermelha 1 (+R$ 0,04463/kWh) e Vermelha 2 (+R$ 0,07877/kWh).',
+      'Considere também a taxa de iluminação pública (CIP/COSIP) no modo avançado.',
+    ],
+    faqs: [
+      {
+        q: 'Quais aparelhos mais pesam na conta de energia residencial?',
+        a: 'Chuveiro elétrico, ar-condicionado, secadora de roupas, ferro de passar e geladeira antiga lideram o consumo mensal em kWh.',
+      },
+      {
+        q: 'Como a bandeira tarifária afeta o valor do kWh?',
+        a: 'As bandeiras amarela e vermelha adicionam uma taxa extra a cada kWh consumido no mês conforme as condições de geração das usinas no país.',
+      },
+    ],
+    popularSearches: [
+      { to: '/ar-condicionado', label: 'Cálculo de BTUs Ar-Condicionado' },
+      { to: '/orcamento-pessoal', label: 'Planejador de Orçamento Mensal' },
+      { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
+      { to: '/vista-ou-parcelado', label: 'Eletrodoméstico à Vista ou Parcelado' },
+    ],
+  },
+  cashback: {
+    title: 'Simulador de Cashback e Retorno Real nas Compras',
+    summary:
+      'Calcule quanto volta para sua conta em reais e descubra o preço líquido efetivo após o cashback.',
+    bullets: [
+      'Compare se um desconto direto à vista vale mais do que comprar pelo preço cheio com cashback.',
+      'Verifique se o cashback exige compra no cartão específico ou gera saldo livre para saque.',
+    ],
+    faqs: [
+      {
+        q: 'O que vale mais a pena: 10% de desconto à vista ou 10% de cashback?',
+        a: 'O desconto à vista reduz imediatamente o valor pago e não fica preso em carteira digital. Se o percentual for igual, o desconto direto quase sempre vence.',
+      },
+      {
+        q: 'Cashback paga Imposto de Renda?',
+        a: 'Em geral, programas de fidelidade e cashback sobre compras de consumo próprio são tratados como devolução/desconto comercial, salvo regras específicas de bonificação.',
+      },
+    ],
+    popularSearches: [
+      { to: '/melhores-cartoes-credito', label: 'Melhores Cartões de Crédito' },
+      { to: '/calculadora-desconto', label: 'Calculadora de Desconto' },
+      { to: '/vista-ou-parcelado', label: 'Comprar à Vista ou Parcelado' },
+      { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
+    ],
+  },
+  'calculadora-idade': {
+    title: 'Calculadora de Idade Exata em Anos, Meses e Dias',
+    summary:
+      'Descubra sua idade exata hoje ou em qualquer data futura e veja quantos dias faltam para o próximo aniversário.',
+    bullets: [
+      'Considera anos bissextos e a quantidade exata de dias de cada mês.',
+      'Útil para conferir prazos previdenciários, concursos públicos, aposentadoria e documentos.',
+    ],
+    faqs: [
+      {
+        q: 'A calculadora considera anos bissextos?',
+        a: 'Sim, o cálculo utiliza datas completas do calendário gregoriano, contabilizando automaticamente 29 de fevereiro nos anos bissextos.',
+      },
+      {
+        q: 'Posso calcular a idade em uma data futura específica?',
+        a: 'Sim, basta ajustar a data de referência para saber quantos anos, meses e dias você terá em qualquer data futura.',
+      },
+    ],
+    popularSearches: [
+      { to: '/dias-entre-datas', label: 'Dias Entre Datas' },
+      { to: '/dia-da-semana', label: 'Descobrir Dia da Semana' },
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2027' },
+      { to: '/calculadora-imc', label: 'Calculadora de IMC' },
+    ],
+  },
+  'melhores-cartoes-credito': {
+    title: 'Comparativo de Cartões de Crédito: Pontos, Milhas e Cashback',
+    summary:
+      'Avalie anuidade, exigência de renda/investimento, pontuação por dólar ou cashback de acordo com seu gasto mensal.',
+    bullets: [
+      'Gastos baixos/médios: cartões sem anuidade com cashback costumam render mais que programas de milhas.',
+      'Gastos altos ou viagens frequentes: milhas + salas VIP podem superar a anuidade quando isenta por meta de fatura.',
+    ],
+    faqs: [
+      {
+        q: 'Como saber se a anuidade de um cartão vale a pena?',
+        a: 'Some o valor em reais das milhas ou cashback gerados por ano e compare com o custo anual da tarifa; muitas instituições isentam a anuidade atingindo meta mensal na fatura.',
+      },
+      {
+        q: 'Cartão consignado tem juros menores que o rotativo comum?',
+        a: 'Sim, cartões consignados (INSS, servidor ou CLT autorizado) possuem teto de juros bem inferior ao cartão de crédito tradicional.',
+      },
+    ],
+    popularSearches: [
+      { to: '/cashback', label: 'Calculadora de Cashback' },
+      { to: '/vista-ou-parcelado', label: 'À Vista ou Parcelado' },
+      { to: '/orcamento-pessoal', label: 'Orçamento Pessoal' },
+      { to: '/consignado', label: 'Margem Cartão Consignado 5%' },
+    ],
+  },
+  'ar-condicionado': {
+    title: 'Cálculo de BTUs para Ar-Condicionado por Ambiente',
+    summary:
+      'Dimensione corretamente a capacidade em BTUs conforme metragem, número de pessoas, eletrônicos e incidência solar.',
+    bullets: [
+      'Regra base: cerca de 600 BTUs por m² (ou 800 BTUs/m² se houver sol direto à tarde).',
+      'Adicione +600 BTUs para cada pessoa extra e +600 BTUs por equipamento eletrônico relevante.',
+      'Aparelhos Inverter reduzem o consumo de energia elétrica mantendo a temperatura estável.',
+    ],
+    faqs: [
+      {
+        q: 'O que acontece se eu comprar um ar-condicionado com menos BTUs que o ideal?',
+        a: 'O compressor trabalha no máximo o tempo todo sem atingir a temperatura desejada, aumentando muito a conta de luz e reduzindo a vida útil do aparelho.',
+      },
+      {
+        q: 'Quanto um ar-condicionado de 9.000 ou 12.000 BTUs gasta por mês?',
+        a: 'Você pode pegar a potência em Watts da etiqueta Procel e simular o custo exato em reais na nossa Calculadora de Consumo de Energia.',
+      },
+    ],
+    popularSearches: [
+      { to: '/consumo-energia', label: 'Custo Mensal na Conta de Luz (kWh)' },
+      { to: '/vista-ou-parcelado', label: 'Comprar à Vista ou Parcelado' },
+      { to: '/calculadora-desconto', label: 'Calculadora de Desconto' },
+      { to: '/orcamento-pessoal', label: 'Orçamento Pessoal' },
     ],
   },
   'calculadora-imc': {
@@ -141,41 +556,479 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       '25,0 a 29,9: Sobrepeso | 30,0 ou mais: Obesidade (Graus I, II e III).',
       'Não substitui avaliação médica ou exame de composição corporal (massa magra vs. gordura).',
     ],
+    faqs: [
+      {
+        q: 'Qual a fórmula usada para calcular o IMC?',
+        a: 'Divide-se o peso em quilogramas pela altura em metros elevada ao quadrado: IMC = Peso ÷ (Altura × Altura).',
+      },
+      {
+        q: 'Atletas com muita massa muscular podem ter IMC alto?',
+        a: 'Sim. Como o músculo pesa mais que a gordura, o IMC sozinho não diferencia massa magra de gordura corporal.',
+      },
+    ],
+    popularSearches: [
+      { to: '/calculadora-idade', label: 'Calculadora de Idade Exata' },
+      { to: '/dias-entre-datas', label: 'Contador de Dias para Metas' },
+      { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
+      { to: '/orcamento-pessoal', label: 'Orçamento Saúde e Academia' },
+    ],
   },
   'simulador-cdb-lci': {
-    title: 'CDB vs. LCI/LCA: Como Comparar Rendimentos',
+    title: 'CDB vs. LCI/LCA: Como Comparar Rendimentos Líquidos',
     summary:
       'O CDB paga Imposto de Renda regressivo (22,5% a 15%), enquanto LCI e LCA são isentos de IR para pessoa física.',
     bullets: [
       'Tabela regressiva de IR (CDB/Tesouro): 22,5% (até 180d), 20% (181-360d), 17,5% (361-720d) e 15% (acima de 720d).',
-      'Uma LCI a 85% do CDI pode render mais líquido que um CDB a 100% do CDI no curto prazo.',
+      'Uma LCI a 85% do CDI pode render mais líquido que um CDB a 100% do CDI dependendo do prazo.',
+    ],
+    faqs: [
+      {
+        q: 'LCI e LCA têm garantia do FGC?',
+        a: 'Sim, assim como o CDB e a poupança, LCI e LCA contam com garantia do Fundo Garantidor de Créditos (FGC) até R$ 250 mil por CPF e instituição financeira.',
+      },
+      {
+        q: 'Qual a diferença de liquidez entre CDB e LCI/LCA?',
+        a: 'CDBs de liquidez diária permitem resgate a qualquer momento; já LCIs e LCAs possuem prazo mínimo legal de carência (ex.: 9 ou 12 meses conforme regras vigentes) antes do resgate.',
+      },
+    ],
+    popularSearches: [
+      { to: '/rendimento-poupanca', label: 'Comparar com Poupança' },
+      { to: '/juros-compostos', label: 'Simulador de Juros Compostos' },
+      { to: '/reserva-emergencia', label: 'Onde Deixar Reserva de Emergência' },
+      { to: '/correcao-ipca', label: 'Ganho Real Acima do IPCA' },
+    ],
+  },
+  'calculadora-desconto': {
+    title: 'Calculadora de Desconto Comercial e Preço Final',
+    summary:
+      'Descubra rapidamente quanto você economiza em reais e qual o valor final com descontos percentuais ou progressivos.',
+    bullets: [
+      'Fórmula do preço final: Preço Original × (1 - Desconto% ÷ 100).',
+      'Útil para compras à vista, negociação de dívidas, Black Friday e margem comercial.',
+    ],
+    faqs: [
+      {
+        q: 'Como aplicar dois descontos sucessivos (ex.: 10% + 10%)?',
+        a: 'Descontos sucessivos não se somam diretamente: 10% + 10% equivale a 19% de desconto total sobre o valor original (0,90 × 0,90 = 0,81).',
+      },
+      {
+        q: 'Como saber o percentual de desconto que foi dado na loja?',
+        a: 'Divida o valor economizado pelo preço original e multiplique por 100.',
+      },
+    ],
+    popularSearches: [
+      { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
+      { to: '/vista-ou-parcelado', label: 'Desconto à Vista ou Parcelado' },
+      { to: '/cashback', label: 'Calculadora de Cashback' },
+      { to: '/preco-de-venda', label: 'Formação de Preço de Venda' },
+    ],
+  },
+  'conversor-juros': {
+    title: 'Conversor de Taxa de Juros: Mensal para Anual e Vice-Versa',
+    summary:
+      'Converta juros compostos usando equivalência exponencial exata, evitando o erro comum de multiplicar por 12.',
+    bullets: [
+      'Mensal para Anual: (1 + taxa_mensal)^12 - 1.',
+      'Anual para Mensal: (1 + taxa_anual)^(1/12) - 1.',
+      '1% ao mês em juros compostos equivale a 12,68% ao ano (e não 12%).',
+    ],
+    faqs: [
+      {
+        q: 'Por que 2% ao mês não é 24% ao ano?',
+        a: 'Porque na capitalização composta os juros acumulam mês a mês: (1 + 0,02)^12 - 1 = 26,82% ao ano.',
+      },
+      {
+        q: 'Posso usar para comparar financiamentos e empréstimos?',
+        a: 'Sim! Muitos contratos divulgam a taxa anual e outros a mensal — converter para a mesma base garante comparação justa.',
+      },
+    ],
+    popularSearches: [
+      { to: '/portabilidade-consignado', label: 'Portabilidade de Consignado' },
+      { to: '/juros-compostos', label: 'Simulador de Juros Compostos' },
+      { to: '/financiamento-price-sac', label: 'Tabela Price vs SAC' },
+      { to: '/simulador-cdb-lci', label: 'Simulador CDB e LCI' },
     ],
   },
   'minha-casa-minha-vida': {
-    title: 'Faixas e Subsídios do Minha Casa, Minha Vida',
+    title: 'Faixas, Juros e Subsídios do Minha Casa, Minha Vida',
     summary:
       'O programa habitacional oferece taxas de juros reduzidas e subsídio conforme a renda familiar bruta mensal.',
     bullets: [
-      'Faixa 1, 2 e 3: juros menores que os de mercado e possibilidade de usar o FGTS na entrada.',
-      'Comprometimento de renda: a parcela do financiamento habitacional costuma ser limitada a 30% da renda.',
+      'Faixas 1, 2 e 3: juros abaixo do mercado tradicional e possibilidade de usar o FGTS na entrada.',
+      'Comprometimento de renda: em regra a prestação habitacional é limitada a até 30% da renda familiar.',
+    ],
+    faqs: [
+      {
+        q: 'Posso usar meu FGTS para dar entrada no Minha Casa, Minha Vida?',
+        a: 'Sim, atendendo aos requisitos do programa (como ter ao menos 3 anos de trabalho sob regime do FGTS, mesmo em períodos descontínuos, e não possuir outro imóvel residencial).',
+      },
+      {
+        q: 'O subsídio precisa ser devolvido depois?',
+        a: 'Não, o desconto (subsídio) concedido nas faixas elegíveis reduz diretamente o valor financiado do imóvel.',
+      },
+    ],
+    popularSearches: [
+      { to: '/financiamento-imobiliario', label: 'Simulador Imobiliário Completo' },
+      { to: '/financiamento-price-sac', label: 'Comparar SAC vs Price' },
+      { to: '/fgts', label: 'Consultar Projeção de FGTS' },
+      { to: '/', label: 'Calcular Salário Líquido' },
+    ],
+  },
+  'financiamento-imobiliario': {
+    title: 'Simulador de Financiamento Imobiliário (Entrada, Prazo e Renda)',
+    summary:
+      'Simule o valor das parcelas iniciais e finais, saldo financiado e comprometimento da renda familiar.',
+    bullets: [
+      'Entrada padrão: normalmente entre 20% e 30% do valor do imóvel (podendo usar saldo do FGTS).',
+      'Prazos longos (até 360 ou 420 meses) reduzem a parcela inicial, mas aumentam os juros totais.',
+      'Inclua custos de cartório, ITBI e seguros obrigatórios (MIP e DFI) no planejamento.',
+    ],
+    faqs: [
+      {
+        q: 'Qual a renda mínima exigida pelos bancos para aprovar financiamento?',
+        a: 'A parcela mensal geralmente não pode ultrapassar 30% da renda bruta comprovada dos compradores.',
+      },
+      {
+        q: 'É possível usar o FGTS para amortizar parcelas a cada 2 anos?',
+        a: 'Sim, seguindo as regras da Caixa/SFH, o saldo do FGTS pode ser usado periodicamente para abater o saldo devedor ou parte das prestações.',
+      },
+    ],
+    popularSearches: [
+      { to: '/minha-casa-minha-vida', label: 'Simular Minha Casa Minha Vida' },
+      { to: '/financiamento-price-sac', label: 'Tabela SAC vs Price' },
+      { to: '/fgts', label: 'Simulador de Saldo FGTS' },
+      { to: '/juros-compostos', label: 'Investir vs Financiar' },
+    ],
+  },
+  'financiamento-veiculo': {
+    title: 'Simulador de Financiamento de Veículo (Parcelas e CET)',
+    summary:
+      'Calcule o valor da parcela mensal, total de juros pagos no financiamento automotivo e impacto da entrada.',
+    bullets: [
+      'Entrada maior reduz drasticamente os juros pagos ao banco.',
+      'Fique atento a tarifas de cadastro, registro de contrato e seguros embutidos no CET.',
+    ],
+    faqs: [
+      {
+        q: 'Quanto devo dar de entrada para financiar um carro com juros menores?',
+        a: 'Entradas acima de 30% a 50% reduzem o risco para o banco e costumam liberar taxas mensais menores e prazos mais curtos.',
+      },
+      {
+        q: 'Posso quitar ou antecipar parcelas do financiamento do carro?',
+        a: 'Sim, pelo Código de Defesa do Consumidor você tem direito ao abatimento proporcional dos juros na quitação ou antecipação de parcelas.',
+      },
+    ],
+    popularSearches: [
+      { to: '/simulador-ipva', label: 'Calcular IPVA do Veículo' },
+      { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina' },
+      { to: '/lucro-motorista-app', label: 'Lucro Motorista de App' },
+      { to: '/financiamento-price-sac', label: 'Simular Tabela Price' },
+    ],
+  },
+  'correcao-ipca': {
+    title: 'Correção Monetária pelo IPCA (Inflação Oficial)',
+    summary:
+      'Veja quanto um valor perdeu de poder de compra ou qual deve ser o valor corrigido pela inflação acumulada.',
+    bullets: [
+      'O IPCA é o índice oficial usado pelo Banco Central para medir a inflação ao consumidor no Brasil.',
+      'Serve para atualizar contratos, aluguéis, metas de aposentadoria e avaliar ganho real de investimentos.',
+    ],
+    faqs: [
+      {
+        q: 'O que significa "rendimento real" acima do IPCA?',
+        a: 'É a sobra de rentabilidade depois de descontar a inflação do período. Se um CDB rendeu 11% no ano e o IPCA foi 4,5%, o ganho real foi de ~6,22%.',
+      },
+      {
+        q: 'Qual a diferença entre IPCA e INPC?',
+        a: 'O IPCA mede a inflação para famílias com renda de 1 a 40 salários mínimos; o INPC foca em famílias de 1 a 5 salários mínimos (muito usado em dissídios).',
+      },
+    ],
+    popularSearches: [
+      { to: '/reajuste-salarial', label: 'Simulador de Reajuste Salarial' },
+      { to: '/juros-compostos', label: 'Simulador de Juros Compostos' },
+      { to: '/simulador-cdb-lci', label: 'Renda Fixa vs Inflação' },
+      { to: '/reserva-emergencia', label: 'Planejar Reserva de Emergência' },
+    ],
+  },
+  'orcamento-pessoal': {
+    title: 'Orçamento Pessoal Regra 50-30-20',
+    summary:
+      'Organize seu salário líquido dividindo entre gastos essenciais (50%), estilo de vida (30%) e metas/investimentos (20%).',
+    bullets: [
+      '50% Essenciais: moradia, alimentação, transporte, saúde e contas básicas.',
+      '30% Desejos Pessoais: lazer, assinaturas, viagens e compras não essenciais.',
+      '20% Futuro: quitação de dívidas caras, reserva de emergência e investimentos.',
+    ],
+    faqs: [
+      {
+        q: 'A regra 50-30-20 usa o salário bruto ou líquido?',
+        a: 'Deve ser aplicada sempre sobre o salário líquido — o dinheiro que efetivamente cai na sua conta após INSS e IRRF.',
+      },
+      {
+        q: 'E se meus custos essenciais passarem de 50% da renda?',
+        a: 'Adapte temporariamente (ex.: 60-25-15), priorizando manter pelo menos 10% a 20% para reserva de emergência até equilibrar as despesas fixas.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Descobrir meu Salário Líquido' },
+      { to: '/reserva-emergencia', label: 'Calcular Reserva de Emergência' },
+      { to: '/consumo-energia', label: 'Reduzir Conta de Energia' },
+      { to: '/juros-compostos', label: 'Simular Investimento dos 20%' },
+    ],
+  },
+  'reserva-emergencia': {
+    title: 'Calculadora de Reserva de Emergência (6 a 12 Meses)',
+    summary:
+      'Dimensione o colchão financeiro ideal para cobrir seus custos mensais essenciais em imprevistos.',
+    bullets: [
+      'CLT / Servidor Público estável: recomenda-se de 3 a 6 meses de gastos essenciais.',
+      'Autônomo / MEI / PJ / Empresário: recomenda-se de 6 a 12 meses de despesas essenciais.',
+      'Deve ficar em investimentos com liquidez diária e baixo risco (Tesouro Selic ou CDB 100% CDI).',
+    ],
+    faqs: [
+      {
+        q: 'A reserva de emergência é calculada sobre o salário ou sobre os gastos mensais?',
+        a: 'Sobre o custo de vida mensal essencial (moradia, comida, saúde, contas). Quem gasta menos do que ganha precisa de uma reserva menor para ficar protegido.',
+      },
+      {
+        q: 'Posso deixar a reserva em ações ou imóveis?',
+        a: 'Não. Reserva de emergência precisa de liquidez imediata e sem risco de queda no curto prazo.',
+      },
+    ],
+    popularSearches: [
+      { to: '/orcamento-pessoal', label: 'Orçamento Pessoal 50-30-20' },
+      { to: '/simulador-cdb-lci', label: 'Simulador CDB 100% CDI' },
+      { to: '/rendimento-poupanca', label: 'Rendimento da Poupança' },
+      { to: '/seguro-desemprego', label: 'Simulador Seguro-Desemprego' },
+    ],
+  },
+  'dia-da-semana': {
+    title: 'Descobrir o Dia da Semana de Qualquer Data',
+    summary:
+      'Consulte instantaneamente em qual dia da semana cai uma data passada ou futura (nascimentos, feriados e prazos).',
+    bullets: [
+      'Ideal para planejar viagens, feriados prolongados, vencimentos e datas comemorativas.',
+      'Calculado com exatidão pelo calendário gregoriano completo.',
+    ],
+    faqs: [
+      {
+        q: 'Como saber se um feriado de 2027 ou outro ano cai em dia útil?',
+        a: 'Digite a data desejada ou acesse nossa página de Feriados Nacionais 2027 para ver todos os dias da semana completos.',
+      },
+      {
+        q: 'A ferramenta funciona para datas muito antigas ou futuras?',
+        a: 'Sim, funciona para qualquer data válida no calendário gregoriano.',
+      },
+    ],
+    popularSearches: [
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2027' },
+      { to: '/dias-entre-datas', label: 'Contar Dias Entre Datas' },
+      { to: '/calculadora-idade', label: 'Calculadora de Idade' },
+      { to: '/calendario-trabalhista', label: 'Calendário Trabalhista' },
+    ],
+  },
+  'horas-trabalhadas': {
+    title: 'Calculadora de Ponto e Horas Trabalhadas no Dia/Mês',
+    summary:
+      'Some entradas, saídas e intervalos de almoço para controlar banco de horas, atrasos ou horas extras.',
+    bullets: [
+      'Subtrai automaticamente o intervalo intrajornada (almoço/descanso).',
+      'Converte minutos sexagesimais (ex.: 08h30) corretamente para horas decimais (8,5h) na folha.',
+    ],
+    faqs: [
+      {
+        q: 'Qual a tolerância legal para batida de ponto na CLT?',
+        a: 'Pelo Art. 58 §1º da CLT, variações de registro de ponto de até 5 minutos por marcação (máximo de 10 minutos diários no total) não são descontadas nem contam como hora extra.',
+      },
+      {
+        q: 'Qual a duração mínima do intervalo de almoço na CLT?',
+        a: 'Para jornadas acima de 6 horas diárias, o intervalo mínimo padrão é de 1 hora (podendo ser reduzido para 30 minutos por acordo ou convenção coletiva).',
+      },
+    ],
+    popularSearches: [
+      { to: '/horas-extras', label: 'Converter em R$ de Hora Extra' },
+      { to: '/salario-por-hora', label: 'Valor da Minha Hora' },
+      { to: '/escala-6x1', label: 'Simulador Escala 6x1 / 5x2' },
+      { to: '/adicional-noturno-insalubridade', label: 'Hora Noturna (22h às 5h)' },
+    ],
+  },
+  'salario-por-hora': {
+    title: 'Quanto Vale a Minha Hora de Trabalho? (CLT e PJ)',
+    summary:
+      'Descubra o valor exato da sua hora bruta e líquida com base na jornada mensal (220h, 200h, 180h ou personalizada).',
+    bullets: [
+      'Divisor padrão 44h semanais: 220 horas/mês.',
+      'Divisor padrão 40h semanais: 200 horas/mês.',
+      'Base indispensável para calcular horas extras (50% e 100%) e precificar serviços freelancers.',
+    ],
+    faqs: [
+      {
+        q: 'Por que 44 horas semanais resultam em divisor 220 no mês?',
+        a: 'Porque 44 horas divididas por 6 dias úteis dão 7,333h/dia; multiplicado por 30 dias (incluindo o descanso semanal remunerado) chega-se exatamente a 220 horas mensais.',
+      },
+      {
+        q: 'Como calcular quanto cobrar por hora como PJ ou freelancer?',
+        a: 'Considere não só o salário desejado, mas também impostos (Simples/MEI), reserva para férias e 13º proporcionais e custos operacionais.',
+      },
+    ],
+    popularSearches: [
+      { to: '/horas-extras', label: 'Calcular Horas Extras 50% e 100%' },
+      { to: '/horas-trabalhadas', label: 'Somar Horas do Cartão de Ponto' },
+      { to: '/escala-6x1', label: 'Simulador Escala 6x1 / 5x2' },
+      { to: '/comparar', label: 'Comparar CLT vs PJ' },
+    ],
+  },
+  'vale-refeicao-diario': {
+    title: 'Calculadora de Vale-Refeição / Alimentação por Dia Útil',
+    summary:
+      'Divida seu saldo de VR/VA pelos dias úteis do mês para saber exatamente quanto você pode gastar por refeição.',
+    bullets: [
+      'Evite gastar todo o saldo nas primeiras semanas calculando a meta diária exata.',
+      'Na CLT (PAT), o desconto máximo do empregado no VR/VA é limitado a até 20% do benefício concedido.',
+    ],
+    faqs: [
+      {
+        q: 'A empresa pode descontar o Vale-Refeição em faltas ou férias?',
+        a: 'O VR/VA destina-se aos dias efetivamente trabalhados; por isso, faltas e períodos de férias normalmente não geram crédito nem recebimento do benefício referente àqueles dias.',
+      },
+      {
+        q: 'O Vale-Refeição incide em INSS ou FGTS?',
+        a: 'Quando a empresa é inscrita no PAT ou fornece o benefício via cartão específico sem pagamento em dinheiro, não integra salário nem sofre descontos de INSS/FGTS.',
+      },
+    ],
+    popularSearches: [
+      { to: '/dias-entre-datas', label: 'Contar Dias Úteis do Mês' },
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2027' },
+      { to: '/', label: 'Calcular Salário Líquido' },
+      { to: '/orcamento-pessoal', label: 'Orçamento Pessoal 50-30-20' },
+    ],
+  },
+  'lucro-motorista-app': {
+    title: 'Lucro Real nos Apps (Uber, 99 e iFood): Carro Alugado vs. Próprio',
+    summary:
+      'Calcule o lucro verdadeiro descontando combustível, aluguel semanal (ou manutenção + seguro/IPVA), alimentação e DAS-MEI.',
+    bullets: [
+      'Carro alugado exige atingir primeiro o ponto de equilíbrio diário (aluguel + combustível) antes de lucrar.',
+      'Carro próprio tem menor custo fixo diário, mas exige reserva para pneus, óleo, freios e depreciação por km.',
+      'Analise sempre o lucro líquido por hora e por km rodado para escolher as melhores corridas.',
+    ],
+    faqs: [
+      {
+        q: 'Vale mais a pena rodar com carro alugado ou carro próprio?',
+        a: 'Para quem roda muitas horas/dia (ex.: 200+ km/dia) sem capital imobilizado, o carro alugado elimina gastos com manutenção corretiva e IPVA; para jornadas parciais, o carro próprio quitado costuma deixar margem maior.',
+      },
+      {
+        q: 'Motorista de aplicativo pode ser MEI?',
+        a: 'Sim, motoristas de aplicativo e entregadores podem atuar como MEI (Motorista de aplicativo independente), pagando o DAS mensal com direito à cobertura do INSS.',
+      },
+    ],
+    popularSearches: [
+      { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina Hoje' },
+      { to: '/inss-autonomo-mei', label: 'DAS-MEI e INSS 2027' },
+      { to: '/simulador-ipva', label: 'Simulador de IPVA' },
+      { to: '/financiamento-veiculo', label: 'Financiamento de Veículo' },
+    ],
+  },
+  'preco-de-venda': {
+    title: 'Formação de Preço de Venda, Markup e Margem de Lucro',
+    summary:
+      'Evite vender no prejuízo calculando corretamente preço sugerido a partir do custo, taxas de marketplace/cartão, impostos e margem.',
+    bullets: [
+      'Margem de lucro é calculada sobre o preço final de venda (diferente de markup sobre o custo).',
+      'Inclua taxas de cartão, comissões de marketplace (Shopee, Mercado Livre, iFood) e impostos (Simples/MEI).',
+    ],
+    faqs: [
+      {
+        q: 'Qual a diferença entre Markup e Margem de Lucro?',
+        a: 'Se um produto custa R$ 100 e você aplica 50% sobre o custo (R$ 150), seu markup foi 50%, mas sua margem real de lucro sobre a venda foi de apenas 33,3% (R$ 50 ÷ R$ 150).',
+      },
+      {
+        q: 'Por que incluir a taxa da maquininha ou marketplace no divisor?',
+        a: 'Porque as taxas de plataforma e impostos incidem sobre o preço cheio cobrado do cliente, e não sobre o custo do produto.',
+      },
+    ],
+    popularSearches: [
+      { to: '/calculadora-desconto', label: 'Simulador de Desconto Promocional' },
+      { to: '/porcentagem', label: 'Calculadora de Porcentagem' },
+      { to: '/inss-autonomo-mei', label: 'Imposto MEI / Autônomo' },
+      { to: '/regra-de-tres', label: 'Regra de Três para Custos' },
+    ],
+  },
+  'feriados-nacionais': {
+    title: 'Feriados Nacionais e Pontos Facultativos: Direitos CLT',
+    summary:
+      'Consulte todas as datas nacionais obrigatórias e pontos facultativos, exporte para sua agenda (.ics) ou imprima em PDF.',
+    bullets: [
+      'Feriado Nacional obrigatório (Lei Federal): garante descanso remunerado ou pagamento em dobro (100%) caso trabalhado sem folga compensatória.',
+      'Ponto Facultativo (Carnaval, Corpus Christi, etc.): o funcionamento depende de acordo coletivo, decreto local ou decisão da empresa privada.',
+      'Consciência Negra (20/11): feriado nacional unificado pela Lei nº 14.759/2023.',
+    ],
+    faqs: [
+      {
+        q: 'Quem trabalha em feriado nacional recebe quanto na CLT?',
+        a: 'Pela Lei nº 605/1949 e Súmula 146 do TST, o trabalho em feriado nacional sem folga compensatória deve ser remunerado em dobro (adicional de 100% sobre a hora normal).',
+      },
+      {
+        q: 'Carnaval e Corpus Christi são feriados nacionais obrigatórios?',
+        a: 'No âmbito federal, ambos são pontos facultativos — tornando-se feriado obrigatório apenas onde houver lei estadual ou municipal específica (como o Carnaval no estado do RJ).',
+      },
+    ],
+    popularSearches: [
+      { to: '/horas-extras', label: 'Calcular Hora Extra 100% (Feriado)' },
+      { to: '/calendario-trabalhista', label: 'Calendário Trabalhista 2027' },
+      { to: '/dias-entre-datas', label: 'Contar Dias Úteis entre Datas' },
+      { to: '/escala-6x1', label: 'Simulador Escala 6x1 / 12x36' },
     ],
   },
   'pensao-alimenticia': {
-    title: 'Cálculo de Pensão Alimentícia sobre Salário Líquido',
+    title: 'Simulador de Pensão Alimentícia sobre Salário CLT',
     summary:
-      'A pensão alimentícia descontada em folha incide conforme percentual definido judicialmente.',
+      'Calcule o desconto da pensão alimentícia conforme percentual judicial e veja o efeito dedutível no Imposto de Renda.',
     bullets: [
-      'Base de cálculo: geralmente incide sobre o salário líquido (bruto menos INSS e IRRF).',
-      'Dedutibilidade: o valor pago de pensão judicial é dedutível da base de cálculo do IRRF.',
+      'Percentual sobre salário líquido: normalmente incide sobre bruto menos INSS e IRRF.',
+      'Também costuma incidir sobre 13º salário, férias e verbas rescisórias de natureza salarial, se previsto no ofício judicial.',
+      'Pensão paga por decisão judicial ou escritura pública é dedutível da base do IRRF.',
+    ],
+    faqs: [
+      {
+        q: 'A pensão alimentícia é calculada antes ou depois do INSS e IRRF?',
+        a: 'Quando fixada sobre os rendimentos líquidos, desconta-se primeiro o INSS e o IRRF (usando cálculo circular legal quando a própria pensão deduz IRRF).',
+      },
+      {
+        q: 'Pensão alimentícia incide sobre o FGTS?',
+        a: 'Em regra não incide sobre depósitos mensais do FGTS, salvo determinação judicial expressa em sentido contrário.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Holerite Completo com Pensão' },
+      { to: '/irpf-simulador', label: 'Simulador IRRF 2027' },
+      { to: '/decimo-terceiro', label: 'Calcular 13º Salário' },
+      { to: '/ferias', label: 'Calcular Férias CLT' },
     ],
   },
   'vista-ou-parcelado': {
-    title: 'Comprar à Vista com Desconto ou Parcelado Sem Juros?',
+    title: 'Vale Mais Pagar à Vista com Desconto ou Parcelar Sem Juros?',
     summary:
-      'Compare o desconto oferecido à vista contra o rendimento que o dinheiro teria se ficasse aplicado.',
+      'Compare o desconto à vista contra o rendimento financeiro que o dinheiro teria se permanecesse investido.',
     bullets: [
-      'Se o dinheiro aplicado rende ~0,8% ao mês, parcelar em 10x sem juros só perde para descontos acima de ~4% a 5% à vista.',
-      'Sempre considere seu fluxo de caixa e evite comprometer a reserva de emergência.',
+      'Cada parcela paga ao longo dos meses reduz o saldo que continua rendendo juros.',
+      'Quanto maior a taxa Selic/CDI e o número de parcelas sem juros, menor precisa ser o desconto para empatar — e descontos altos à vista costumam vencer.',
+    ],
+    faqs: [
+      {
+        q: 'Qual desconto à vista costuma compensar frente a 10x ou 12x sem juros?',
+        a: 'Com rendimento líquido em torno de 0,7% a 0,9% ao mês em renda fixa, descontos acima de 4% a 5% à vista normalmente já superam o ganho financeiro de parcelar em 10x sem juros.',
+      },
+      {
+        q: 'Posso usar essa comparação mesmo sem ter o valor aplicado?',
+        a: 'Se você não tem o valor à vista e precisaria usar cheque especial ou rotativo, parcelar sem juros é sempre preferível a pagar juros bancários.',
+      },
+    ],
+    popularSearches: [
+      { to: '/calculadora-desconto', label: 'Calculadora de Desconto' },
+      { to: '/juros-compostos', label: 'Quanto Rende Investido' },
+      { to: '/cashback', label: 'Desconto vs Cashback' },
+      { to: '/simulador-cdb-lci', label: 'Rendimento Líquido CDB/LCI' },
     ],
   },
 };
