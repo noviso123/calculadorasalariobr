@@ -147,6 +147,31 @@ export default function MakeMoneyOnlineView() {
             </div>
           </div>
         </div>
+
+        <div className="pt-4 border-t border-slate-100 space-y-3">
+          <h2 className="text-xl font-black text-slate-900">Comparativo de Modelos Digitais (Investimento, Prazo e Escala)</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2 pr-4 font-bold">Modelo</th>
+                  <th className="py-2 pr-4 font-bold">Investimento Inicial</th>
+                  <th className="py-2 pr-4 font-bold">Primeiros Ganhos</th>
+                  <th className="py-2 font-bold">Potencial Mensal</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr><td className="py-2.5 pr-4 font-bold">Freelancer (BR ou Exterior)</td><td className="py-2.5 pr-4">R$ 0 (tempo + habilidade)</td><td className="py-2.5 pr-4">1 a 4 semanas</td><td className="py-2.5">R$ 2.000 a R$ 25.000+</td></tr>
+                <tr><td className="py-2.5 pr-4 font-bold">YouTube / TikTok / Kwai</td><td className="py-2.5 pr-4">R$ 0 a R$ 500</td><td className="py-2.5 pr-4">2 a 6 meses</td><td className="py-2.5">R$ 500 a R$ 20.000+</td></tr>
+                <tr><td className="py-2.5 pr-4 font-bold">Afiliados &amp; Conteúdo SEO</td><td className="py-2.5 pr-4">R$ 50 a R$ 300</td><td className="py-2.5 pr-4">3 a 6 meses</td><td className="py-2.5">R$ 1.000 a R$ 15.000+</td></tr>
+                <tr><td className="py-2.5 pr-4 font-bold">E-commerce / Marketplaces</td><td className="py-2.5 pr-4">R$ 500 a R$ 3.000</td><td className="py-2.5 pr-4">1 a 2 meses</td><td className="py-2.5">R$ 1.500 a R$ 30.000+</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-slate-500">
+            <strong>Erros comuns a evitar:</strong> comprar cursos caros antes de testar o básico gratuito, misturar conta pessoal com conta do trabalho e ignorar impostos (Carnê-Leão/MEI).
+          </p>
+        </div>
       </div>
     </div>
   );

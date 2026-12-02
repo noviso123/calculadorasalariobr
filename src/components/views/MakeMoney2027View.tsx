@@ -88,6 +88,16 @@ export default function MakeMoney2027View() {
           <li><strong>Otimize sua carga tributária</strong> comparando CLT (com isenção até R$ 5.000), MEI e Simples Nacional.</li>
           <li><strong>Direcione 15% a 30% do ganho</strong> para renda fixa/passiva aproveitando os juros compostos.</li>
         </ol>
+
+        <div className="pt-4 border-t border-slate-100 space-y-2 text-sm text-slate-600">
+          <h3 className="text-base font-black text-slate-900">Por que 2027 é um ano-chave para quem ganha em Dólar ou Digital?</h3>
+          <p>
+            Com a tabela de 2027 prevendo <strong>isenção de IRRF até R$ 5.000/mês</strong> na Pessoa Física e o Simples Nacional mantendo <strong>isenção de PIS, COFINS e ISS na exportação de serviços</strong>, quem estrutura corretamente seu recebimento economiza milhares de reais por ano em impostos legais.
+          </p>
+          <p>
+            Além disso, a combinação de <strong>conteúdo em vídeo curto + páginas de ferramentas/calculadoras</strong> permite construir audiência recorrente sem depender exclusivamente de tráfego pago.
+          </p>
+        </div>
       </div>
     </div>
   );

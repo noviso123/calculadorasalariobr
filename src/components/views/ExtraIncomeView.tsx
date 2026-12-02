@@ -123,6 +123,16 @@ export default function ExtraIncomeView() {
           <li><strong>Inclua todos os custos invisíveis:</strong> combustível, manutenção, embalagem, taxa de maquininha e seu próprio tempo.</li>
           <li><strong>Use o ganho extra com propósito:</strong> quitar dívidas caras (cartão/cheque especial) ou montar sua <Link to="/reserva-emergencia" className="text-blue-600 font-bold hover:underline">Reserva de Emergência</Link>.</li>
         </ul>
+
+        <div className="pt-4 border-t border-slate-100 space-y-2 text-sm text-slate-600">
+          <h3 className="text-base font-black text-slate-900">Quanto dá para fazer na prática?</h3>
+          <p>
+            Trabalhando <strong>2 horas por noite</strong> ou apenas nos <strong>fins de semana (8 dias/mês)</strong>, é realista gerar entre <strong>R$ 800 e R$ 2.500 extras por mês</strong> com entregas/apps, venda de alimentos por encomenda ou serviços digitais locais (edição de vídeo, gestão de redes sociais, planilhas).
+          </p>
+          <p>
+            Sempre compare o ganho líquido por hora com o valor da sua hora na CLT usando a <Link to="/salario-por-hora" className="text-blue-600 font-bold hover:underline">Calculadora de Salário por Hora</Link>.
+          </p>
+        </div>
       </div>
     </div>
   );
