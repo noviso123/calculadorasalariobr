@@ -68,6 +68,10 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/simulador-cdb-lci': { category: 'Investimentos', title: `CDB vs LCI/LCA ${ACTIVE_YEAR}` },
   '/calculadora-desconto': { category: 'Compras', title: `Calculadora de Desconto ${ACTIVE_YEAR}` },
   '/conversor-juros': { category: 'Finanças', title: `Conversor de Juros ${ACTIVE_YEAR}` },
+  '/minha-casa-minha-vida': { category: 'Habitação', title: `Minha Casa Minha Vida ${ACTIVE_YEAR}` },
+  '/financiamento-imobiliario': { category: 'Imóveis', title: `Financiamento Imobiliário ${ACTIVE_YEAR}` },
+  '/financiamento-veiculo': { category: 'Veículos', title: `Financiamento de Veículo ${ACTIVE_YEAR}` },
+  '/correcao-ipca': { category: 'Finanças', title: `Correção IPCA / IGP-M ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -120,6 +124,10 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/simulador-cdb-lci', label: 'CDB vs LCI/LCA', shortLabel: 'CDB/LCI', icon: <PiggyBank size={19} />, group: 'finance' },
   { to: '/calculadora-desconto', label: 'Desconto %', shortLabel: 'Desconto', icon: <Coins size={19} />, group: 'finance' },
   { to: '/conversor-juros', label: 'Conversor de Juros', shortLabel: 'Taxas', icon: <ArrowLeftRight size={19} />, group: 'finance' },
+  { to: '/minha-casa-minha-vida', label: 'Minha Casa Minha Vida', shortLabel: 'MCMV', icon: <Building2 size={19} />, group: 'finance' },
+  { to: '/financiamento-imobiliario', label: 'Financ. Imobiliário', shortLabel: 'Imóvel', icon: <Building2 size={19} />, group: 'finance' },
+  { to: '/financiamento-veiculo', label: 'Financ. de Veículo', shortLabel: 'Veículo', icon: <Landmark size={19} />, group: 'daily' },
+  { to: '/correcao-ipca', label: 'Correção IPCA/IGP-M', shortLabel: 'IPCA', icon: <Coins size={19} />, group: 'finance' },
 ];
 
 const NavItem = ({

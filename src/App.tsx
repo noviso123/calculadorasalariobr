@@ -44,6 +44,10 @@ import BmiCalculatorView from './components/views/BmiCalculatorView';
 import FixedIncomeView from './components/views/FixedIncomeView';
 import DiscountView from './components/views/DiscountView';
 import InterestRateConverterView from './components/views/InterestRateConverterView';
+import McmvSimulatorView from './components/views/McmvSimulatorView';
+import HomeFinancingView from './components/views/HomeFinancingView';
+import CarFinancingView from './components/views/CarFinancingView';
+import IpcaCorrectionView from './components/views/IpcaCorrectionView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -113,6 +117,10 @@ const App: React.FC = () => {
           <Route path="simulador-cdb-lci" element={<FixedIncomeView />} />
           <Route path="calculadora-desconto" element={<DiscountView />} />
           <Route path="conversor-juros" element={<InterestRateConverterView />} />
+          <Route path="minha-casa-minha-vida" element={<McmvSimulatorView />} />
+          <Route path="financiamento-imobiliario" element={<HomeFinancingView />} />
+          <Route path="financiamento-veiculo" element={<CarFinancingView />} />
+          <Route path="correcao-ipca" element={<IpcaCorrectionView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />
