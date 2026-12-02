@@ -41,6 +41,9 @@ const AirConditionerView: React.FC = () => {
   const [peopleCount, setPeopleCount] = useState<number>(2);
   const [electronicsCount, setElectronicsCount] = useState<number>(1);
   const [strongSun, setStrongSun] = useState<boolean>(false);
+  const [highCeiling, setHighCeiling] = useState<boolean>(false);
+  const [topFloorRoof, setTopFloorRoof] = useState<boolean>(false);
+  const [largeWindow, setLargeWindow] = useState<boolean>(false);
 
   const sim = useMemo(() => {
     let kwPerHour = (btu / 1000) * INMETRO_FACTOR[tier].kwPer1000Btu;
@@ -76,13 +79,27 @@ const AirConditionerView: React.FC = () => {
 
   const btuSizing = useMemo(() => {
     const basePerSqm = strongSun ? 800 : 600;
-    const extraPeople = Math.max(0, peopleCount - 1) * 600;
-    const extraElectronics = electronicsCount * 600;
-    const exactBtu = roomArea * basePerSqm + extraPeople + extraElectronics;
+    const areaBtu = roomArea * basePerSqm;
+    const peopleBtu = Math.max(0, peopleCount - 1) * 600;
+    const electronicsBtu = electronicsCount * 600;
+    const windowBtu = largeWindow ? 800 : 0;
+    const roofBtu = topFloorRoof ? Math.round(roomArea * 150) : 0;
+    const subtotal = areaBtu + peopleBtu + electronicsBtu + windowBtu + roofBtu;
+    const ceilingBtu = highCeiling ? Math.round(subtotal * 0.15) : 0;
+    const exactBtu = subtotal + ceilingBtu;
     const recommendedCommercial =
       BTU_OPTIONS.find((opt) => opt >= exactBtu) ?? BTU_OPTIONS[BTU_OPTIONS.length - 1];
-    return { exactBtu, recommendedCommercial };
-  }, [roomArea, peopleCount, electronicsCount, strongSun]);
+    return {
+      areaBtu,
+      peopleBtu,
+      electronicsBtu,
+      windowBtu,
+      roofBtu,
+      ceilingBtu,
+      exactBtu,
+      recommendedCommercial,
+    };
+  }, [roomArea, peopleCount, electronicsCount, strongSun, highCeiling, topFloorRoof, largeWindow]);
 
   const pageTitle = `Simulador de Consumo de Ar-Condicionado ${ACTIVE_YEAR} | BTU, Inverter e INMETRO`;
   const pageDesc = `Calcule quanto gasta o ar-condicionado na conta de luz em ${ACTIVE_YEAR} pela etiqueta do INMETRO (kWh/mês ou kWh/ano), BTU, Inverter e horas de uso.`;
@@ -359,14 +376,60 @@ const AirConditionerView: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
-              <div>
-                <span className="text-slate-500 font-medium">Capacidade calculada: </span>
-                <strong className="text-slate-900">{btuSizing.exactBtu.toLocaleString('pt-BR')} BTU/h</strong>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button
+                type="button"
+                onClick={() => setHighCeiling((prev) => !prev)}
+                className={`px-3 py-2 rounded-xl border text-xs font-bold transition-colors ${
+                  highCeiling ? 'bg-blue-50 border-blue-300 text-blue-800' : 'bg-slate-50 border-slate-200 text-slate-600'
+                }`}
+              >
+                {highCeiling ? '✓ Pé-direito alto (+3m)' : 'Pé-direito padrão (~2,7m)'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setTopFloorRoof((prev) => !prev)}
+                className={`px-3 py-2 rounded-xl border text-xs font-bold transition-colors ${
+                  topFloorRoof ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600'
+                }`}
+              >
+                {topFloorRoof ? '✓ Último andar / Telhado' : 'Andar intermediário / Térreo'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setLargeWindow((prev) => !prev)}
+                className={`px-3 py-2 rounded-xl border text-xs font-bold transition-colors ${
+                  largeWindow ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-600'
+                }`}
+              >
+                {largeWindow ? '✓ Janela grande sem blackout' : 'Janela normal / Blackout'}
+              </button>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-slate-600">
+                <span>Área ({roomArea} m²): <strong>{btuSizing.areaBtu.toLocaleString('pt-BR')} BTU</strong></span>
+                <span>Pessoas extras: <strong>{btuSizing.peopleBtu.toLocaleString('pt-BR')} BTU</strong></span>
+                <span>Eletrônicos: <strong>{btuSizing.electronicsBtu.toLocaleString('pt-BR')} BTU</strong></span>
+                {btuSizing.windowBtu > 0 && (
+                  <span>Janela sem blackout: <strong>+{btuSizing.windowBtu.toLocaleString('pt-BR')} BTU</strong></span>
+                )}
+                {btuSizing.roofBtu > 0 && (
+                  <span>Telhado / Último andar: <strong>+{btuSizing.roofBtu.toLocaleString('pt-BR')} BTU</strong></span>
+                )}
+                {btuSizing.ceilingBtu > 0 && (
+                  <span>Pé-direito alto (+15%): <strong>+{btuSizing.ceilingBtu.toLocaleString('pt-BR')} BTU</strong></span>
+                )}
               </div>
-              <div>
-                <span className="text-slate-500 font-medium">Modelo ideal: </span>
-                <strong className="text-blue-700">{btuSizing.recommendedCommercial.toLocaleString('pt-BR')} BTU</strong>
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200 text-sm">
+                <div>
+                  <span className="text-slate-500 font-medium">Capacidade calculada: </span>
+                  <strong className="text-slate-900">{btuSizing.exactBtu.toLocaleString('pt-BR')} BTU/h</strong>
+                </div>
+                <div>
+                  <span className="text-slate-500 font-medium">Modelo ideal: </span>
+                  <strong className="text-blue-700">{btuSizing.recommendedCommercial.toLocaleString('pt-BR')} BTU</strong>
+                </div>
               </div>
             </div>
           </div>
