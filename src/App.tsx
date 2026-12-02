@@ -63,6 +63,9 @@ import AlimonyView from './components/views/AlimonyView';
 import CashVsInstallmentsView from './components/views/CashVsInstallmentsView';
 import RemoteForeignSalaryView from './components/views/RemoteForeignSalaryView';
 import CreatorIncomeView from './components/views/CreatorIncomeView';
+import CurrencyConverterView from './components/views/CurrencyConverterView';
+import UnitConverterView from './components/views/UnitConverterView';
+import TextCaseConverterView from './components/views/TextCaseConverterView';
 import PrivacyView from './components/views/PrivacyView';
 import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
@@ -230,6 +233,9 @@ const App: React.FC = () => {
           <Route path="vista-ou-parcelado" element={<CalculatorPage view="vista-ou-parcelado"><CashVsInstallmentsView /></CalculatorPage>} />
           <Route path="salario-exterior-home-office" element={<CalculatorPage view="salario-exterior-home-office"><RemoteForeignSalaryView /></CalculatorPage>} />
           <Route path="ganhos-youtube-tiktok" element={<CalculatorPage view="ganhos-youtube-tiktok"><CreatorIncomeView /></CalculatorPage>} />
+          <Route path="conversor-moedas" element={<CalculatorPage view="conversor-moedas"><CurrencyConverterView /></CalculatorPage>} />
+          <Route path="conversor-medidas" element={<CalculatorPage view="conversor-medidas"><UnitConverterView /></CalculatorPage>} />
+          <Route path="conversor-texto" element={<CalculatorPage view="conversor-texto"><TextCaseConverterView /></CalculatorPage>} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
           <Route path="termos" element={<TermsView />} />

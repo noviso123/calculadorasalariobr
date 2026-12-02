@@ -29,14 +29,29 @@ const BmiCalculatorView: React.FC = () => {
 
     let classification: string;
     let badgeClass: string;
-    if (bmi < 18.5) {
-      classification = 'Abaixo do peso';
+    const isElderly = age >= 60;
+    const isYouth = age < 18;
+
+    if (isElderly) {
+      // Critério de Lipschitz (OPAS) para idosos (60+ anos)
+      if (bmi < 22) {
+        classification = 'Baixo peso (Idoso 60+)';
+        badgeClass = 'bg-sky-50 border-sky-200 text-sky-900';
+      } else if (bmi <= 27) {
+        classification = 'Peso adequado / Eutrófico (Idoso 60+)';
+        badgeClass = 'bg-emerald-50 border-emerald-200 text-emerald-900';
+      } else {
+        classification = 'Sobrepeso (Idoso 60+)';
+        badgeClass = 'bg-amber-50 border-amber-200 text-amber-900';
+      }
+    } else if (bmi < 18.5) {
+      classification = isYouth ? 'Abaixo do peso (ref. adulto — consulte percentil)' : 'Abaixo do peso';
       badgeClass = 'bg-sky-50 border-sky-200 text-sky-900';
     } else if (bmi < 25) {
-      classification = 'Peso normal';
+      classification = isYouth ? 'Peso normal (ref. adulto — consulte percentil)' : 'Peso normal';
       badgeClass = 'bg-emerald-50 border-emerald-200 text-emerald-900';
     } else if (bmi < 30) {
-      classification = 'Sobrepeso';
+      classification = isYouth ? 'Sobrepeso (ref. adulto — consulte percentil)' : 'Sobrepeso';
       badgeClass = 'bg-amber-50 border-amber-200 text-amber-900';
     } else if (bmi < 35) {
       classification = 'Obesidade Grau I';
@@ -49,9 +64,11 @@ const BmiCalculatorView: React.FC = () => {
       badgeClass = 'bg-red-50 border-red-200 text-red-900';
     }
 
-    const minHealthyWeight = 18.5 * h * h;
-    const maxHealthyWeight = 24.9 * h * h;
-    let weightDeltaText = 'Dentro da faixa de peso de referência da OMS.';
+    const minHealthyWeight = (isElderly ? 22 : 18.5) * h * h;
+    const maxHealthyWeight = (isElderly ? 27 : 24.9) * h * h;
+    let weightDeltaText = isElderly
+      ? 'Dentro da faixa recomendada para idosos (IMC 22 a 27 — Lipschitz/OPAS).'
+      : 'Dentro da faixa de peso de referência da OMS.';
     if (weight < minHealthyWeight) {
       weightDeltaText = `Faltam cerca de ${(minHealthyWeight - weight).toFixed(1)} kg para o limite inferior da faixa de referência.`;
     } else if (weight > maxHealthyWeight) {

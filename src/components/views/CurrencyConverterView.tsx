@@ -1,0 +1,243 @@
+import React, { useState, useMemo } from 'react';
+import { ArrowLeftRight, Coins, RefreshCw } from 'lucide-react';
+
+interface CurrencyInfo {
+  code: string;
+  name: string;
+  symbol: string;
+  rateToBrl: number;
+}
+
+const CURRENCIES: CurrencyInfo[] = [
+  { code: 'BRL', name: 'Real Brasileiro', symbol: 'R$', rateToBrl: 1 },
+  { code: 'USD', name: 'Dólar Americano', symbol: 'US$', rateToBrl: 5.75 },
+  { code: 'EUR', name: 'Euro', symbol: '€', rateToBrl: 6.20 },
+  { code: 'GBP', name: 'Libra Esterlina', symbol: '£', rateToBrl: 7.30 },
+  { code: 'CAD', name: 'Dólar Canadense', symbol: 'C$', rateToBrl: 4.10 },
+  { code: 'AUD', name: 'Dólar Australiano', symbol: 'A$', rateToBrl: 3.75 },
+  { code: 'CHF', name: 'Franco Suíço', symbol: 'CHF', rateToBrl: 6.50 },
+  { code: 'JPY', name: 'Iene Japonês', symbol: '¥', rateToBrl: 0.038 },
+  { code: 'CNY', name: 'Yuan Chinês', symbol: '¥', rateToBrl: 0.79 },
+  { code: 'ARS', name: 'Peso Argentino', symbol: 'ARS', rateToBrl: 0.0058 },
+  { code: 'MXN', name: 'Peso Mexicano', symbol: 'MX$', rateToBrl: 0.28 },
+  { code: 'CLP', name: 'Peso Chileno', symbol: 'CLP', rateToBrl: 0.0059 },
+  { code: 'UYU', name: 'Peso Uruguaio', symbol: '$U', rateToBrl: 0.135 },
+  { code: 'PYG', name: 'Guarani Paraguaio', symbol: '₲', rateToBrl: 0.00074 },
+  { code: 'BTC', name: 'Bitcoin', symbol: '₿', rateToBrl: 550000 },
+];
+
+export default function CurrencyConverterView() {
+  const [amount, setAmount] = useState<number>(100);
+  const [fromCode, setFromCode] = useState<string>('USD');
+  const [toCode, setToCode] = useState<string>('BRL');
+  const [customRate, setCustomRate] = useState<string>('');
+  const [iofPercent, setIofPercent] = useState<number>(0);
+
+  const fromCurrency = CURRENCIES.find((c) => c.code === fromCode) || CURRENCIES[1];
+  const toCurrency = CURRENCIES.find((c) => c.code === toCode) || CURRENCIES[0];
+
+  const effectiveRate = useMemo(() => {
+    const parsed = parseFloat(customRate.replace(',', '.'));
+    if (!Number.isNaN(parsed) && parsed > 0) return parsed;
+    return fromCurrency.rateToBrl / toCurrency.rateToBrl;
+  }, [customRate, fromCurrency, toCurrency]);
+
+  const convertedBase = amount * effectiveRate;
+  const iofValue = convertedBase * (iofPercent / 100);
+  const convertedWithIof = convertedBase + iofValue;
+
+  const handleSwap = () => {
+    setFromCode(toCode);
+    setToCode(fromCode);
+    setCustomRate('');
+  };
+
+  const quickAmounts = [1, 10, 50, 100, 500, 1000, 5000];
+
+  return (
+    <div className="space-y-6">
+      <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="p-3 bg-emerald-100 text-emerald-700 rounded-2xl">
+            <Coins className="w-6 h-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Conversor de Moedas Completo
+            </h1>
+            <p className="text-sm text-slate-500">
+              Dólar, Euro, Libra, Iene, Peso, Bitcoin e mais — com simulação de IOF e taxa personalizada.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <div className="md:col-span-3">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Valor
+            </label>
+            <input
+              type="number"
+              min="0"
+              step="any"
+              value={amount}
+              onChange={(e) => setAmount(Number(e.target.value) || 0)}
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none"
+            />
+          </div>
+
+          <div className="md:col-span-4">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              De (Moeda de Origem)
+            </label>
+            <select
+              value={fromCode}
+              onChange={(e) => {
+                setFromCode(e.target.value);
+                setCustomRate('');
+              }}
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} — {c.name} ({c.symbol})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-1 flex justify-center">
+            <button
+              type="button"
+              onClick={handleSwap}
+              aria-label="Inverter moedas"
+              className="p-3 rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-700 transition-colors"
+            >
+              <ArrowLeftRight className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="md:col-span-4">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Para (Moeda de Destino)
+            </label>
+            <select
+              value={toCode}
+              onChange={(e) => {
+                setToCode(e.target.value);
+                setCustomRate('');
+              }}
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} — {c.name} ({c.symbol})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              Cotação Personalizada (opcional — padrão: {effectiveRate.toFixed(4)})
+            </label>
+            <div className="flex gap-2">
+              <input
+                type="text"
+                placeholder={`Ex: ${effectiveRate.toFixed(2)}`}
+                value={customRate}
+                onChange={(e) => setCustomRate(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none"
+              />
+              {customRate && (
+                <button
+                  type="button"
+                  onClick={() => setCustomRate('')}
+                  className="px-3 py-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold flex items-center gap-1"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> Resetar
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+              IOF / Spread Bancário
+            </label>
+            <select
+              value={iofPercent}
+              onChange={(e) => setIofPercent(Number(e.target.value))}
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
+            >
+              <option value={0}>0% — Cotação Comercial Pura</option>
+              <option value={0.38}>0,38% — Recebimento do Exterior / Remessa</option>
+              <option value={1.1}>1,10% — Compra de Moeda em Espécie / Conta Global</option>
+              <option value={3.38}>3,38% — Cartão de Crédito / Débito Internacional (2026+)</option>
+              <option value={5.38}>5,38% — Cartão Internacional + Spread Médio 2%</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Valor Convertido ({toCurrency.code})
+            </p>
+            <p className="text-3xl font-black text-emerald-950 mt-1">
+              {toCurrency.symbol}{' '}
+              {convertedBase.toLocaleString('pt-BR', {
+                minimumFractionDigits: toCurrency.code === 'BTC' ? 6 : 2,
+                maximumFractionDigits: toCurrency.code === 'BTC' ? 6 : 2,
+              })}
+            </p>
+            <p className="text-xs text-emerald-700 mt-1">
+              1 {fromCurrency.code} = {effectiveRate.toLocaleString('pt-BR', { maximumFractionDigits: 6 })} {toCurrency.code}
+            </p>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Total com IOF / Spread ({iofPercent}%)
+            </p>
+            <p className="text-3xl font-black text-slate-900 mt-1">
+              {toCurrency.symbol}{' '}
+              {convertedWithIof.toLocaleString('pt-BR', {
+                minimumFractionDigits: toCurrency.code === 'BTC' ? 6 : 2,
+                maximumFractionDigits: toCurrency.code === 'BTC' ? 6 : 2,
+              })}
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Acréscimo de IOF/taxas: {toCurrency.symbol}{' '}
+              {iofValue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+        <h2 className="text-lg font-black text-slate-900 mb-4">
+          Tabela Rápida: {fromCurrency.code} para {toCurrency.code}
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3">
+          {quickAmounts.map((val) => (
+            <div key={val} className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-center">
+              <div className="text-xs font-bold text-slate-500">
+                {fromCurrency.symbol} {val.toLocaleString('pt-BR')}
+              </div>
+              <div className="text-sm font-black text-slate-900 mt-1">
+                {toCurrency.symbol}{' '}
+                {(val * effectiveRate).toLocaleString('pt-BR', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: toCurrency.code === 'BTC' ? 6 : 2,
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

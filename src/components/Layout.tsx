@@ -87,6 +87,9 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/vista-ou-parcelado': { category: 'Finanças', title: `À Vista ou Parcelado ${ACTIVE_YEAR}` },
   '/salario-exterior-home-office': { category: 'Empresas', title: `Salário Exterior / Dólar ${ACTIVE_YEAR}` },
   '/ganhos-youtube-tiktok': { category: 'Empresas', title: `Ganhos YouTube, TikTok & Kwai ${ACTIVE_YEAR}` },
+  '/conversor-moedas': { category: 'Finanças', title: 'Conversor de Moedas Completo' },
+  '/conversor-medidas': { category: 'Utilidades', title: 'Conversor de Medidas & Temperatura' },
+  '/conversor-texto': { category: 'Utilidades', title: 'Conversor de Texto (Maiúsculo/Minúsculo)' },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/politica-de-cookies': { category: 'Institucional', title: 'Política de Cookies' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
@@ -142,6 +145,9 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/lucro-motorista-app', label: 'Lucro Motorista App', shortLabel: 'Motorista App', icon: <Landmark size={19} />, group: 'business', keywords: 'uber 99 indrive carro alugado combustivel mei corrida' },
   { to: '/salario-exterior-home-office', label: 'Salário Exterior (USD/EUR)', shortLabel: 'Exterior USD', icon: <Landmark size={19} />, group: 'business', keywords: 'home office dolar euro libra remoto wise payoneer exportacao servicos' },
   { to: '/ganhos-youtube-tiktok', label: 'YouTube, TikTok & Kwai', shortLabel: 'YouTube/TikTok', icon: <Award size={19} />, group: 'business', keywords: 'criador conteudo adsense rpm w8ben mei simples carne leao twitch' },
+  { to: '/conversor-moedas', label: 'Conversor de Moedas', shortLabel: 'Moedas', icon: <Coins size={19} />, group: 'investments', keywords: 'dolar euro libra iene peso bitcoin iof cambio' },
+  { to: '/conversor-medidas', label: 'Conversor de Medidas', shortLabel: 'Medidas', icon: <Calculator size={19} />, group: 'daily', keywords: 'celsius fahrenheit kelvin metro km kg litro area velocidade' },
+  { to: '/conversor-texto', label: 'Conversor de Texto', shortLabel: 'Texto', icon: <FileSpreadsheet size={19} />, group: 'daily', keywords: 'maiusculo minusculo primeira letra slug caracteres' },
 
   // 4. Crédito & Financiamentos
   { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'credit', keywords: 'parcela amortizacao prestacao emprestimo' },
