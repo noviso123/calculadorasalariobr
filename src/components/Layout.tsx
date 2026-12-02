@@ -63,6 +63,7 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/cashback': { category: 'Finanças', title: `Cashback ${ACTIVE_YEAR}` },
   '/calculadora-idade': { category: 'Datas', title: `Calculadora de Idade ${ACTIVE_YEAR}` },
   '/melhores-cartoes-credito': { category: 'Crédito', title: `Melhores Cartões ${ACTIVE_YEAR}` },
+  '/ar-condicionado': { category: 'Casa', title: `Consumo Ar-Condicionado ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -110,6 +111,7 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/cashback', label: 'Cashback', shortLabel: 'Cashback', icon: <Coins size={19} />, group: 'tools' },
   { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'tools' },
   { to: '/melhores-cartoes-credito', label: 'Melhores Cartões', shortLabel: 'Cartões', icon: <Landmark size={19} />, group: 'tools' },
+  { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'tools' },
 ];
 
 const NavItem = ({

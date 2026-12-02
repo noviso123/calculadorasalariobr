@@ -39,6 +39,7 @@ import EnergyCostView from './components/views/EnergyCostView';
 import CashbackView from './components/views/CashbackView';
 import AgeCalculatorView from './components/views/AgeCalculatorView';
 import CreditCardsView from './components/views/CreditCardsView';
+import AirConditionerView from './components/views/AirConditionerView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -103,6 +104,7 @@ const App: React.FC = () => {
           <Route path="cashback" element={<CashbackView />} />
           <Route path="calculadora-idade" element={<AgeCalculatorView />} />
           <Route path="melhores-cartoes-credito" element={<CreditCardsView />} />
+          <Route path="ar-condicionado" element={<AirConditionerView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

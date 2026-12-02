@@ -42,6 +42,7 @@ const routesToPrerender = [
   '/cashback',
   '/calculadora-idade',
   '/melhores-cartoes-credito',
+  '/ar-condicionado',
   '/politica-privacidade',
   '/termos',
   '/sobre',
