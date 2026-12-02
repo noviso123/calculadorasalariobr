@@ -674,6 +674,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'É possível usar o FGTS como garantia no consignado CLT?',
         a: 'Sim, contratos enquadrados podem vincular até 10% do saldo do FGTS mais 100% da multa rescisória de 40% em caso de demissão.',
       },
+      {
+        q: 'O que acontece com o consignado se eu for demitido da empresa?',
+        a: 'Na demissão sem justa causa, o banco pode descontar até 30% das verbas rescisórias (ou usar a garantia de 10% do FGTS + multa de 40%) e o saldo restante passa a ser cobrado por boleto ou débito em conta.',
+      },
     ],
     consigned_portability: [
       {
@@ -687,6 +691,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       {
         q: 'Quanto tempo demora a portabilidade de consignado?',
         a: 'Pelas normas do Banco Central, o banco original tem até 5 dias úteis para informar o saldo devedor ou fazer uma contraproposta de retenção ao cliente.',
+      },
+      {
+        q: 'O banco atual pode recusar a portabilidade do meu consignado?',
+        a: 'Não. A portabilidade de crédito é um direito garantido pelo Banco Central: o banco de origem não pode impedir a transferência, apenas apresentar uma contraproposta com juros menores para tentar reter o contrato.',
       },
     ],
     compare: [
