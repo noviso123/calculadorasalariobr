@@ -58,6 +58,9 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
     { name: 'Outros/Saúde/Pensão', value: otherDiscountsSum, color: COLORS.OTHERS },
   ].filter((item) => item.value > 0);
 
+  const pctOfGross = (val: number) =>
+    totalGrossForChart > 0 ? `${((val / totalGrossForChart) * 100).toFixed(1)}%` : '0,0%';
+
   return (
     <div className="w-full min-w-0 flex flex-col xl:flex-row items-center justify-between gap-6">
       <div className="relative h-48 w-48 sm:h-52 sm:w-52 shrink-0 min-w-0">
@@ -102,7 +105,7 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
             <span className="text-xs font-bold text-emerald-900 leading-snug">Salário Líquido</span>
           </div>
           <span className="text-sm font-black text-emerald-700 whitespace-nowrap shrink-0 tabular-nums">
-            {formatCurrency(data.finalNetSalary)}
+            {formatCurrency(data.finalNetSalary)} <span className="text-[11px] font-bold opacity-80">({pctOfGross(data.finalNetSalary)})</span>
           </span>
         </div>
 
@@ -112,7 +115,7 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
             <span className="text-xs font-semibold text-slate-600 leading-snug">INSS (Previdência)</span>
           </div>
           <span className="text-sm font-bold text-slate-700 whitespace-nowrap shrink-0 tabular-nums">
-            {formatCurrency(data.inss)}
+            {formatCurrency(data.inss)} <span className="text-[11px] font-semibold text-slate-500">({pctOfGross(data.inss)})</span>
           </span>
         </div>
 
@@ -122,7 +125,7 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
             <span className="text-xs font-semibold text-slate-600 leading-snug">IRPF (Imposto)</span>
           </div>
           <span className="text-sm font-bold text-slate-700 whitespace-nowrap shrink-0 tabular-nums">
-            {formatCurrency(data.irpf)}
+            {formatCurrency(data.irpf)} <span className="text-[11px] font-semibold text-slate-500">({pctOfGross(data.irpf)})</span>
           </span>
         </div>
 
