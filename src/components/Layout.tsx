@@ -78,6 +78,9 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/dia-da-semana': { category: 'Datas', title: `Dia da Semana ${ACTIVE_YEAR}` },
   '/horas-trabalhadas': { category: 'Trabalhista', title: `Horas Trabalhadas ${ACTIVE_YEAR}` },
   '/salario-por-hora': { category: 'Trabalhista', title: `Salário por Hora ${ACTIVE_YEAR}` },
+  '/vale-refeicao-diario': { category: 'Benefícios', title: `VR / VA por Dia Útil ${ACTIVE_YEAR}` },
+  '/lucro-motorista-app': { category: 'Autônomos', title: `Lucro Motorista de App ${ACTIVE_YEAR}` },
+  '/preco-de-venda': { category: 'Empresas', title: `Preço de Venda e Margem ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -139,6 +142,9 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/dia-da-semana', label: 'Dia da Semana', shortLabel: 'Dia Semana', icon: <Clock size={19} />, group: 'daily' },
   { to: '/horas-trabalhadas', label: 'Horas Trabalhadas', shortLabel: 'Ponto', icon: <Clock size={19} />, group: 'clt' },
   { to: '/salario-por-hora', label: 'Salário por Hora', shortLabel: 'Valor Hora', icon: <Coins size={19} />, group: 'clt' },
+  { to: '/vale-refeicao-diario', label: 'VR / VA por Dia Útil', shortLabel: 'VR Diário', icon: <Wallet size={19} />, group: 'benefits' },
+  { to: '/lucro-motorista-app', label: 'Lucro Motorista App', shortLabel: 'Motorista App', icon: <Landmark size={19} />, group: 'business' },
+  { to: '/preco-de-venda', label: 'Preço de Venda', shortLabel: 'Preço Venda', icon: <Coins size={19} />, group: 'business' },
 ];
 
 const NavItem = ({

@@ -53,6 +53,9 @@ import EmergencyFundView from './components/views/EmergencyFundView';
 import WeekdayCountdownView from './components/views/WeekdayCountdownView';
 import WorkedHoursView from './components/views/WorkedHoursView';
 import HourlyRateView from './components/views/HourlyRateView';
+import MealVoucherDailyView from './components/views/MealVoucherDailyView';
+import AppDriverProfitView from './components/views/AppDriverProfitView';
+import SellingPriceView from './components/views/SellingPriceView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -131,6 +134,9 @@ const App: React.FC = () => {
           <Route path="dia-da-semana" element={<WeekdayCountdownView />} />
           <Route path="horas-trabalhadas" element={<WorkedHoursView />} />
           <Route path="salario-por-hora" element={<HourlyRateView />} />
+          <Route path="vale-refeicao-diario" element={<MealVoucherDailyView />} />
+          <Route path="lucro-motorista-app" element={<AppDriverProfitView />} />
+          <Route path="preco-de-venda" element={<SellingPriceView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />
