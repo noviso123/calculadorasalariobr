@@ -181,6 +181,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'Como converter juros anuais para mensais corretamente?',
         a: 'Use a fórmula equivalente: taxa mensal = (1 + taxa anual)^(1/12) - 1, e nunca a divisão simples por 12.',
       },
+      {
+        q: 'Quanto rende R$ 10.000 em juros compostos a 1% ao mês em 1 ano e em 5 anos?',
+        a: 'A 1% ao mês sem novos aportes, R$ 10.000,00 viram R$ 11.268,25 em 12 meses e R$ 18.166,97 em 60 meses (5 anos). Com aportes mensais de R$ 500,00, o montante em 5 anos passa de R$ 59.000,00.',
+      },
     ],
     popularSearches: [
       { to: '/simulador-cdb-lci', label: 'Simulador CDB vs LCI/LCA' },
@@ -206,6 +210,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Vale a pena amortizar parcelas usando o FGTS ou 13º?',
         a: 'Sim, amortizar reduz diretamente o saldo devedor principal e elimina os juros compostos que seriam cobrados sobre aquele valor até o fim do contrato.',
+      },
+      {
+        q: 'Na amortização extraordinária, é melhor reduzir o prazo ou o valor da parcela?',
+        a: 'Financeiramente, reduzir o prazo costuma gerar maior economia total de juros, pois encurta o número de meses em que a taxa incide. Reduzir a parcela ajuda quando a prioridade é aliviar o orçamento mensal.',
       },
     ],
     popularSearches: [
@@ -438,6 +446,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'Como a bandeira tarifária afeta o valor do kWh?',
         a: 'As bandeiras amarela e vermelha adicionam uma taxa extra a cada kWh consumido no mês conforme as condições de geração das usinas no país.',
       },
+      {
+        q: 'Quanto custa deixar o ar-condicionado ligado 8 horas por noite no mês?',
+        a: 'Um split Inverter de 9.000 a 12.000 BTUs consome em média 0,6 a 0,9 kWh por hora. Ligado 8h/dia por 30 dias (cerca de 144 a 216 kWh/mês), custa entre R$ 115 e R$ 185 na conta de luz considerando tarifa média de R$ 0,80/kWh.',
+      },
     ],
     popularSearches: [
       { to: '/ar-condicionado', label: 'Cálculo de BTUs Ar-Condicionado' },
@@ -565,6 +577,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'Atletas com muita massa muscular podem ter IMC alto?',
         a: 'Sim. Como o músculo pesa mais que a gordura, o IMC sozinho não diferencia massa magra de gordura corporal.',
       },
+      {
+        q: 'Qual é o IMC ideal para idosos (acima de 60 anos)?',
+        a: 'Pelo critério de Lipschitz adotado para pessoas com 60 anos ou mais, a faixa eutrófica (peso adequado) fica entre 22,0 e 27,0 kg/m² — diferente do padrão adulto de 18,5 a 24,9 kg/m².',
+      },
     ],
     popularSearches: [
       { to: '/calculadora-idade', label: 'Calculadora de Idade Exata' },
@@ -665,6 +681,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'O subsídio precisa ser devolvido depois?',
         a: 'Não, o desconto (subsídio) concedido nas faixas elegíveis reduz diretamente o valor financiado do imóvel.',
+      },
+      {
+        q: 'Qual a renda máxima para entrar no Minha Casa, Minha Vida?',
+        a: 'O programa atende famílias em faixas de renda urbana (Faixa 1 até R$ 2.850, Faixa 2 até R$ 4.700 e Faixa 3 até R$ 8.600 de renda bruta familiar mensal, conforme regras vigentes da Caixa/Ministério das Cidades).',
       },
     ],
     popularSearches: [
