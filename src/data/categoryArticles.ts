@@ -14,6 +14,8 @@ export interface CategoryBlogArticle {
     rows: [string, string, string][];
   };
   glossary: { term: string; meaning: string }[];
+  stepByStep: string[];
+  officialSources: { name: string; note: string }[];
 }
 
 export const CATEGORY_BLOG_ARTICLES: Record<
@@ -61,6 +63,17 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       { term: 'Base de Cálculo', meaning: 'Valor bruto ajustado por deduções legais sobre o qual incide INSS ou IRRF.' },
       { term: 'Divisor 220h', meaning: 'Total padrão mensal de horas usado para jornada de 44h semanais na CLT.' },
     ],
+    stepByStep: [
+      'Informe seu salário bruto e adicionais habituais (extras, noturno, insalubridade ou periculosidade).',
+      'Adicione dependentes, vale-transporte e pensão alimentícia para apurar a base real de INSS e IRRF.',
+      'Compare o desconto legal contra o desconto simplificado mensal para confirmar o menor imposto devido.',
+      'Baixe o PDF do resultado para conferir linha a linha com seu contracheque oficial.',
+    ],
+    officialSources: [
+      { name: 'Consolidação das Leis do Trabalho (CLT)', note: 'Decreto-Lei nº 5.452/1943 — férias, 13º, jornada e rescisão.' },
+      { name: 'Receita Federal do Brasil', note: 'Tabela progressiva mensal e redutor do IRRF (Lei nº 15.270/2025).' },
+      { name: 'Ministério do Trabalho e Previdência / Caixa', note: 'Faixas do INSS, FGTS (8%), Seguro-Desemprego e PIS/PASEP.' },
+    ],
   },
   financiamento: {
     headline: 'Como Funcionam Juros, Amortização, Portabilidade e Custo Efetivo Total (CET)',
@@ -102,6 +115,17 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       { term: 'CET', meaning: 'Custo Efetivo Total: reúne juros, seguros, IOF e tarifas em uma única taxa anual.' },
       { term: 'DED', meaning: 'Demonstrativo de Evolução da Dívida: documento oficial para solicitar portabilidade.' },
       { term: 'Amortização', meaning: 'Parte da parcela que efetivamente reduz o saldo devedor principal.' },
+    ],
+    stepByStep: [
+      'Reúna o saldo devedor atualizado, a taxa mensal efetiva (ou CET) e o número exato de parcelas restantes.',
+      'Simule mantendo exatamente o mesmo prazo na nova proposta para enxergar a economia real sem alongar a dívida.',
+      'Verifique se a parcela cabe confortavelmente dentro de 30% a 35% da sua renda líquida mensal.',
+      'Exija o Demonstrativo de Evolução da Dívida (DED) ao banco atual ou simule amortizações extras periódicas.',
+    ],
+    officialSources: [
+      { name: 'Banco Central do Brasil (BACEN)', note: 'Resolução CMN nº 4.292/2013 sobre portabilidade de crédito e transparência do CET.' },
+      { name: 'Lei nº 14.431/2022 e e-Consignado', note: 'Regras de margem consignável de 35% + 5% para CLT, INSS e servidores.' },
+      { name: 'Caixa / Sistema Financeiro da Habitação (SFH)', note: 'Diretrizes de amortização SAC/Price, uso de FGTS e faixas habitacionais.' },
     ],
   },
   investimentos: {
@@ -145,6 +169,17 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       { term: 'Ganho Real', meaning: 'Rentabilidade líquida obtida acima da inflação (IPCA) no mesmo período.' },
       { term: 'Liquidez Diária', meaning: 'Capacidade de resgatar o investimento no mesmo dia útil ou em D+1 sem perda.' },
     ],
+    stepByStep: [
+      'Defina primeiro seu objetivo e prazo (curto prazo para reserva vs. longo prazo para patrimônio).',
+      'Converta sempre as taxas para a mesma base mensal ou anual equivalente e desconte o IR regressivo.',
+      'Compare o rendimento líquido final contra a inflação (IPCA) para garantir ganho real positivo.',
+      'Automatize aportes mensais alinhados à regra 50-30-20 para aproveitar os juros compostos.',
+    ],
+    officialSources: [
+      { name: 'Banco Central do Brasil (Selic / Poupança)', note: 'Regra de rendimento da poupança (0,5% + TR ou 70% da Selic) e taxa básica.' },
+      { name: 'Receita Federal — Tributação Renda Fixa', note: 'Alíquotas regressivas de Imposto de Renda e isenção para LCI/LCA.' },
+      { name: 'IBGE (Índice IPCA)', note: 'Indicador oficial de inflação ao consumidor para cálculo de correção monetária.' },
+    ],
   },
   veiculos: {
     headline: 'Custos Reais de Ter, Financiar ou Trabalhar com Carro no Brasil',
@@ -186,6 +221,17 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       { term: 'Ponto de Equilíbrio', meaning: 'Faturamento mínimo diário necessário apenas para empatar custos fixos e combustível.' },
       { term: 'Depreciação', meaning: 'Perda anual de valor de mercado do veículo na Tabela FIPE pelo uso e idade.' },
       { term: 'Cota Única IPVA', meaning: 'Pagamento integral antecipado do IPVA que costuma oferecer 3% a 10% de desconto.' },
+    ],
+    stepByStep: [
+      'Informe o valor real na Tabela FIPE, entrada disponível, alíquota estadual de IPVA ou aluguel semanal.',
+      'Inclua consumo médio (km/L), preço atualizado do combustível e manutenção/seguro por mês ou km.',
+      'Avalie o custo total do contrato no financiamento ou o ponto de equilíbrio diário nos aplicativos.',
+      'Exporte o resumo em PDF ou envie no WhatsApp para comparar locadoras, bancos e modelos antes de fechar.',
+    ],
+    officialSources: [
+      { name: 'Tabela FIPE (Fundação Instituto de Pesquisas Econômicas)', note: 'Referência nacional para valor venal de veículos usados e cálculo de IPVA.' },
+      { name: 'Secretarias Estaduais de Fazenda (SEFAZ)', note: 'Alíquotas de IPVA por estado e descontos para cota única antecipada.' },
+      { name: 'Código de Defesa do Consumidor (Art. 52 §2º)', note: 'Direito à redução proporcional de juros na antecipação ou quitação de parcelas.' },
     ],
   },
   tempo: {
@@ -229,6 +275,17 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       { term: 'Hora Sexagesimal', meaning: 'Sistema de 60 minutos (ex.: 01h30) diferente da hora decimal (1,50h).' },
       { term: 'Ano Bissexto', meaning: 'Ano com 366 dias (29 de fevereiro), considerado em idades e prazos exatos.' },
     ],
+    stepByStep: [
+      'Selecione as datas exatas de início e fim ou filtre entre feriados nacionais e pontos facultativos.',
+      'Verifique a contagem separada de dias corridos, dias úteis e horários com desconto de intervalo.',
+      'Exporte o calendário em formato .ics para sua agenda ou gere o relatório em PDF para impressão.',
+      'Cruze feriados trabalhados com a calculadora de Hora Extra 100% quando não houver folga compensatória.',
+    ],
+    officialSources: [
+      { name: 'Leis Federais nº 662/1949, 9.093/1995 e 14.759/2023', note: 'Instituem os feriados nacionais obrigatórios em todo o território brasileiro.' },
+      { name: 'Instrução Normativa MTE nº 2 e CLT (Art. 58 / Art. 70)', note: 'Critérios de contagem de dias úteis, tolerância de ponto e repouso em feriados.' },
+      { name: 'Súmula 146 do Tribunal Superior do Trabalho (TST)', note: 'Confirma o pagamento em dobro para domingos e feriados trabalhados sem folga.' },
+    ],
   },
   utilidades: {
     headline: 'Eficiência no Dia a Dia: Energia Elétrica, Saúde, Descontos e Precificação',
@@ -270,6 +327,17 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       { term: 'kWh', meaning: 'Quilowatt-hora: unidade padrão cobrada na conta de energia elétrica (1.000 W por 1h).' },
       { term: 'BTU', meaning: 'Unidade térmica que mede a capacidade de refrigeração do ar-condicionado.' },
       { term: 'Markup vs. Margem', meaning: 'Markup multiplica o custo; Margem mede o lucro percentual sobre o preço final.' },
+    ],
+    stepByStep: [
+      'Confira os dados reais na etiqueta do equipamento, fatura de energia ou tabela de taxas da plataforma.',
+      'Ative o modo avançado quando disponível para incluir bandeira tarifária, taxas fixas ou impostos.',
+      'Compare diferentes cenários (ex.: potência Inverter, desconto à vista vs. parcelado, margem líquida).',
+      'Salve a simulação em PDF ou compartilhe no WhatsApp para decidir com base em números exatos.',
+    ],
+    officialSources: [
+      { name: 'ANEEL (Agência Nacional de Energia Elétrica)', note: 'Valores vigentes dos adicionais das Bandeiras Tarifárias e faturamento em kWh.' },
+      { name: 'INMETRO / Programa Procel', note: 'Etiquetagem de eficiência energética e dimensionamento térmico em BTUs.' },
+      { name: 'Organização Mundial da Saúde (OMS)', note: 'Faixas padrão internacionais de classificação do Índice de Massa Corporal (IMC).' },
     ],
   },
 };

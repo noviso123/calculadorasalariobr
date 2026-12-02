@@ -824,6 +824,17 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           const blog = CATEGORY_BLOG_ARTICLES[getRouteCategory(view)];
           return (
             <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+              <Schema
+                data={{
+                  '@context': 'https://schema.org',
+                  '@type': 'Article',
+                  headline: blog.headline,
+                  description: blog.intro,
+                  inLanguage: 'pt-BR',
+                  dateModified: '2026-12-02',
+                  publisher: { '@type': 'Organization', name: 'Calculadora Salário BR' },
+                }}
+              />
               <div className="space-y-2 border-b border-slate-100 pb-4">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black border border-indigo-200/80">
                   Artigo Completo • {blog.readTime} • Atualizado {ACTIVE_YEAR}
@@ -884,6 +895,38 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                       <p className="text-xs text-slate-600 mt-1 leading-relaxed">{g.meaning}</p>
                     </div>
                   ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
+                    Passo a Passo para Aplicar na Prática
+                  </h3>
+                  <ol className="space-y-2 text-xs sm:text-sm text-slate-700">
+                    {blog.stepByStep.map((step, index) => (
+                      <li key={step} className="flex items-start gap-2.5">
+                        <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">
+                          {index + 1}
+                        </span>
+                        <span className="leading-relaxed">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+
+                <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/40 border border-blue-200/70 space-y-2.5">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-blue-900">
+                    Fontes Oficiais e Referências ({ACTIVE_YEAR})
+                  </h3>
+                  <div className="space-y-2">
+                    {blog.officialSources.map((src) => (
+                      <div key={src.name} className="text-xs text-slate-700 leading-relaxed">
+                        <p className="font-black text-slate-900">{src.name}</p>
+                        <p className="text-slate-600">{src.note}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </article>
