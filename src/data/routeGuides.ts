@@ -395,6 +395,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'E se eu souber o consumo exato do meu carro na cidade/estrada?',
         a: 'Dividindo o preço do combustível pelo consumo em km/L de cada um no seu próprio veículo, você descobre o custo exato por quilômetro rodado.',
       },
+      {
+        q: 'Se a gasolina custa R$ 6,00, até quanto vale a pena abastecer com etanol?',
+        a: 'Pela regra padrão de 70%, se a gasolina estiver a R$ 6,00/L, o etanol compensa quando custar até R$ 4,20/L (6,00 × 0,70). Em carros modernos mais eficientes com etanol, esse limite pode chegar a 73%–75%.',
+      },
     ],
     popularSearches: [
       { to: '/lucro-motorista-app', label: 'Lucro Motorista de App' },
@@ -551,6 +555,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'Quanto um ar-condicionado de 9.000 ou 12.000 BTUs gasta por mês?',
         a: 'Você pode pegar a potência em Watts da etiqueta Procel e simular o custo exato em reais na nossa Calculadora de Consumo de Energia.',
       },
+      {
+        q: 'Quantos BTUs preciso para um quarto de 15m² ou 20m²?',
+        a: 'Para 15m² com 1 ou 2 pessoas e pouca incidência de sol, 9.000 BTUs atendem bem; se bater sol forte à tarde ou houver mais eletrônicos, suba para 12.000 BTUs. Para 20m², recomenda-se de 12.000 a 15.000 BTUs.',
+      },
     ],
     popularSearches: [
       { to: '/consumo-energia', label: 'Custo Mensal na Conta de Luz (kWh)' },
@@ -605,6 +613,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Qual a diferença de liquidez entre CDB e LCI/LCA?',
         a: 'CDBs de liquidez diária permitem resgate a qualquer momento; já LCIs e LCAs possuem prazo mínimo legal de carência (ex.: 9 ou 12 meses conforme regras vigentes) antes do resgate.',
+      },
+      {
+        q: 'Quanto rende R$ 10.000 em um CDB a 100% do CDI por mês e por ano?',
+        a: 'Com a Selic/CDI em torno de 11% a 13% ao ano, R$ 10.000,00 em CDB 100% do CDI rendem aproximadamente R$ 85 a R$ 100 brutos por mês (ou cerca de R$ 850 a R$ 1.050 líquidos no primeiro ano após o IR regressivo).',
       },
     ],
     popularSearches: [
@@ -737,6 +749,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'Posso quitar ou antecipar parcelas do financiamento do carro?',
         a: 'Sim, pelo Código de Defesa do Consumidor você tem direito ao abatimento proporcional dos juros na quitação ou antecipação de parcelas.',
       },
+      {
+        q: 'Qual é o Custo Efetivo Total (CET) no financiamento de veículo?',
+        a: 'O CET soma a taxa de juros nominal mais IOF, tarifa de cadastro, registro de contrato e seguros embutidos. Sempre compare o CET anual entre bancos antes de assinar.',
+      },
     ],
     popularSearches: [
       { to: '/simulador-ipva', label: 'Calcular IPVA do Veículo' },
@@ -761,6 +777,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Qual a diferença entre IPCA e INPC?',
         a: 'O IPCA mede a inflação para famílias com renda de 1 a 40 salários mínimos; o INPC foca em famílias de 1 a 5 salários mínimos (muito usado em dissídios).',
+      },
+      {
+        q: 'Como corrigir um valor ou aluguel pelo IPCA acumulado?',
+        a: 'Basta multiplicar o valor original pelo fator acumulado do IPCA no período (1 + taxa acumulada). Por exemplo, R$ 2.000,00 corrigidos por 4,5% de IPCA passam para R$ 2.090,00.',
       },
     ],
     popularSearches: [
@@ -813,6 +833,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Posso deixar a reserva em ações ou imóveis?',
         a: 'Não. Reserva de emergência precisa de liquidez imediata e sem risco de queda no curto prazo.',
+      },
+      {
+        q: 'Quantos meses de gastos devo guardar na reserva de emergência?',
+        a: 'Para quem é CLT estável, recomenda-se 6 meses de despesas essenciais; para autônomos, PJs e profissionais com renda variável, o ideal é manter de 9 a 12 meses.',
       },
     ],
     popularSearches: [
@@ -1252,6 +1276,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'Café e sucos substituem a água pura?',
         a: 'Líquidos contribuem para a hidratação total, mas água pura sem açúcar ou cafeína em excesso continua sendo a melhor base diária.',
       },
+      {
+        q: 'Como calcular quantos ml de água devo beber por peso corporal?',
+        a: 'A referência prática mais usada é multiplicar seu peso em kg por 35 ml (ou 40 ml em dias quentes/treino). Uma pessoa de 70 kg precisa de cerca de 2.450 ml (2,45 litros) por dia.',
+      },
     ],
     popularSearches: [
       { to: '/calculadora-imc', label: 'Calculadora de IMC' },
@@ -1275,6 +1303,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Devo comer abaixo da minha TMB?',
         a: 'Evite dietas abaixo da Taxa Metabólica Basal sem acompanhamento médico ou nutricional, pois podem causar fadiga e redução metabólica.',
+      },
+      {
+        q: 'Quantas gramas de proteína por kg de peso devo consumir por dia?',
+        a: 'Para manutenção de saúde em adultos, a referência é de 0,8g a 1,2g/kg. Para ganho de massa muscular (hipertrofia) ou preservação em déficit calórico, costuma-se usar de 1,6g a 2,2g de proteína por kg de peso.',
       },
     ],
     popularSearches: [
