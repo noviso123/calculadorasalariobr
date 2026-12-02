@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import {
@@ -99,63 +99,71 @@ interface NavEntry {
   shortLabel: string;
   icon: React.ReactNode;
   group: 'clt' | 'benefits' | 'business' | 'finance' | 'daily';
+  keywords?: string;
+}
+
+function normalizeSearch(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 }
 
 const NAV_ENTRIES: NavEntry[] = [
-  { to: '/', label: 'Salário Líquido', shortLabel: 'Salário', icon: <Calculator size={19} />, group: 'clt' },
-  { to: '/ferias', label: 'Férias', shortLabel: 'Férias', icon: <Sun size={19} />, group: 'clt' },
-  { to: '/decimo-terceiro', label: 'Décimo Terceiro', shortLabel: '13º Salário', icon: <Coins size={19} />, group: 'clt' },
-  { to: '/rescisao', label: 'Rescisão CLT', shortLabel: 'Rescisão', icon: <Briefcase size={19} />, group: 'clt' },
-  { to: '/horas-extras', label: 'Horas Extras & DSR', shortLabel: 'Horas Extras', icon: <Clock size={19} />, group: 'clt' },
-  { to: '/seguro-desemprego', label: 'Seguro-Desemprego', shortLabel: 'Seguro-Des.', icon: <Shield size={19} />, group: 'benefits' },
-  { to: '/fgts', label: 'FGTS & Aniversário', shortLabel: 'FGTS', icon: <PiggyBank size={19} />, group: 'benefits' },
-  { to: '/pis-pasep', label: 'PIS / PASEP 2027', shortLabel: 'PIS/PASEP', icon: <Award size={19} />, group: 'benefits' },
-  { to: '/consignado', label: 'Margem Consignado', shortLabel: 'Consignado', icon: <Landmark size={19} />, group: 'finance' },
-  { to: '/portabilidade-consignado', label: 'Portabilidade Consignado', shortLabel: 'Portabilidade', icon: <ArrowLeftRight size={19} />, group: 'finance' },
-  { to: '/comparar', label: 'CLT vs PJ', shortLabel: 'CLT x PJ', icon: <ArrowLeftRight size={19} />, group: 'business' },
-  { to: '/irpf-simulador', label: 'Simulador IRPF', shortLabel: 'IRPF 2027', icon: <FileSpreadsheet size={19} />, group: 'business' },
-  { to: '/custo-funcionario', label: 'Custo Funcionário', shortLabel: 'Custo CLT', icon: <Building2 size={19} />, group: 'business' },
-  { to: '/tabela-inss-irrf', label: 'Tabelas 2027', shortLabel: 'Tabelas 2027', icon: <Table2 size={19} />, group: 'business' },
-  { to: '/reajuste-salarial', label: 'Reajuste Salarial', shortLabel: 'Reajuste', icon: <Coins size={19} />, group: 'clt' },
-  { to: '/adicional-noturno-insalubridade', label: 'Noturno & Insalub.', shortLabel: 'Noturno', icon: <Clock size={19} />, group: 'clt' },
-  { to: '/inss-autonomo-mei', label: 'INSS Autônomo/MEI', shortLabel: 'INSS MEI', icon: <Shield size={19} />, group: 'benefits' },
-  { to: '/calendario-trabalhista', label: `Calendário ${ACTIVE_YEAR}`, shortLabel: 'Calendário', icon: <Landmark size={19} />, group: 'benefits' },
-  { to: '/trocar-emprego', label: 'Trocar de Emprego', shortLabel: 'Trocar Empr.', icon: <ArrowLeftRight size={19} />, group: 'business' },
-  { to: '/escala-6x1', label: 'Simulador Escala 6x1', shortLabel: 'Escala 6x1', icon: <Building2 size={19} />, group: 'business' },
-  { to: '/juros-compostos', label: 'Juros Compostos', shortLabel: 'Juros Comp.', icon: <Coins size={19} />, group: 'finance' },
-  { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'finance' },
-  { to: '/rendimento-poupanca', label: 'Rendimento Poupança', shortLabel: 'Poupança', icon: <PiggyBank size={19} />, group: 'finance' },
-  { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'daily' },
-  { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'daily' },
-  { to: '/salario-anual', label: 'Salário Anual', shortLabel: 'Anual', icon: <Coins size={19} />, group: 'clt' },
-  { to: '/porcentagem', label: 'Porcentagem', shortLabel: '%', icon: <Calculator size={19} />, group: 'finance' },
-  { to: '/juros-simples', label: 'Juros Simples', shortLabel: 'Juros Simp.', icon: <Coins size={19} />, group: 'finance' },
-  { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'daily' },
-  { to: '/regra-de-tres', label: 'Regra de Três', shortLabel: 'Regra de 3', icon: <Calculator size={19} />, group: 'finance' },
-  { to: '/consumo-energia', label: 'Consumo de Energia', shortLabel: 'Energia kWh', icon: <Sun size={19} />, group: 'daily' },
-  { to: '/cashback', label: 'Cashback', shortLabel: 'Cashback', icon: <Coins size={19} />, group: 'finance' },
-  { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'daily' },
-  { to: '/melhores-cartoes-credito', label: 'Melhores Cartões', shortLabel: 'Cartões', icon: <Landmark size={19} />, group: 'finance' },
-  { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'daily' },
-  { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'daily' },
-  { to: '/simulador-cdb-lci', label: 'CDB vs LCI/LCA', shortLabel: 'CDB/LCI', icon: <PiggyBank size={19} />, group: 'finance' },
-  { to: '/calculadora-desconto', label: 'Desconto %', shortLabel: 'Desconto', icon: <Coins size={19} />, group: 'finance' },
-  { to: '/conversor-juros', label: 'Conversor de Juros', shortLabel: 'Taxas', icon: <ArrowLeftRight size={19} />, group: 'finance' },
-  { to: '/minha-casa-minha-vida', label: 'Minha Casa Minha Vida', shortLabel: 'MCMV', icon: <Building2 size={19} />, group: 'finance' },
-  { to: '/financiamento-imobiliario', label: 'Financ. Imobiliário', shortLabel: 'Imóvel', icon: <Building2 size={19} />, group: 'finance' },
-  { to: '/financiamento-veiculo', label: 'Financ. de Veículo', shortLabel: 'Veículo', icon: <Landmark size={19} />, group: 'daily' },
-  { to: '/correcao-ipca', label: 'Correção IPCA/IGP-M', shortLabel: 'IPCA', icon: <Coins size={19} />, group: 'finance' },
-  { to: '/orcamento-pessoal', label: 'Orçamento (50-30-20)', shortLabel: 'Orçamento', icon: <Wallet size={19} />, group: 'finance' },
-  { to: '/reserva-emergencia', label: 'Reserva de Emergência', shortLabel: 'Reserva', icon: <Shield size={19} />, group: 'finance' },
-  { to: '/dia-da-semana', label: 'Dia da Semana', shortLabel: 'Dia Semana', icon: <Clock size={19} />, group: 'daily' },
-  { to: '/horas-trabalhadas', label: 'Horas Trabalhadas', shortLabel: 'Ponto', icon: <Clock size={19} />, group: 'clt' },
-  { to: '/salario-por-hora', label: 'Salário por Hora', shortLabel: 'Valor Hora', icon: <Coins size={19} />, group: 'clt' },
-  { to: '/vale-refeicao-diario', label: 'VR / VA por Dia Útil', shortLabel: 'VR Diário', icon: <Wallet size={19} />, group: 'benefits' },
-  { to: '/lucro-motorista-app', label: 'Lucro Motorista App', shortLabel: 'Motorista App', icon: <Landmark size={19} />, group: 'business' },
-  { to: '/preco-de-venda', label: 'Preço de Venda', shortLabel: 'Preço Venda', icon: <Coins size={19} />, group: 'business' },
-  { to: '/feriados-nacionais', label: `Feriados ${ACTIVE_YEAR}`, shortLabel: 'Feriados', icon: <Sun size={19} />, group: 'daily' },
-  { to: '/pensao-alimenticia', label: 'Pensão Alimentícia', shortLabel: 'Pensão', icon: <Shield size={19} />, group: 'clt' },
-  { to: '/vista-ou-parcelado', label: 'À Vista ou Parcelado', shortLabel: 'À Vista/Parc.', icon: <Coins size={19} />, group: 'finance' },
+  { to: '/', label: 'Salário Líquido', shortLabel: 'Salário', icon: <Calculator size={19} />, group: 'clt', keywords: 'holerite folha pagamento inss irrf salario minimo' },
+  { to: '/ferias', label: 'Férias', shortLabel: 'Férias', icon: <Sun size={19} />, group: 'clt', keywords: 'abono pecuniario um terco clt descanso' },
+  { to: '/decimo-terceiro', label: 'Décimo Terceiro', shortLabel: '13º Salário', icon: <Coins size={19} />, group: 'clt', keywords: '13o primeira segunda parcela natal' },
+  { to: '/rescisao', label: 'Rescisão CLT', shortLabel: 'Rescisão', icon: <Briefcase size={19} />, group: 'clt', keywords: 'trct demissao justa causa aviso previo multa fgts acordo' },
+  { to: '/horas-extras', label: 'Horas Extras & DSR', shortLabel: 'Horas Extras', icon: <Clock size={19} />, group: 'clt', keywords: '50% 100% adicional banco horas domingo feriado' },
+  { to: '/seguro-desemprego', label: 'Seguro-Desemprego', shortLabel: 'Seguro-Des.', icon: <Shield size={19} />, group: 'benefits', keywords: 'mte parcelas requerimento demitido' },
+  { to: '/fgts', label: 'FGTS & Aniversário', shortLabel: 'FGTS', icon: <PiggyBank size={19} />, group: 'benefits', keywords: 'saque aniversario rescisao saldo caixa multa 40' },
+  { to: '/pis-pasep', label: `PIS / PASEP ${ACTIVE_YEAR}`, shortLabel: 'PIS/PASEP', icon: <Award size={19} />, group: 'benefits', keywords: 'abono salarial caixa banco brasil calendario' },
+  { to: '/consignado', label: 'Margem Consignado', shortLabel: 'Consignado', icon: <Landmark size={19} />, group: 'finance', keywords: 'emprestimo desconto folha clt inss servidor 35%' },
+  { to: '/portabilidade-consignado', label: 'Portabilidade Consignado', shortLabel: 'Portabilidade', icon: <ArrowLeftRight size={19} />, group: 'finance', keywords: 'refinanciamento trocar banco juros menores ded bacen' },
+  { to: '/comparar', label: 'CLT vs PJ', shortLabel: 'CLT x PJ', icon: <ArrowLeftRight size={19} />, group: 'business', keywords: 'simples nacional mei fator r pro labore contrato' },
+  { to: '/irpf-simulador', label: 'Simulador IRPF', shortLabel: `IRPF ${ACTIVE_YEAR}`, icon: <FileSpreadsheet size={19} />, group: 'business', keywords: 'imposto renda isencao 5000 lei 15270 alta renda' },
+  { to: '/custo-funcionario', label: 'Custo Funcionário', shortLabel: 'Custo CLT', icon: <Building2 size={19} />, group: 'business', keywords: 'encargos empresa simples lucro real rat fgts' },
+  { to: '/tabela-inss-irrf', label: `Tabelas ${ACTIVE_YEAR}`, shortLabel: `Tabelas ${ACTIVE_YEAR}`, icon: <Table2 size={19} />, group: 'business', keywords: 'aliquota deducao faixa progressiva salario familia' },
+  { to: '/reajuste-salarial', label: 'Reajuste Salarial', shortLabel: 'Reajuste', icon: <Coins size={19} />, group: 'clt', keywords: 'dissidio aumento promocao inpc inflacao' },
+  { to: '/adicional-noturno-insalubridade', label: 'Noturno & Insalub.', shortLabel: 'Noturno', icon: <Clock size={19} />, group: 'clt', keywords: 'periculosidade insalubridade 20% 30% 40% hora noturna 52m30s' },
+  { to: '/inss-autonomo-mei', label: 'INSS Autônomo/MEI', shortLabel: 'INSS MEI', icon: <Shield size={19} />, group: 'benefits', keywords: 'das contribuinte individual guia gps 11% 20%' },
+  { to: '/calendario-trabalhista', label: `Calendário ${ACTIVE_YEAR}`, shortLabel: 'Calendário', icon: <Landmark size={19} />, group: 'benefits', keywords: 'pis fgts datas pagamentos obrigacoes' },
+  { to: '/trocar-emprego', label: 'Trocar de Emprego', shortLabel: 'Trocar Empr.', icon: <ArrowLeftRight size={19} />, group: 'business', keywords: 'proposta oferta beneficios vale salario anual' },
+  { to: '/escala-6x1', label: 'Simulador Escala 6x1', shortLabel: 'Escala 6x1', icon: <Building2 size={19} />, group: 'business', keywords: '5x2 12x36 jornada 44h folga turno trabalho' },
+  { to: '/juros-compostos', label: 'Juros Compostos', shortLabel: 'Juros Comp.', icon: <Coins size={19} />, group: 'finance', keywords: 'investimento aportes rendimento mensal patrimonio' },
+  { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'finance', keywords: 'parcela amortizacao prestacao emprestimo' },
+  { to: '/rendimento-poupanca', label: 'Rendimento Poupança', shortLabel: 'Poupança', icon: <PiggyBank size={19} />, group: 'finance', keywords: 'selic tr cdi tesouro comparar caderneta' },
+  { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'daily', keywords: 'carro moto veiculo estado detran imposto' },
+  { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'daily', keywords: 'prazo dias uteis contagem calendario vencimento' },
+  { to: '/salario-anual', label: 'Salário Anual', shortLabel: 'Anual', icon: <Coins size={19} />, group: 'clt', keywords: 'remuneracao total 13o ferias fgts pacote anual' },
+  { to: '/porcentagem', label: 'Porcentagem', shortLabel: '%', icon: <Calculator size={19} />, group: 'finance', keywords: 'variacao aumento desconto reverso percentual' },
+  { to: '/juros-simples', label: 'Juros Simples', shortLabel: 'Juros Simp.', icon: <Coins size={19} />, group: 'finance', keywords: 'taxa linear atraso boleto emprestimo curto' },
+  { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'daily', keywords: 'etanol posto abastecer consumo km litro 70%' },
+  { to: '/regra-de-tres', label: 'Regra de Três', shortLabel: 'Regra de 3', icon: <Calculator size={19} />, group: 'finance', keywords: 'direta inversa proporcional receita escala' },
+  { to: '/consumo-energia', label: 'Consumo de Energia', shortLabel: 'Energia kWh', icon: <Sun size={19} />, group: 'daily', keywords: 'luz conta energia kwh aneel bandeira tarifaria eletrodomestico' },
+  { to: '/cashback', label: 'Cashback', shortLabel: 'Cashback', icon: <Coins size={19} />, group: 'finance', keywords: 'dinheiro volta cartao desconto compra' },
+  { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'daily', keywords: 'nascimento anos meses dias aniversario' },
+  { to: '/melhores-cartoes-credito', label: 'Melhores Cartões', shortLabel: 'Cartões', icon: <Landmark size={19} />, group: 'finance', keywords: 'milhas pontos cashback anuidade credito' },
+  { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'daily', keywords: 'btu quarto sala climatizacao inverter energia' },
+  { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'daily', keywords: 'peso altura saude calorias tmb oms' },
+  { to: '/simulador-cdb-lci', label: 'CDB vs LCI/LCA', shortLabel: 'CDB/LCI', icon: <PiggyBank size={19} />, group: 'finance', keywords: 'cdi selic renda fixa isento ir tesouro' },
+  { to: '/calculadora-desconto', label: 'Desconto %', shortLabel: 'Desconto', icon: <Coins size={19} />, group: 'finance', keywords: 'promocao liquidacao pix cupom abate' },
+  { to: '/conversor-juros', label: 'Conversor de Juros', shortLabel: 'Taxas', icon: <ArrowLeftRight size={19} />, group: 'finance', keywords: 'mensal anual diaria taxa equivalente cdi selic' },
+  { to: '/minha-casa-minha-vida', label: 'Minha Casa Minha Vida', shortLabel: 'MCMV', icon: <Building2 size={19} />, group: 'finance', keywords: 'habitacao caixa subsidio faixa imovel' },
+  { to: '/financiamento-imobiliario', label: 'Financ. Imobiliário', shortLabel: 'Imóvel', icon: <Building2 size={19} />, group: 'finance', keywords: 'casa apartamento entrada sac tr ipca caixa' },
+  { to: '/financiamento-veiculo', label: 'Financ. de Veículo', shortLabel: 'Veículo', icon: <Landmark size={19} />, group: 'daily', keywords: 'carro moto parcelas entrada juros banco' },
+  { to: '/correcao-ipca', label: 'Correção IPCA/IGP-M', shortLabel: 'IPCA', icon: <Coins size={19} />, group: 'finance', keywords: 'inflacao aluguel reajuste poder compra' },
+  { to: '/orcamento-pessoal', label: 'Orçamento (50-30-20)', shortLabel: 'Orçamento', icon: <Wallet size={19} />, group: 'finance', keywords: 'contas renda planejamento gastos poupar reserva' },
+  { to: '/reserva-emergencia', label: 'Reserva de Emergência', shortLabel: 'Reserva', icon: <Shield size={19} />, group: 'finance', keywords: 'seguranca colchao financeiro meses cdb liquidez' },
+  { to: '/dia-da-semana', label: 'Dia da Semana', shortLabel: 'Dia Semana', icon: <Clock size={19} />, group: 'daily', keywords: 'data regressiva contagem evento' },
+  { to: '/horas-trabalhadas', label: 'Horas Trabalhadas', shortLabel: 'Ponto', icon: <Clock size={19} />, group: 'clt', keywords: 'jornada entrada saida almoco intervalo banco' },
+  { to: '/salario-por-hora', label: 'Salário por Hora', shortLabel: 'Valor Hora', icon: <Coins size={19} />, group: 'clt', keywords: 'freelancer hora dia mes jornada' },
+  { to: '/vale-refeicao-diario', label: 'VR / VA por Dia Útil', shortLabel: 'VR Diário', icon: <Wallet size={19} />, group: 'benefits', keywords: 'vale alimentacao refeicao beneficio dia util' },
+  { to: '/lucro-motorista-app', label: 'Lucro Motorista App', shortLabel: 'Motorista App', icon: <Landmark size={19} />, group: 'business', keywords: 'uber 99 indrive carro alugado combustivel mei corrida' },
+  { to: '/preco-de-venda', label: 'Preço de Venda', shortLabel: 'Preço Venda', icon: <Coins size={19} />, group: 'business', keywords: 'markup margem lucro ecommerce marketplace taxa' },
+  { to: '/feriados-nacionais', label: `Feriados ${ACTIVE_YEAR}`, shortLabel: 'Feriados', icon: <Sun size={19} />, group: 'daily', keywords: 'estadual municipal cidade ibge ponto facultativo emenda' },
+  { to: '/pensao-alimenticia', label: 'Pensão Alimentícia', shortLabel: 'Pensão', icon: <Shield size={19} />, group: 'clt', keywords: 'filhos desconto folha 13o ferias' },
+  { to: '/vista-ou-parcelado', label: 'À Vista ou Parcelado', shortLabel: 'À Vista/Parc.', icon: <Coins size={19} />, group: 'finance', keywords: 'pix desconto rendimento cdi cartao parcelamento' },
 ];
 
 const NavItem = ({
@@ -217,6 +225,22 @@ const Layout: React.FC = () => {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [menuSearch, setMenuSearch] = useState('');
   const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsSidebarCollapsed(false);
+        setIsMobileMenuOpen(true);
+        window.setTimeout(() => {
+          searchInputRef.current?.focus();
+        }, 120);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -264,6 +288,18 @@ const Layout: React.FC = () => {
     { id: 'finance', title: 'Finanças & Crédito', items: NAV_ENTRIES.filter((n) => n.group === 'finance') },
     { id: 'daily', title: 'Casa, Veículos & Datas', items: NAV_ENTRIES.filter((n) => n.group === 'daily') },
   ];
+
+  const normalizedQuery = normalizeSearch(menuSearch.trim());
+  const visibleGroups = navGroups
+    .map((grp) => ({
+      ...grp,
+      visibleItems: grp.items.filter((entry) => {
+        if (!normalizedQuery) return true;
+        const haystack = normalizeSearch(`${entry.label} ${entry.shortLabel} ${entry.keywords ?? ''}`);
+        return normalizedQuery.split(/\s+/).every((term) => haystack.includes(term));
+      }),
+    }))
+    .filter((grp) => grp.visibleItems.length > 0);
 
   return (
     <div className="min-h-screen bg-[#F0F4F8] text-slate-800 font-sans flex flex-col lg:flex-row">
@@ -420,29 +456,55 @@ const Layout: React.FC = () => {
               <div className="relative">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-300 pointer-events-none" />
                 <input
-                  type="search"
+                  ref={searchInputRef}
+                  type="text"
                   value={menuSearch}
                   onChange={(e) => setMenuSearch(e.target.value)}
-                  placeholder="Buscar calculadora..."
+                  placeholder="Buscar calculadora... (Ctrl+K)"
                   aria-label="Buscar calculadora"
-                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-blue-200/70 outline-none focus:bg-white/15 focus:border-blue-300"
+                  className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-blue-200/70 outline-none focus:bg-white/15 focus:border-blue-300"
                 />
+                {menuSearch && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuSearch('');
+                      searchInputRef.current?.focus();
+                    }}
+                    aria-label="Limpar busca"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-blue-200 hover:text-white p-0.5 rounded-full cursor-pointer"
+                  >
+                    <X size={13} />
+                  </button>
+                )}
               </div>
             </div>
           )}
-          {navGroups.map((grp, idx) => {
-            const visibleItems = grp.items.filter(
-              (entry) => !menuSearch.trim() || entry.label.toLowerCase().includes(menuSearch.trim().toLowerCase())
-            );
-            if (visibleItems.length === 0) return null;
-            return (
+          {visibleGroups.length === 0 && !isSidebarCollapsed ? (
+            <div className="px-4 py-6 text-center rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+              <p className="text-xs text-blue-100">
+                Nenhuma calculadora encontrada para <strong className="text-white">&ldquo;{menuSearch.trim()}&rdquo;</strong>.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuSearch('');
+                  searchInputRef.current?.focus();
+                }}
+                className="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold cursor-pointer"
+              >
+                Limpar busca
+              </button>
+            </div>
+          ) : (
+            visibleGroups.map((grp, idx) => (
               <div key={grp.id} className={idx > 0 ? 'pt-3' : ''}>
                 {!isSidebarCollapsed && (
                   <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
                     {grp.title}
                   </p>
                 )}
-                {visibleItems.map((entry) => (
+                {grp.visibleItems.map((entry) => (
                   <NavItem
                     key={entry.to}
                     entry={entry}
@@ -452,8 +514,8 @@ const Layout: React.FC = () => {
                   />
                 ))}
               </div>
-            );
-          })}
+            ))
+          )}
         </nav>
 
         {!isSidebarCollapsed && (
@@ -542,38 +604,39 @@ const Layout: React.FC = () => {
           />
         </div>
 
-        {/* RODAPÉ DIRETORIO SEO COMPLETO (3 COLUNAS) */}
+        {/* RODAPÉ DIRETORIO SEO COMPLETO (4 COLUNAS) */}
         <footer className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full mt-12 pt-10 border-t border-slate-200 text-slate-500 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8">
             <div className="space-y-3">
               <p className="font-black text-slate-800 text-sm uppercase tracking-wider">Calculadora Salário BR</p>
               <p className="leading-relaxed text-slate-500">
-                Simuladores trabalhistas e tributários atualizados para 2027: Lei nº 15.270/2025 (isenção IR até R$ 5 mil), EC nº 135/2024 (PIS) e projeções PLOA/INPC 2027.
+                Mais de 50 simuladores trabalhistas, tributários e financeiros atualizados para {ACTIVE_YEAR}: Lei nº 15.270/2025 (isenção IR até R$ 5 mil), EC nº 135/2024 (PIS) e projeções PLOA/INPC {ACTIVE_YEAR}.
               </p>
             </div>
 
             <div>
-              <p className="font-black text-slate-700 uppercase tracking-wider mb-3">Calculadoras CLT 2027</p>
+              <p className="font-black text-slate-700 uppercase tracking-wider mb-3">Calculadoras CLT {ACTIVE_YEAR}</p>
               <ul className="space-y-2">
-                <li><Link to="/" className="hover:text-blue-600 transition-colors">Salário Líquido 2027</Link></li>
+                <li><Link to="/" className="hover:text-blue-600 transition-colors">Salário Líquido {ACTIVE_YEAR}</Link></li>
                 <li><Link to="/ferias" className="hover:text-blue-600 transition-colors">Calculadora de Férias</Link></li>
                 <li><Link to="/decimo-terceiro" className="hover:text-blue-600 transition-colors">Décimo Terceiro Salário</Link></li>
                 <li><Link to="/rescisao" className="hover:text-blue-600 transition-colors">Rescisão CLT (TRCT)</Link></li>
                 <li><Link to="/horas-extras" className="hover:text-blue-600 transition-colors">Horas Extras, Noturno & DSR</Link></li>
                 <li><Link to="/seguro-desemprego" className="hover:text-blue-600 transition-colors">Seguro-Desemprego MTE</Link></li>
+                <li><Link to="/tabela-inss-irrf" className="hover:text-blue-600 transition-colors font-bold text-blue-600">Tabelas Oficiais {ACTIVE_YEAR}</Link></li>
               </ul>
             </div>
 
             <div>
-              <p className="font-black text-slate-700 uppercase tracking-wider mb-3">Tributos, PJ e Patrimônio</p>
+              <p className="font-black text-slate-700 uppercase tracking-wider mb-3">Finanças, Veículos & Dia a Dia</p>
               <ul className="space-y-2">
-                <li><Link to="/fgts" className="hover:text-blue-600 transition-colors">FGTS & Saque-Aniversário</Link></li>
-                <li><Link to="/pis-pasep" className="hover:text-blue-600 transition-colors">Abono Salarial PIS/PASEP 2027</Link></li>
-                <li><Link to="/irpf-simulador" className="hover:text-blue-600 transition-colors">Simulador IRPF & Redutor 2027</Link></li>
-                <li><Link to="/comparar" className="hover:text-blue-600 transition-colors">Comparador CLT x PJ (Fator R)</Link></li>
-                <li><Link to="/consignado" className="hover:text-blue-600 transition-colors">Margem Consignável CLT</Link></li>
-                <li><Link to="/custo-funcionario" className="hover:text-blue-600 transition-colors">Custo de Funcionário (Empresas)</Link></li>
-                <li><Link to="/tabela-inss-irrf" className="hover:text-blue-600 transition-colors font-bold text-blue-600">Tabelas Oficiais 2027</Link></li>
+                <li><Link to="/juros-compostos" className="hover:text-blue-600 transition-colors">Juros Compostos & Renda</Link></li>
+                <li><Link to="/financiamento-price-sac" className="hover:text-blue-600 transition-colors">Financiamento Price & SAC</Link></li>
+                <li><Link to="/portabilidade-consignado" className="hover:text-blue-600 transition-colors">Portabilidade Consignado</Link></li>
+                <li><Link to="/comparar" className="hover:text-blue-600 transition-colors">Comparador CLT x PJ</Link></li>
+                <li><Link to="/lucro-motorista-app" className="hover:text-blue-600 transition-colors">Lucro Motorista de App</Link></li>
+                <li><Link to="/consumo-energia" className="hover:text-blue-600 transition-colors">Consumo de Energia (ANEEL)</Link></li>
+                <li><Link to="/feriados-nacionais" className="hover:text-blue-600 transition-colors">Feriados Brasil (IBGE)</Link></li>
               </ul>
             </div>
 
