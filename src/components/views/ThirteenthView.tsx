@@ -300,6 +300,42 @@ const ThirteenthView: React.FC = () => {
           </div>
         </section>
       )}
+
+      <article className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 md:p-8 space-y-5 text-sm text-slate-600 leading-relaxed">
+        <h2 className="text-xl font-black text-slate-900">
+          Guia Completo do 13º Salário CLT ({ACTIVE_YEAR}): Parcelas, Prazos e Descontos
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">1. Primeira Parcela (até 30 de Novembro)</h3>
+            <p>
+              Corresponde a <strong>50% do salário bruto proporcional</strong> aos meses trabalhados no ano, sem
+              nenhum desconto de INSS ou Imposto de Renda. Também pode ser adiantada junto com as férias.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">2. Segunda Parcela (até 20 de Dezembro)</h3>
+            <p>
+              Paga a outra metade, porém com os descontos integrais de <strong>INSS e IRRF</strong> calculados
+              sobre o valor total do 13º salário (tributação exclusiva na fonte).
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">3. Regra dos 15 Dias no Mês</h3>
+            <p>
+              Cada mês em que o trabalhador atuou por <strong>15 dias ou mais</strong> conta como 1/12 avos
+              completo no cálculo do 13º salário proporcional.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <h3 className="font-black text-slate-800">4. Médias de Horas Extras e Comissões</h3>
+            <p>
+              Horas extras habituais, adicional noturno, periculosidade, insalubridade e comissões integram a
+              base de cálculo do 13º salário pela média anual.
+            </p>
+          </div>
+        </div>
+      </article>
     </div>
   );
 };
