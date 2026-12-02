@@ -474,6 +474,22 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'Insalubridade e periculosidade podem ser acumuladas?',
         a: 'Não. Conforme o Art. 193 §2º da CLT, os adicionais não se acumulam: o trabalhador recebe apenas o adicional mais vantajoso entre insalubridade (10%, 20% ou 40% do salário mínimo) e periculosidade (30% do salário base).',
       },
+      {
+        q: 'Quem ganha R$ 1.800 desconta quanto?',
+        a: 'Em 2027, quem ganha R$ 1.800,00 brutos (sem dependentes ou benefícios) tem desconto apenas do INSS progressivo (cerca de R$ 135,89, na faixa de 7,5% a 9%) e fica totalmente isento de IRRF (isenção até R$ 5.000,00), recebendo aproximadamente R$ 1.664,11 líquidos.',
+      },
+      {
+        q: 'Quem ganha 3 mil brutos recebe quanto líquido?',
+        a: 'Em 2027, um salário bruto de R$ 3.000,00 sofre apenas o desconto progressivo do INSS (aproximadamente R$ 245,42) e tem isenção total de IRRF pela Lei nº 15.270/2025, resultando em cerca de R$ 2.754,58 líquidos (sem considerar vale-transporte ou outros descontos opcionais).',
+      },
+      {
+        q: 'Quem ganha 4.000 bruto recebe quanto líquido?',
+        a: 'Em 2027, quem recebe R$ 4.000,00 brutos desconta aproximadamente R$ 365,42 de INSS progressivo e permanece isento de IRRF (faixa de isenção até R$ 5.000,00), recebendo cerca de R$ 3.634,58 líquidos na conta.',
+      },
+      {
+        q: 'Quem ganha 12 mil brutos recebe quanto líquido?',
+        a: 'Em 2027, um salário bruto de R$ 12.000,00 atinge o teto do INSS (desconto máximo projetado de R$ 1.040,96 sobre o teto de R$ 8.933,23) e entra na alíquota máxima de 27,5% do IRRF (aproximadamente R$ 2.104,90, sem dependentes), resultando em cerca de R$ 8.854,14 líquidos.',
+      },
     ],
     vacation: [
       {
