@@ -50,6 +50,9 @@ import CarFinancingView from './components/views/CarFinancingView';
 import IpcaCorrectionView from './components/views/IpcaCorrectionView';
 import BudgetPlannerView from './components/views/BudgetPlannerView';
 import EmergencyFundView from './components/views/EmergencyFundView';
+import WeekdayCountdownView from './components/views/WeekdayCountdownView';
+import WorkedHoursView from './components/views/WorkedHoursView';
+import HourlyRateView from './components/views/HourlyRateView';
 import PrivacyView from './components/views/PrivacyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -125,6 +128,9 @@ const App: React.FC = () => {
           <Route path="correcao-ipca" element={<IpcaCorrectionView />} />
           <Route path="orcamento-pessoal" element={<BudgetPlannerView />} />
           <Route path="reserva-emergencia" element={<EmergencyFundView />} />
+          <Route path="dia-da-semana" element={<WeekdayCountdownView />} />
+          <Route path="horas-trabalhadas" element={<WorkedHoursView />} />
+          <Route path="salario-por-hora" element={<HourlyRateView />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />

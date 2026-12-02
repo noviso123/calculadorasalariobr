@@ -75,6 +75,9 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/correcao-ipca': { category: 'Finanças', title: `Correção IPCA / IGP-M ${ACTIVE_YEAR}` },
   '/orcamento-pessoal': { category: 'Finanças', title: `Orçamento Pessoal ${ACTIVE_YEAR}` },
   '/reserva-emergencia': { category: 'Finanças', title: `Reserva de Emergência ${ACTIVE_YEAR}` },
+  '/dia-da-semana': { category: 'Datas', title: `Dia da Semana ${ACTIVE_YEAR}` },
+  '/horas-trabalhadas': { category: 'Trabalhista', title: `Horas Trabalhadas ${ACTIVE_YEAR}` },
+  '/salario-por-hora': { category: 'Trabalhista', title: `Salário por Hora ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -133,6 +136,9 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/correcao-ipca', label: 'Correção IPCA/IGP-M', shortLabel: 'IPCA', icon: <Coins size={19} />, group: 'finance' },
   { to: '/orcamento-pessoal', label: 'Orçamento (50-30-20)', shortLabel: 'Orçamento', icon: <Wallet size={19} />, group: 'finance' },
   { to: '/reserva-emergencia', label: 'Reserva de Emergência', shortLabel: 'Reserva', icon: <Shield size={19} />, group: 'finance' },
+  { to: '/dia-da-semana', label: 'Dia da Semana', shortLabel: 'Dia Semana', icon: <Clock size={19} />, group: 'daily' },
+  { to: '/horas-trabalhadas', label: 'Horas Trabalhadas', shortLabel: 'Ponto', icon: <Clock size={19} />, group: 'clt' },
+  { to: '/salario-por-hora', label: 'Salário por Hora', shortLabel: 'Valor Hora', icon: <Coins size={19} />, group: 'clt' },
 ];
 
 const NavItem = ({
