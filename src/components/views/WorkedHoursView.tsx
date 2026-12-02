@@ -427,6 +427,15 @@ const WorkedHoursView: React.FC = () => {
               >
                 <Plus size={14} /> Adicionar Dia
               </button>
+              {entries.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setEntries([])}
+                  className="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-black transition-colors"
+                >
+                  Limpar
+                </button>
+              )}
             </div>
           </div>
 
