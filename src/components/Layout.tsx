@@ -272,15 +272,31 @@ const Layout: React.FC = () => {
               <span className="text-blue-300 font-black text-[11px] uppercase whitespace-nowrap">Salário BR {ACTIVE_YEAR}</span>
             </div>
           </Link>
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(true)}
-            aria-label="Abrir menu de navegação"
-            aria-expanded={isDrawerOpen}
-            className="touch-target flex items-center justify-center hover:bg-white/10 rounded-xl transition-colors"
-          >
-            <Menu size={22} />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(true);
+                setTimeout(() => {
+                  const el = document.querySelector<HTMLInputElement>('input[aria-label="Buscar calculadora"]');
+                  el?.focus();
+                }, 150);
+              }}
+              aria-label="Pesquisar calculadora"
+              className="touch-target flex items-center justify-center hover:bg-white/10 rounded-xl transition-colors"
+            >
+              <Search size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Abrir menu de navegação"
+              aria-expanded={isDrawerOpen}
+              className="touch-target flex items-center justify-center hover:bg-white/10 rounded-xl transition-colors"
+            >
+              <Menu size={22} />
+            </button>
+          </div>
         </div>
 
         {/* BARRA DE ATALHO HORIZONTAL DINÂMICA PARA CELULAR/TABLET */}
