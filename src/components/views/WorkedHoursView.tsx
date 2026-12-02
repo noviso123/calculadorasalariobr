@@ -20,6 +20,13 @@ function parseMinutes(hhmm: string): number {
   return h * 60 + m;
 }
 
+function addMinutesToHHMM(hhmm: string, delta: number): string {
+  const total = (parseMinutes(hhmm) + delta + 1440) % 1440;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
 function segmentDuration(start: string, end: string): number {
   const s = parseMinutes(start);
   const e = parseMinutes(end);
@@ -51,6 +58,8 @@ const WorkedHoursView: React.FC = () => {
   const [exit2, setExit2] = useState('17:48');
   const [dailyGoalHours, setDailyGoalHours] = useState(8);
   const [applyCltTolerance, setApplyCltTolerance] = useState(true);
+  const [noLunchBreak, setNoLunchBreak] = useState(false);
+  const [nightReduction, setNightReduction] = useState(false);
   const [dayType, setDayType] = useState<'normal' | 'holiday' | 'compensation'>('normal');
 
   // Saldo anterior & extrato multi-dias
@@ -73,10 +82,11 @@ const WorkedHoursView: React.FC = () => {
   const [compensationDaysPeriod, setCompensationDaysPeriod] = useState(3);
 
   const sim = useMemo(() => {
-    const morning = segmentDuration(entry1, exit1);
-    const afternoon = segmentDuration(entry2, exit2);
-    const lunchMinutes = segmentDuration(exit1, entry2);
-    const totalMinutes = morning + afternoon;
+    const morning = noLunchBreak ? segmentDuration(entry1, exit2) : segmentDuration(entry1, exit1);
+    const afternoon = noLunchBreak ? 0 : segmentDuration(entry2, exit2);
+    const lunchMinutes = noLunchBreak ? 0 : segmentDuration(exit1, entry2);
+    const rawTotalMinutes = morning + afternoon;
+    const totalMinutes = nightReduction ? Math.round(rawTotalMinutes * (60 / 52.5)) : rawTotalMinutes;
     const goalMinutes = Math.round(dailyGoalHours * 60);
     const rawDiff = totalMinutes - goalMinutes;
 
@@ -94,7 +104,7 @@ const WorkedHoursView: React.FC = () => {
       bankCreditMinutes = -goalMinutes;
     }
 
-    const shortLunchWarning = totalMinutes > 360 && lunchMinutes < 60;
+    const shortLunchWarning = !noLunchBreak && totalMinutes > 360 && lunchMinutes < 60;
 
     return {
       morning,
@@ -111,7 +121,7 @@ const WorkedHoursView: React.FC = () => {
       balanceFormatted: formatDuration(bankCreditMinutes, true),
       isPositive: bankCreditMinutes >= 0,
     };
-  }, [entry1, exit1, entry2, exit2, dailyGoalHours, applyCltTolerance, dayType]);
+  }, [entry1, exit1, entry2, exit2, dailyGoalHours, applyCltTolerance, dayType, noLunchBreak, nightReduction]);
 
   const bankSummary = useMemo(() => {
     const previousMinutes = prevSign * (Math.abs(prevHours) * 60 + Math.abs(prevMins));
@@ -294,9 +304,45 @@ const WorkedHoursView: React.FC = () => {
               className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
             />
             <span className="text-xs font-bold text-slate-700">
-              Tolerância CLT de 10 min/dia (Art. 58 §1º)
+              Tolerância CLT 10 min/dia
             </span>
           </label>
+          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={noLunchBreak}
+              onChange={(e) => setNoLunchBreak(e.target.checked)}
+              className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+            />
+            <span className="text-xs font-bold text-slate-700">
+              Sem intervalo (jornada contínua)
+            </span>
+          </label>
+          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={nightReduction}
+              onChange={(e) => setNightReduction(e.target.checked)}
+              className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
+            />
+            <span className="text-xs font-bold text-slate-700">
+              Hora noturna reduzida (52m30s)
+            </span>
+          </label>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <span className="text-[11px] font-black uppercase text-slate-400">Ajuste rápido na Saída Final:</span>
+          {[-15, 15, 30, 60].map((delta) => (
+            <button
+              key={delta}
+              type="button"
+              onClick={() => setExit2((prev) => addMinutesToHHMM(prev, delta))}
+              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 text-xs font-bold transition-colors"
+            >
+              {delta > 0 ? `+${delta} min` : `${delta} min`}
+            </button>
+          ))}
         </div>
 
         {/* Alertas inteligentes */}
