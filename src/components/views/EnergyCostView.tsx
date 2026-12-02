@@ -2,28 +2,46 @@ import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
-import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 import { Zap } from 'lucide-react';
+
+type TariffFlag = 'verde' | 'amarela' | 'vermelha1' | 'vermelha2';
+
+const FLAG_OPTIONS: Record<TariffFlag, { label: string; extraPerKwh: number }> = {
+  verde: { label: 'Bandeira Verde (Sem acréscimo)', extraPerKwh: 0 },
+  amarela: { label: 'Bandeira Amarela (+R$ 0,01885/kWh)', extraPerKwh: 0.01885 },
+  vermelha1: { label: 'Vermelha Patamar 1 (+R$ 0,04463/kWh)', extraPerKwh: 0.04463 },
+  vermelha2: { label: 'Vermelha Patamar 2 (+R$ 0,07877/kWh)', extraPerKwh: 0.07877 },
+};
 
 const EnergyCostView: React.FC = () => {
   const [watts, setWatts] = useState<number>(1500);
   const [hoursPerDay, setHoursPerDay] = useState<number>(8);
   const [daysPerMonth, setDaysPerMonth] = useState<number>(30);
   const [kwhPrice, setKwhPrice] = useState<number>(0.85);
+  const [flag, setFlag] = useState<TariffFlag>('verde');
+  const [advancedMode, setAdvancedMode] = useState<boolean>(false);
+  const [publicLightingFee, setPublicLightingFee] = useState<number>(0);
 
   const sim = useMemo(() => {
     const monthlyKwh = (watts * hoursPerDay * daysPerMonth) / 1000;
-    const monthlyCost = monthlyKwh * kwhPrice;
+    const baseCost = monthlyKwh * kwhPrice;
+    const flagExtra = monthlyKwh * FLAG_OPTIONS[flag].extraPerKwh;
+    const lighting = advancedMode ? publicLightingFee : 0;
+    const monthlyCost = baseCost + flagExtra + lighting;
     return {
       monthlyKwh,
+      baseCost,
+      flagExtra,
+      lighting,
       monthlyCost,
       annualCost: monthlyCost * 12,
     };
-  }, [watts, hoursPerDay, daysPerMonth, kwhPrice]);
+  }, [watts, hoursPerDay, daysPerMonth, kwhPrice, flag, advancedMode, publicLightingFee]);
 
-  const pageTitle = `Simulador de Consumo de Energia (kWh) ${ACTIVE_YEAR} | Conta de Luz`;
-  const pageDesc = `Calcule quanto um aparelho gasta na conta de luz por mês e por ano em ${ACTIVE_YEAR} pela potência em Watts e tarifa em R$/kWh.`;
+  const pageTitle = `Simulador de Consumo de Energia (kWh) e Bandeiras ${ACTIVE_YEAR} | Conta de Luz`;
+  const pageDesc = `Calcule quanto um aparelho gasta na conta de luz por mês e por ano em ${ACTIVE_YEAR} com Bandeiras Tarifárias ANEEL (Verde, Amarela e Vermelha).`;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -53,7 +71,7 @@ const EnergyCostView: React.FC = () => {
           Simulador de Consumo de Energia ({ACTIVE_YEAR})
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
-          Descubra quanto um ar-condicionado, chuveiro ou geladeira custa por mês na conta de luz.
+          Descubra quanto um chuveiro, ar-condicionado ou geladeira custa na conta de luz com simulação de Bandeiras Tarifárias ANEEL.
         </p>
       </header>
 
@@ -70,6 +88,57 @@ const EnergyCostView: React.FC = () => {
           <InputGroup label="Horas de Uso por Dia" value={hoursPerDay} onChange={(v) => setHoursPerDay(Math.max(0, Number(v)))} />
           <InputGroup label="Dias no Mês" value={daysPerMonth} onChange={(v) => setDaysPerMonth(Math.max(1, Number(v)))} />
           <InputGroup label="Tarifa de Energia (R$/kWh)" value={kwhPrice} onChange={(v) => setKwhPrice(Math.max(0, Number(v)))} isCurrency />
+
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setAdvancedMode(false)}
+              className={`py-2 px-3 rounded-xl text-xs font-bold border ${
+                !advancedMode ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200'
+              }`}
+            >
+              Simples
+            </button>
+            <button
+              type="button"
+              onClick={() => setAdvancedMode(true)}
+              className={`py-2 px-3 rounded-xl text-xs font-bold border ${
+                advancedMode ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200'
+              }`}
+            >
+              Avançado (Bandeiras)
+            </button>
+          </div>
+
+          {advancedMode && (
+            <div className="space-y-4 pt-2 border-t border-slate-100">
+              <div className="space-y-1.5">
+                <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
+                  Bandeira Tarifária ANEEL
+                </span>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {(Object.keys(FLAG_OPTIONS) as TariffFlag[]).map((k) => (
+                    <button
+                      key={k}
+                      type="button"
+                      onClick={() => setFlag(k)}
+                      className={`py-2 px-3 rounded-xl text-xs font-bold border text-left ${
+                        flag === k ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      {FLAG_OPTIONS[k].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <InputGroup
+                label="Taxa Iluminação Pública / Fixa (R$)"
+                value={publicLightingFee}
+                onChange={(v) => setPublicLightingFee(Math.max(0, Number(v)))}
+                isCurrency
+              />
+            </div>
+          )}
         </section>
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">
@@ -83,9 +152,27 @@ const EnergyCostView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Consumo de Energia (${watts}W, ${hoursPerDay}h/dia): ${sim.monthlyKwh.toFixed(1)} kWh/mês | Custo Mensal: ${formatCurrency(sim.monthlyCost)} | Anual: ${formatCurrency(sim.annualCost)}`}
+            summaryText={`Consumo de Energia (${watts}W, ${hoursPerDay}h/dia, ${FLAG_OPTIONS[flag].label}): ${sim.monthlyKwh.toFixed(1)} kWh/mês | Custo Mensal: ${formatCurrency(sim.monthlyCost)} | Anual: ${formatCurrency(sim.annualCost)}`}
             shareUrl="https://calculadorasalariobr.com.br/consumo-energia"
           />
+
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
+            <h2 className="text-base font-black text-slate-800 mb-3">Detalhamento da Conta</h2>
+            <Row label="Energia Base (kWh x Tarifa)" value={sim.baseCost} />
+            <Row label={`Adicional ${FLAG_OPTIONS[flag].label}`} value={sim.flagExtra} isNegative />
+            {sim.lighting > 0 && <Row label="Iluminação Pública / Taxa Fixa" value={sim.lighting} isNegative />}
+            <Row label="Custo Mensal Total" value={sim.monthlyCost} highlight />
+          </div>
+
+          <article className="bg-white rounded-3xl border border-slate-200 p-6 space-y-3 text-sm text-slate-600 shadow-sm">
+            <h2 className="text-base font-black text-slate-800">Como funciona o cálculo de energia elétrica (kWh)?</h2>
+            <p>
+              A fórmula oficial é <strong>kWh = (Potência em Watts × Horas por dia × Dias no mês) ÷ 1.000</strong>. Em seguida, multiplica-se o total de kWh pela tarifa da distribuidora (R$/kWh) e soma-se o adicional da bandeira tarifária vigente da ANEEL.
+            </p>
+            <p>
+              <strong>Dica de economia:</strong> aparelhos com resistência elétrica (chuveiro 5.500W, ferro de passar, airfryer) e ar-condicionado representam a maior parte da fatura residencial.
+            </p>
+          </article>
         </section>
       </div>
     </div>
