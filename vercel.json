@@ -3,6 +3,30 @@
   "framework": "vite",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "calculadorasalariobr.vercel.app"
+        }
+      ],
+      "destination": "https://calculadorasalariobr.com.br/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.calculadorasalariobr.com.br"
+        }
+      ],
+      "destination": "https://calculadorasalariobr.com.br/:path*",
+      "statusCode": 301
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
