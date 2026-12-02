@@ -64,6 +64,7 @@ const routesToPrerender = [
   '/pensao-alimenticia',
   '/vista-ou-parcelado',
   '/politica-privacidade',
+  '/politica-de-cookies',
   '/termos',
   '/sobre',
 ];

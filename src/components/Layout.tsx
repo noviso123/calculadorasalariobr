@@ -30,6 +30,8 @@ import CookieConsent from './CookieConsent';
 import { ShareResultActions } from './Shared';
 import { useViewport } from '../hooks/useViewport';
 import { ACTIVE_YEAR } from '../config/taxConstants';
+import { openCookiePreferencesModal } from '../utils/cookieConsent';
+import { getShareUrl } from '../utils/siteUrl';
 
 const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/ferias': { category: 'Trabalhista', title: `Férias ${ACTIVE_YEAR}` },
@@ -86,6 +88,7 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/pensao-alimenticia': { category: 'Trabalhista', title: `Pensão Alimentícia ${ACTIVE_YEAR}` },
   '/vista-ou-parcelado': { category: 'Finanças', title: `À Vista ou Parcelado ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
+  '/politica-de-cookies': { category: 'Institucional', title: 'Política de Cookies' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
 };
@@ -488,10 +491,12 @@ const Layout: React.FC = () => {
               <p className="flex justify-between py-0.5"><span>Isenção IRRF:</span> <span className="text-white font-bold">Até R$ 5.000</span></p>
               <p className="flex justify-between py-0.5"><span>Teto PIS 2027:</span> <span className="text-white font-bold">R$ 2.873,87</span></p>
             </div>
-            <div className="mt-4 text-center flex justify-center gap-3 text-[10px]">
+            <div className="mt-4 text-center flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-[10px]">
               <Link to="/sobre" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Sobre</Link>
               <span className="text-white/20">|</span>
               <Link to="/politica-privacidade" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Privacidade</Link>
+              <span className="text-white/20">|</span>
+              <Link to="/politica-de-cookies" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Cookies</Link>
               <span className="text-white/20">|</span>
               <Link to="/termos" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Termos</Link>
             </div>
@@ -525,7 +530,7 @@ const Layout: React.FC = () => {
             </div>
             <ShareResultActions
               summaryText={`Confira ${ROUTE_BREADCRUMBS[location.pathname]?.title ?? `a Calculadora Salário BR ${ACTIVE_YEAR}`} — gratuita e atualizada para ${ACTIVE_YEAR}!`}
-              shareUrl={`https://calculadorasalariobr.com.br${location.pathname}`}
+              shareUrl={getShareUrl(location.pathname)}
             />
           </div>
           <AdUnit
@@ -577,15 +582,25 @@ const Layout: React.FC = () => {
               <ul className="space-y-2">
                 <li><Link to="/sobre" className="hover:text-blue-600 transition-colors">Sobre Nós & Metodologia</Link></li>
                 <li><Link to="/politica-privacidade" className="hover:text-blue-600 transition-colors">Política de Privacidade (LGPD)</Link></li>
-                <li><Link to="/termos" className="hover:text-blue-600 transition-colors">Termos de Uso</Link></li>
+                <li><Link to="/politica-de-cookies" className="hover:text-blue-600 transition-colors">Política de Cookies</Link></li>
+                <li><Link to="/termos" className="hover:text-blue-600 transition-colors">Termos de Uso & Isenções</Link></li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={openCookiePreferencesModal}
+                    className="hover:text-blue-600 transition-colors underline font-semibold cursor-pointer text-left"
+                  >
+                    Gerenciar Preferências de Cookies
+                  </button>
+                </li>
                 <li><a href="mailto:jtsatiro@hotmail.com" className="hover:text-blue-600 transition-colors">jtsatiro@hotmail.com</a></li>
               </ul>
             </div>
           </div>
 
           <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-400">
-            <span>&copy; {ACTIVE_YEAR} Calculadora Salário BR — Todos os cálculos executados localmente no seu dispositivo.</span>
-            <span className="text-[11px]">Valores {ACTIVE_YEAR} combinam leis vigentes (CLT, Lei 15.270/2025, EC 135/2024) e projeções PLOA/INPC.</span>
+            <span>&copy; {ACTIVE_YEAR} Calculadora Salário BR — Portal informativo independente, sem vínculo governamental. Cálculos executados localmente no dispositivo.</span>
+            <span className="text-[11px]">Simulações educativas baseadas em leis vigentes (CLT, Lei 15.270/2025, EC 135/2024) e projeções PLOA/INPC. Não substitui contador ou advogado.</span>
           </div>
         </footer>
       </main>

@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, Link } from 'react-router-dom';
 import { Download, Share2 } from 'lucide-react';
 
 import Layout from './components/Layout';
@@ -62,6 +62,7 @@ import NationalHolidaysView from './components/views/NationalHolidaysView';
 import AlimonyView from './components/views/AlimonyView';
 import CashVsInstallmentsView from './components/views/CashVsInstallmentsView';
 import PrivacyView from './components/views/PrivacyView';
+import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
 import MaintenanceView from './components/views/MaintenanceView';
@@ -121,28 +122,37 @@ const CalculatorPage = ({
         {children}
       </div>
 
-      <div className="mt-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 print:hidden">
-        <p className="text-xs sm:text-sm font-bold text-slate-700 text-center sm:text-left">
-          Salve ou envie esta simulação agora mesmo:
-        </p>
-        <div className="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={handleDownloadPdf}
-            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          >
-            <Download size={15} />
-            Baixar PDF
-          </button>
-          <button
-            type="button"
-            onClick={handleShareWhatsapp}
-            className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-          >
-            <Share2 size={15} />
-            Compartilhar WhatsApp
-          </button>
+      <div className="mt-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 print:hidden">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm font-bold text-slate-700 text-center sm:text-left">
+            Salve ou envie esta simulação agora mesmo:
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Download size={15} />
+              Baixar PDF
+            </button>
+            <button
+              type="button"
+              onClick={handleShareWhatsapp}
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Share2 size={15} />
+              Compartilhar WhatsApp
+            </button>
+          </div>
         </div>
+        <p className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center sm:text-left leading-relaxed">
+          Aviso legal: cálculo estimativo de caráter informativo. Confirme valores oficiais com seu RH, contador, instituição financeira ou profissional habilitado. Consulte os{' '}
+          <Link to="/termos" className="text-blue-600 font-semibold hover:underline">
+            Termos de Uso
+          </Link>
+          .
+        </p>
       </div>
 
       <AdUnit key={`in-content-${view}`} slotId="7977197949" format="horizontal" placement="in-content" />
@@ -217,6 +227,7 @@ const App: React.FC = () => {
           <Route path="pensao-alimenticia" element={<CalculatorPage view="pensao-alimenticia"><AlimonyView /></CalculatorPage>} />
           <Route path="vista-ou-parcelado" element={<CalculatorPage view="vista-ou-parcelado"><CashVsInstallmentsView /></CalculatorPage>} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
+          <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />
           <Route path="*" element={<Navigate to="/" replace />} />

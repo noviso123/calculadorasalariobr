@@ -25,22 +25,57 @@
       function gtag() { window.dataLayer.push(arguments); }
       window.gtag = gtag;
       (function () {
-        var saved = null;
-        try { saved = localStorage.getItem('cookie_consent_2026_v2'); } catch (e) {}
-        var state = saved === 'denied' ? 'denied' : 'granted';
+        var adStorage = 'granted';
+        var adUserData = 'granted';
+        var adPersonalization = 'granted';
+        var analyticsStorage = 'granted';
+        var hasSaved = false;
+
+        try {
+          var rawV3 = localStorage.getItem('cookie_consent_2026_v3');
+          if (rawV3) {
+            var parsed = JSON.parse(rawV3);
+            if (parsed && typeof parsed === 'object') {
+              hasSaved = true;
+              adStorage = parsed.advertising ? 'granted' : 'denied';
+              adUserData = parsed.advertising ? 'granted' : 'denied';
+              adPersonalization = parsed.advertising && parsed.personalization ? 'granted' : 'denied';
+              analyticsStorage = parsed.analytics ? 'granted' : 'denied';
+            }
+          } else {
+            var legacy = localStorage.getItem('cookie_consent_2026_v2');
+            if (legacy === 'denied' || legacy === 'granted') {
+              hasSaved = true;
+              var st = legacy === 'denied' ? 'denied' : 'granted';
+              adStorage = st;
+              adUserData = st;
+              adPersonalization = st;
+              analyticsStorage = st;
+            }
+          }
+        } catch (e) {}
+
         gtag('consent', 'default', {
-          ad_storage: state,
-          ad_user_data: state,
-          ad_personalization: state,
-          analytics_storage: state,
+          ad_storage: adStorage,
+          ad_user_data: adUserData,
+          ad_personalization: adPersonalization,
+          analytics_storage: analyticsStorage,
+          functionality_storage: 'granted',
+          security_storage: 'granted',
           wait_for_update: 500
         });
-        if (!saved) {
+        gtag('set', 'url_passthrough', true);
+        if (adStorage === 'denied') {
+          gtag('set', 'ads_data_redaction', true);
+        }
+        if (!hasSaved) {
           gtag('consent', 'default', {
             ad_storage: 'denied',
             ad_user_data: 'denied',
             ad_personalization: 'denied',
             analytics_storage: 'denied',
+            functionality_storage: 'granted',
+            security_storage: 'granted',
             region: ['AT','BE','BG','CH','CY','CZ','DE','DK','EE','ES','FI','FR','GB','GR','HR','HU','IE','IS','IT','LI','LT','LU','LV','MT','NL','NO','PL','PT','RO','SE','SI','SK'],
             wait_for_update: 500
           });

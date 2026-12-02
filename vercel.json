@@ -45,6 +45,15 @@
       ]
     },
     {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {
@@ -76,7 +85,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|marketing/|ads\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json).*)",
+      "source": "/((?!assets/|marketing/|ads\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json|sw\\.js|icon-.*\\.png|google.*\\.html).*)",
       "destination": "/index.html"
     }
   ]
