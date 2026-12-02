@@ -85,6 +85,8 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/feriados-nacionais': { category: 'Datas', title: `Feriados Nacionais ${ACTIVE_YEAR}` },
   '/pensao-alimenticia': { category: 'Trabalhista', title: `Pensão Alimentícia ${ACTIVE_YEAR}` },
   '/vista-ou-parcelado': { category: 'Finanças', title: `À Vista ou Parcelado ${ACTIVE_YEAR}` },
+  '/salario-exterior-home-office': { category: 'Empresas', title: `Salário Exterior / Dólar ${ACTIVE_YEAR}` },
+  '/ganhos-youtube-tiktok': { category: 'Empresas', title: `Ganhos YouTube, TikTok & Kwai ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/politica-de-cookies': { category: 'Institucional', title: 'Política de Cookies' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
@@ -138,6 +140,8 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/trocar-emprego', label: 'Trocar de Emprego', shortLabel: 'Trocar Empr.', icon: <ArrowLeftRight size={19} />, group: 'business', keywords: 'proposta oferta beneficios vale salario anual' },
   { to: '/preco-de-venda', label: 'Preço de Venda', shortLabel: 'Preço Venda', icon: <Coins size={19} />, group: 'business', keywords: 'markup margem lucro ecommerce marketplace taxa' },
   { to: '/lucro-motorista-app', label: 'Lucro Motorista App', shortLabel: 'Motorista App', icon: <Landmark size={19} />, group: 'business', keywords: 'uber 99 indrive carro alugado combustivel mei corrida' },
+  { to: '/salario-exterior-home-office', label: 'Salário Exterior (USD/EUR)', shortLabel: 'Exterior USD', icon: <Landmark size={19} />, group: 'business', keywords: 'home office dolar euro libra remoto wise payoneer exportacao servicos' },
+  { to: '/ganhos-youtube-tiktok', label: 'YouTube, TikTok & Kwai', shortLabel: 'YouTube/TikTok', icon: <Award size={19} />, group: 'business', keywords: 'criador conteudo adsense rpm w8ben mei simples carne leao twitch' },
 
   // 4. Crédito & Financiamentos
   { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'credit', keywords: 'parcela amortizacao prestacao emprestimo' },

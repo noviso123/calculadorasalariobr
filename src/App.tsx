@@ -61,6 +61,8 @@ import SellingPriceView from './components/views/SellingPriceView';
 import NationalHolidaysView from './components/views/NationalHolidaysView';
 import AlimonyView from './components/views/AlimonyView';
 import CashVsInstallmentsView from './components/views/CashVsInstallmentsView';
+import RemoteForeignSalaryView from './components/views/RemoteForeignSalaryView';
+import CreatorIncomeView from './components/views/CreatorIncomeView';
 import PrivacyView from './components/views/PrivacyView';
 import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
@@ -226,6 +228,8 @@ const App: React.FC = () => {
           <Route path="feriados-nacionais" element={<CalculatorPage view="feriados-nacionais"><NationalHolidaysView /></CalculatorPage>} />
           <Route path="pensao-alimenticia" element={<CalculatorPage view="pensao-alimenticia"><AlimonyView /></CalculatorPage>} />
           <Route path="vista-ou-parcelado" element={<CalculatorPage view="vista-ou-parcelado"><CashVsInstallmentsView /></CalculatorPage>} />
+          <Route path="salario-exterior-home-office" element={<CalculatorPage view="salario-exterior-home-office"><RemoteForeignSalaryView /></CalculatorPage>} />
+          <Route path="ganhos-youtube-tiktok" element={<CalculatorPage view="ganhos-youtube-tiktok"><CreatorIncomeView /></CalculatorPage>} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
           <Route path="termos" element={<TermsView />} />

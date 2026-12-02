@@ -63,6 +63,8 @@ const routesToPrerender = [
   '/feriados-nacionais',
   '/pensao-alimenticia',
   '/vista-ou-parcelado',
+  '/salario-exterior-home-office',
+  '/ganhos-youtube-tiktok',
   '/politica-privacidade',
   '/politica-de-cookies',
   '/termos',
