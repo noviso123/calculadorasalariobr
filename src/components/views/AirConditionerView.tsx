@@ -6,15 +6,17 @@ import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '..
 import Schema from '../Schema';
 import { Wind } from 'lucide-react';
 
-type InmetroTier = 'inverter_a' | 'convencional_a' | 'convencional_bc';
+type InmetroTier = 'inverter_a_plus' | 'inverter_a' | 'convencional_a' | 'convencional_bc' | 'convencional_df';
 type EquipmentSource = 'btu' | 'inmetro_kwh_month' | 'inmetro_kwh_year';
 
 const BTU_OPTIONS = [9000, 12000, 18000, 24000, 30000];
 
 const INMETRO_FACTOR: Record<InmetroTier, { label: string; kwPer1000Btu: number }> = {
+  inverter_a_plus: { label: 'Dual Inverter / Inverter A+++ (Ultra Econômico)', kwPer1000Btu: 0.055 },
   inverter_a: { label: 'Inverter — Selo INMETRO A (Econômico)', kwPer1000Btu: 0.068 },
   convencional_a: { label: 'Convencional — Selo INMETRO A', kwPer1000Btu: 0.092 },
   convencional_bc: { label: 'Convencional — Selo INMETRO B/C', kwPer1000Btu: 0.115 },
+  convencional_df: { label: 'Antigo / Sem Inverter — Selo INMETRO D–F', kwPer1000Btu: 0.135 },
 };
 
 const AirConditionerView: React.FC = () => {
