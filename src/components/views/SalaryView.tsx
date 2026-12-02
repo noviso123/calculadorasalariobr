@@ -66,10 +66,18 @@ const SalaryView: React.FC = () => {
     };
   });
 
-  const result = useMemo(
-    () => (data.grossSalary > 0 ? calculateSalary(data) : null),
-    [data]
-  );
+  const result = useMemo(() => {
+    if (data.grossSalary <= 0) return null;
+    const effectiveInput: SalaryInput = showHazardAndAlimony
+      ? data
+      : {
+          ...data,
+          insalubrityGrade: 'none',
+          hasDangerousness: false,
+          alimony: 0,
+        };
+    return calculateSalary(effectiveInput);
+  }, [data, showHazardAndAlimony]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
