@@ -270,7 +270,7 @@ export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ sum
       .split(' | ')
       .map((item) => `• ${item.trim()}`)
       .join('\n');
-    return `*Calculadora Salário BR*\n${lines}\n\nSimule grátis: ${getUrl()}`;
+    return `*Calculadora Salário BR*\n${lines}\n\n_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._\nSimule grátis: ${getUrl()}`;
   };
 
   const handleCopy = async () => {

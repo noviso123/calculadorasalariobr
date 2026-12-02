@@ -14,6 +14,7 @@ import {
 } from '../types';
 import { formatCurrency } from './formatters';
 import { ACTIVE_YEAR } from '../config/taxConstants';
+import { getShareUrl } from './siteUrl';
 
 interface JsPDFWithAutoTable extends jsPDF {
   lastAutoTable?: {
@@ -40,28 +41,37 @@ const drawHeader = (doc: jsPDF, title: string) => {
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  const headerSub = `calculadorasalariobr.com.br | Simulação Trabalhista e Tributária ${ACTIVE_YEAR}`;
+  const siteRoot = getShareUrl('/');
+  const siteHost = siteRoot.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const headerSub = `${siteHost} | Simulação Educativa e Informativa ${ACTIVE_YEAR}`;
   const subWidth = doc.getTextWidth(headerSub);
-  doc.textWithLink(headerSub, 105 - subWidth / 2, 28, { url: 'https://calculadorasalariobr.com.br/' });
+  doc.textWithLink(headerSub, 105 - subWidth / 2, 28, { url: siteRoot });
 };
 
 const drawFooter = (doc: jsPDF) => {
   const extended = doc as JsPDFWithAutoTable;
   const pageCount = extended.getNumberOfPages?.() ?? extended.internal.getNumberOfPages?.() ?? 1;
+  const siteRoot = getShareUrl('/');
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i);
-    doc.setFontSize(8);
-    doc.setTextColor(150);
+    doc.setFontSize(7.5);
+    doc.setTextColor(120);
     doc.text(
-      `Gerado em ${new Date().toLocaleString('pt-BR')} | Simulação educativa conforme legislação e tabelas de ${ACTIVE_YEAR}.`,
+      `Gerado em ${new Date().toLocaleString('pt-BR')} | Simulação estimativa (${ACTIVE_YEAR}) sem valor fiscal, contábil ou jurídico oficial.`,
       105,
-      284,
+      281,
       { align: 'center' }
     );
-    const footerLink = 'Acesse grátis: https://calculadorasalariobr.com.br/';
+    doc.text(
+      'Não substitui RH, contador (CRC), advogado, instituição financeira ou profissional habilitado.',
+      105,
+      285,
+      { align: 'center' }
+    );
+    const footerLink = `Termos de Uso e Simulador: ${siteRoot}`;
     const linkWidth = doc.getTextWidth(footerLink);
     doc.setTextColor(37, 99, 235);
-    doc.textWithLink(footerLink, 105 - linkWidth / 2, 289, { url: 'https://calculadorasalariobr.com.br/' });
+    doc.textWithLink(footerLink, 105 - linkWidth / 2, 290, { url: `${siteRoot}termos` });
   }
 };
 
@@ -81,7 +91,7 @@ const safeSavePdf = (doc: jsPDF, filename: string) => {
     document.body.removeChild(link);
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   } catch {
-    safeSavePdf(doc, filename);
+    doc.save(filename);
   }
 };
 
