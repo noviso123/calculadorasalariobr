@@ -7,7 +7,6 @@ import Schema from '../Schema';
 import { Wind } from 'lucide-react';
 
 type InmetroTier = 'inverter_a_plus' | 'inverter_a' | 'convencional_a' | 'convencional_bc' | 'convencional_df';
-type EquipmentSource = 'btu' | 'idrs' | 'inmetro_kwh_year';
 
 const BTU_OPTIONS = [9000, 12000, 18000, 24000, 30000];
 
@@ -20,12 +19,10 @@ const INMETRO_FACTOR: Record<InmetroTier, { label: string; kwPer1000Btu: number 
 };
 
 const AirConditionerView: React.FC = () => {
-  const [sourceMode, setSourceMode] = useState<EquipmentSource>('btu');
   const [btu, setBtu] = useState<number>(12000);
   const [tier, setTier] = useState<InmetroTier>('inverter_a');
-  const [idrsValue, setIdrsValue] = useState<number>(7.01);
   const [inmetroKwhYear, setInmetroKwhYear] = useState<number>(415);
-  const [kwhPrice, setKwhPrice] = useState<number>(0.85);
+  const [kwhPrice, setKwhPrice] = useState<number>(1.08);
   const [advancedMode, setAdvancedMode] = useState<boolean>(false);
 
   // Modo rápido
@@ -47,13 +44,13 @@ const AirConditionerView: React.FC = () => {
 
   const sim = useMemo(() => {
     let kwPerHour = (btu / 1000) * INMETRO_FACTOR[tier].kwPer1000Btu;
-    if (advancedMode && sourceMode === 'idrs') {
-      // Fórmula oficial IDRS (Wh/Wh): Potência (kW) = (BTU * 0,293071 / 1000) / IDRS
-      kwPerHour = idrsValue > 0 ? (btu * 0.293071) / 1000 / idrsValue : kwPerHour;
-    } else if (advancedMode && sourceMode === 'inmetro_kwh_year') {
+    if (advancedMode) {
       // Etiqueta INMETRO nova (IDRS): consumo anual padrão baseado em 2.080h/ano
-      kwPerHour = inmetroKwhYear / 2080;
+      kwPerHour = inmetroKwhYear > 0 ? inmetroKwhYear / 2080 : 0;
     }
+
+    // IDRS calculado automaticamente a partir dos BTUs e da potência média (kW)
+    const computedIdrs = kwPerHour > 0 ? (btu * 0.293071) / 1000 / kwPerHour : 0;
 
     const costPerHour = kwPerHour * kwhPrice;
 
@@ -66,6 +63,7 @@ const AirConditionerView: React.FC = () => {
 
     return {
       kwPerHour,
+      computedIdrs,
       costPerHour,
       monthlyHours,
       annualHours: monthlyHours * 12,
@@ -75,7 +73,7 @@ const AirConditionerView: React.FC = () => {
       monthlyCost,
       annualCost: monthlyCost * 12,
     };
-  }, [sourceMode, btu, tier, idrsValue, inmetroKwhYear, kwhPrice, advancedMode, hoursPerDay, daysPerMonth, weekdayHours, weekendHours]);
+  }, [btu, tier, inmetroKwhYear, kwhPrice, advancedMode, hoursPerDay, daysPerMonth, weekdayHours, weekendHours]);
 
   const btuSizing = useMemo(() => {
     const basePerSqm = strongSun ? 800 : 600;
@@ -104,12 +102,9 @@ const AirConditionerView: React.FC = () => {
   const pageTitle = `Simulador de Consumo de Ar-Condicionado ${ACTIVE_YEAR} | BTU, Inverter e INMETRO`;
   const pageDesc = `Calcule quanto gasta o ar-condicionado na conta de luz em ${ACTIVE_YEAR} pela etiqueta do INMETRO (kWh/mês ou kWh/ano), BTU, Inverter e horas de uso.`;
 
-  const equipmentLabel =
-    !advancedMode || sourceMode === 'btu'
-      ? `${btu.toLocaleString('pt-BR')} BTU (${INMETRO_FACTOR[tier].label})`
-      : sourceMode === 'idrs'
-        ? `${btu.toLocaleString('pt-BR')} BTU (IDRS ${idrsValue.toLocaleString('pt-BR')})`
-        : `${btu.toLocaleString('pt-BR')} BTU (INMETRO ${inmetroKwhYear.toLocaleString('pt-BR')} kWh/ano)`;
+  const equipmentLabel = !advancedMode
+    ? `${btu.toLocaleString('pt-BR')} BTU (${INMETRO_FACTOR[tier].label})`
+    : `${btu.toLocaleString('pt-BR')} BTU (INMETRO ${inmetroKwhYear.toLocaleString('pt-BR')} kWh/ano · IDRS ${sim.computedIdrs.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -149,10 +144,7 @@ const AirConditionerView: React.FC = () => {
           <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
             <button
               type="button"
-              onClick={() => {
-                setAdvancedMode(false);
-                setSourceMode('btu');
-              }}
+              onClick={() => setAdvancedMode(false)}
               className={`py-2.5 px-3 rounded-xl text-xs font-black transition-all ${
                 !advancedMode ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
@@ -184,35 +176,7 @@ const AirConditionerView: React.FC = () => {
             />
           </div>
 
-          {advancedMode && (
-            <div className="space-y-2">
-              <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
-                Método de Eficiência (Avançado)
-              </span>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {[
-                  { id: 'idrs', label: 'Índice IDRS (ex: 7,01)' },
-                  { id: 'inmetro_kwh_year', label: 'INMETRO (kWh/ano)' },
-                  { id: 'btu', label: 'Por Selo INMETRO' },
-                ].map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setSourceMode(m.id as EquipmentSource)}
-                    className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition-all ${
-                      sourceMode === m.id
-                        ? 'bg-blue-600 text-white border-blue-600 shadow-sm'
-                        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {(!advancedMode || sourceMode === 'btu') && (
+          {!advancedMode ? (
             <div className="space-y-2">
               <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
                 Tecnologia &amp; Selo INMETRO
@@ -232,30 +196,15 @@ const AirConditionerView: React.FC = () => {
                 ))}
               </div>
             </div>
-          )}
-
-          {advancedMode && sourceMode === 'idrs' && (
+          ) : (
             <div className="space-y-2">
               <InputGroup
-                label="Índice de Desempenho (IDRS da Etiqueta)"
-                value={idrsValue}
-                onChange={(v) => setIdrsValue(Math.max(0, Number(v)))}
-              />
-              <p className="text-[11px] text-slate-500">
-                Informe o IDRS da etiqueta nova do INMETRO (ex.: <strong>7,01</strong>). O simulador cruza com os <strong>{btu.toLocaleString('pt-BR')} BTU</strong> acima para calcular a potência exata em kW.
-              </p>
-            </div>
-          )}
-
-          {advancedMode && sourceMode === 'inmetro_kwh_year' && (
-            <div className="space-y-2">
-              <InputGroup
-                label="Consumo Anual INMETRO IDRS (kWh/ano)"
+                label="Consumo Anual INMETRO (kWh/ano)"
                 value={inmetroKwhYear}
                 onChange={(v) => setInmetroKwhYear(Math.max(0, Number(v)))}
               />
               <p className="text-[11px] text-slate-500">
-                Na etiqueta ENCE nova (IDRS), o consumo anual padrão considera 2.080 horas/ano. O simulador calcula a potência real (kW) do seu aparelho.
+                Informe o consumo anual da etiqueta do INMETRO (base 2.080h/ano). O simulador calcula automaticamente a potência (kW) e o <strong>Índice IDRS</strong>.
               </p>
             </div>
           )}
@@ -296,6 +245,12 @@ const AirConditionerView: React.FC = () => {
               </span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
+              <span className="text-slate-600 font-medium">Índice IDRS Estimado (Eficiência)</span>
+              <span className="font-black text-blue-700 tabular-nums">
+                {sim.computedIdrs.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Wh/Wh
+              </span>
+            </div>
+            <div className="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
               <span className="text-slate-600 font-medium">Total de Horas (Mês / Ano)</span>
               <span className="font-black text-slate-900 tabular-nums">
                 {Math.round(sim.monthlyHours).toLocaleString('pt-BR')} h/mês · {Math.round(sim.annualHours).toLocaleString('pt-BR')} h/ano
@@ -323,10 +278,7 @@ const AirConditionerView: React.FC = () => {
               </div>
               <button
                 type="button"
-                onClick={() => {
-                  setSourceMode('btu');
-                  setBtu(btuSizing.recommendedCommercial);
-                }}
+                onClick={() => setBtu(btuSizing.recommendedCommercial)}
                 className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black transition-colors shrink-0"
               >
                 Aplicar {btuSizing.recommendedCommercial.toLocaleString('pt-BR')} BTU acima
