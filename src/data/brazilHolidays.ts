@@ -101,6 +101,27 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
         city: 'Feira de Santana',
         holidays: [{ month: 6, day: 26, name: 'Senhora Santana (Feira de Santana)', curiosity: 'Dia da padroeira do município.' }],
       },
+      {
+        city: 'Vitória da Conquista',
+        holidays: [
+          { month: 7, day: 15, name: 'Nossa Senhora das Vitórias (Vitória da Conquista)', curiosity: 'Padroeira do município.' },
+          { month: 10, day: 9, name: 'Aniversário de Vitória da Conquista', curiosity: 'Emancipação política em 1840.' },
+        ],
+      },
+      {
+        city: 'Camaçari',
+        holidays: [
+          { month: 0, day: 7, name: 'São Thomaz de Cantuária (Camaçari)', curiosity: 'Padroeiro do município.' },
+          { month: 8, day: 28, name: 'Emancipação de Camaçari', curiosity: 'Aniversário da cidade.' },
+        ],
+      },
+      {
+        city: 'Itabuna',
+        holidays: [
+          { month: 2, day: 19, name: 'São José (Padroeiro de Itabuna)', curiosity: 'Feriado religioso municipal.' },
+          { month: 6, day: 28, name: 'Aniversário de Itabuna', curiosity: 'Emancipação político-administrativa (1910).' },
+        ],
+      },
     ],
   },
   CE: {
@@ -118,6 +139,27 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
           { month: 7, day: 15, name: 'Nossa Senhora da Assunção (Fortaleza)', curiosity: 'Padroeira de Fortaleza (Caminhada com Maria).' },
         ],
       },
+      {
+        city: 'Caucaia',
+        holidays: [
+          { month: 7, day: 15, name: 'Nossa Senhora dos Prazeres (Caucaia)', curiosity: 'Padroeira municipal.' },
+          { month: 9, day: 15, name: 'Aniversário de Caucaia', curiosity: 'Elevação do município em 1759.' },
+        ],
+      },
+      {
+        city: 'Juazeiro do Norte',
+        holidays: [
+          { month: 6, day: 22, name: 'Aniversário de Juazeiro do Norte', curiosity: 'Emancipação política em 1911.' },
+          { month: 8, day: 15, name: 'Nossa Senhora das Dores (Juazeiro do Norte)', curiosity: 'Grande romaria e feriado religioso da cidade.' },
+        ],
+      },
+      {
+        city: 'Sobral',
+        holidays: [
+          { month: 6, day: 5, name: 'Aniversário de Sobral', curiosity: 'Fundação do município (1773).' },
+          { month: 11, day: 8, name: 'Nossa Senhora da Conceição (Sobral)', curiosity: 'Padroeira municipal.' },
+        ],
+      },
     ],
   },
   DF: {
@@ -129,7 +171,7 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
     ],
     cities: [
       {
-        city: 'Brasília (Plano Piloto / RAs)',
+        city: 'Brasília',
         holidays: [{ month: 3, day: 21, name: 'Aniversário de Brasília', curiosity: 'Celebrado em todo o Distrito Federal junto ao feriado de 21/04.' }],
       },
     ],
@@ -149,6 +191,17 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
         city: 'Vila Velha',
         holidays: [{ month: 4, day: 23, name: 'Aniversário de Vila Velha', curiosity: 'Município mais antigo do Espírito Santo.' }],
       },
+      {
+        city: 'Serra',
+        holidays: [
+          { month: 5, day: 29, name: 'Dia de São Pedro (Serra)', curiosity: 'Feriado municipal tradicional.' },
+          { month: 11, day: 8, name: 'Nossa Senhora da Conceição / Aniversário da Serra', curiosity: 'Padroeira e fundação do município (1556).' },
+        ],
+      },
+      {
+        city: 'Cariacica',
+        holidays: [{ month: 5, day: 24, name: 'São João Batista / Aniversário de Cariacica', curiosity: 'Padroeiro e aniversário da cidade.' }],
+      },
     ],
   },
   GO: {
@@ -166,6 +219,17 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
           { month: 9, day: 24, name: 'Aniversário de Goiânia', curiosity: 'Lançamento da pedra fundamental em 1933.' },
         ],
       },
+      {
+        city: 'Aparecida de Goiânia',
+        holidays: [{ month: 4, day: 11, name: 'Aniversário de Aparecida de Goiânia', curiosity: 'Fundação do município em 1922.' }],
+      },
+      {
+        city: 'Anápolis',
+        holidays: [
+          { month: 6, day: 26, name: 'Santana (Padroeira de Anápolis)', curiosity: 'Feriado religioso municipal.' },
+          { month: 6, day: 31, name: 'Aniversário de Anápolis', curiosity: 'Emancipação política em 1907.' },
+        ],
+      },
     ],
   },
   MA: {
@@ -180,6 +244,13 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
         holidays: [
           { month: 8, day: 8, name: 'Aniversário de São Luís', curiosity: 'Fundação da capital maranhense em 1612.' },
           { month: 11, day: 8, name: 'Nossa Senhora da Conceição (São Luís)', curiosity: 'Feriado religioso municipal na capital.' },
+        ],
+      },
+      {
+        city: 'Imperatriz',
+        holidays: [
+          { month: 6, day: 16, name: 'Aniversário de Imperatriz', curiosity: 'Fundação da segunda maior cidade maranhense (1852).' },
+          { month: 9, day: 15, name: 'Santa Teresa D\'Ávila (Imperatriz)', curiosity: 'Padroeira do município.' },
         ],
       },
     ],
@@ -204,8 +275,31 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
         holidays: [{ month: 7, day: 31, name: 'Aniversário de Uberlândia', curiosity: 'Emancipação político-administrativa em 1888.' }],
       },
       {
+        city: 'Contagem',
+        holidays: [{ month: 7, day: 30, name: 'Aniversário de Contagem', curiosity: 'Emancipação do município em 1911.' }],
+      },
+      {
+        city: 'Betim',
+        holidays: [{ month: 6, day: 16, name: 'Nossa Senhora do Carmo (Betim)', curiosity: 'Padroeira do município.' }],
+      },
+      {
         city: 'Juiz de Fora',
         holidays: [{ month: 5, day: 13, name: 'Santo Antônio (Padroeiro de Juiz de Fora)', curiosity: 'Dia do padroeiro municipal.' }],
+      },
+      {
+        city: 'Montes Claros',
+        holidays: [{ month: 6, day: 3, name: 'Aniversário de Montes Claros', curiosity: 'Elevação à cidade em 1857.' }],
+      },
+      {
+        city: 'Uberaba',
+        holidays: [
+          { month: 2, day: 2, name: 'Aniversário de Uberaba', curiosity: 'Elevação à vila em 1820.' },
+          { month: 7, day: 15, name: 'Nossa Senhora da Abadia (Uberaba)', curiosity: 'Padroeira tradicional da cidade.' },
+        ],
+      },
+      {
+        city: 'Governador Valadares',
+        holidays: [{ month: 0, day: 30, name: 'Aniversário de Governador Valadares', curiosity: 'Emancipação em 1938.' }],
       },
     ],
   },
@@ -221,6 +315,13 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
         holidays: [
           { month: 5, day: 13, name: 'Santo Antônio (Padroeiro de Campo Grande)', curiosity: 'Feriado religioso municipal.' },
           { month: 7, day: 26, name: 'Aniversário de Campo Grande', curiosity: 'Emancipação da capital sul-mato-grossense (1899).' },
+        ],
+      },
+      {
+        city: 'Dourados',
+        holidays: [
+          { month: 11, day: 8, name: 'Nossa Senhora da Imaculada Conceição (Dourados)', curiosity: 'Padroeira municipal.' },
+          { month: 11, day: 20, name: 'Aniversário de Dourados', curiosity: 'Emancipação em 1935.' },
         ],
       },
     ],
@@ -239,6 +340,14 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
           { month: 11, day: 8, name: 'Nossa Senhora da Conceição (Cuiabá)', curiosity: 'Feriado municipal religioso tradicional.' },
         ],
       },
+      {
+        city: 'Várzea Grande',
+        holidays: [{ month: 4, day: 15, name: 'Aniversário de Várzea Grande', curiosity: 'Fundação da Cidade Industrial em 1867.' }],
+      },
+      {
+        city: 'Rondonópolis',
+        holidays: [{ month: 11, day: 10, name: 'Aniversário de Rondonópolis', curiosity: 'Emancipação política em 1953.' }],
+      },
     ],
   },
   PA: {
@@ -253,6 +362,17 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
         holidays: [
           { month: 0, day: 12, name: 'Aniversário de Belém', curiosity: 'Fundação do Forte do Presépio em 1616.' },
           { month: 11, day: 8, name: 'Nossa Senhora da Conceição (Belém)', curiosity: 'Feriado municipal na capital paraense.' },
+        ],
+      },
+      {
+        city: 'Ananindeua',
+        holidays: [{ month: 0, day: 3, name: 'Aniversário de Ananindeua', curiosity: 'Emancipação política em 1944.' }],
+      },
+      {
+        city: 'Santarém',
+        holidays: [
+          { month: 5, day: 22, name: 'Aniversário de Santarém', curiosity: 'Fundação da Pérola do Tapajós em 1661.' },
+          { month: 11, day: 8, name: 'Nossa Senhora da Conceição (Santarém)', curiosity: 'Padroeira do município.' },
         ],
       },
     ],
@@ -272,6 +392,14 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
           { month: 11, day: 8, name: 'Nossa Senhora da Conceição (João Pessoa)', curiosity: 'Feriado municipal religioso.' },
         ],
       },
+      {
+        city: 'Campina Grande',
+        holidays: [
+          { month: 5, day: 24, name: 'São João (Campina Grande)', curiosity: 'Feriado municipal do Maior São João do Mundo.' },
+          { month: 9, day: 11, name: 'Aniversário de Campina Grande', curiosity: 'Elevação à categoria de cidade em 1864.' },
+          { month: 11, day: 8, name: 'Nossa Senhora da Conceição (Campina Grande)', curiosity: 'Padroeira municipal.' },
+        ],
+      },
     ],
   },
   PE: {
@@ -287,6 +415,25 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
         holidays: [
           { month: 6, day: 16, name: 'Nossa Senhora do Carmo (Recife)', curiosity: 'Padroeira da capital pernambucana.' },
           { month: 11, day: 8, name: 'Nossa Senhora da Conceição (Recife)', curiosity: 'Festa do Morro da Conceição (feriado municipal).' },
+        ],
+      },
+      {
+        city: 'Jaboatão dos Guararapes',
+        holidays: [{ month: 4, day: 4, name: 'Aniversário de Jaboatão dos Guararapes', curiosity: 'Fundação em 1593.' }],
+      },
+      {
+        city: 'Olinda',
+        holidays: [{ month: 2, day: 12, name: 'Aniversário de Olinda', curiosity: 'Fundação por Duarte Coelho em 1535.' }],
+      },
+      {
+        city: 'Caruaru',
+        holidays: [{ month: 4, day: 18, name: 'Aniversário de Caruaru', curiosity: 'Elevação à cidade em 1857.' }],
+      },
+      {
+        city: 'Petrolina',
+        holidays: [
+          { month: 7, day: 15, name: 'Nossa Senhora Rainha dos Anjos (Petrolina)', curiosity: 'Padroeira municipal.' },
+          { month: 8, day: 21, name: 'Aniversário de Petrolina', curiosity: 'Emancipação política em 1895.' },
         ],
       },
     ],
@@ -325,6 +472,25 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
           { month: 11, day: 10, name: 'Aniversário de Londrina', curiosity: 'Emancipação municipal em 1934.' },
         ],
       },
+      {
+        city: 'Maringá',
+        holidays: [{ month: 4, day: 10, name: 'Aniversário de Maringá', curiosity: 'Fundação da Cidade Canção em 1947.' }],
+      },
+      {
+        city: 'Ponta Grossa',
+        holidays: [
+          { month: 6, day: 26, name: 'Sant\'Ana (Padroeira de Ponta Grossa)', curiosity: 'Feriado religioso municipal.' },
+          { month: 8, day: 15, name: 'Aniversário de Ponta Grossa', curiosity: 'Elevação à freguesia em 1823.' },
+        ],
+      },
+      {
+        city: 'Cascavel',
+        holidays: [{ month: 10, day: 14, name: 'Aniversário de Cascavel', curiosity: 'Emancipação política em 1951.' }],
+      },
+      {
+        city: 'Foz do Iguaçu',
+        holidays: [{ month: 5, day: 10, name: 'Aniversário de Foz do Iguaçu', curiosity: 'Criação do município em 1914.' }],
+      },
     ],
   },
   RJ: {
@@ -336,8 +502,26 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
     ],
     cities: [
       {
-        city: 'Rio de Janeiro (Capital)',
+        city: 'Rio de Janeiro',
         holidays: [{ month: 0, day: 20, name: 'Dia de São Sebastião (Rio de Janeiro)', curiosity: 'Padroeiro da cidade do Rio de Janeiro (feriado municipal).' }],
+      },
+      {
+        city: 'São Gonçalo',
+        holidays: [
+          { month: 0, day: 10, name: 'São Gonçalo de Amarante (São Gonçalo)', curiosity: 'Padroeiro do município.' },
+          { month: 8, day: 22, name: 'Aniversário de São Gonçalo', curiosity: 'Emancipação em 1890.' },
+        ],
+      },
+      {
+        city: 'Duque de Caxias',
+        holidays: [{ month: 5, day: 13, name: 'Santo Antônio (Duque de Caxias)', curiosity: 'Padroeiro do município.' }],
+      },
+      {
+        city: 'Nova Iguaçu',
+        holidays: [
+          { month: 0, day: 15, name: 'Aniversário de Nova Iguaçu', curiosity: 'Criação da Vila de Iguassú em 1833.' },
+          { month: 5, day: 13, name: 'Santo Antônio (Nova Iguaçu)', curiosity: 'Padroeiro municipal.' },
+        ],
       },
       {
         city: 'Niterói',
@@ -345,6 +529,14 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
           { month: 5, day: 24, name: 'São João Batista (Padroeiro de Niterói)', curiosity: 'Feriado religioso municipal.' },
           { month: 10, day: 22, name: 'Aniversário de Niterói', curiosity: 'Fundação de Araribóia em 1573.' },
         ],
+      },
+      {
+        city: 'Campos dos Goytacazes',
+        holidays: [{ month: 7, day: 6, name: 'Santíssimo Salvador (Campos)', curiosity: 'Padroeiro tradicional do município.' }],
+      },
+      {
+        city: 'Petrópolis',
+        holidays: [{ month: 2, day: 16, name: 'Aniversário de Petrópolis', curiosity: 'Fundação da Cidade Imperial em 1843.' }],
       },
     ],
   },
@@ -361,6 +553,13 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
           { month: 0, day: 6, name: 'Santos Reis (Natal)', curiosity: 'Copadroeiros da capital potiguar.' },
           { month: 10, day: 21, name: 'Nossa Senhora da Apresentação (Natal)', curiosity: 'Padroeira de Natal (feriado municipal).' },
           { month: 11, day: 25, name: 'Aniversário de Natal', curiosity: 'Fundada em 25 de dezembro de 1599 (coincide com o Natal).' },
+        ],
+      },
+      {
+        city: 'Mossoró',
+        holidays: [
+          { month: 8, day: 30, name: 'Abolição da Escravatura em Mossoró', curiosity: 'Mossoró aboliu a escravidão em 1883, cinco anos antes da Lei Áurea.' },
+          { month: 11, day: 13, name: 'Santa Luzia (Padroeira de Mossoró)', curiosity: 'Grande festa religiosa e feriado municipal.' },
         ],
       },
     ],
@@ -413,6 +612,25 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
         city: 'Caxias do Sul',
         holidays: [{ month: 4, day: 26, name: 'Nossa Senhora de Caravaggio (Caxias do Sul)', curiosity: 'Padroeira venerada na região da Serra Gaúcha.' }],
       },
+      {
+        city: 'Canoas',
+        holidays: [
+          { month: 1, day: 2, name: 'Nossa Senhora dos Navegantes (Canoas)', curiosity: 'Feriado religioso municipal.' },
+          { month: 5, day: 27, name: 'Aniversário de Canoas', curiosity: 'Emancipação em 1939.' },
+        ],
+      },
+      {
+        city: 'Pelotas',
+        holidays: [{ month: 6, day: 7, name: 'Aniversário de Pelotas', curiosity: 'Criação da freguesia em 1812.' }],
+      },
+      {
+        city: 'Santa Maria',
+        holidays: [{ month: 11, day: 8, name: 'Nossa Senhora da Conceição (Santa Maria)', curiosity: 'Padroeira municipal.' }],
+      },
+      {
+        city: 'Novo Hamburgo',
+        holidays: [{ month: 3, day: 5, name: 'Emancipação de Novo Hamburgo', curiosity: 'Aniversário da cidade (1927).' }],
+      },
     ],
   },
   SC: {
@@ -430,6 +648,22 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
       {
         city: 'Joinville',
         holidays: [{ month: 2, day: 9, name: 'Aniversário de Joinville', curiosity: 'Fundação da Colônia Dona Francisca em 1851.' }],
+      },
+      {
+        city: 'Blumenau',
+        holidays: [{ month: 8, day: 2, name: 'Aniversário de Blumenau', curiosity: 'Fundação por Hermann Blumenau em 1850.' }],
+      },
+      {
+        city: 'Chapecó',
+        holidays: [{ month: 7, day: 25, name: 'Aniversário de Chapecó', curiosity: 'Emancipação política em 1917.' }],
+      },
+      {
+        city: 'Itajaí',
+        holidays: [{ month: 5, day: 15, name: 'Aniversário de Itajaí', curiosity: 'Emancipação do município em 1860.' }],
+      },
+      {
+        city: 'Criciúma',
+        holidays: [{ month: 11, day: 4, name: 'Santa Bárbara (Padroeira de Criciúma)', curiosity: 'Padroeira dos mineiros e da cidade.' }],
       },
     ],
   },
@@ -457,7 +691,7 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
     ],
     cities: [
       {
-        city: 'São Paulo (Capital)',
+        city: 'São Paulo',
         holidays: [{ month: 0, day: 25, name: 'Aniversário da Cidade de São Paulo', curiosity: 'Fundação do Pátio do Colégio em 25 de janeiro de 1554.' }],
       },
       {
@@ -467,6 +701,59 @@ export const BRAZIL_STATES_HOLIDAYS: Record<string, StateHolidaysInfo> = {
       {
         city: 'Guarulhos',
         holidays: [{ month: 11, day: 8, name: 'Aniversário de Guarulhos / N. Sra. da Conceição', curiosity: 'Fundação e dia da padroeira em 8 de dezembro.' }],
+      },
+      {
+        city: 'Santo André',
+        holidays: [{ month: 3, day: 8, name: 'Aniversário de Santo André', curiosity: 'Fundação da Vila de Santo André da Borda do Campo (1553).' }],
+      },
+      {
+        city: 'São Bernardo do Campo',
+        holidays: [{ month: 7, day: 20, name: 'Aniversário de São Bernardo do Campo', curiosity: 'Emancipação e tradição do ABC Paulista (1553).' }],
+      },
+      {
+        city: 'São Caetano do Sul',
+        holidays: [{ month: 6, day: 28, name: 'Aniversário de São Caetano do Sul', curiosity: 'Fundação do núcleo colonial em 1877.' }],
+      },
+      {
+        city: 'Osasco',
+        holidays: [{ month: 1, day: 19, name: 'Aniversário de Osasco', curiosity: 'Emancipação político-administrativa em 1962.' }],
+      },
+      {
+        city: 'Sorocaba',
+        holidays: [{ month: 7, day: 15, name: 'Aniversário de Sorocaba', curiosity: 'Fundação por Baltasar Fernandes em 1654.' }],
+      },
+      {
+        city: 'Ribeirão Preto',
+        holidays: [
+          { month: 0, day: 20, name: 'São Sebastião (Ribeirão Preto)', curiosity: 'Padroeiro oficial do município.' },
+          { month: 5, day: 19, name: 'Aniversário de Ribeirão Preto', curiosity: 'Fundação da cidade em 1856.' },
+        ],
+      },
+      {
+        city: 'São José dos Campos',
+        holidays: [
+          { month: 2, day: 19, name: 'São José (Padroeiro de SJC)', curiosity: 'Feriado religioso municipal.' },
+          { month: 6, day: 27, name: 'Aniversário de São José dos Campos', curiosity: 'Elevação à vila em 1767.' },
+        ],
+      },
+      {
+        city: 'São José do Rio Preto',
+        holidays: [{ month: 2, day: 19, name: 'São José / Aniversário de São José do Rio Preto', curiosity: 'Padroeiro e fundação do município (1852).' }],
+      },
+      {
+        city: 'Bauru',
+        holidays: [{ month: 7, day: 1, name: 'Aniversário de Bauru', curiosity: 'Emancipação municipal em 1896.' }],
+      },
+      {
+        city: 'Piracicaba',
+        holidays: [
+          { month: 5, day: 13, name: 'Santo Antônio (Piracicaba)', curiosity: 'Padroeiro municipal.' },
+          { month: 7, day: 1, name: 'Aniversário de Piracicaba', curiosity: 'Fundação da Noiva da Colina em 1767.' },
+        ],
+      },
+      {
+        city: 'Jundiaí',
+        holidays: [{ month: 7, day: 15, name: 'Nossa Senhora do Desterro (Jundiaí)', curiosity: 'Padroeira oficial de Jundiaí.' }],
       },
       {
         city: 'Santos',

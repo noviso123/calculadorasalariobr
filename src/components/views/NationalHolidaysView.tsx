@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
@@ -7,6 +7,7 @@ import Schema from '../Schema';
 import { Calendar, Download, Printer, Info, CheckCircle2, Clock, MapPin, Plus, Search, Trash2 } from 'lucide-react';
 
 const WEEKDAYS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+const CUSTOM_STORAGE_KEY = 'custom_holidays_br_v1';
 
 type HolidayCategory = 'national' | 'state' | 'municipal' | 'optional';
 type HolidayFilter = 'all' | HolidayCategory;
@@ -16,6 +17,18 @@ interface HolidayItem {
   date: Date;
   name: string;
   category: HolidayCategory;
+  typeLabel: string;
+  scopeLabel: string;
+  cltRule: string;
+  curiosity: string;
+}
+
+interface StoredCustomHoliday {
+  id: string;
+  year: number;
+  month: number;
+  day: number;
+  name: string;
   typeLabel: string;
   scopeLabel: string;
   cltRule: string;
@@ -65,22 +78,107 @@ const NationalHolidaysView: React.FC = () => {
   const [selectedCity, setSelectedCity] = useState<string>('ALL_CITIES');
   const [filter, setFilter] = useState<HolidayFilter>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [ibgeCache, setIbgeCache] = useState<Record<string, string[]>>({});
+  const [loadingUf, setLoadingUf] = useState<string | null>(null);
+  const ibgeCities = useMemo(() => ibgeCache[selectedUf] ?? [], [ibgeCache, selectedUf]);
+  const loadingCities = loadingUf === selectedUf;
 
   // Permite adicionar feriado personalizado de qualquer um dos 5.570 municípios brasileiros
   const [customCityName, setCustomCityName] = useState<string>('');
   const [customHolidayName, setCustomHolidayName] = useState<string>('');
   const [customDate, setCustomDate] = useState<string>('');
-  const [customHolidays, setCustomHolidays] = useState<HolidayItem[]>([]);
+  const [customHolidays, setCustomHolidays] = useState<HolidayItem[]>(() => {
+    if (typeof window === 'undefined') return [];
+    try {
+      const raw = localStorage.getItem(CUSTOM_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw) as StoredCustomHoliday[];
+      return parsed.map((item) => ({
+        id: item.id,
+        date: new Date(item.year, item.month, item.day),
+        name: item.name,
+        category: 'municipal',
+        typeLabel: item.typeLabel,
+        scopeLabel: item.scopeLabel,
+        cltRule: item.cltRule,
+        curiosity: item.curiosity,
+      }));
+    } catch {
+      return [];
+    }
+  });
+
+  // Busca todos os municípios oficiais do IBGE para a UF selecionada (cobre 100% dos 5.570 municípios)
+  useEffect(() => {
+    if (selectedUf === 'ALL' || selectedUf === 'ALL_STATES' || ibgeCache[selectedUf]) {
+      return;
+    }
+
+    let cancelled = false;
+    fetch(`https://servicodados.ibge.gov.br/api/v1/localidades/estados/${selectedUf}/municipios?orderBy=nome`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: { nome: string }[]) => {
+        if (!cancelled && Array.isArray(data)) {
+          setIbgeCache((prev) => ({ ...prev, [selectedUf]: data.map((m) => m.nome) }));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setIbgeCache((prev) => ({ ...prev, [selectedUf]: [] }));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingUf(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedUf, ibgeCache]);
+
+  // Persiste feriados municipais personalizados localmente
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const toSave: StoredCustomHoliday[] = customHolidays.map((h) => ({
+        id: h.id,
+        year: h.date.getFullYear(),
+        month: h.date.getMonth(),
+        day: h.date.getDate(),
+        name: h.name,
+        typeLabel: h.typeLabel,
+        scopeLabel: h.scopeLabel,
+        cltRule: h.cltRule,
+        curiosity: h.curiosity,
+      }));
+      localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(toSave));
+    } catch {
+      // ignora erro de quota
+    }
+  }, [customHolidays]);
 
   const stateList = useMemo(
     () => Object.values(BRAZIL_STATES_HOLIDAYS).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
     []
   );
 
-  const availableCities = useMemo(() => {
-    if (selectedUf === 'ALL' || selectedUf === 'ALL_STATES') return [];
-    return BRAZIL_STATES_HOLIDAYS[selectedUf]?.cities ?? [];
+  const curatedCityMap = useMemo(() => {
+    if (selectedUf === 'ALL' || selectedUf === 'ALL_STATES') return new Set<string>();
+    const list = BRAZIL_STATES_HOLIDAYS[selectedUf]?.cities ?? [];
+    return new Set(list.map((c) => c.city));
   }, [selectedUf]);
+
+  const cityDropdownOptions = useMemo(() => {
+    if (selectedUf === 'ALL' || selectedUf === 'ALL_STATES') return [];
+    const curated = (BRAZIL_STATES_HOLIDAYS[selectedUf]?.cities ?? []).map((c) => c.city);
+    const merged = Array.from(new Set([...curated, ...ibgeCities]));
+    return merged.sort((a, b) => {
+      const aCurated = curatedCityMap.has(a);
+      const bCurated = curatedCityMap.has(b);
+      if (aCurated !== bCurated) return aCurated ? -1 : 1;
+      return a.localeCompare(b, 'pt-BR');
+    });
+  }, [selectedUf, ibgeCities, curatedCityMap]);
 
   const allHolidays = useMemo(() => {
     const easter = getEasterDate(ACTIVE_YEAR);
@@ -257,7 +355,6 @@ const NationalHolidaysView: React.FC = () => {
       },
     ];
 
-    // Adiciona feriados estaduais e municipais conforme seleção do usuário
     const statesToInclude =
       selectedUf === 'ALL_STATES'
         ? stateList
@@ -302,7 +399,6 @@ const NationalHolidaysView: React.FC = () => {
       });
     });
 
-    // Feriados municipais adicionados manualmente pelo usuário
     list.push(...customHolidays);
 
     return list
@@ -339,6 +435,13 @@ const NationalHolidaysView: React.FC = () => {
     [allHolidays]
   );
 
+  const selectedCityHasNoCuratedData =
+    selectedUf !== 'ALL' &&
+    selectedUf !== 'ALL_STATES' &&
+    selectedCity !== 'ALL_CITIES' &&
+    selectedCity !== 'ONLY_STATE' &&
+    !curatedCityMap.has(selectedCity);
+
   const handleAddCustomHoliday = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customHolidayName.trim() || !customDate) return;
@@ -355,7 +458,7 @@ const NationalHolidaysView: React.FC = () => {
         typeLabel: `Feriado Municipal (${cityLabel})`,
         scopeLabel: cityLabel,
         cltRule: `Feriado municipal incluído para ${cityLabel}: folga ou hora extra 100% na CLT.`,
-        curiosity: 'Adicionado manualmente ao seu calendário local e incluído na exportação .ics / PDF.',
+        curiosity: 'Salvo automaticamente no navegador e incluído na exportação .ics / PDF.',
       },
     ]);
     setCustomHolidayName('');
@@ -396,8 +499,8 @@ const NationalHolidaysView: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  const pageTitle = `Feriados Nacionais, Estaduais (27 UFs) e Municipais ${ACTIVE_YEAR} | Calendário CLT e PDF`;
-  const pageDesc = `Consulte todos os feriados nacionais, pontos facultativos e feriados estaduais e municipais dos 27 estados do Brasil em ${ACTIVE_YEAR}. Exporte para agenda (.ics) ou PDF.`;
+  const pageTitle = `Feriados Nacionais, Estaduais (27 UFs) e Municipais (5.570 Cidades) ${ACTIVE_YEAR} | Calendário CLT e PDF`;
+  const pageDesc = `Consulte todos os feriados nacionais, pontos facultativos, feriados estaduais dos 27 estados e todos os 5.570 municípios do IBGE no Brasil em ${ACTIVE_YEAR}. Exporte para agenda (.ics) ou PDF.`;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -428,7 +531,7 @@ const NationalHolidaysView: React.FC = () => {
                 Feriados Nacionais, Estaduais e Municipais {ACTIVE_YEAR}
               </h1>
               <p className="text-sm text-slate-500">
-                Escolha seu Estado (todas as 27 UFs) e Município ou visualize todos juntos, com exportação .ics e PDF.
+                Todas as 27 UFs e os 5.570 municípios brasileiros (base oficial IBGE), com exportação .ics e PDF.
               </p>
             </div>
           </div>
@@ -453,24 +556,28 @@ const NationalHolidaysView: React.FC = () => {
           </div>
         </div>
 
-        {/* Seletores em Cascata: Estado (27 UFs) + Município + Busca */}
+        {/* Seletores em Cascata: Estado (27 UFs) + Município (IBGE 5.570) + Busca */}
         <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 md:grid-cols-3 gap-4 print:hidden">
           <div className="space-y-1.5">
             <label htmlFor="uf-select" className="text-xs font-black text-slate-600 uppercase flex items-center gap-1.5">
               <MapPin size={13} className="text-blue-600" />
-              Estado (UF)
+              Estado (27 UFs)
             </label>
             <select
               id="uf-select"
               value={selectedUf}
               onChange={(e) => {
-                setSelectedUf(e.target.value);
+                const uf = e.target.value;
+                setSelectedUf(uf);
                 setSelectedCity('ALL_CITIES');
+                if (uf !== 'ALL' && uf !== 'ALL_STATES' && !ibgeCache[uf]) {
+                  setLoadingUf(uf);
+                }
               }}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 outline-none focus:border-blue-600"
             >
               <option value="ALL">Somente Nacionais e Facultativos</option>
-              <option value="ALL_STATES">Brasil Completo (Nacionais + Todos os 27 Estados e Capitais)</option>
+              <option value="ALL_STATES">Brasil Completo (Nacionais + Todos os 27 Estados e Cidades)</option>
               {stateList.map((st) => (
                 <option key={st.uf} value={st.uf}>
                   {st.name} ({st.uf})
@@ -481,24 +588,30 @@ const NationalHolidaysView: React.FC = () => {
 
           <div className="space-y-1.5">
             <label htmlFor="city-select" className="text-xs font-black text-slate-600 uppercase">
-              Município / Cidade
+              Município {loadingCities ? '(carregando IBGE...)' : ibgeCities.length > 0 ? `(${ibgeCities.length} do estado)` : ''}
             </label>
             <select
               id="city-select"
               value={selectedCity}
               disabled={selectedUf === 'ALL' || selectedUf === 'ALL_STATES'}
-              onChange={(e) => setSelectedCity(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                setSelectedCity(val);
+                if (val !== 'ALL_CITIES' && val !== 'ONLY_STATE') {
+                  setCustomCityName(`${val}/${selectedUf}`);
+                }
+              }}
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 outline-none focus:border-blue-600 disabled:bg-slate-100 disabled:text-slate-400"
             >
               <option value="ALL_CITIES">
                 {selectedUf === 'ALL_STATES'
-                  ? 'Todas as capitais e principais cidades'
-                  : 'Todos os municípios cadastrados do estado'}
+                  ? 'Todas as capitais e principais cidades cadastradas'
+                  : 'Todos os feriados municipais cadastrados do estado'}
               </option>
               <option value="ONLY_STATE">Somente Feriados Estaduais + Nacionais</option>
-              {availableCities.map((c) => (
-                <option key={c.city} value={c.city}>
-                  {c.city}
+              {cityDropdownOptions.map((cityName) => (
+                <option key={cityName} value={cityName}>
+                  {curatedCityMap.has(cityName) ? `★ ${cityName} (com feriados cadastrados)` : cityName}
                 </option>
               ))}
             </select>
@@ -514,11 +627,18 @@ const NationalHolidaysView: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Ex: São Jorge, Tiradentes, Salvador..."
+              placeholder="Ex: São Jorge, Tiradentes, Santos..."
               className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-600"
             />
           </div>
         </div>
+
+        {selectedCityHasNoCuratedData && (
+          <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 text-xs text-indigo-900 print:hidden">
+            Exibindo todos os feriados <strong>Nacionais + Estaduais de {BRAZIL_STATES_HOLIDAYS[selectedUf]?.name}</strong> válidos para{' '}
+            <strong>{selectedCity}/{selectedUf}</strong>. Quer somar o feriado do aniversário ou padroeiro de {selectedCity}? Cadastre abaixo em 5 segundos — ele fica salvo no seu navegador e entra no `.ics` e PDF!
+          </div>
+        )}
 
         {/* Filtros de Categoria */}
         <div className="flex flex-wrap gap-2 print:hidden">
