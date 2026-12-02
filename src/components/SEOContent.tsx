@@ -8,6 +8,7 @@ import { ShieldCheck, ChevronRight, FileText, HelpCircle, ArrowRight, CheckCircl
 import Schema from './Schema';
 import AdUnit from './AdUnit';
 import { ROUTE_GUIDES } from '../data/routeGuides';
+import { CATEGORY_BLOG_ARTICLES } from '../data/categoryArticles';
 
 const InternalLink = ({ to, label }: { to: string; label: string }) => (
   <Link
@@ -817,6 +818,37 @@ const SEOContent: React.FC<Props> = ({ view }) => {
 
         {/* IN-ARTICLE AD SLOT NO MEIO DO CONTEÚDO EDITORIAL */}
         <AdUnit key={`in-article-${view}`} slotId="7977197949" format="auto" placement="in-article" />
+
+        {/* ARTIGO EDITORIAL COMPLETO (BLOG POST TEMÁTICO) */}
+        {(() => {
+          const blog = CATEGORY_BLOG_ARTICLES[getRouteCategory(view)];
+          return (
+            <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+              <div className="space-y-2 border-b border-slate-100 pb-4">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black border border-indigo-200/80">
+                  Artigo Completo • {blog.readTime} • Atualizado {ACTIVE_YEAR}
+                </span>
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">{blog.headline}</h2>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{blog.intro}</p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {blog.sections.map((sec) => (
+                  <div key={sec.heading} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+                    <h3 className="text-sm font-black text-slate-800 leading-snug">{sec.heading}</h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">{sec.body}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200/70 space-y-1.5">
+                <h3 className="text-xs sm:text-sm font-black text-indigo-900">{blog.practicalExample.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{blog.practicalExample.scenario}</p>
+                <p className="text-xs font-bold text-indigo-800 pt-1">{blog.practicalExample.takeaway}</p>
+              </div>
+            </article>
+          );
+        })()}
 
         {/* FAQ ESTRUTURADO COM MARKUP VISÍVEL PARA CRAWLER E AUTO ADS */}
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10">
