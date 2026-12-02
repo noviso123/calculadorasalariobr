@@ -105,7 +105,7 @@ interface NavEntry {
   label: string;
   shortLabel: string;
   icon: React.ReactNode;
-  group: 'clt' | 'benefits' | 'business' | 'credit' | 'investments' | 'daily';
+  group: 'clt' | 'benefits' | 'business' | 'credit' | 'investments' | 'daily' | 'guides' | 'converters';
   keywords?: string;
 }
 
@@ -149,13 +149,13 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/lucro-motorista-app', label: 'Lucro Motorista App', shortLabel: 'Motorista App', icon: <Landmark size={19} />, group: 'business', keywords: 'uber 99 indrive carro alugado combustivel mei corrida' },
   { to: '/salario-exterior-home-office', label: 'Salário Exterior (USD/EUR)', shortLabel: 'Exterior USD', icon: <Landmark size={19} />, group: 'business', keywords: 'home office dolar euro libra remoto wise payoneer exportacao servicos' },
   { to: '/ganhos-youtube-tiktok', label: 'YouTube, TikTok & Kwai', shortLabel: 'YouTube/TikTok', icon: <Award size={19} />, group: 'business', keywords: 'criador conteudo adsense rpm w8ben mei simples carne leao twitch' },
-  { to: '/conversor-moedas', label: 'Conversor de Moedas', shortLabel: 'Moedas', icon: <Coins size={19} />, group: 'investments', keywords: 'dolar euro libra iene peso bitcoin iof cambio' },
-  { to: '/conversor-medidas', label: 'Conversor de Medidas', shortLabel: 'Medidas', icon: <Calculator size={19} />, group: 'daily', keywords: 'celsius fahrenheit kelvin metro km kg litro area velocidade' },
-  { to: '/conversor-texto', label: 'Conversor de Texto', shortLabel: 'Texto', icon: <FileSpreadsheet size={19} />, group: 'daily', keywords: 'maiusculo minusculo primeira letra slug caracteres' },
-  { to: '/calculadora-normal', label: 'Calculadora Normal', shortLabel: 'Calc. Normal', icon: <Calculator size={19} />, group: 'daily', keywords: 'calculadora padrao cientifica somar multiplicar dividir historico' },
-  { to: '/como-ganhar-dinheiro-na-internet', label: 'Ganhar Dinheiro Online', shortLabel: 'Dinheiro Online', icon: <Coins size={19} />, group: 'business', keywords: 'como ganhar dinheiro na internet freelancer afiliados adsense' },
-  { to: '/como-ganhar-dinheiro-2027', label: 'Ganhar Dinheiro 2027', shortLabel: 'Dinheiro 2027', icon: <Award size={19} />, group: 'business', keywords: 'como ganhar dinheiro em 2027 ia dolar renda passiva' },
-  { to: '/como-ganhar-renda-extra', label: 'Como Ganhar Renda Extra', shortLabel: 'Renda Extra', icon: <Wallet size={19} />, group: 'business', keywords: 'renda extra fim de semana uber ifood revenda' },
+  { to: '/conversor-moedas', label: 'Conversor de Moedas', shortLabel: 'Moedas', icon: <Coins size={19} />, group: 'converters', keywords: 'dolar euro libra iene peso bitcoin iof cambio' },
+  { to: '/conversor-medidas', label: 'Conversor de Medidas', shortLabel: 'Medidas', icon: <Calculator size={19} />, group: 'converters', keywords: 'celsius fahrenheit kelvin metro km kg litro area velocidade' },
+  { to: '/conversor-texto', label: 'Conversor de Texto', shortLabel: 'Texto', icon: <FileSpreadsheet size={19} />, group: 'converters', keywords: 'maiusculo minusculo primeira letra slug caracteres' },
+  { to: '/calculadora-normal', label: 'Calculadora Normal', shortLabel: 'Calc. Normal', icon: <Calculator size={19} />, group: 'converters', keywords: 'calculadora padrao cientifica somar multiplicar dividir historico' },
+  { to: '/como-ganhar-dinheiro-na-internet', label: 'Ganhar Dinheiro Online', shortLabel: 'Dinheiro Online', icon: <Coins size={19} />, group: 'guides', keywords: 'como ganhar dinheiro na internet freelancer afiliados adsense' },
+  { to: '/como-ganhar-dinheiro-2027', label: 'Ganhar Dinheiro 2027', shortLabel: 'Dinheiro 2027', icon: <Award size={19} />, group: 'guides', keywords: 'como ganhar dinheiro em 2027 ia dolar renda passiva' },
+  { to: '/como-ganhar-renda-extra', label: 'Como Ganhar Renda Extra', shortLabel: 'Renda Extra', icon: <Wallet size={19} />, group: 'guides', keywords: 'renda extra fim de semana uber ifood revenda' },
 
   // 4. Crédito & Financiamentos
   { to: '/financiamento-price-sac', label: 'Financiamento Price/SAC', shortLabel: 'Price / SAC', icon: <Landmark size={19} />, group: 'credit', keywords: 'parcela amortizacao prestacao emprestimo' },
@@ -326,6 +326,8 @@ const Layout: React.FC = () => {
     { id: 'clt', title: `CLT & Salário ${ACTIVE_YEAR}`, items: NAV_ENTRIES.filter((n) => n.group === 'clt') },
     { id: 'benefits', title: 'Benefícios & INSS', items: NAV_ENTRIES.filter((n) => n.group === 'benefits') },
     { id: 'business', title: 'Empresas, Carreira & Tabelas', items: NAV_ENTRIES.filter((n) => n.group === 'business') },
+    { id: 'guides', title: 'Guias & Renda Extra', items: NAV_ENTRIES.filter((n) => n.group === 'guides') },
+    { id: 'converters', title: 'Conversores & Utilidades', items: NAV_ENTRIES.filter((n) => n.group === 'converters') },
     { id: 'credit', title: 'Crédito & Financiamentos', items: NAV_ENTRIES.filter((n) => n.group === 'credit') },
     { id: 'investments', title: 'Investimentos & Finanças', items: NAV_ENTRIES.filter((n) => n.group === 'investments') },
     { id: 'daily', title: 'Casa, Veículos, Saúde & Datas', items: NAV_ENTRIES.filter((n) => n.group === 'daily') },
