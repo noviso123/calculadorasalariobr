@@ -286,10 +286,12 @@ const Layout: React.FC = () => {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const nav = mobileQuickNavRef.current;
-    if (nav) {
+    if (!nav) return;
+    const rafId = requestAnimationFrame(() => {
       const activePill = nav.querySelector<HTMLElement>('[data-active-pill="true"]');
       activePill?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [location.pathname]);
 
   useEffect(() => {
