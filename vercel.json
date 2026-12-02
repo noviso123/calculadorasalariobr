@@ -5,25 +5,25 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "calculadorasalariobr.vercel.app"
         }
       ],
-      "destination": "https://calculadorasalariobr.com.br/:path*",
+      "destination": "https://calculadorasalariobr.com.br/$1",
       "statusCode": 301
     },
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "www.calculadorasalariobr.com.br"
         }
       ],
-      "destination": "https://calculadorasalariobr.com.br/:path*",
+      "destination": "https://calculadorasalariobr.com.br/$1",
       "statusCode": 301
     }
   ],
