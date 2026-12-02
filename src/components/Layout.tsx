@@ -105,7 +105,7 @@ interface NavEntry {
   label: string;
   shortLabel: string;
   icon: React.ReactNode;
-  group: 'clt' | 'benefits' | 'business' | 'credit' | 'investments' | 'daily' | 'guides' | 'converters';
+  group: 'clt' | 'benefits' | 'business' | 'credit' | 'investments' | 'daily' | 'health' | 'guides' | 'converters';
   keywords?: string;
 }
 
@@ -186,11 +186,11 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/ar-condicionado', label: 'Ar-Condicionado (BTU)', shortLabel: 'Ar-Cond.', icon: <Sun size={19} />, group: 'daily', keywords: 'btu quarto sala climatizacao inverter energia' },
   { to: '/simulador-ipva', label: 'Simulador IPVA', shortLabel: 'IPVA', icon: <Award size={19} />, group: 'daily', keywords: 'carro moto veiculo estado detran imposto' },
   { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina', shortLabel: 'Combustível', icon: <Sun size={19} />, group: 'daily', keywords: 'etanol posto abastecer consumo km litro 70%' },
-  { to: '/feriados-nacionais', label: `Feriados ${ACTIVE_YEAR}`, shortLabel: 'Feriados', icon: <Sun size={19} />, group: 'daily', keywords: 'estadual municipal cidade ibge ponto facultativo emenda' },
-  { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'daily', keywords: 'prazo dias uteis contagem calendario vencimento' },
-  { to: '/dia-da-semana', label: 'Dia da Semana', shortLabel: 'Dia Semana', icon: <Clock size={19} />, group: 'daily', keywords: 'data regressiva contagem evento' },
-  { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'daily', keywords: 'nascimento anos meses dias aniversario' },
-  { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'daily', keywords: 'peso altura saude calorias tmb oms' },
+  { to: '/feriados-nacionais', label: `Feriados ${ACTIVE_YEAR}`, shortLabel: 'Feriados', icon: <Sun size={19} />, group: 'health', keywords: 'estadual municipal cidade ibge ponto facultativo emenda' },
+  { to: '/dias-entre-datas', label: 'Dias Entre Datas', shortLabel: 'Datas', icon: <Clock size={19} />, group: 'health', keywords: 'prazo dias uteis contagem calendario vencimento' },
+  { to: '/dia-da-semana', label: 'Dia da Semana', shortLabel: 'Dia Semana', icon: <Clock size={19} />, group: 'health', keywords: 'data regressiva contagem evento' },
+  { to: '/calculadora-idade', label: 'Calculadora de Idade', shortLabel: 'Idade', icon: <Clock size={19} />, group: 'health', keywords: 'nascimento anos meses dias aniversario' },
+  { to: '/calculadora-imc', label: 'Calculadora IMC', shortLabel: 'IMC', icon: <Shield size={19} />, group: 'health', keywords: 'peso altura saude calorias tmb oms' },
 ];
 
 const NavItem = ({
@@ -330,7 +330,8 @@ const Layout: React.FC = () => {
     { id: 'converters', title: 'Conversores & Utilidades', items: NAV_ENTRIES.filter((n) => n.group === 'converters') },
     { id: 'credit', title: 'Crédito & Financiamentos', items: NAV_ENTRIES.filter((n) => n.group === 'credit') },
     { id: 'investments', title: 'Investimentos & Finanças', items: NAV_ENTRIES.filter((n) => n.group === 'investments') },
-    { id: 'daily', title: 'Casa, Veículos, Saúde & Datas', items: NAV_ENTRIES.filter((n) => n.group === 'daily') },
+    { id: 'daily', title: 'Casa & Veículos', items: NAV_ENTRIES.filter((n) => n.group === 'daily') },
+    { id: 'health', title: 'Saúde, Idade & Datas', items: NAV_ENTRIES.filter((n) => n.group === 'health') },
   ];
 
   const normalizedQuery = normalizeSearch(menuSearch.trim());
