@@ -60,6 +60,19 @@
       ]
     },
     {
+      "source": "/c41ca7a9e8b24f61a3d5f0e29b8147cd.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, s-maxage=86400"
+        }
+      ]
+    },
+    {
       "source": "/(robots.txt|sitemap.xml|manifest.json)",
       "headers": [
         {
@@ -109,7 +122,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|marketing/|ads\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json|sw\\.js|icon-.*\\.png|google.*\\.html).*)",
+      "source": "/((?!assets/|marketing/|ads\\.txt|c41ca7a9e8b24f61a3d5f0e29b8147cd\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json|sw\\.js|icon-.*\\.png|google.*\\.html).*)",
       "destination": "/index.html"
     }
   ]
