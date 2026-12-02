@@ -34,6 +34,12 @@ const AirConditionerView: React.FC = () => {
   const [weekdayHours, setWeekdayHours] = useState<number>(8);
   const [weekendHours, setWeekendHours] = useState<number>(12);
 
+  // Dimensionamento de BTUs do ambiente
+  const [roomArea, setRoomArea] = useState<number>(15);
+  const [peopleCount, setPeopleCount] = useState<number>(2);
+  const [electronicsCount, setElectronicsCount] = useState<number>(1);
+  const [strongSun, setStrongSun] = useState<boolean>(false);
+
   const sim = useMemo(() => {
     let kwPerHour = (btu / 1000) * INMETRO_FACTOR[tier].kwPer1000Btu;
     if (sourceMode === 'inmetro_kwh_month') {
@@ -57,11 +63,24 @@ const AirConditionerView: React.FC = () => {
       kwPerHour,
       costPerHour,
       monthlyHours,
+      annualHours: monthlyHours * 12,
       monthlyKwh,
+      annualKwh: monthlyKwh * 12,
+      dailyCost: monthlyCost / (advancedMode ? 30 : Math.max(1, daysPerMonth)),
       monthlyCost,
       annualCost: monthlyCost * 12,
     };
   }, [sourceMode, btu, tier, inmetroKwhMonth, inmetroKwhYear, kwhPrice, advancedMode, hoursPerDay, daysPerMonth, weekdayHours, weekendHours]);
+
+  const btuSizing = useMemo(() => {
+    const basePerSqm = strongSun ? 800 : 600;
+    const extraPeople = Math.max(0, peopleCount - 1) * 600;
+    const extraElectronics = electronicsCount * 600;
+    const exactBtu = roomArea * basePerSqm + extraPeople + extraElectronics;
+    const recommendedCommercial =
+      BTU_OPTIONS.find((opt) => opt >= exactBtu) ?? BTU_OPTIONS[BTU_OPTIONS.length - 1];
+    return { exactBtu, recommendedCommercial };
+  }, [roomArea, peopleCount, electronicsCount, strongSun]);
 
   const pageTitle = `Simulador de Consumo de Ar-Condicionado ${ACTIVE_YEAR} | BTU, Inverter e INMETRO`;
   const pageDesc = `Calcule quanto gasta o ar-condicionado na conta de luz em ${ACTIVE_YEAR} pela etiqueta do INMETRO (kWh/mês ou kWh/ano), BTU, Inverter e horas de uso.`;
@@ -253,18 +272,101 @@ const AirConditionerView: React.FC = () => {
               </span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
-              <span className="text-slate-600 font-medium">Total de Horas no Mês</span>
+              <span className="text-slate-600 font-medium">Total de Horas (Mês / Ano)</span>
               <span className="font-black text-slate-900 tabular-nums">
-                {Math.round(sim.monthlyHours).toLocaleString('pt-BR')} h
+                {Math.round(sim.monthlyHours).toLocaleString('pt-BR')} h/mês · {Math.round(sim.annualHours).toLocaleString('pt-BR')} h/ano
               </span>
             </div>
             <div className="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
-              <span className="text-slate-600 font-medium">Consumo Mensal Estimado</span>
+              <span className="text-slate-600 font-medium">Consumo Estimado (Mês / Ano)</span>
               <span className="font-black text-slate-900 tabular-nums">
-                {sim.monthlyKwh.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh
+                {sim.monthlyKwh.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh/mês · {sim.annualKwh.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} kWh/ano
               </span>
             </div>
+            <div className="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
+              <span className="text-slate-600 font-medium">Custo Diário Estimado</span>
+              <span className="font-black text-slate-900 tabular-nums">{formatCurrency(sim.dailyCost)}/dia</span>
+            </div>
             <Row label="Custo Mensal na Conta de Luz" value={sim.monthlyCost} highlight />
+          </div>
+
+          {/* Dimensionamento de BTUs */}
+          <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-sm">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 className="text-base font-black text-slate-800">Quantos BTUs preciso para o meu ambiente?</h2>
+                <p className="text-xs text-slate-500">Calcule a capacidade ideal pelo tamanho do quarto/sala, sol e pessoas.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSourceMode('btu');
+                  setBtu(btuSizing.recommendedCommercial);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black transition-colors shrink-0"
+              >
+                Aplicar {btuSizing.recommendedCommercial.toLocaleString('pt-BR')} BTU acima
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <label className="space-y-1">
+                <span className="block text-[11px] font-black uppercase text-slate-500">Área (m²)</span>
+                <input
+                  type="number"
+                  min="4"
+                  max="120"
+                  value={roomArea}
+                  onChange={(e) => setRoomArea(Math.max(4, Number(e.target.value)))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-slate-800 text-sm"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="block text-[11px] font-black uppercase text-slate-500">Pessoas</span>
+                <input
+                  type="number"
+                  min="1"
+                  max="30"
+                  value={peopleCount}
+                  onChange={(e) => setPeopleCount(Math.max(1, Number(e.target.value)))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-slate-800 text-sm"
+                />
+              </label>
+              <label className="space-y-1">
+                <span className="block text-[11px] font-black uppercase text-slate-500">Eletrônicos</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="20"
+                  value={electronicsCount}
+                  onChange={(e) => setElectronicsCount(Math.max(0, Number(e.target.value)))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-slate-800 text-sm"
+                />
+              </label>
+              <div className="space-y-1">
+                <span className="block text-[11px] font-black uppercase text-slate-500">Incidência de Sol</span>
+                <button
+                  type="button"
+                  onClick={() => setStrongSun((prev) => !prev)}
+                  className={`w-full px-3 py-2 rounded-xl border text-xs font-black transition-colors ${
+                    strongSun ? 'bg-amber-50 border-amber-300 text-amber-800' : 'bg-slate-50 border-slate-200 text-slate-700'
+                  }`}
+                >
+                  {strongSun ? 'Sol forte à tarde' : 'Pouco sol / Sombra'}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-sm">
+              <div>
+                <span className="text-slate-500 font-medium">Capacidade calculada: </span>
+                <strong className="text-slate-900">{btuSizing.exactBtu.toLocaleString('pt-BR')} BTU/h</strong>
+              </div>
+              <div>
+                <span className="text-slate-500 font-medium">Modelo ideal: </span>
+                <strong className="text-blue-700">{btuSizing.recommendedCommercial.toLocaleString('pt-BR')} BTU</strong>
+              </div>
+            </div>
           </div>
         </section>
       </div>
