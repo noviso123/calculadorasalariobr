@@ -81,6 +81,7 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/vale-refeicao-diario': { category: 'Benefícios', title: `VR / VA por Dia Útil ${ACTIVE_YEAR}` },
   '/lucro-motorista-app': { category: 'Autônomos', title: `Lucro Motorista de App ${ACTIVE_YEAR}` },
   '/preco-de-venda': { category: 'Empresas', title: `Preço de Venda e Margem ${ACTIVE_YEAR}` },
+  '/feriados-nacionais': { category: 'Datas', title: `Feriados Nacionais ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
@@ -145,6 +146,7 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/vale-refeicao-diario', label: 'VR / VA por Dia Útil', shortLabel: 'VR Diário', icon: <Wallet size={19} />, group: 'benefits' },
   { to: '/lucro-motorista-app', label: 'Lucro Motorista App', shortLabel: 'Motorista App', icon: <Landmark size={19} />, group: 'business' },
   { to: '/preco-de-venda', label: 'Preço de Venda', shortLabel: 'Preço Venda', icon: <Coins size={19} />, group: 'business' },
+  { to: '/feriados-nacionais', label: `Feriados ${ACTIVE_YEAR}`, shortLabel: 'Feriados', icon: <Sun size={19} />, group: 'daily' },
 ];
 
 const NavItem = ({

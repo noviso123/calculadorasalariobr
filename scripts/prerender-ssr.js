@@ -59,6 +59,7 @@ const routesToPrerender = [
   '/vale-refeicao-diario',
   '/lucro-motorista-app',
   '/preco-de-venda',
+  '/feriados-nacionais',
   '/politica-privacidade',
   '/termos',
   '/sobre',
