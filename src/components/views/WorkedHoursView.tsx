@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { ShareResultActions } from '../Shared';
 import Schema from '../Schema';
-import { Clock, Plus, Trash2, AlertTriangle, CheckCircle2, Coins, CalendarClock } from 'lucide-react';
+import { Clock, Plus, Trash2, AlertTriangle, CheckCircle2, Coins, CalendarClock, TrendingUp } from 'lucide-react';
 
 interface BankEntry {
   id: string;
@@ -64,6 +64,13 @@ const WorkedHoursView: React.FC = () => {
   const [baseSalary, setBaseSalary] = useState(3000);
   const [monthlyHours, setMonthlyHours] = useState(220);
   const [overtimePercent, setOvertimePercent] = useState(50);
+
+  // Simulação Avançada de Período / Anual
+  const [periodMonths, setPeriodMonths] = useState(12);
+  const [extraMinsPerDay, setExtraMinsPerDay] = useState(30);
+  const [workDaysPerWeek, setWorkDaysPerWeek] = useState(5);
+  const [holidaysWorkedPeriod, setHolidaysWorkedPeriod] = useState(2);
+  const [compensationDaysPeriod, setCompensationDaysPeriod] = useState(3);
 
   const sim = useMemo(() => {
     const morning = segmentDuration(entry1, exit1);
@@ -126,6 +133,27 @@ const WorkedHoursView: React.FC = () => {
       estimatedValue,
     };
   }, [prevHours, prevMins, prevSign, entries, baseSalary, monthlyHours, overtimePercent]);
+
+  const periodSim = useMemo(() => {
+    const weeks = periodMonths * 4.333;
+    const totalWorkDays = Math.round(weeks * workDaysPerWeek);
+    const regularExtraMins = totalWorkDays * extraMinsPerDay;
+    const goalMins = Math.round(dailyGoalHours * 60);
+    const holidayCreditMins = holidaysWorkedPeriod * goalMins * 2;
+    const compensationDebitMins = compensationDaysPeriod * goalMins;
+    const netPeriodMins = regularExtraMins + holidayCreditMins - compensationDebitMins;
+    const equivalentDaysOff = goalMins > 0 ? netPeriodMins / goalMins : 0;
+    const estimatedPayout = (netPeriodMins / 60) * (netPeriodMins >= 0 ? bankSummary.overtimeHourlyRate : bankSummary.hourlyRate);
+
+    return {
+      totalWorkDays,
+      netPeriodMins,
+      netPeriodFormatted: formatDuration(netPeriodMins, true),
+      equivalentDaysOff,
+      estimatedPayout,
+      isPositive: netPeriodMins >= 0,
+    };
+  }, [periodMonths, workDaysPerWeek, extraMinsPerDay, dailyGoalHours, holidaysWorkedPeriod, compensationDaysPeriod, bankSummary.overtimeHourlyRate, bankSummary.hourlyRate]);
 
   const handleAddEntry = () => {
     const label = entryLabel.trim() || `Dia ${String(entries.length + 1).padStart(2, '0')}`;
@@ -492,6 +520,129 @@ const WorkedHoursView: React.FC = () => {
               <span className="text-slate-500 font-semibold">Hora extra ({overtimePercent}%):</span>
               <span className="font-black text-emerald-700 tabular-nums">{formatBRL(bankSummary.overtimeHourlyRate)}</span>
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Simulação Avançada de Período / Anual */}
+      <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-black text-slate-900 flex items-center gap-2">
+              <TrendingUp size={20} className="text-indigo-600" /> Simulação Avançada de Período / Anual
+            </h2>
+            <p className="text-xs text-slate-500">
+              Projete o acúmulo do seu banco de horas em 1 mês, 6 meses (acordo individual) ou 1 ano (convenção coletiva).
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { label: '1 Mês', m: 1 },
+              { label: '6 Meses (CLT)', m: 6 },
+              { label: '1 Ano (CCT)', m: 12 },
+            ].map((p) => (
+              <button
+                key={p.m}
+                type="button"
+                onClick={() => setPeriodMonths(p.m)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                  periodMonths === p.m ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <label className="space-y-1">
+            <span className="block text-[11px] font-black uppercase text-slate-500">Meses</span>
+            <input
+              type="number"
+              min="1"
+              max="36"
+              value={periodMonths}
+              onChange={(e) => setPeriodMonths(Math.max(1, Number(e.target.value)))}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="block text-[11px] font-black uppercase text-slate-500">Extras/Dia (min)</span>
+            <input
+              type="number"
+              min="-180"
+              max="240"
+              step="5"
+              value={extraMinsPerDay}
+              onChange={(e) => setExtraMinsPerDay(Number(e.target.value))}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800"
+            />
+          </label>
+          <label className="space-y-1">
+            <span className="block text-[11px] font-black uppercase text-slate-500">Dias/Semana</span>
+            <select
+              value={workDaysPerWeek}
+              onChange={(e) => setWorkDaysPerWeek(Number(e.target.value))}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800 bg-white"
+            >
+              <option value={5}>5 dias (5x2)</option>
+              <option value={6}>6 dias (6x1)</option>
+            </select>
+          </label>
+          <label className="space-y-1">
+            <span className="block text-[11px] font-black uppercase text-slate-500">Feriados Trab. (2:1)</span>
+            <input
+              type="number"
+              min="0"
+              max="50"
+              value={holidaysWorkedPeriod}
+              onChange={(e) => setHolidaysWorkedPeriod(Math.max(0, Number(e.target.value)))}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800"
+            />
+          </label>
+          <label className="space-y-1 col-span-2 sm:col-span-1">
+            <span className="block text-[11px] font-black uppercase text-slate-500">Folgas Tiradas</span>
+            <input
+              type="number"
+              min="0"
+              max="100"
+              value={compensationDaysPeriod}
+              onChange={(e) => setCompensationDaysPeriod(Math.max(0, Number(e.target.value)))}
+              className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800"
+            />
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              Saldo Projetado ({periodMonths} {periodMonths === 1 ? 'mês' : 'meses'})
+            </span>
+            <p className={`text-2xl font-black tabular-nums mt-1 ${periodSim.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
+              {periodSim.netPeriodFormatted}
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5">{periodSim.totalWorkDays} dias úteis estimados</p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              Equivalente em Folgas
+            </span>
+            <p className="text-2xl font-black tabular-nums text-indigo-700 mt-1">
+              {periodSim.equivalentDaysOff.toFixed(1)} dias
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5">Baseado na meta de {dailyGoalHours}h/dia</p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              Quitação em Dinheiro (R$)
+            </span>
+            <p className={`text-2xl font-black tabular-nums mt-1 ${periodSim.estimatedPayout >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+              {formatBRL(periodSim.estimatedPayout)}
+            </p>
+            <p className="text-xs text-slate-500 mt-0.5">Se vencer sem compensação</p>
           </div>
         </div>
       </div>
