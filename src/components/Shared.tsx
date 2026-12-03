@@ -66,9 +66,23 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
 
   const displayedValue = isFocused ? draft : formatNumberInputPtBr(value);
 
+  const formatWhileTyping = (raw: string): string => {
+    const cleaned = raw.replace(/[^\d.,]/g, '');
+    if (!cleaned) return '';
+    const hasComma = cleaned.includes(',');
+    if (hasComma) {
+      const [intPart, decPart = ''] = cleaned.split(',');
+      const intDigits = intPart.replace(/\./g, '');
+      const formattedInt = intDigits ? new Intl.NumberFormat('pt-BR').format(Number(intDigits)) : '0';
+      return `${formattedInt},${decPart}`;
+    }
+    const digitsOnly = cleaned.replace(/\./g, '');
+    return digitsOnly ? new Intl.NumberFormat('pt-BR').format(Number(digitsOnly)) : '';
+  };
+
   const handleFocus = () => {
     setIsFocused(true);
-    setDraft(value ? String(value).replace('.', ',') : '');
+    setDraft(formatNumberInputPtBr(value));
   };
 
   const handleBlur = () => {
@@ -77,7 +91,7 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
-    setDraft(raw);
+    setDraft(formatWhileTyping(raw));
     onChange(parsePtBrNumberString(raw));
   };
 
