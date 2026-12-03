@@ -316,14 +316,15 @@ const Print3DCostView: React.FC = () => {
             </label>
             <select
               id="item-catalog-select"
-              value={ITEM_PRESETS.find((i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes)?.id || ''}
+              value={ITEM_PRESETS.find((i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes)?.id || 'custom'}
               onChange={(e) => {
+                if (e.target.value === 'custom') return;
                 const found = ITEM_PRESETS.find((i) => i.id === e.target.value);
                 if (found) handleSelectItemPreset(found);
               }}
               className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
             >
-              <option value="">Selecionar produto do catálogo completo...</option>
+              <option value="custom">Personalizado Livre (Configurar Tudo Item a Item)</option>
               {ITEM_PRESETS.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.label} — {item.hours}h{String(item.minutes).padStart(2, '0')}m · Acab. {item.laborMinutes}min
@@ -416,6 +417,23 @@ const Print3DCostView: React.FC = () => {
             <ResultCard label={quantity > 1 ? `Lucro Líquido (${quantity} un.)` : 'Lucro Líquido Real'} value={sim.netProfitValue * quantity} />
             <ResultCard label={quantity > 1 ? `Venda Total (${quantity} un.)` : 'Preço de Venda Sugerido'} value={sim.suggestedPrice * quantity} isMain />
           </div>
+
+          {quantity > 1 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 text-xs">
+              <div>
+                <span className="block text-[10px] font-black uppercase tracking-wider text-slate-500">Custo Unitário (1 peça)</span>
+                <span className="text-base font-black text-slate-800 tabular-nums">{formatCurrency(sim.totalProductionCost)}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] font-black uppercase tracking-wider text-emerald-700">Lucro Unitário (1 peça)</span>
+                <span className="text-base font-black text-emerald-700 tabular-nums">{formatCurrency(sim.netProfitValue)}</span>
+              </div>
+              <div>
+                <span className="block text-[10px] font-black uppercase tracking-wider text-blue-700">Venda Unitária (1 peça)</span>
+                <span className="text-base font-black text-blue-700 tabular-nums">{formatCurrency(sim.suggestedPrice)}</span>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
