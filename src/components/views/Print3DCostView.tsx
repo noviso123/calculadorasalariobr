@@ -193,32 +193,38 @@ const Print3DCostView: React.FC = () => {
 
   const handleExportCsv = () => {
     const fmt = (v: number) => v.toFixed(2).replace('.', ',');
+    const printerName = PRINTER_CATALOG.find((p) => p.id === selectedPrinterId)?.name || 'Impressora 3D';
+    const itemName =
+      ITEM_PRESETS.find((i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes)?.label ||
+      `Peca Personalizada (${partWeightGrams}g)`;
     const lines = [
-      `Orcamento Impressao 3D ${ACTIVE_YEAR} - Calculadora Salario BR`,
-      `Peso da Peca (g);${fmt(partWeightGrams)};Perda/Suportes (%);${fmt(wastePercent)};Peso Efetivo (g);${fmt(sim.effectiveGrams)}`,
-      `Tempo de Impressao (h);${fmt(sim.totalPrintHours)};Potencia (W);${printerWatts};Consumo (kWh);${fmt(sim.kwhUsed)}`,
+      `ORCAMENTO EXPERIMENTAL DE IMPRESSAO 3D (PARA FINS DE ESTUDO) - ${ACTIVE_YEAR}`,
+      `Produto;${itemName};Equipamento;${printerName};Quantidade (un.);${quantity}`,
+      `Peso Unitario (g);${fmt(partWeightGrams)};Perda/Suportes (%);${fmt(wastePercent)};Peso Efetivo (g);${fmt(sim.effectiveGrams)}`,
+      `Tempo Unitario (h);${fmt(sim.totalPrintHours)};Potencia (W);${printerWatts};Consumo (kWh);${fmt(sim.kwhUsed)};Tarifa (R$/kWh);${fmt(kwhPrice)}`,
+      `Desconto Aplicado (%);${fmt(discountPercent)};Markup;${sim.markupMultiplier.toFixed(2)}x;Margem Real (%);${sim.realNetMarginPct.toFixed(1)}%`,
       '',
-      'Item;Valor (R$)',
-      `Material (Filamento/Resina);${fmt(sim.materialCost)}`,
-      `Energia Eletrica;${fmt(sim.energyCost)}`,
-      `Depreciacao da Impressora;${fmt(sim.depreciationCost)}`,
-      `Manutencao e Insumos;${fmt(sim.maintenanceCost)}`,
-      `Reserva para Falhas (${failureRatePercent}%);${fmt(sim.failureReserve)}`,
-      `Mao de Obra / Pos-Processamento;${fmt(sim.laborCost)}`,
-      `Embalagem / Etiqueta;${fmt(packagingCost)}`,
-      `Custo Total de Producao;${fmt(sim.totalProductionCost)}`,
-      `Taxa Marketplace / Cartao (${marketplaceFeePercent}%);${fmt(sim.marketplaceFeeValue)}`,
-      `Impostos (${taxPercent}%);${fmt(sim.taxValue)}`,
-      `Lucro Liquido Real (${sim.realNetMarginPct.toFixed(1)}%);${fmt(sim.netProfitValue)}`,
-      `Preco de Venda Sugerido;${fmt(sim.suggestedPrice)}`,
-      `Preco Minimo (Ponto de Equilibrio);${fmt(sim.breakEvenPrice)}`,
+      `Item;Valor Unitario (1 un.) R$;Total do Lote (${quantity} un.) R$`,
+      `Material (Filamento/Resina);${fmt(sim.materialCost)};${fmt(sim.materialCost * quantity)}`,
+      `Energia Eletrica;${fmt(sim.energyCost)};${fmt(sim.energyCost * quantity)}`,
+      `Depreciacao da Impressora;${fmt(sim.depreciationCost)};${fmt(sim.depreciationCost * quantity)}`,
+      `Manutencao e Insumos;${fmt(sim.maintenanceCost)};${fmt(sim.maintenanceCost * quantity)}`,
+      `Reserva para Falhas (${failureRatePercent}%);${fmt(sim.failureReserve)};${fmt(sim.failureReserve * quantity)}`,
+      `Mao de Obra / Pos-Processamento (${laborMinutes} min);${fmt(sim.laborCost)};${fmt(sim.laborCost * quantity)}`,
+      `Embalagem / Etiqueta;${fmt(packagingCost)};${fmt(packagingCost * quantity)}`,
+      `Custo Total de Producao;${fmt(sim.totalProductionCost)};${fmt(sim.totalProductionCost * quantity)}`,
+      `Taxa Marketplace / Cartao (${marketplaceFeePercent}%);${fmt(sim.marketplaceFeeValue)};${fmt(sim.marketplaceFeeValue * quantity)}`,
+      `Impostos (${taxPercent}%);${fmt(sim.taxValue)};${fmt(sim.taxValue * quantity)}`,
+      `Lucro Liquido Real (${sim.realNetMarginPct.toFixed(1)}%);${fmt(sim.netProfitValue)};${fmt(sim.netProfitValue * quantity)}`,
+      `Preco Minimo (Zero Lucro);${fmt(sim.breakEvenPrice)};${fmt(sim.breakEvenPrice * quantity)}`,
+      `Preco Final Sugerido${discountPercent > 0 ? ` (c/ ${discountPercent}% OFF)` : ''};${fmt(sim.suggestedPrice)};${fmt(sim.suggestedPrice * quantity)}`,
     ];
 
     const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `orcamento-impressao-3d-${ACTIVE_YEAR}.csv`;
+    a.download = `orcamento-impressao-3d-${quantity}un-${ACTIVE_YEAR}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -246,7 +252,7 @@ const Print3DCostView: React.FC = () => {
         }}
       />
 
-      <header className="space-y-2">
+      <header className="space-y-2 print:hidden">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-black uppercase tracking-wider">
           <Box size={14} /> Precificação &amp; Negócios {ACTIVE_YEAR}
         </span>
@@ -542,8 +548,8 @@ const Print3DCostView: React.FC = () => {
         </section>
       </div>
 
-      {/* Tabela Completa de Precificação para Todos os 18 Produtos */}
-      <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+      {/* Tabela Completa de Precificação para Todos os Produtos */}
+      <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4 print:hidden">
         <div>
           <h2 className="text-lg sm:text-xl font-black text-slate-900">
             Tabela de Preço de Venda e Lucro Real por Produto ({ITEM_PRESETS.length} Itens)
