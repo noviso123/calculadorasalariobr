@@ -47,6 +47,27 @@ const MATERIAL_PRESETS = [
   { label: 'Resina ABS-Like (R$ 175/L)', price: 175 },
 ];
 
+interface ItemPreset {
+  id: string;
+  label: string;
+  weight: number;
+  waste: number;
+  hours: number;
+  minutes: number;
+  laborMinutes: number;
+  packaging: number;
+}
+
+const ITEM_PRESETS: ItemPreset[] = [
+  { id: 'chaveiro', label: 'Chaveiro Personalizado (12g)', weight: 12, waste: 5, hours: 0, minutes: 25, laborMinutes: 5, packaging: 1.0 },
+  { id: 'anime-fdm', label: 'Action Figure / Anime 15cm (140g)', weight: 140, waste: 18, hours: 7, minutes: 30, laborMinutes: 40, packaging: 5.5 },
+  { id: 'anime-resina', label: 'Miniatura / Anime Resina (65g)', weight: 65, waste: 15, hours: 3, minutes: 45, laborMinutes: 35, packaging: 4.5 },
+  { id: 'suporte', label: 'Suporte / Organizador (85g)', weight: 85, waste: 10, hours: 4, minutes: 30, laborMinutes: 15, packaging: 3.5 },
+  { id: 'vaso', label: 'Vaso Decorativo (110g)', weight: 110, waste: 5, hours: 5, minutes: 15, laborMinutes: 10, packaging: 4.0 },
+  { id: 'peca-tecnica', label: 'Peça Técnica / Reposição (45g)', weight: 45, waste: 12, hours: 2, minutes: 20, laborMinutes: 20, packaging: 2.5 },
+  { id: 'brinde', label: 'Brinde / Troféu Corporativo (95g)', weight: 95, waste: 8, hours: 4, minutes: 0, laborMinutes: 20, packaging: 3.0 },
+];
+
 const Print3DCostView: React.FC = () => {
   const [selectedPrinterId, setSelectedPrinterId] = useState<string>('bambu-a1');
   // 1. Material (Filamento / Resina)
@@ -85,6 +106,15 @@ const Print3DCostView: React.FC = () => {
       setPrinterLifespanHours(found.lifespanHours);
       setMaintenancePerHour(found.maintenancePerHour);
     }
+  };
+
+  const handleSelectItemPreset = (item: ItemPreset) => {
+    setPartWeightGrams(item.weight);
+    setWastePercent(item.waste);
+    setPrintHours(item.hours);
+    setPrintMinutes(item.minutes);
+    setLaborMinutes(item.laborMinutes);
+    setPackagingCost(item.packaging);
   };
 
   const sim = useMemo(() => {
@@ -254,6 +284,17 @@ const Print3DCostView: React.FC = () => {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="space-y-2">
+            <PresetChips
+              title="Sugestões de Peças (Preenche Peso, Tempo e Acabamento)"
+              items={ITEM_PRESETS.map((item) => ({
+                label: item.label,
+                active: partWeightGrams === item.weight && printHours === item.hours && printMinutes === item.minutes,
+                onClick: () => handleSelectItemPreset(item),
+              }))}
+            />
           </div>
 
           <div className="space-y-4">
