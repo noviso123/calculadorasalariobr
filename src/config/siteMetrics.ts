@@ -7,7 +7,7 @@ export const CALCULATOR_ROUTE_SLUGS = [
   '/salario-por-hora', '/salario-anual', '/reajuste-salarial', '/adicional-noturno-insalubridade',
   '/pensao-alimenticia', '/fgts', '/seguro-desemprego', '/pis-pasep', '/vale-refeicao-diario',
   '/inss-autonomo-mei', '/calendario-trabalhista', '/comparar', '/irpf-simulador', '/tabela-inss-irrf',
-  '/custo-funcionario', '/escala-6x1', '/trocar-emprego', '/preco-de-venda',
+  '/custo-funcionario', '/escala-6x1', '/trocar-emprego', '/preco-de-venda', '/custo-impressao-3d',
   '/salario-exterior-home-office', '/ganhos-youtube-tiktok', '/como-ganhar-dinheiro-na-internet',
   '/como-ganhar-dinheiro-2027', '/como-ganhar-renda-extra', '/conversor-moedas', '/conversor-medidas',
   '/conversor-texto', '/calculadora-normal', '/gerador-senhas', '/financiamento-price-sac',

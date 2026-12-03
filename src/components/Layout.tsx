@@ -86,6 +86,7 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/vale-refeicao-diario': { category: 'Benefícios', title: `VR / VA por Dia Útil ${ACTIVE_YEAR}` },
   '/lucro-motorista-app': { category: 'Autônomos', title: `Lucro Motorista de App ${ACTIVE_YEAR}` },
   '/preco-de-venda': { category: 'Empresas', title: `Preço de Venda e Margem ${ACTIVE_YEAR}` },
+  '/custo-impressao-3d': { category: 'Empresas', title: `Custo de Impressão 3D ${ACTIVE_YEAR}` },
   '/feriados-nacionais': { category: 'Datas', title: `Feriados Nacionais ${ACTIVE_YEAR}` },
   '/pensao-alimenticia': { category: 'Trabalhista', title: `Pensão Alimentícia ${ACTIVE_YEAR}` },
   '/vista-ou-parcelado': { category: 'Finanças', title: `À Vista ou Parcelado ${ACTIVE_YEAR}` },
@@ -154,6 +155,7 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/escala-6x1', label: 'Simulador Escala 6x1', shortLabel: 'Escala 6x1', icon: <Building2 size={19} />, group: 'business', keywords: '5x2 12x36 jornada 44h folga turno trabalho' },
   { to: '/trocar-emprego', label: 'Trocar de Emprego', shortLabel: 'Trocar Empr.', icon: <ArrowLeftRight size={19} />, group: 'business', keywords: 'proposta oferta beneficios vale salario anual' },
   { to: '/preco-de-venda', label: 'Preço de Venda', shortLabel: 'Preço Venda', icon: <Coins size={19} />, group: 'business', keywords: 'markup margem lucro ecommerce marketplace taxa' },
+  { to: '/custo-impressao-3d', label: 'Custo Impressão 3D', shortLabel: 'Impressão 3D', icon: <Coins size={19} />, group: 'business', keywords: 'impressao 3d filamento resina kwh depreciacao preco venda' },
 
   // 4. Renda Digital & Extra
   { to: '/salario-exterior-home-office', label: 'Salário Exterior (USD/EUR)', shortLabel: 'Exterior USD', icon: <Landmark size={19} />, group: 'guides', keywords: 'home office dolar euro libra remoto wise payoneer exportacao servicos' },

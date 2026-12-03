@@ -59,6 +59,7 @@ import HourlyRateView from './components/views/HourlyRateView';
 import MealVoucherDailyView from './components/views/MealVoucherDailyView';
 import AppDriverProfitView from './components/views/AppDriverProfitView';
 import SellingPriceView from './components/views/SellingPriceView';
+import Print3DCostView from './components/views/Print3DCostView';
 import NationalHolidaysView from './components/views/NationalHolidaysView';
 import AlimonyView from './components/views/AlimonyView';
 import CashVsInstallmentsView from './components/views/CashVsInstallmentsView';
@@ -246,6 +247,7 @@ const App: React.FC = () => {
           <Route path="vale-refeicao-diario" element={<CalculatorPage view="vale-refeicao-diario"><MealVoucherDailyView /></CalculatorPage>} />
           <Route path="lucro-motorista-app" element={<CalculatorPage view="lucro-motorista-app"><AppDriverProfitView /></CalculatorPage>} />
           <Route path="preco-de-venda" element={<CalculatorPage view="preco-de-venda"><SellingPriceView /></CalculatorPage>} />
+          <Route path="custo-impressao-3d" element={<CalculatorPage view="custo-impressao-3d"><Print3DCostView /></CalculatorPage>} />
           <Route path="feriados-nacionais" element={<CalculatorPage view="feriados-nacionais"><NationalHolidaysView /></CalculatorPage>} />
           <Route path="pensao-alimenticia" element={<CalculatorPage view="pensao-alimenticia"><AlimonyView /></CalculatorPage>} />
           <Route path="vista-ou-parcelado" element={<CalculatorPage view="vista-ou-parcelado"><CashVsInstallmentsView /></CalculatorPage>} />

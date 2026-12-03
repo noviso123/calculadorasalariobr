@@ -60,6 +60,7 @@ const routesToPrerender = [
   '/vale-refeicao-diario',
   '/lucro-motorista-app',
   '/preco-de-venda',
+  '/custo-impressao-3d',
   '/feriados-nacionais',
   '/pensao-alimenticia',
   '/vista-ou-parcelado',
