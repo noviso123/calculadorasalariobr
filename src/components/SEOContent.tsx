@@ -542,7 +542,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
       {
         q: 'Quanto recebo de férias ganhando 1 salário mínimo ou R$ 3.000?',
-        a: 'Sobre 30 dias de férias aplica-se o adicional de 1/3 constitucional: com salário mínimo de R$ 1.741,00, o bruto das férias é de R$ 2.321,33 (líquido próximo de R$ 2.138 após INSS). Com salário de R$ 3.000,00, o bruto é de R$ 4.000,00 (líquido próximo de R$ 3.634, isento de IRRF até R$ 5.000).',
+        a: 'Sobre 30 dias de férias aplica-se o adicional de 1/3 constitucional: com salário mínimo de R$ 1.741,00, o bruto das férias é de R$ 2.321,33 (líquido próximo de R$ 2.138 após INSS). Com salário de R$ 3.000,00, o bruto é de R$ 4.000,00 (líquido de R$ 3.637,90 após INSS de R$ 362,10, isento de IRRF até R$ 5.000).',
       },
       {
         q: 'Posso dividir as férias em quantos períodos na CLT?',
