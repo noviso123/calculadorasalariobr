@@ -59,32 +59,24 @@ interface ItemPreset {
 }
 
 const ITEM_PRESETS: ItemPreset[] = [
-  { id: 'chaveiro', label: 'Chaveiro (12g)', weight: 12, waste: 5, hours: 0, minutes: 25, laborMinutes: 5, packaging: 1.0 },
-  { id: 'anime-fdm', label: 'Anime 15cm (140g)', weight: 140, waste: 18, hours: 7, minutes: 30, laborMinutes: 40, packaging: 5.5 },
-  { id: 'anime-resina', label: 'Miniatura Resina (65g)', weight: 65, waste: 15, hours: 3, minutes: 45, laborMinutes: 35, packaging: 4.5 },
-  { id: 'suporte', label: 'Suporte Mesa (85g)', weight: 85, waste: 10, hours: 4, minutes: 30, laborMinutes: 15, packaging: 3.5 },
-  { id: 'vaso', label: 'Vaso Decorativo (110g)', weight: 110, waste: 5, hours: 5, minutes: 15, laborMinutes: 10, packaging: 4.0 },
-  { id: 'peca-tecnica', label: 'Peça Técnica (45g)', weight: 45, waste: 12, hours: 2, minutes: 20, laborMinutes: 20, packaging: 2.5 },
-];
-
-const EXTENSIVE_PRODUCT_CATALOG: ItemPreset[] = [
-  ...ITEM_PRESETS,
-  { id: 'cortador-biscoito', label: 'Cortador de Biscoito / Confeitaria', weight: 18, waste: 5, hours: 0, minutes: 40, laborMinutes: 5, packaging: 1.5 },
-  { id: 'porta-copos', label: 'Kit 4 Porta-Copos Geométricos', weight: 72, waste: 6, hours: 3, minutes: 10, laborMinutes: 10, packaging: 2.5 },
-  { id: 'suporte-celular', label: 'Suporte Articulado de Celular', weight: 55, waste: 10, hours: 2, minutes: 45, laborMinutes: 10, packaging: 2.5 },
-  { id: 'suporte-controle', label: 'Suporte Controle PS5 / Xbox', weight: 95, waste: 12, hours: 4, minutes: 50, laborMinutes: 15, packaging: 3.5 },
-  { id: 'suporte-headset', label: 'Suporte de Headset Gamer', weight: 130, waste: 10, hours: 6, minutes: 10, laborMinutes: 15, packaging: 4.5 },
-  { id: 'suporte-echo', label: 'Suporte Parede Alexa / Echo Dot', weight: 48, waste: 8, hours: 2, minutes: 15, laborMinutes: 10, packaging: 2.5 },
-  { id: 'organizador-cabos', label: 'Organizador de Cabos / Gaveta', weight: 60, waste: 8, hours: 2, minutes: 50, laborMinutes: 10, packaging: 2.5 },
-  { id: 'luminaria-lithophane', label: 'Luminária Lithophane Personalizada', weight: 160, waste: 8, hours: 9, minutes: 0, laborMinutes: 25, packaging: 6.0 },
-  { id: 'busto-anime', label: 'Busto Colecionável Anime (20cm)', weight: 220, waste: 18, hours: 11, minutes: 30, laborMinutes: 50, packaging: 7.0 },
-  { id: 'action-25cm', label: 'Action Figure Grande (25cm)', weight: 310, waste: 20, hours: 16, minutes: 0, laborMinutes: 75, packaging: 9.0 },
-  { id: 'miniatura-rpg', label: 'Miniatura RPG / D&D (32mm)', weight: 15, waste: 20, hours: 1, minutes: 45, laborMinutes: 15, packaging: 2.0 },
-  { id: 'placa-qr', label: 'Placa Pix / QR Code Balcão', weight: 75, waste: 5, hours: 3, minutes: 20, laborMinutes: 15, packaging: 3.0 },
-  { id: 'letreiro-nome', label: 'Letreiro / Nome Decorativo 3D', weight: 90, waste: 8, hours: 4, minutes: 10, laborMinutes: 20, packaging: 4.0 },
-  { id: 'brinde-corp', label: 'Brinde / Troféu Corporativo', weight: 95, waste: 8, hours: 4, minutes: 0, laborMinutes: 20, packaging: 3.0 },
-  { id: 'engrenagem', label: 'Engrenagem / Peça Sob Medida', weight: 65, waste: 12, hours: 3, minutes: 15, laborMinutes: 25, packaging: 3.0 },
-  { id: 'case-eletronico', label: 'Case / Caixa Projeto Eletrônico', weight: 80, waste: 10, hours: 3, minutes: 50, laborMinutes: 15, packaging: 3.0 },
+  { id: 'chaveiro', label: 'Chaveiro Personalizado (12g)', weight: 12, waste: 5, hours: 0, minutes: 25, laborMinutes: 5, packaging: 1.0 },
+  { id: 'tag-pix', label: 'Placa / Tag QR Code Pix (35g)', weight: 35, waste: 8, hours: 1, minutes: 30, laborMinutes: 10, packaging: 2.0 },
+  { id: 'cortador-biscoito', label: 'Cortador de Biscoito / Confeitaria (18g)', weight: 18, waste: 5, hours: 0, minutes: 40, laborMinutes: 5, packaging: 1.2 },
+  { id: 'suporte-celular', label: 'Suporte de Celular Articulado (48g)', weight: 48, waste: 10, hours: 2, minutes: 15, laborMinutes: 10, packaging: 2.5 },
+  { id: 'suporte-controle', label: 'Suporte Controle PS5 / Xbox (75g)', weight: 75, waste: 10, hours: 3, minutes: 30, laborMinutes: 12, packaging: 3.0 },
+  { id: 'suporte-headset', label: 'Suporte Headset Gamer (125g)', weight: 125, waste: 12, hours: 5, minutes: 45, laborMinutes: 15, packaging: 4.5 },
+  { id: 'organizador-mesa', label: 'Organizador de Mesa / Cabos (90g)', weight: 90, waste: 8, hours: 4, minutes: 10, laborMinutes: 10, packaging: 3.5 },
+  { id: 'porta-copos', label: 'Kit 4 Porta-Copos Geométricos (64g)', weight: 64, waste: 6, hours: 2, minutes: 50, laborMinutes: 8, packaging: 2.5 },
+  { id: 'vaso-geom', label: 'Vaso Decorativo Geométrico (110g)', weight: 110, waste: 5, hours: 5, minutes: 15, laborMinutes: 10, packaging: 4.0 },
+  { id: 'vaso-auto', label: 'Vaso Autorirrigável (165g)', weight: 165, waste: 8, hours: 7, minutes: 20, laborMinutes: 15, packaging: 5.0 },
+  { id: 'litofania', label: 'Luminária Litofania Personalizada (130g)', weight: 130, waste: 10, hours: 6, minutes: 30, laborMinutes: 25, packaging: 5.5 },
+  { id: 'anime-resina', label: 'Miniatura / Anime Resina 10cm (65g)', weight: 65, waste: 15, hours: 3, minutes: 45, laborMinutes: 35, packaging: 4.5 },
+  { id: 'anime-fdm', label: 'Action Figure / Anime 15cm FDM (140g)', weight: 140, waste: 18, hours: 7, minutes: 30, laborMinutes: 40, packaging: 5.5 },
+  { id: 'anime-grande', label: 'Action Figure / Estátua 25cm (320g)', weight: 320, waste: 20, hours: 16, minutes: 0, laborMinutes: 75, packaging: 9.0 },
+  { id: 'busto', label: 'Busto Colecionável Detalhado (210g)', weight: 210, waste: 18, hours: 11, minutes: 30, laborMinutes: 50, packaging: 7.0 },
+  { id: 'case-eletronica', label: 'Caixa / Case para Eletrônica (55g)', weight: 55, waste: 10, hours: 2, minutes: 40, laborMinutes: 12, packaging: 2.5 },
+  { id: 'peca-tecnica', label: 'Peça Técnica / Engrenagem / Reposição (45g)', weight: 45, waste: 12, hours: 2, minutes: 20, laborMinutes: 20, packaging: 2.5 },
+  { id: 'brinde', label: 'Brinde / Troféu Corporativo (95g)', weight: 95, waste: 8, hours: 4, minutes: 0, laborMinutes: 20, packaging: 3.0 },
 ];
 
 const Print3DCostView: React.FC = () => {
@@ -305,10 +297,30 @@ const Print3DCostView: React.FC = () => {
             </select>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-2.5">
+            <label htmlFor="item-catalog-select" className="block text-xs font-black uppercase tracking-wider text-blue-700">
+              Catálogo Completo de Produtos 3D (18 Modelos Prontos)
+            </label>
+            <select
+              id="item-catalog-select"
+              value={ITEM_PRESETS.find((i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes)?.id || ''}
+              onChange={(e) => {
+                const found = ITEM_PRESETS.find((i) => i.id === e.target.value);
+                if (found) handleSelectItemPreset(found);
+              }}
+              className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
+            >
+              <option value="">Selecionar produto do catálogo completo...</option>
+              {ITEM_PRESETS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label} — {item.hours}h{String(item.minutes).padStart(2, '0')}m · Acab. {item.laborMinutes}min
+                </option>
+              ))}
+            </select>
+
             <PresetChips
-              title="Sugestões de Peças (Preenche Peso, Tempo e Acabamento)"
-              items={ITEM_PRESETS.map((item) => ({
+              title="Preenchimento Rápido"
+              items={ITEM_PRESETS.filter((i) => ['chaveiro', 'suporte-celular', 'anime-fdm', 'anime-resina', 'vaso-geom'].includes(i.id)).map((item) => ({
                 label: item.label,
                 active: partWeightGrams === item.weight && printHours === item.hours && printMinutes === item.minutes,
                 onClick: () => handleSelectItemPreset(item),
@@ -449,33 +461,30 @@ const Print3DCostView: React.FC = () => {
         </section>
       </div>
 
-      {/* Tabela Extensa de Precificação por Produto (Calculada em Tempo Real com sua Impressora e Margem) */}
+      {/* Tabela Completa de Precificação para Todos os 18 Produtos */}
       <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
         <div>
           <h2 className="text-lg sm:text-xl font-black text-slate-900">
-            Tabela Completa de Preços Sugeridos por Produto ({EXTENSIVE_PRODUCT_CATALOG.length} Itens Populares)
+            Tabela de Preço de Venda e Lucro Real por Produto (Com Sua Máquina e Taxas Atuais)
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            Calculada ao vivo com a sua impressora ({printerWatts}W), filamento ({formatCurrency(filamentPricePerKg)}/kg), energia ({formatCurrency(kwhPrice)}/kWh), taxas ({marketplaceFeePercent + taxPercent}%) e margem desejada ({desiredProfitPercent}%). Clique em <strong>Simular</strong> para carregar na calculadora.
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Calculada ao vivo usando seus parâmetros atuais ({formatCurrency(filamentPricePerKg)}/kg, {printerWatts}W, {formatCurrency(kwhPrice)}/kWh, taxa {marketplaceFeePercent}%, imposto {taxPercent}% e margem {desiredProfitPercent}%). Clique em qualquer item para carregar na calculadora.
           </p>
         </div>
-
         <div className="responsive-table-wrap rounded-2xl border border-slate-200">
-          <table className="w-full text-xs text-left">
+          <table className="w-full text-xs sm:text-sm text-left">
             <thead className="bg-slate-50 text-slate-500 uppercase text-[11px]">
               <tr>
-                <th className="px-3 py-3">Produto</th>
-                <th className="px-3 py-3 text-right">Peso</th>
-                <th className="px-3 py-3 text-right">Tempo</th>
-                <th className="px-3 py-3 text-right">Custo Real</th>
-                <th className="px-3 py-3 text-right">Preço Mín.</th>
-                <th className="px-3 py-3 text-right text-blue-700 font-black">Preço Venda</th>
-                <th className="px-3 py-3 text-right text-emerald-700 font-black">Lucro Real</th>
-                <th className="px-3 py-3 text-right print:hidden">Ação</th>
+                <th className="px-4 py-3">Produto 3D</th>
+                <th className="px-4 py-3 text-right">Tempo</th>
+                <th className="px-4 py-3 text-right">Custo Produção</th>
+                <th className="px-4 py-3 text-right">Mínimo (Zero Lucro)</th>
+                <th className="px-4 py-3 text-right font-black text-blue-700">Preço Sugerido</th>
+                <th className="px-4 py-3 text-right font-black text-emerald-700">Lucro Líquido</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
-              {EXTENSIVE_PRODUCT_CATALOG.map((item) => {
+              {ITEM_PRESETS.map((item) => {
                 const h = Math.max(0.01, item.hours + item.minutes / 60);
                 const mat = ((item.weight * (1 + item.waste / 100)) / 1000) * filamentPricePerKg;
                 const ene = (printerWatts / 1000) * h * kwhPrice;
@@ -485,28 +494,21 @@ const Print3DCostView: React.FC = () => {
                 const fail = (mat + ene + dep + mnt) * (failureRatePercent / 100);
                 const cost = mat + ene + dep + mnt + lab + item.packaging + fail;
                 const denom = Math.max(0.05, 1 - (marketplaceFeePercent + taxPercent + desiredProfitPercent) / 100);
-                const sell = cost / denom;
+                const price = cost / denom;
                 const be = 1 - (marketplaceFeePercent + taxPercent) / 100 > 0 ? cost / (1 - (marketplaceFeePercent + taxPercent) / 100) : cost;
-                const profit = sell - cost - sell * (marketplaceFeePercent / 100) - sell * (taxPercent / 100);
-
+                const profit = price - cost - price * (marketplaceFeePercent / 100) - price * (taxPercent / 100);
                 return (
-                  <tr key={item.id} className="hover:bg-slate-50">
-                    <td className="px-3 py-2.5 font-bold text-slate-800">{item.label}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{item.weight}g</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{item.hours}h{String(item.minutes).padStart(2, '0')}m</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums">{formatCurrency(cost)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums text-slate-500">{formatCurrency(be)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums font-black text-blue-700">{formatCurrency(sell)}</td>
-                    <td className="px-3 py-2.5 text-right tabular-nums font-bold text-emerald-700">{formatCurrency(profit)}</td>
-                    <td className="px-3 py-2.5 text-right print:hidden">
-                      <button
-                        type="button"
-                        onClick={() => handleSelectItemPreset(item)}
-                        className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold transition-colors cursor-pointer"
-                      >
-                        Simular
-                      </button>
-                    </td>
+                  <tr
+                    key={item.id}
+                    onClick={() => handleSelectItemPreset(item)}
+                    className="hover:bg-blue-50/60 cursor-pointer transition-colors"
+                  >
+                    <td className="px-4 py-2.5 font-bold text-slate-800">{item.label}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{item.hours}h{String(item.minutes).padStart(2, '0')}m</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums">{formatCurrency(cost)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums text-slate-500">{formatCurrency(be)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums font-black text-blue-700">{formatCurrency(price)}</td>
+                    <td className="px-4 py-2.5 text-right tabular-nums font-black text-emerald-700">{formatCurrency(profit)}</td>
                   </tr>
                 );
               })}
