@@ -60,10 +60,10 @@ const PisPasepView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Calculadora PIS/PASEP 2027 | Teto R$ 2.873,87 (EC 135) e Calendário</title>
+        <title>Calculadora PIS/PASEP 2027 | Abono Salarial</title>
         <meta
           name="description"
-          content="Descubra se você tem direito ao Abono Salarial PIS/PASEP 2027 com a regra da EC 135/2024 (teto de R$ 2.873,87 em 2025). Calcule o valor exato (até R$ 1.741,00) e o mês de pagamento."
+          content="Veja se tem direito ao PIS/PASEP 2027 (ano-base 2025, EC 135/2024) e estime o valor proporcional e calendário."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/pis-pasep" />
         <meta property="og:title" content="Calculadora PIS/PASEP 2027 | Regra EC nº 135/2024" />

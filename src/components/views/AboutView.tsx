@@ -8,10 +8,10 @@ const AboutView: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
-        <title>{`Sobre Nós, Metodologia e Fontes Oficiais - Calculadora Salário ${ACTIVE_YEAR}`}</title>
+        <title>{`Sobre Nós e Metodologia | Calculadora Salário ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
-          content={`Conheça a missão, metodologia auditada, onde conferir as fontes oficiais e a independência editorial do Calculadora Salário BR ${ACTIVE_YEAR} (+70 calculadoras e conversores).`}
+          content={`Conheça a missão, metodologia, fontes oficiais e independência editorial do Calculadora Salário BR ${ACTIVE_YEAR}.`}
         />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/sobre`} />
       </Helmet>

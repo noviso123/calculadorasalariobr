@@ -149,8 +149,8 @@ const WorkSchedule6x1View: React.FC = () => {
     };
   }, [employees, avgSalary, regime, targetScale, lunchMinutes, companyOpenDays, startHour]);
 
-  const pageTitle = `Simulador Fim da Escala 6x1 para Empresários ${ACTIVE_YEAR} | 5x2, 4x3 e Almoço`;
-  const pageDesc = `Simule a troca da escala 6x1 para 5x2 (40h ou 44h) ou 4x3 (36h): calcule necessidade de contratações, horas extras, intervalo de almoço e custo mensal com encargos em ${ACTIVE_YEAR}.`;
+  const pageTitle = `Simulador Escala 6x1 vs 5x2 e 4x3 ${ACTIVE_YEAR} | Custos CLT`;
+  const pageDesc = `Simule a troca da escala 6x1 para 5x2 ou 4x3: calcule contratações, horas extras, intervalo e custo mensal com encargos em ${ACTIVE_YEAR}.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

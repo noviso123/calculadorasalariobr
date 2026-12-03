@@ -90,7 +90,7 @@ const UnemploymentView: React.FC = () => {
         <title>{`Calculadora Seguro-Desemprego ${ACTIVE_YEAR} | Valor e Parcelas MTE`}</title>
         <meta
           name="description"
-          content={`Calcule de 3 a 5 parcelas e o valor exato do seu Seguro-Desemprego em ${ACTIVE_YEAR} conforme regras oficiais do Ministério do Trabalho (piso R$ 1.741,00 e teto estimado R$ 2.654,66).`}
+          content={`Estime de 3 a 5 parcelas e o valor do Seguro-Desemprego em ${ACTIVE_YEAR} conforme as regras do MTE (piso e teto projetados).`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/seguro-desemprego" />
         <meta property="og:title" content={`Calculadora Seguro-Desemprego ${ACTIVE_YEAR} | Regras MTE`} />
