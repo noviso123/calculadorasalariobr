@@ -18,6 +18,8 @@ import {
   UNEMPLOYMENT_MIN_VALUE,
 } from '../config/taxConstants';
 import { calculateSalary, calculateThirteenth, calculateVacation } from '../services/taxService';
+import { REGISTRY_2027 } from '../config/taxParametersRegistry';
+import { buildParametersFromRegistry } from '../config/yearTransitionEngine';
 import { formatCurrency } from '../utils/formatters';
 import { ShieldCheck, ChevronRight, FileText, HelpCircle, ArrowRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 import Schema from './Schema';
@@ -511,10 +513,31 @@ const quickThirteenth = (grossSalary: number) =>
     consigned: EMPTY_CONSIGNED,
   });
 
+const PARAMS_2027_PROJECAO = buildParametersFromRegistry(REGISTRY_2027);
+
 const SEOContent: React.FC<Props> = ({ view }) => {
   const referenceRows = useMemo(() => {
     if (view !== 'salary') return [];
-    return SALARY_REFERENCE_POINTS.map((gross) => quickSalary(gross));
+    return SALARY_REFERENCE_POINTS.map((gross) => {
+      const base = quickSalary(gross);
+      const proj2027 = calculateSalary(
+        {
+          grossSalary: gross,
+          includeDependents: false,
+          dependents: 0,
+          otherDiscounts: 0,
+          healthInsurance: 0,
+          transportVoucherPercent: 6,
+          includeTransportVoucher: false,
+          includeExtras: false,
+          extras: EMPTY_EXTRAS,
+          includeConsigned: false,
+          consigned: EMPTY_CONSIGNED,
+        },
+        PARAMS_2027_PROJECAO
+      );
+      return { ...base, projectedNet2027: proj2027.finalNetSalary };
+    });
   }, [view]);
 
   const faqExamples = useMemo(() => {
@@ -915,7 +938,8 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                 <th className="px-4 py-3 text-right">INSS</th>
                 <th className="px-4 py-3 text-right">IRRF</th>
                 <th className="px-4 py-3 text-right">FGTS (8%)</th>
-                <th className="px-4 py-3 text-right font-black text-blue-700">Líquido</th>
+                <th className="px-4 py-3 text-right font-black text-blue-700">Líquido {ACTIVE_YEAR}</th>
+                <th className="px-4 py-3 text-right font-black text-amber-700">Líquido {COMPARATIVE_YEAR} (Projeção)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -926,6 +950,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                   <td className="px-4 py-2 text-right text-orange-700">{formatCurrency(row.irpf)}</td>
                   <td className="px-4 py-2 text-right text-emerald-700">{formatCurrency(row.fgtsMonthly)}</td>
                   <td className="px-4 py-2 text-right font-black text-blue-700">{formatCurrency(row.finalNetSalary)}</td>
+                  <td className="px-4 py-2 text-right font-bold text-amber-700">{formatCurrency(row.projectedNet2027)}</td>
                 </tr>
               ))}
             </tbody>
