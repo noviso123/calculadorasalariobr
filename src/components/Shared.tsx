@@ -60,7 +60,7 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
     isCurrency !== undefined
       ? isCurrency
       : !isSmall &&
-        !/(%|meses|dias|horas|anos|km|watt|kwh|btu|idade|peso|altura|dependente|prazo|taxa|parcelas|consumo|qtd|quantidade|numero|número|fator|pessoas|alíquota|aliquota|unid|parte|total \(y\)|valor a|equivale a b|novo valor c|porções|porcoes|litros|gramas)/i.test(
+        !/(%|meses|dias|dia de|vencimento|horas|anos|km|watt|kwh|btu|idade|peso|altura|dependente|prazo|taxa|parcelas|consumo|qtd|quantidade|numero|número|fator|pessoas|alíquota|aliquota|unid|parte|total \(y\)|valor a|equivale a b|novo valor c|porções|porcoes|litros|gramas)/i.test(
           label
         );
 
