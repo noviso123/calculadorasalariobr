@@ -88,7 +88,7 @@ const FinancingView: React.FC = () => {
           <InputGroup label="Taxa de Juros Anual (%)" value={annualRate} onChange={(v) => setAnnualRate(Math.max(0, Number(v)))} />
           <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(Math.max(1, Number(v)))} />
           <PresetChips
-            items={[24, 36, 48, 60, 120, 360].map((m) => ({
+            items={[24, 36, 48, 60, 120, 360, 420].map((m) => ({
               label: `${m}x`,
               active: months === m,
               onClick: () => setMonths(m),

@@ -13,18 +13,26 @@ const McmvSimulatorView: React.FC = () => {
   const [months, setMonths] = useState<number>(360);
 
   const sim = useMemo(() => {
-    let faixa = 'Faixa 3 (R$ 4.400,01 a R$ 8.000)';
-    let annualRate = 7.66;
+    let faixa = 'Fora do MCMV (Acima de R$ 12.000 — SBPE)';
+    let annualRate = 10.99;
     let estimatedSubsidy = 0;
 
-    if (familyIncome <= 2640) {
-      faixa = 'Faixa 1 (Até R$ 2.640)';
+    if (familyIncome <= 2850) {
+      faixa = 'Faixa 1 (Até R$ 2.850)';
       annualRate = 4.25;
       estimatedSubsidy = Math.min(55000, propertyValue * 0.25);
-    } else if (familyIncome <= 4400) {
-      faixa = 'Faixa 2 (R$ 2.640,01 a R$ 4.400)';
+    } else if (familyIncome <= 4700) {
+      faixa = 'Faixa 2 (R$ 2.850,01 a R$ 4.700)';
       annualRate = 5.5;
-      estimatedSubsidy = Math.min(35000, Math.max(5000, (4400 - familyIncome) * 15));
+      estimatedSubsidy = Math.min(55000, Math.max(5000, (4700 - familyIncome) * 18));
+    } else if (familyIncome <= 8600) {
+      faixa = 'Faixa 3 (R$ 4.700,01 a R$ 8.600)';
+      annualRate = 7.66;
+      estimatedSubsidy = 0;
+    } else if (familyIncome <= 12000) {
+      faixa = 'Faixa 4 — Classe Média (R$ 8.600,01 a R$ 12.000)';
+      annualRate = 10.0;
+      estimatedSubsidy = 0;
     }
 
     const financed = Math.max(0, propertyValue - downPayment - estimatedSubsidy);
@@ -81,7 +89,7 @@ const McmvSimulatorView: React.FC = () => {
         <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
           <InputGroup label="Renda Familiar Bruta Mensal (R$)" value={familyIncome} onChange={(v) => setFamilyIncome(Math.max(0, Number(v)))} isCurrency />
           <PresetChips
-            items={[2000, 3500, 5000, 7500].map((v) => ({
+            items={[2500, 4000, 7500, 11000].map((v) => ({
               label: formatCurrency(v),
               active: familyIncome === v,
               onClick: () => setFamilyIncome(v),
@@ -90,6 +98,13 @@ const McmvSimulatorView: React.FC = () => {
           <InputGroup label="Valor do Imóvel (R$)" value={propertyValue} onChange={(v) => setPropertyValue(Math.max(0, Number(v)))} isCurrency />
           <InputGroup label="Entrada + FGTS (R$)" value={downPayment} onChange={(v) => setDownPayment(Math.max(0, Number(v)))} isCurrency />
           <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(Math.min(420, Math.max(12, Number(v))))} />
+          <PresetChips
+            items={[240, 300, 360, 420].map((m) => ({
+              label: `${m}x`,
+              active: months === m,
+              onClick: () => setMonths(m),
+            }))}
+          />
         </section>
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">

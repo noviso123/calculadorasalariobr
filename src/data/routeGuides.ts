@@ -196,11 +196,11 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'financiamento-price-sac': {
     title: 'Tabela SAC vs. Tabela Price: Qual Escolher?',
     summary:
-      'Na Tabela SAC a amortização é constante e as parcelas caem; na Tabela Price as parcelas são fixas.',
+      'Ambos os sistemas amortizam o saldo devedor mês a mês e permitem amortização extraordinária a qualquer momento — a diferença está no ritmo de amortização, no valor da parcela inicial e na capacidade de aprovação pela renda.',
     bullets: [
-      'SAC: parcela inicial maior, mas saldo devedor cai mais rápido e você paga menos juros totais.',
-      'Price: parcela fixa do início ao fim, facilitando o planejamento mensal, porém com juros totais maiores.',
-      'Amortização extra: antecipar parcelas reduz diretamente o saldo devedor e elimina juros futuros.',
+      'SAC: amortização constante desde a 1ª parcela, fazendo o saldo devedor cair mais rápido e gerando menos juros totais (porém exige renda maior na aprovação pela parcela inicial mais alta).',
+      'Price: parcela fixa com amortização inicial menor que cresce ao longo do tempo — para a mesma renda mensal, costuma aprovar um valor financiado maior do que na SAC.',
+      'Amortização extraordinária: tanto na SAC quanto na Price é possível antecipar valores extras (com FGTS ou recursos próprios) para abater diretamente o saldo devedor e eliminar juros futuros.',
     ],
     faqs: [
       {
@@ -680,23 +680,24 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'minha-casa-minha-vida': {
     title: 'Faixas, Juros e Subsídios do Minha Casa, Minha Vida',
     summary:
-      'O programa habitacional oferece taxas de juros reduzidas e subsídio conforme a renda familiar bruta mensal.',
+      'O programa habitacional oferece prazos de até 420 meses (35 anos), taxas de juros reduzidas e subsídio nas faixas de menor renda conforme a renda familiar bruta mensal.',
     bullets: [
-      'Faixas 1, 2 e 3: juros abaixo do mercado tradicional e possibilidade de usar o FGTS na entrada.',
-      'Comprometimento de renda: em regra a prestação habitacional é limitada a até 30% da renda familiar.',
+      'Faixas 1 e 2 (até R$ 4.700): menores taxas de juros do programa e possibilidade de subsídio direto do governo + uso do FGTS na entrada.',
+      'Faixa 3 (até R$ 8.600) e Faixa 4 — Classe Média (até R$ 12.000): sem subsídio, mas com taxas abaixo do mercado tradicional e imóveis de até R$ 350 mil (Faixa 3) ou R$ 500 mil (Faixa 4).',
+      'Comprometimento de renda: em regra a prestação habitacional é limitada a até 30% da renda familiar bruta mensal.',
     ],
     faqs: [
       {
         q: 'Posso usar meu FGTS para dar entrada no Minha Casa, Minha Vida?',
-        a: 'Sim, atendendo aos requisitos do programa (como ter ao menos 3 anos de trabalho sob regime do FGTS, mesmo em períodos descontínuos, e não possuir outro imóvel residencial).',
+        a: 'Sim, atendendo aos requisitos do programa (como ter ao menos 3 anos de trabalho sob regime do FGTS, mesmo em períodos descontínuos, e não possuir outro imóvel residencial na mesma cidade).',
       },
       {
         q: 'O subsídio precisa ser devolvido depois?',
-        a: 'Não, o desconto (subsídio) concedido nas faixas elegíveis reduz diretamente o valor financiado do imóvel.',
+        a: 'Não. O subsídio concedido nas Faixas 1 e 2 reduz diretamente o valor financiado do imóvel e não precisa ser devolvido ao governo.',
       },
       {
-        q: 'Qual a renda máxima para entrar no Minha Casa, Minha Vida?',
-        a: 'O programa atende famílias em faixas de renda urbana (Faixa 1 até R$ 2.850, Faixa 2 até R$ 4.700 e Faixa 3 até R$ 8.600 de renda bruta familiar mensal, conforme regras vigentes da Caixa/Ministério das Cidades).',
+        q: 'Qual a renda máxima e o prazo do Minha Casa, Minha Vida?',
+        a: 'O programa urbano atende quatro faixas de renda bruta familiar mensal: Faixa 1 até R$ 2.850, Faixa 2 de R$ 2.850,01 a R$ 4.700, Faixa 3 de R$ 4.700,01 a R$ 8.600 e Faixa 4 (Classe Média) de R$ 8.600,01 a R$ 12.000, com prazo de financiamento de até 420 meses (35 anos), conforme regras da Caixa/Ministério das Cidades.',
       },
     ],
     popularSearches: [

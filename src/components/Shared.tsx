@@ -14,6 +14,34 @@ interface InputGroupProps {
   isCurrency?: boolean;
 }
 
+const formatNumberInputPtBr = (val: number): string => {
+  if (!Number.isFinite(val) || val === 0) return '';
+  return new Intl.NumberFormat('pt-BR', {
+    maximumFractionDigits: 4,
+    useGrouping: true,
+  }).format(val);
+};
+
+const parsePtBrNumberString = (raw: string): string => {
+  const cleaned = raw.replace(/[^\d.,]/g, '');
+  if (!cleaned) return '';
+  // Se houver vírgula, pontos são separadores de milhar e vírgula é decimal
+  if (cleaned.includes(',')) {
+    const normalized = cleaned.replace(/\./g, '').replace(',', '.');
+    return normalized;
+  }
+  // Se houver múltiplos pontos (ex: 1.000.000), todos são separadores de milhar
+  const dotParts = cleaned.split('.');
+  if (dotParts.length > 2) {
+    return dotParts.join('');
+  }
+  // Se houver 1 ponto seguido de exatamente 3 dígitos (ex: 300.000), trata como milhar
+  if (dotParts.length === 2 && dotParts[1].length === 3 && dotParts[0].length >= 1) {
+    return dotParts.join('');
+  }
+  return cleaned;
+};
+
 export const InputGroup: React.FC<InputGroupProps> = memo(({
   label,
   name,
@@ -25,6 +53,9 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
   isCurrency,
 }) => {
   const inputId = useId();
+  const [isFocused, setIsFocused] = useState(false);
+  const [draft, setDraft] = useState('');
+
   const showPrefix =
     isCurrency !== undefined
       ? isCurrency
@@ -32,6 +63,23 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
         !/(%|meses|dias|horas|anos|km|watt|kwh|btu|idade|peso|altura|dependente|prazo|taxa|parcelas|consumo|qtd|quantidade|numero|número|fator|pessoas|alíquota|aliquota|unid|parte|total \(y\)|valor a|equivale a b|novo valor c|porções|porcoes|litros|gramas)/i.test(
           label
         );
+
+  const displayedValue = isFocused ? draft : formatNumberInputPtBr(value);
+
+  const handleFocus = () => {
+    setIsFocused(true);
+    setDraft(value ? String(value).replace('.', ',') : '');
+  };
+
+  const handleBlur = () => {
+    setIsFocused(false);
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    setDraft(raw);
+    onChange(parsePtBrNumberString(raw));
+  };
 
   return (
     <div className="w-full min-w-0">
@@ -50,12 +98,12 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
         <input
           id={inputId}
           name={name}
-          type="number"
+          type="text"
           inputMode="decimal"
-          min="0"
-          step="any"
-          value={value || ''}
-          onChange={(e) => onChange(e.target.value)}
+          value={displayedValue}
+          onFocus={handleFocus}
+          onBlur={handleBlur}
+          onChange={handleChange}
           placeholder={placeholder || '0,00'}
           className={`w-full tabular-nums ${
             showPrefix
