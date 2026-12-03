@@ -198,10 +198,13 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     summary:
       'Guia passo a passo para precificar peças em FDM ou Resina SLA sem prejuízo: material com perdas, energia elétrica, depreciação da máquina, taxa de falhas, mão de obra e taxas de marketplace.',
     bullets: [
-      '1. Material real: multiplique o peso fatiado (g) pela margem de perda/suportes (5% a 15%) antes de aplicar o preço do quilo do filamento ou litro de resina.',
-      '2. Energia e máquina: considere a potência média contínua (ex: 95W–155W em FDM, 55W–75W em SLA), a depreciação por hora (valor da impressora ÷ vida útil) e a manutenção (bicos, PEI, correias, FEP).',
-      '3. Preço de venda sem prejuízo: divida o Custo Total de Produção por (1 - soma de taxas de marketplace + impostos + margem líquida desejada) — nunca some a porcentagem direto no custo.',
-      '4. Como ganhar dinheiro com Impressão 3D: nichos de maior margem incluem peças sob medida/reposição, organizadores/suportes, miniaturas/colecionáveis em resina, brindes corporativos e vendas em Mercado Livre, Shopee, Elo7 e Instagram.',
+      '1. Material real: multiplique o peso fatiado (g) pela margem de perda/suportes (5% a 20%) e pelo bônus de purga da impressora (ex: troca de cores AMS/CFS) antes de aplicar o preço do quilo do filamento ou litro de resina.',
+      '2. Energia e máquina: considere a potência média contínua (ex: 95W–155W em FDM, 55W–75W em SLA), a depreciação por hora (valor da impressora ÷ vida útil) e a manutenção (bicos, PEI, correias, FEP/ACF, álcool IPA).',
+      '3. Velocidade real por impressora: máquinas CoreXY/Klipper (Bambu Lab A1/P1S/X1C, Creality K1, Qidi) reduzem o tempo de impressão em até 35%–45% frente a impressoras cartesianas tradicionais, diminuindo o custo de energia e máquina por peça.',
+      '4. Escolha do material certo: PLA (fácil, peças decorativas e action figures), PETG (resistente à umidade e calor moderado, suportes e peças funcionais), ABS/ASA (peças automotivas e externas com resistência térmica), TPU (capas e protetores flexíveis) e Resina SLA (altíssima definição para miniaturas RPG e joalheria).',
+      '5. Preço de venda sem prejuízo: divida o Custo Total de Produção por (1 - soma de taxas de marketplace + impostos + margem líquida desejada) — nunca some a porcentagem direto no custo.',
+      '6. Simulação de descontos: antes de participar de promoções (10% a 25% OFF) ou aceitar pedidos no atacado, teste o desconto no simulador para garantir que o lucro líquido continue positivo acima do ponto de equilíbrio.',
+      '7. Como ganhar dinheiro com Impressão 3D: nichos de maior margem incluem peças sob medida/reposição, organizadores/suportes, miniaturas/colecionáveis em resina, brindes corporativos, letreiros 3D e vendas em Mercado Livre, Shopee, Elo7 e Instagram.',
     ],
     faqs: [
       {
@@ -210,11 +213,23 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
       {
         q: 'Quanto uma impressora 3D gasta de energia por hora?',
-        a: 'Uma impressora FDM moderna como Bambu Lab A1 ou Ender-3 V3 consome em média 0,095 a 0,155 kWh por hora após aquecer a mesa — cerca de R$ 0,09 a R$ 0,15 por hora com tarifa de R$ 0,95/kWh.',
+        a: 'Uma impressora FDM moderna como Bambu Lab A1 ou Ender-3 V3 consome em média 0,095 a 0,155 kWh por hora após aquecer a mesa — cerca de R$ 0,09 a R$ 0,15 por hora com tarifa de R$ 0,95/kWh. Impressoras de resina SLA gastam ainda menos (0,055 a 0,075 kWh/h).',
+      },
+      {
+        q: 'Qual a diferença de custo entre imprimir em FDM (filamento) e SLA (resina)?',
+        a: 'O filamento FDM (PLA/PETG a R$ 100–115/kg) tem custo menor por grama e quase não exige pós-processamento químico, sendo ideal para suportes, vasos, organizadores e peças grandes. A resina SLA (R$ 140–175/L) exige lavagem com álcool isopropílico, cura UV e troca de filme FEP, mas entrega detalhes microscópicos para miniaturas e joias com maior valor agregado.',
+      },
+      {
+        q: 'Impressoras multicoloridas (AMS / CFS / ACE) gastam mais material?',
+        a: 'Sim. Sistemas de troca automática de filamento geram purga (poop) e torre de limpeza a cada troca de cor, podendo aumentar o consumo de material em 5% a 20% dependendo do número de trocas por camada.',
       },
       {
         q: 'Por que incluir taxa de falha e depreciação no orçamento?',
-        a: 'Mesmo em impressoras calibradas, ocorrem quedas de energia, entupimentos e descolamento de peças. Reservar 5% a 10% para falhas e diluir o valor da máquina em 2.500–4.000 horas garante que o negócio se pague e consiga repor equipamentos.',
+        a: 'Mesmo em impressoras calibradas, ocorrem quedas de energia, entupimentos e descolamento de peças. Reservar 5% a 10% para falhas e diluir o valor da máquina em 2.500–4.500 horas garante que o negócio se pague e consiga repor equipamentos.',
+      },
+      {
+        q: 'Vale a pena dar 15% ou 20% de desconto em pedidos no atacado?',
+        a: 'Só se a sua margem líquida inicial comportar o desconto sem cruzar o ponto de equilíbrio. Em lotes maiores, você dilui o tempo de acabamento e embalagem, mas taxas de marketplace e impostos continuam incidindo sobre o valor final.',
       },
     ],
     popularSearches: [
