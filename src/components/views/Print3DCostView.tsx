@@ -60,27 +60,40 @@ interface ItemPreset {
 
 const ITEM_PRESETS: ItemPreset[] = [
   { id: 'chaveiro', label: 'Chaveiro Personalizado (12g)', weight: 12, waste: 5, hours: 0, minutes: 25, laborMinutes: 5, packaging: 1.0 },
-  { id: 'tag-pix', label: 'Placa / Tag QR Code Pix (35g)', weight: 35, waste: 8, hours: 1, minutes: 30, laborMinutes: 10, packaging: 2.0 },
+  { id: 'ima-geladeira', label: 'Ímã de Geladeira / Lembrancinha (15g)', weight: 15, waste: 5, hours: 0, minutes: 30, laborMinutes: 5, packaging: 1.0 },
   { id: 'cortador-biscoito', label: 'Cortador de Biscoito / Confeitaria (18g)', weight: 18, waste: 5, hours: 0, minutes: 40, laborMinutes: 5, packaging: 1.2 },
+  { id: 'tag-pix', label: 'Placa / Tag QR Code Pix (35g)', weight: 35, waste: 8, hours: 1, minutes: 30, laborMinutes: 10, packaging: 2.0 },
   { id: 'suporte-celular', label: 'Suporte de Celular Articulado (48g)', weight: 48, waste: 10, hours: 2, minutes: 15, laborMinutes: 10, packaging: 2.5 },
+  { id: 'suporte-alexa', label: 'Suporte Echo Dot / Alexa (60g)', weight: 60, waste: 10, hours: 2, minutes: 45, laborMinutes: 10, packaging: 2.5 },
   { id: 'suporte-controle', label: 'Suporte Controle PS5 / Xbox (75g)', weight: 75, waste: 10, hours: 3, minutes: 30, laborMinutes: 12, packaging: 3.0 },
   { id: 'suporte-headset', label: 'Suporte Headset Gamer (125g)', weight: 125, waste: 12, hours: 5, minutes: 45, laborMinutes: 15, packaging: 4.5 },
+  { id: 'suporte-notebook', label: 'Suporte Ergonômico Notebook (180g)', weight: 180, waste: 10, hours: 7, minutes: 45, laborMinutes: 15, packaging: 5.0 },
   { id: 'organizador-mesa', label: 'Organizador de Mesa / Cabos (90g)', weight: 90, waste: 8, hours: 4, minutes: 10, laborMinutes: 10, packaging: 3.5 },
+  { id: 'organizador-maquiagem', label: 'Organizador de Maquiagem / Cosméticos (145g)', weight: 145, waste: 8, hours: 6, minutes: 20, laborMinutes: 15, packaging: 4.5 },
   { id: 'porta-copos', label: 'Kit 4 Porta-Copos Geométricos (64g)', weight: 64, waste: 6, hours: 2, minutes: 50, laborMinutes: 8, packaging: 2.5 },
   { id: 'vaso-geom', label: 'Vaso Decorativo Geométrico (110g)', weight: 110, waste: 5, hours: 5, minutes: 15, laborMinutes: 10, packaging: 4.0 },
   { id: 'vaso-auto', label: 'Vaso Autorirrigável (165g)', weight: 165, waste: 8, hours: 7, minutes: 20, laborMinutes: 15, packaging: 5.0 },
+  { id: 'luminaria-lua', label: 'Luminária Lua / Globo Texturizada (170g)', weight: 170, waste: 6, hours: 8, minutes: 30, laborMinutes: 20, packaging: 6.0 },
   { id: 'litofania', label: 'Luminária Litofania Personalizada (130g)', weight: 130, waste: 10, hours: 6, minutes: 30, laborMinutes: 25, packaging: 5.5 },
+  { id: 'letreiro-3d', label: 'Letreiro / Placa Nome 3D (120g)', weight: 120, waste: 8, hours: 5, minutes: 0, laborMinutes: 20, packaging: 4.5 },
   { id: 'anime-resina', label: 'Miniatura / Anime Resina 10cm (65g)', weight: 65, waste: 15, hours: 3, minutes: 45, laborMinutes: 35, packaging: 4.5 },
+  { id: 'miniatura-rpg', label: 'Miniatura RPG / Tabletop 32mm (14g)', weight: 14, waste: 20, hours: 1, minutes: 15, laborMinutes: 15, packaging: 1.5 },
   { id: 'anime-fdm', label: 'Action Figure / Anime 15cm FDM (140g)', weight: 140, waste: 18, hours: 7, minutes: 30, laborMinutes: 40, packaging: 5.5 },
   { id: 'anime-grande', label: 'Action Figure / Estátua 25cm (320g)', weight: 320, waste: 20, hours: 16, minutes: 0, laborMinutes: 75, packaging: 9.0 },
   { id: 'busto', label: 'Busto Colecionável Detalhado (210g)', weight: 210, waste: 18, hours: 11, minutes: 30, laborMinutes: 50, packaging: 7.0 },
+  { id: 'mascara-cosplay', label: 'Máscara / Capacete Cosplay (480g)', weight: 480, waste: 20, hours: 22, minutes: 0, laborMinutes: 90, packaging: 12.0 },
   { id: 'case-eletronica', label: 'Caixa / Case para Eletrônica (55g)', weight: 55, waste: 10, hours: 2, minutes: 40, laborMinutes: 12, packaging: 2.5 },
+  { id: 'case-raspberry', label: 'Case Raspberry Pi / Arduino (42g)', weight: 42, waste: 10, hours: 2, minutes: 5, laborMinutes: 10, packaging: 2.0 },
   { id: 'peca-tecnica', label: 'Peça Técnica / Engrenagem / Reposição (45g)', weight: 45, waste: 12, hours: 2, minutes: 20, laborMinutes: 20, packaging: 2.5 },
+  { id: 'peca-automotiva', label: 'Suporte / Peça Automotiva ABS/ASA (70g)', weight: 70, waste: 12, hours: 3, minutes: 20, laborMinutes: 18, packaging: 3.0 },
   { id: 'brinde', label: 'Brinde / Troféu Corporativo (95g)', weight: 95, waste: 8, hours: 4, minutes: 0, laborMinutes: 20, packaging: 3.0 },
+  { id: 'medalha-3d', label: 'Medalha Personalizada Evento (28g)', weight: 28, waste: 6, hours: 1, minutes: 10, laborMinutes: 8, packaging: 1.5 },
+  { id: 'porta-joias', label: 'Porta-Joias / Caixa Tampa Giratória (85g)', weight: 85, waste: 8, hours: 4, minutes: 0, laborMinutes: 15, packaging: 3.5 },
 ];
 
 const Print3DCostView: React.FC = () => {
   const [selectedPrinterId, setSelectedPrinterId] = useState<string>('bambu-a1');
+  const [quantity, setQuantity] = useState<number>(1);
   // 1. Material (Filamento / Resina)
   const [filamentPricePerKg, setFilamentPricePerKg] = useState<number>(110);
   const [partWeightGrams, setPartWeightGrams] = useState<number>(85);
@@ -299,7 +312,7 @@ const Print3DCostView: React.FC = () => {
 
           <div className="space-y-2.5">
             <label htmlFor="item-catalog-select" className="block text-xs font-black uppercase tracking-wider text-blue-700">
-              Catálogo Completo de Produtos 3D (18 Modelos Prontos)
+              Catálogo Completo de Produtos 3D (30 Modelos Prontos)
             </label>
             <select
               id="item-catalog-select"
@@ -329,7 +342,8 @@ const Print3DCostView: React.FC = () => {
           </div>
 
           <div className="space-y-4">
-            <h2 className="text-xs font-black uppercase tracking-wider text-blue-700">1. Material (Filamento / Resina)</h2>
+            <h2 className="text-xs font-black uppercase tracking-wider text-blue-700">1. Material (Filamento / Resina) &amp; Quantidade</h2>
+            <InputGroup label="Quantidade de Peças no Pedido" value={quantity} onChange={(v) => setQuantity(Math.max(1, Math.floor(Number(v))))} isSmall />
             <PresetChips
               items={MATERIAL_PRESETS.map((m) => ({
                 label: m.label,
@@ -398,9 +412,9 @@ const Print3DCostView: React.FC = () => {
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <ResultCard label="Custo Total Produção" value={sim.totalProductionCost} />
-            <ResultCard label="Lucro Líquido Real" value={sim.netProfitValue} />
-            <ResultCard label="Preço de Venda Sugerido" value={sim.suggestedPrice} isMain />
+            <ResultCard label={quantity > 1 ? `Custo Total (${quantity} un.)` : 'Custo Total Produção'} value={sim.totalProductionCost * quantity} />
+            <ResultCard label={quantity > 1 ? `Lucro Líquido (${quantity} un.)` : 'Lucro Líquido Real'} value={sim.netProfitValue * quantity} />
+            <ResultCard label={quantity > 1 ? `Venda Total (${quantity} un.)` : 'Preço de Venda Sugerido'} value={sim.suggestedPrice * quantity} isMain />
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
