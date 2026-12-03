@@ -154,6 +154,13 @@ export default function TextCaseConverterView() {
           >
             Inverter Texto
           </button>
+          <button
+            type="button"
+            onClick={() => setText(text.replace(/-/g, ' ').replace(/\s+/g, ' ').trim())}
+            className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors"
+          >
+            Remover Hífens (-)
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 mt-5 pt-5 border-t border-slate-100">
