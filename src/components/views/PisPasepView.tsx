@@ -237,7 +237,7 @@ const PisPasepView: React.FC = () => {
                   <thead className="bg-slate-50 text-slate-500 uppercase">
                     <tr>
                       <th className="px-3 py-2">Nascidos em</th>
-                      <th className="px-3 py-2 text-right">Previsão</th>
+                      <th className="px-3 py-2 text-right">Calendário {ACTIVE_YEAR}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">

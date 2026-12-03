@@ -26,12 +26,13 @@ interface VercelLikeResponse {
  */
 export default async function handler(req: VercelLikeRequest, res: VercelLikeResponse) {
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret) {
-    const authHeader = req.headers?.authorization;
-    const bearer = Array.isArray(authHeader) ? authHeader[0] : authHeader;
-    if (bearer !== `Bearer ${cronSecret}`) {
-      return res.status(401).json({ error: 'Unauthorized cron invocation' });
-    }
+  if (!cronSecret) {
+    return res.status(500).json({ error: 'CRON_SECRET is not configured' });
+  }
+  const authHeader = req.headers?.authorization;
+  const bearer = Array.isArray(authHeader) ? authHeader[0] : authHeader;
+  if (bearer !== `Bearer ${cronSecret}`) {
+    return res.status(401).json({ error: 'Unauthorized cron invocation' });
   }
 
   const now = new Date();

@@ -85,18 +85,18 @@ const CookieConsent: React.FC = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [prefs, setPrefs] = useState<CookiePreferencesInput>({
-    analytics: true,
-    advertising: true,
-    personalization: true,
+    analytics: false,
+    advertising: false,
+    personalization: false,
   });
   const [clearedCount, setClearedCount] = useState<number | null>(null);
 
   const openModalWithCurrentState = () => {
     const current = readCookieConsent();
     setPrefs({
-      analytics: current ? current.analytics : true,
-      advertising: current ? current.advertising : true,
-      personalization: current ? current.personalization : true,
+      analytics: current ? current.analytics : false,
+      advertising: current ? current.advertising : false,
+      personalization: current ? current.personalization : false,
     });
     setClearedCount(null);
     setIsModalOpen(true);

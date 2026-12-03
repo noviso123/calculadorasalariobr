@@ -40,7 +40,7 @@ const PrivacyView: React.FC = () => {
               Atualizado em 02 de dezembro de 2026 • Exercício {ACTIVE_YEAR}
             </p>
             <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
-              Conformidade Integral LGPD (Lei nº 13.709/2018)
+              Privacidade e Transparência (LGPD — Lei nº 13.709/2018)
             </span>
           </div>
 

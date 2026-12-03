@@ -171,7 +171,7 @@ export function subscribeCookieConsent(callback: () => void): () => void {
 export function isAnalyticsAllowed(): boolean {
   if (typeof window === 'undefined') return false;
   const saved = readCookieConsent();
-  if (!saved) return true;
+  if (!saved) return false;
   return saved.analytics;
 }
 

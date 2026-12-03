@@ -64,9 +64,9 @@ describe('cookieConsent utility (LGPD + Google Consent Mode v2)', () => {
     });
   });
 
-  it('returns null when no consent was recorded yet and allows analytics until explicitly denied', () => {
+  it('returns null when no consent was recorded yet and blocks analytics until explicitly granted', () => {
     expect(readCookieConsent()).toBeNull();
-    expect(isAnalyticsAllowed()).toBe(true);
+    expect(isAnalyticsAllowed()).toBe(false);
   });
 
   it('migrates legacy v2 consent keys to structured v3 state', () => {
