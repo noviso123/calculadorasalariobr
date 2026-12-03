@@ -1,13 +1,18 @@
-# Testes das Calculadoras — Evidências Executadas
+# Testes das Calculadoras e Transição 2026 → 2027 — Evidências Executadas
 
-## Suíte Automatizada (`vitest run`)
+## Suíte Automatizada (`.\node_modules\.bin\vitest run`)
 - `src/utils/__tests__/cookieConsent.test.ts`: **5/5 aprovados**
-- `src/services/__tests__/taxService.test.ts`: **29/29 aprovados**
-- `src/services/__tests__/audit71.test.ts`: **8/8 aprovados** (casos zero, salário mínimo R$ 1.741, faixas R$ 2.400 / R$ 3.000 / R$ 4.000 / R$ 5.000 / R$ 7.350 / R$ 8.933,23 / R$ 10.000 / R$ 12.000, Férias R$ 3.000 -> R$ 3.637,90, 13º, FGTS e Seguro-Desemprego)
+- `src/services/__tests__/audit71.test.ts`: **10/10 aprovados** (valida exclusividade da base oficial 2026 antes da virada e isolamento do comparativo 2027 via `paramsOverride`)
+- `src/services/__tests__/taxService.test.ts`: **30/30 aprovados** (INSS 2026 e teto R$ 988,09, IRRF Lei nº 15.270/2025, Salário-Família R$ 67,54, Adicionais CLT, Férias, Seguro-Desemprego R$ 1.621,00–R$ 2.518,65, 13º, Rescisão, Horas Extras, FGTS, PIS/PASEP ano-base 2024 R$ 2.766,00, Custo Patronal, IRPFM e DAS-MEI R$ 86,05)
+- `src/services/__tests__/yearTransition.test.ts`: **15/15 aprovados**:
+  - **10 cenários obrigatórios da Regra Mestra** (`31/12/2026 23h59`, `01/01/2027 00h00`, `01/01/2027 00h01`, restart em disco, deploy na fronteira com idempotência, falha no monitor oficial, rejeição sem publicação/inconsistente, vigência futura `effectiveFrom`, atualização repetida idempotente e rollback preservando `REGISTRY_2026`).
+  - Integridade do comparativo `2026 × 2027` (`12` áreas × `10` campos × `7` classificações) e verificação programática das `71` rotas (`67` calculadoras + `4` institucionais).
+  - **Blindagem Serverless & Validação Completa (3 novos testes):** rejeição em `validateParameterUpdate` para `irpfTable`, `irRedutor`, `fgtsRules` e `simplesNacional`; idempotência KV e bloqueio anti-loop em modo `ephemeral_tmp` (`shouldTriggerDeployHook`); e sincronização `applyServerRuntimeSnapshot` com revive de `Infinity` pós-virada e bloqueio pré-2027.
 
-**Total observado:** **3 arquivos, 42 testes aprovados, 0 falhas.**
+**Total observado:** **4 arquivos, 60 testes aprovados, 0 falhas.**
 
-## Verificação de Tipos, Lint e Build SSR
-- `tsc --noEmit`: **0 erros**
-- `eslint . --max-warnings 0`: **0 erros, 0 avisos**
-- `vite build` + `vite build --ssr src/entry-server.tsx --outDir dist-server` + `node scripts/prerender-ssr.js`: **71/71 rotas pré-renderizadas** com sucesso.
+## Verificação de Tipos, Lint, Build SSR, SEO e Monitoramento
+- `.\node_modules\.bin\tsc --noEmit`: **0 erros**
+- `.\node_modules\.bin\eslint . --max-warnings 0`: **0 erros, 0 avisos**
+- `.\node_modules\.bin\vite build` + `.\node_modules\.bin\vite build --ssr src/entry-server.tsx --outDir dist-server` + `node scripts/prerender-ssr.js`: **71/71 rotas HTML geradas em `dist/`**
+- Auditoria em `dist/`: `check-seo.cjs` -> **`title>60=0, desc>160=0`**; `check-headings.cjs` -> **`TOTAL heading skips: 0`**; banners presentes em **`71/71`** páginas HTML.

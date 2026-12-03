@@ -1,7 +1,7 @@
 import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { calculateSalary } from '../../services/taxService';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips } from '../Shared';
 import Schema from '../Schema';
@@ -102,7 +102,7 @@ const ConsignedView: React.FC = () => {
               title="Sugestões de Salário"
               accent="indigo"
               items={[
-                { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+                { label: `Mínimo (${formatCurrency(MINIMUM_WAGE)})`, value: MINIMUM_WAGE },
                 { label: 'R$ 2.500', value: 2500 },
                 { label: 'R$ 3.500', value: 3500 },
                 { label: 'R$ 5.000', value: 5000 },

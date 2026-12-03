@@ -341,7 +341,7 @@ export const ROUTE_DEEP_CONTENT: Record<string, RouteDeepContent> = {
     ],
     scenarios: [
       {
-        label: 'Contribuição Mensal via DAS-MEI (2027)',
+        label: 'Contribuição Mensal via DAS-MEI (2026)',
         detail: 'Valor reduzido fixo mensal (5% INSS + R$ 1 a R$ 6 ISS/ICMS), garantindo cobertura previdenciária básica.',
       },
       {

@@ -79,6 +79,7 @@ import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
 import MaintenanceView from './components/views/MaintenanceView';
+import { TaxRuntimeProvider, useTaxRuntime } from './context/TaxRuntimeContext';
 import { ViewType } from './types';
 
 const CalculatorPage = ({
@@ -89,6 +90,7 @@ const CalculatorPage = ({
   children: React.ReactNode;
 }) => {
   const calcRef = useRef<HTMLDivElement>(null);
+  const runtime = useTaxRuntime();
 
   const handleDownloadPdf = async () => {
     const root = calcRef.current;
@@ -160,7 +162,11 @@ const CalculatorPage = ({
           </div>
         </div>
         <p className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center sm:text-left leading-relaxed">
-          Aviso legal: cálculo estimativo de caráter informativo. Confirme valores oficiais com seu RH, contador, instituição financeira ou profissional habilitado. Consulte os{' '}
+          Vigência ativa: <strong>Ano-base {runtime.displayBaseYear}</strong> (versão <code>{runtime.versionId}</code>, fuso <code>{runtime.timezone}</code>) —{' '}
+          <Link to="/tabela-inss-irrf#comparativo-2026-2027" className="text-blue-600 font-semibold hover:underline">
+            Fontes oficiais e comparativo 2026 × 2027
+          </Link>
+          . Aviso legal: simulação informativa; consulte os{' '}
           <Link to="/termos" className="text-blue-600 font-semibold hover:underline">
             Termos de Uso
           </Link>
@@ -183,7 +189,8 @@ const App: React.FC = () => {
 
   return (
     <ErrorBoundary>
-      <Routes>
+      <TaxRuntimeProvider>
+        <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<CalculatorPage view="salary"><SalaryView /></CalculatorPage>} />
           <Route path="ferias" element={<CalculatorPage view="vacation"><VacationView /></CalculatorPage>} />
@@ -259,6 +266,7 @@ const App: React.FC = () => {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
+      </TaxRuntimeProvider>
     </ErrorBoundary>
   );
 };

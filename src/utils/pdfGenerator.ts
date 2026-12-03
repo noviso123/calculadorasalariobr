@@ -43,7 +43,7 @@ const drawHeader = (doc: jsPDF, title: string) => {
   doc.setFont('helvetica', 'normal');
   const siteRoot = getShareUrl('/');
   const siteHost = siteRoot.replace(/^https?:\/\//, '').replace(/\/$/, '');
-  const headerSub = `${siteHost} | Simulação Educativa e Informativa ${ACTIVE_YEAR}`;
+  const headerSub = `${siteHost} | Parâmetros Oficiais ${ACTIVE_YEAR}`;
   const subWidth = doc.getTextWidth(headerSub);
   doc.textWithLink(headerSub, 105 - subWidth / 2, 28, { url: siteRoot });
 };
@@ -57,7 +57,7 @@ const drawFooter = (doc: jsPDF) => {
     doc.setFontSize(7.5);
     doc.setTextColor(120);
     doc.text(
-      `Gerado em ${new Date().toLocaleString('pt-BR')} | Simulação estimativa (${ACTIVE_YEAR}) sem valor fiscal, contábil ou jurídico oficial.`,
+      `Gerado em ${new Date().toLocaleString('pt-BR')} | Base ${ACTIVE_YEAR} vigente (sem valor fiscal ou jurídico oficial).`,
       105,
       281,
       { align: 'center' }
@@ -98,7 +98,7 @@ const safeSavePdf = (doc: jsPDF, filename: string) => {
 // 1. HOLERITE MENSAL
 export const generatePayslipPdf = (result: CalculationResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'HOLERITE SIMULADO 2027');
+  drawHeader(doc, `HOLERITE SIMULADO ${ACTIVE_YEAR}`);
 
   const tableBody = [
     ['Salário Base', formatCurrency(result.grossSalary), '-'],
@@ -141,13 +141,13 @@ export const generatePayslipPdf = (result: CalculationResult) => {
   doc.text(formatCurrency(result.finalNetSalary), 196, finalY + 11, { align: 'right' });
 
   drawFooter(doc);
-  safeSavePdf(doc, 'Holerite_2027_Simulado.pdf');
+  safeSavePdf(doc, `Holerite_${ACTIVE_YEAR}_Simulado.pdf`);
 };
 
 // 2. DÉCIMO TERCEIRO (13º)
 export const generateThirteenthPdf = (result: ThirteenthResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'DÉCIMO TERCEIRO 2027');
+  drawHeader(doc, `DÉCIMO TERCEIRO ${ACTIVE_YEAR}`);
 
   const tableBody = [
     ['13º Salário Bruto Total', formatCurrency(result.totalGross), '-'],
@@ -174,13 +174,13 @@ export const generateThirteenthPdf = (result: ThirteenthResult) => {
   doc.text(`VALOR TOTAL LÍQUIDO (1ª + 2ª PARCELA): ${formatCurrency(result.finalTotalNet)}`, 105, finalY, { align: 'center' });
 
   drawFooter(doc);
-  safeSavePdf(doc, 'Decimo_Terceiro_2027.pdf');
+  safeSavePdf(doc, `Decimo_Terceiro_${ACTIVE_YEAR}.pdf`);
 };
 
 // 3. FÉRIAS
 export const generateVacationPdf = (result: VacationResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'RECIBO DE FÉRIAS 2027');
+  drawHeader(doc, `RECIBO DE FÉRIAS ${ACTIVE_YEAR}`);
 
   const tableBody = [
     [`Férias Brutas (${result.effectiveDaysTaken} dias)`, formatCurrency(result.vacationGross), '-'],
@@ -208,13 +208,13 @@ export const generateVacationPdf = (result: VacationResult) => {
   doc.text(`LÍQUIDO DE FÉRIAS: ${formatCurrency(result.finalNetVacation)}`, 195, finalY, { align: 'right' });
 
   drawFooter(doc);
-  safeSavePdf(doc, 'Ferias_2027_Simulado.pdf');
+  safeSavePdf(doc, `Ferias_${ACTIVE_YEAR}_Simulado.pdf`);
 };
 
 // 4. RESCISÃO (TRCT SIMULADO)
 export const generateTerminationPdf = (result: TerminationResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'SIMULAÇÃO DE RESCISÃO 2027');
+  drawHeader(doc, `SIMULAÇÃO DE RESCISÃO ${ACTIVE_YEAR}`);
 
   const finePercent = Math.round(result.fgtsFineRate * 100);
   const tableBody = [
@@ -255,13 +255,13 @@ export const generateTerminationPdf = (result: TerminationResult) => {
   doc.text(`TOTAL LÍQUIDO RESCISÃO (TRCT): ${formatCurrency(result.finalNetTermination)}`, 14, finalY + 14);
 
   drawFooter(doc);
-  safeSavePdf(doc, 'Rescisao_2027_Simulada.pdf');
+  safeSavePdf(doc, `Rescisao_${ACTIVE_YEAR}_Simulada.pdf`);
 };
 
-// 5. SIMULADOR IRPF 2027
+// 5. SIMULADOR IRPF
 export const generateIrpfPdf = (result: IrpfResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'SIMULADOR IRPF 2027');
+  drawHeader(doc, `SIMULADOR IRPF ${ACTIVE_YEAR}`);
 
   const tableBody = [
     ['Rendimento Tributável Bruto', formatCurrency(result.baseSalary)],
@@ -272,7 +272,7 @@ export const generateIrpfPdf = (result: IrpfResult) => {
     ['Base Simplificada (Desc. R$ 607,20)', formatCurrency(result.simplifiedBase)],
     ['Base Aplicada (Mais Vantajosa)', formatCurrency(result.appliedBase)],
     ['Imposto Preliminar (Tabela Progressiva)', formatCurrency(result.preliminaryTax)],
-    ['Redutor Oficial 2027 (Lei nº 15.270/2025)', `- ${formatCurrency(result.redutor2026)}`],
+    [`Redutor Oficial ${ACTIVE_YEAR} (Lei nº 15.270/2025)`, `- ${formatCurrency(result.redutor2026)}`],
   ];
 
   autoTable(doc, {
@@ -297,10 +297,10 @@ export const generateIrpfPdf = (result: IrpfResult) => {
   doc.text(`IMPOSTO DE RENDA FINAL: ${formatCurrency(result.taxValue)}`, 20, finalY + 22);
 
   drawFooter(doc);
-  safeSavePdf(doc, 'Simulacao_IRPF_2027.pdf');
+  safeSavePdf(doc, `Simulacao_IRPF_${ACTIVE_YEAR}.pdf`);
 };
 
-// 6. COMPARATIVO CLT vs PJ 2027
+// 6. COMPARATIVO CLT vs PJ
 export const generateComparePdf = (params: {
   grossClt: number;
   cltBenefits: number;
@@ -311,7 +311,7 @@ export const generateComparePdf = (params: {
 }) => {
   const { grossClt, cltBenefits, resultClt, grossPj, resultPj, cltAnnualTotal } = params;
   const doc = new jsPDF();
-  drawHeader(doc, 'COMPARATIVO CLT vs PJ 2027');
+  drawHeader(doc, `COMPARATIVO CLT vs PJ ${ACTIVE_YEAR}`);
 
   const tableBody = [
     ['Bruto Mensal', formatCurrency(grossClt), formatCurrency(grossPj)],
@@ -349,19 +349,19 @@ export const generateComparePdf = (params: {
   );
 
   drawFooter(doc);
-  safeSavePdf(doc, `Comparativo_CLT_PJ_2027_${grossClt}.pdf`);
+  safeSavePdf(doc, `Comparativo_CLT_PJ_${ACTIVE_YEAR}_${grossClt}.pdf`);
 };
 
-// 7. SEGURO-DESEMPREGO 2027
+// 7. SEGURO-DESEMPREGO
 export const generateUnemploymentPdf = (result: UnemploymentResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'SEGURO-DESEMPREGO 2027');
+  drawHeader(doc, `SEGURO-DESEMPREGO ${ACTIVE_YEAR}`);
 
   const tableBody = [
     ['Média dos Últimos Salários', formatCurrency(result.averageSalary)],
     ['Situação de Elegibilidade', result.eligible ? 'Elegível' : 'Não Elegível'],
     ['Quantidade de Parcelas', `${result.parcelsCount} parcelas`],
-    ['Valor de Cada Parcela (Tabela 2027)', formatCurrency(result.installmentValue)],
+    [`Valor de Cada Parcela (Tabela ${ACTIVE_YEAR})`, formatCurrency(result.installmentValue)],
     ['Total Estimado do Benefício', formatCurrency(result.totalBenefit)],
   ];
 
@@ -380,13 +380,13 @@ export const generateUnemploymentPdf = (result: UnemploymentResult) => {
   doc.text(result.reasonMessage, 14, finalY, { maxWidth: 182 });
 
   drawFooter(doc);
-  safeSavePdf(doc, 'Seguro_Desemprego_2027.pdf');
+  safeSavePdf(doc, `Seguro_Desemprego_${ACTIVE_YEAR}.pdf`);
 };
 
-// 8. HORAS EXTRAS & DSR 2027
+// 8. HORAS EXTRAS & DSR
 export const generateOvertimePdf = (result: OvertimeResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'HORAS EXTRAS E DSR 2027');
+  drawHeader(doc, `HORAS EXTRAS E DSR ${ACTIVE_YEAR}`);
 
   const tableBody = [
     ['Salário-Hora Normal', formatCurrency(result.hourlyRate)],
@@ -413,13 +413,13 @@ export const generateOvertimePdf = (result: OvertimeResult) => {
   });
 
   drawFooter(doc);
-  safeSavePdf(doc, 'Horas_Extras_2027.pdf');
+  safeSavePdf(doc, `Horas_Extras_${ACTIVE_YEAR}.pdf`);
 };
 
-// 9. FGTS & SAQUE-ANIVERSÁRIO 2027
+// 9. FGTS & SAQUE-ANIVERSÁRIO
 export const generateFgtsPdf = (result: FgtsResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'SIMULADOR FGTS 2027');
+  drawHeader(doc, `SIMULADOR FGTS ${ACTIVE_YEAR}`);
 
   const tableBody = [
     ['Depósito Mensal', formatCurrency(result.monthlyDeposit)],
@@ -442,13 +442,13 @@ export const generateFgtsPdf = (result: FgtsResult) => {
   });
 
   drawFooter(doc);
-  safeSavePdf(doc, 'Simulacao_FGTS_2027.pdf');
+  safeSavePdf(doc, `Simulacao_FGTS_${ACTIVE_YEAR}.pdf`);
 };
 
-// 10. CUSTO DO FUNCIONÁRIO 2027
+// 10. CUSTO DO FUNCIONÁRIO
 export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
   const doc = new jsPDF();
-  drawHeader(doc, 'CUSTO DO FUNCIONÁRIO CLT 2027');
+  drawHeader(doc, `CUSTO DO FUNCIONÁRIO CLT ${ACTIVE_YEAR}`);
 
   const tableBody = [
     ['Salário Bruto Mensal', formatCurrency(result.grossSalary)],
@@ -475,7 +475,7 @@ export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
   });
 
   drawFooter(doc);
-  safeSavePdf(doc, 'Custo_Funcionario_CLT_2027.pdf');
+  safeSavePdf(doc, `Custo_Funcionario_CLT_${ACTIVE_YEAR}.pdf`);
 };
 
 export interface WorkSchedule6x1PdfPayload {

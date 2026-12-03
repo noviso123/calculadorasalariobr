@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus } from '../../types';
 import { calculateTermination } from '../../services/taxService';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
@@ -181,7 +181,7 @@ const TerminationView: React.FC = () => {
               <PresetChips
                 title="Sugestões de Salário"
                 items={[
-                  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+                  { label: `Mínimo (${formatCurrency(MINIMUM_WAGE)})`, value: MINIMUM_WAGE },
                   { label: 'R$ 2.500', value: 2500 },
                   { label: 'R$ 3.500', value: 3500 },
                   { label: 'R$ 5.000', value: 5000 },
@@ -668,7 +668,7 @@ const TerminationView: React.FC = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2027</h3>
+                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente {ACTIVE_YEAR}</h3>
                 <p className="text-sm text-slate-500">Receba insights financeiros baseados no seu cálculo.</p>
               </div>
             </div>

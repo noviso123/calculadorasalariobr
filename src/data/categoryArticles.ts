@@ -60,7 +60,7 @@ export const CATEGORY_BLOG_ARTICLES: Record<
         },
         {
           level: 'Avançado',
-          question: 'Como horas extras e adicionais mudam o cálculo de férias, 13º e redutor IRRF 2027?',
+          question: 'Como horas extras e adicionais mudam o cálculo de férias, 13º e redutor de IRRF?',
           answer:
             'Adicionais habituais (horas extras 50%/100%, noturno com hora reduzida de 52m30s, insalubridade e periculosidade) integram a remuneração média paga nas férias + 1/3, no 13º salário, no DSR e na multa de 40% do FGTS, além de elevar a base de incidência progressiva de INSS e IRRF com o redutor da Lei nº 15.270.',
         },
@@ -595,7 +595,7 @@ export const CATEGORY_BLOG_ARTICLES: Record<
     ],
   },
   renda_digital: {
-    headline: 'Renda Digital, Trabalho em Dólar, Criadores e Monetização em 2027',
+    headline: 'Renda Digital, Trabalho em Dólar, Criadores e Monetização (Base 2026)',
     readTime: '5 min de leitura',
     intro:
       'Ganhar em dólar trabalhando remoto do Brasil, monetizar YouTube/TikTok/Kwai ou construir renda extra exige dominar três pilares: geração de receita, taxas de recebimento/retenção (W-8BEN) e eficiência tributária.',
@@ -610,7 +610,7 @@ export const CATEGORY_BLOG_ARTICLES: Record<
           level: 'Básico',
           question: 'Posso começar como Pessoa Física ou MEI?',
           answer:
-            'Sim. Valores baixos no início podem ser apurados no Carnê-Leão (com isenção até R$ 5.000/mês pela tabela 2027) ou no MEI até R$ 81.000/ano quando o CNAE da atividade for permitido.',
+            'Sim. Valores baixos no início podem ser apurados no Carnê-Leão (com isenção até R$ 5.000/mês pela Lei nº 15.270/2025) ou no MEI até R$ 81.000/ano quando o CNAE da atividade for permitido.',
         },
         {
           level: 'Intermediário',
@@ -652,7 +652,7 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       columns: ['Regime', 'Limite / Aplicação', 'Carga Tributária Estimada'],
       rows: [
         ['PF Carnê-Leão', 'Qualquer valor (sem CNPJ)', 'IRPF progressivo até 27,5% + INSS'],
-        ['MEI (2027)', 'Até R$ 81.000/ano (CNAEs permitidos)', 'Guia mensal fixa (~R$ 92/mês)'],
+        ['MEI (Base 2026)', 'Até R$ 81.000/ano (CNAEs permitidos)', 'Guia mensal fixa (~R$ 86/mês)'],
         ['Simples Nacional (Exportação)', 'Serviços para fora + Fator R', 'Aprox. 3,05% DAS + encargos pró-labore'],
       ],
     },

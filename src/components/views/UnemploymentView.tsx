@@ -3,7 +3,12 @@ import { Helmet } from 'react-helmet-async';
 import { ExternalLink } from 'lucide-react';
 import { UnemploymentInput, AIContext } from '../../types';
 import { calculateUnemploymentBenefit } from '../../services/taxService';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import {
+  ACTIVE_YEAR,
+  MINIMUM_WAGE,
+  UNEMPLOYMENT_MAX_VALUE,
+  UNEMPLOYMENT_MIN_VALUE,
+} from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
@@ -11,8 +16,8 @@ import Schema from '../Schema';
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
 
 const UNEMPLOYMENT_SALARY_PRESETS = [
-  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
-  { label: 'R$ 2.342', value: 2342 },
+  { label: `Mínimo (R$ ${MINIMUM_WAGE.toLocaleString('pt-BR')})`, value: MINIMUM_WAGE },
+  { label: 'R$ 2.300', value: 2300 },
   { label: 'R$ 3.500', value: 3500 },
   { label: 'R$ 4.500', value: 4500 },
 ];
@@ -72,7 +77,7 @@ const UnemploymentView: React.FC = () => {
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-        description: `Simulador do Seguro-Desemprego ${ACTIVE_YEAR} conforme regras do MTE (3 a 5 parcelas, carência por solicitação, piso R$ 1.741,00 e teto projetado R$ 2.654,66).`,
+        description: `Simulador do Seguro-Desemprego ${ACTIVE_YEAR} conforme regras do MTE (3 a 5 parcelas, carência por solicitação, piso ${formatCurrency(UNEMPLOYMENT_MIN_VALUE)} e teto ${formatCurrency(UNEMPLOYMENT_MAX_VALUE)}).`,
       },
       {
         '@type': 'BreadcrumbList',
@@ -90,7 +95,7 @@ const UnemploymentView: React.FC = () => {
         <title>{`Calculadora Seguro-Desemprego ${ACTIVE_YEAR} | Valor e Parcelas MTE`}</title>
         <meta
           name="description"
-          content={`Estime de 3 a 5 parcelas e o valor do Seguro-Desemprego em ${ACTIVE_YEAR} conforme as regras do MTE (piso e teto projetados).`}
+          content={`Estime de 3 a 5 parcelas e o valor do Seguro-Desemprego em ${ACTIVE_YEAR} conforme as regras do MTE (piso ${formatCurrency(UNEMPLOYMENT_MIN_VALUE)} e teto ${formatCurrency(UNEMPLOYMENT_MAX_VALUE)}).`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/seguro-desemprego" />
         <meta property="og:title" content={`Calculadora Seguro-Desemprego ${ACTIVE_YEAR} | Regras MTE`} />
@@ -113,7 +118,7 @@ const UnemploymentView: React.FC = () => {
         <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 border-none shadow-2xl min-w-0">
           <div className="mb-6 pl-1">
             <h2 className="text-xl font-black text-slate-800">Dados para Análise MTE</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Tabela {ACTIVE_YEAR} (Piso R$ 1.741)</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Tabela {ACTIVE_YEAR} (Piso {formatCurrency(UNEMPLOYMENT_MIN_VALUE)})</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
@@ -18,7 +18,7 @@ const NightHazardView: React.FC = () => {
     // Hora noturna reduzida (52m30s -> fator 60/52.5 = 1.142857) + adicional de 20%
     const nightReducedHours = nightHours * (60 / 52.5);
     const nightBonus = nightReducedHours * hourlyRate * 0.2;
-    const insalubrityValue = (MINIMUM_WAGE_2027 * insalubrity) / 100;
+    const insalubrityValue = (MINIMUM_WAGE * insalubrity) / 100;
     const dangerousnessValue = dangerousness ? baseSalary * 0.3 : 0;
     const totalAdditions = nightBonus + insalubrityValue + dangerousnessValue;
 
@@ -64,7 +64,7 @@ const NightHazardView: React.FC = () => {
           Adicional Noturno, Insalubridade e Periculosidade {ACTIVE_YEAR}
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
-          Simule o adicional noturno urbano (20% com redução ficta de 52m30s), insalubridade sobre o salário mínimo ({formatCurrency(MINIMUM_WAGE_2027)}) e periculosidade (30%).
+          Simule o adicional noturno urbano (20% com redução ficta de 52m30s), insalubridade sobre o salário mínimo ({formatCurrency(MINIMUM_WAGE)}) e periculosidade (30%).
         </p>
       </header>
 
@@ -81,7 +81,7 @@ const NightHazardView: React.FC = () => {
             isCurrency
           />
           <PresetChips
-            items={[MINIMUM_WAGE_2027, 2500, 3000, 4500, 6000].map((val) => ({
+            items={[MINIMUM_WAGE, 2500, 3000, 4500, 6000].map((val) => ({
               label: formatCurrency(val),
               active: baseSalary === val,
               onClick: () => setBaseSalary(val),

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import {
   Globe,
   CheckCircle2,
@@ -262,7 +263,7 @@ export default function MakeMoneyOnlineView() {
             Comparar CLT vs PJ / MEI <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link to="/irpf-simulador" className="text-blue-600 hover:underline inline-flex items-center gap-1">
-            Simulador IRPF / Carnê-Leão 2027 <ArrowRight className="w-3.5 h-3.5" />
+            Simulador IRPF / Carnê-Leão {ACTIVE_YEAR} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </article>

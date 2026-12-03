@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { TrendingUp, ShieldCheck, Download, AlertTriangle } from 'lucide-react';
 import { InputGroup, PresetChips, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
-import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MEI_DAS_SERVICES } from '../../config/taxConstants';
 import { calculateSalary, calculatePjTax, calculateEmployerCost } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { SalaryInput, PjInput, PjRegime, ComparisonChartData } from '../../types';
@@ -106,7 +106,7 @@ const CompareView: React.FC = () => {
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-        description: `Compare salário CLT (com 13º, férias, FGTS e benefícios) contra faturamento PJ (MEI DAS R$ 92,05, Simples Nacional com Fator R e Lucro Presumido) em ${ACTIVE_YEAR}.`,
+        description: `Compare salário CLT (com 13º, férias, FGTS e benefícios) contra faturamento PJ (MEI DAS ${formatCurrency(MEI_DAS_SERVICES)}, Simples Nacional com Fator R e Lucro Presumido) em ${ACTIVE_YEAR}.`,
       },
       {
         '@type': 'BreadcrumbList',
@@ -140,7 +140,7 @@ const CompareView: React.FC = () => {
         </h1>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-3">
           <p className="fluid-subtitle text-slate-500 max-w-2xl">
-            Simulação comparativa profunda considerando faturamento, impostos, pró-labore (Fator R), FGTS e benefícios anuais em 2027.
+            Simulação comparativa profunda considerando faturamento, impostos, pró-labore (Fator R), FGTS e benefícios anuais em {ACTIVE_YEAR}.
           </p>
 
           <div className="flex bg-slate-100 p-1.5 rounded-2xl w-fit border border-slate-200 shadow-inner">
@@ -250,7 +250,7 @@ const CompareView: React.FC = () => {
               <div className="mt-6 space-y-5">
                 <div>
                   <label htmlFor="pjRegime" className="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">
-                    Regime Tributário 2027
+                    Regime Tributário {ACTIVE_YEAR}
                   </label>
                   <select
                     id="pjRegime"
@@ -258,7 +258,7 @@ const CompareView: React.FC = () => {
                     onChange={(e) => setPjData({ ...pjData, regime: e.target.value as PjRegime })}
                     className="w-full px-4 py-3.5 rounded-2xl bg-white border border-indigo-100 outline-none focus:ring-2 ring-indigo-500/20 font-bold text-slate-700 transition-all text-sm shadow-sm"
                   >
-                    <option value="mei">MEI (Até R$ 6.750/mês — DAS R$ 92,05)</option>
+                    <option value="mei">MEI (Até R$ 6.750/mês — DAS {formatCurrency(MEI_DAS_SERVICES)})</option>
                     <option value="simples_nacional_3">Simples Nacional (Anexo III - Serviços/TI)</option>
                     <option value="simples_nacional_5">Simples Nacional (Anexo V - Sem Fator R)</option>
                     <option value="lucro_presumido">Lucro Presumido</option>
@@ -274,7 +274,7 @@ const CompareView: React.FC = () => {
                       className="h-4 w-4 accent-indigo-600 rounded mt-0.5"
                     />
                     <span className="text-xs font-bold text-slate-700 leading-snug">
-                      Aplicar Fator R (Pró-Labore de 28% + INSS 11% + IRRF 2027)
+                      Aplicar Fator R (Pró-Labore de 28% + INSS 11% + IRRF {ACTIVE_YEAR})
                     </span>
                   </label>
                 )}

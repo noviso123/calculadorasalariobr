@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ACTIVE_YEAR, INSS_CEILING } from '../../config/taxConstants';
+import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
 import { calculateIrpfOnly } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
@@ -43,7 +43,7 @@ const RemoteForeignSalaryView: React.FC = () => {
     const dasTax = netReceivedBrl * effectiveDasRate;
 
     // Pró-labore mínimo de 28% para garantir Fator R (limitado ao teto INSS)
-    const proLabore = useFatorR ? Math.min(INSS_CEILING, Math.max(1741, netReceivedBrl * 0.28)) : 1741;
+    const proLabore = useFatorR ? Math.min(INSS_CEILING, Math.max(MINIMUM_WAGE, netReceivedBrl * 0.28)) : MINIMUM_WAGE;
     const inssPj = proLabore * 0.11;
     const irpfPj = calculateIrpfOnly(proLabore - inssPj, proLabore);
 

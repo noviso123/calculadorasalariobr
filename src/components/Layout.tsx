@@ -28,7 +28,9 @@ import {
 import AdUnit from './AdUnit';
 import CookieConsent from './CookieConsent';
 import { useViewport } from '../hooks/useViewport';
-import { ACTIVE_YEAR } from '../config/taxConstants';
+import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE, PIS_INCOME_LIMIT } from '../config/taxConstants';
+import { useTaxRuntime } from '../context/TaxRuntimeContext';
+import { formatCurrency } from '../utils/formatters';
 import { openCookiePreferencesModal } from '../utils/cookieConsent';
 
 const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
@@ -271,6 +273,7 @@ const Layout: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [menuSearch, setMenuSearch] = useState('');
+  const runtime = useTaxRuntime();
   const [installPrompt, setInstallPrompt] = useState<{ prompt: () => Promise<void> } | null>(null);
   const [showIosInstallHelp, setShowIosInstallHelp] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -624,11 +627,20 @@ const Layout: React.FC = () => {
                   <Download size={14} /> Baixar / Instalar App
                 </button>
               )}
-              <p className="font-black text-white mb-2 text-xs tracking-tight uppercase">Base Legal & Projeção {ACTIVE_YEAR}</p>
-              <p className="flex justify-between py-0.5"><span>Salário Mínimo (proj.):</span> <span className="text-white font-bold">R$ 1.741,00</span></p>
-              <p className="flex justify-between py-0.5"><span>Teto INSS (proj.):</span> <span className="text-white font-bold">R$ 8.933,23</span></p>
+              <p className="font-black text-white mb-2 text-xs tracking-tight uppercase">
+                Base {runtime.displayBaseYear} ({runtime.isPostTransition ? 'Transição Ativa' : 'Oficial Vigente'})
+              </p>
+              <p className="flex justify-between py-0.5"><span>Salário Mínimo:</span> <span className="text-white font-bold">{formatCurrency(MINIMUM_WAGE)}</span></p>
+              <p className="flex justify-between py-0.5"><span>Teto INSS:</span> <span className="text-white font-bold">{formatCurrency(INSS_CEILING)}</span></p>
               <p className="flex justify-between py-0.5"><span>Isenção IRRF (Lei):</span> <span className="text-white font-bold">Até R$ 5.000</span></p>
-              <p className="flex justify-between py-0.5"><span>Limite Renda PIS {ACTIVE_YEAR}:</span> <span className="text-white font-bold">R$ 2.873,87</span></p>
+              <p className="flex justify-between py-0.5"><span>Limite Renda PIS {runtime.displayBaseYear}:</span> <span className="text-white font-bold">{formatCurrency(PIS_INCOME_LIMIT)}</span></p>
+              <Link
+                to="/tabela-inss-irrf#comparativo-2026-2027"
+                onClick={closeMobileMenu}
+                className="mt-2 inline-block text-[11px] font-bold text-blue-300 hover:text-white underline"
+              >
+                {runtime.isPostTransition ? 'Ver histórico 2026 × 2027' : 'Ver comparativo 2026 × 2027'}
+              </Link>
             </div>
             <div className="mt-4 text-center flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-[10px]">
               <Link to="/sobre" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Sobre</Link>
@@ -646,6 +658,36 @@ const Layout: React.FC = () => {
       {/* MAIN CONTENT FLUIDO AUTO-REDIMENSIONÁVEL */}
       <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 lg:p-10 xl:p-14 w-full flex flex-col pb-24 relative z-0 overflow-x-clip">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full min-w-0">
+          <div className="mb-4 rounded-2xl border border-slate-200 bg-white/90 px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs print:hidden">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="inline-flex items-center gap-1.5 font-black text-slate-900">
+                <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                {runtime.bannerPrimary}
+              </span>
+              <span className="text-slate-300 hidden sm:inline">|</span>
+              <Link
+                to="/tabela-inss-irrf#comparativo-2026-2027"
+                className="font-bold text-blue-700 hover:underline"
+              >
+                {runtime.bannerComparative}
+              </Link>
+            </div>
+            <span className="text-[11px] font-semibold text-slate-500 shrink-0">
+              Versão <code>{runtime.versionId}</code>
+            </span>
+          </div>
+
+          {runtime.isPostTransition && runtime.pending2027Parameters.length > 0 && (
+            <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-950 print:hidden">
+              <strong>Aguardando publicação oficial em {runtime.displayBaseYear}:</strong>{' '}
+              {runtime.pending2027Parameters.length} conjunto(s) de parâmetros ainda não publicados/validados mantêm a última base confirmada de 2026.{' '}
+              <Link to="/tabela-inss-irrf#comparativo-2026-2027" className="font-bold underline">
+                Ver situação detalhada
+              </Link>
+              .
+            </div>
+          )}
+
           {location.pathname !== '/' && ROUTE_BREADCRUMBS[location.pathname] && (
             <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-600 print:hidden">
               <Link to="/" className="inline-flex items-center gap-1 hover:text-blue-700 transition-colors">
@@ -673,7 +715,7 @@ const Layout: React.FC = () => {
             <div className="space-y-3">
               <p className="font-black text-slate-800 text-sm uppercase tracking-wider">Calculadora Salário BR</p>
               <p className="leading-relaxed text-slate-600">
-                Mais de 70 calculadoras, conversores e guias trabalhistas, tributários e financeiros atualizados para {ACTIVE_YEAR}: Lei nº 15.270/2025 (isenção IR até R$ 5 mil), EC nº 135/2024 (PIS) e projeções PLOA/INPC {ACTIVE_YEAR}.
+                Mais de 70 calculadoras, conversores e guias trabalhistas, tributários e financeiros usando a base oficial vigente de {ACTIVE_YEAR} (Decreto nº 12.797/2025, Portaria MPS/MF nº 13/2026, Lei nº 15.270/2025 e EC nº 135/2024), além de comparativo informativo 2026 × 2027 em /tabela-inss-irrf.
               </p>
             </div>
 

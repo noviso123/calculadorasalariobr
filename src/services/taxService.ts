@@ -27,42 +27,12 @@ import {
   EmployerCostDetailedResult,
 } from '../types';
 import {
-  MINIMUM_WAGE_2027,
-  INSS_BRACKETS,
-  INSS_CEILING,
-  DEDUCTION_PER_DEPENDENT,
-  FAMILY_SALARY_THRESHOLD,
-  FAMILY_SALARY_VALUE,
-  IRPF_BRACKETS,
-  SIMPLIFIED_DISCOUNT_VALUE,
-  IR_EXEMPTION_LIMIT,
-  IR_TRANSITION_CEILING,
-  IR_MAX_REDUTOR,
-  IR_REDUTOR_CONSTANT,
-  IR_REDUTOR_FACTOR,
-  IR_HIGH_INCOME_FLOOR_ANNUAL,
-  IR_HIGH_INCOME_CEILING_ANNUAL,
-  IR_HIGH_INCOME_MAX_RATE,
-  UNEMPLOYMENT_MIN_VALUE,
-  UNEMPLOYMENT_BRACKET_1_LIMIT,
-  UNEMPLOYMENT_BRACKET_1_RATE,
-  UNEMPLOYMENT_BRACKET_2_LIMIT,
-  UNEMPLOYMENT_BRACKET_2_BASE,
-  UNEMPLOYMENT_BRACKET_2_EXCESS_RATE,
-  UNEMPLOYMENT_MAX_VALUE,
-  PIS_INCOME_LIMIT_2027,
-  PIS_MAX_VALUE_2027,
-  PIS_PAYMENT_CALENDAR_2027,
-  FGTS_BIRTHDAY_BRACKETS,
   INSALUBRITY_RATES,
   DANGEROUSNESS_RATE,
   NIGHT_HOUR_REDUCTION_FACTOR,
-  MEI_DAS_SERVICES_2027,
-  MEI_ANNUAL_LIMIT,
-  SIMPLES_ANEXO_III_BRACKETS,
-  SIMPLES_ANEXO_V_BRACKETS,
   SimplesBracket,
 } from '../config/taxConstants';
+import { ActiveTaxParameters, getActiveTaxParameters } from '../config/yearTransitionEngine';
 
 const nonNegative = (value: number | undefined): number =>
   typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
@@ -72,17 +42,20 @@ const roundHelper = (value: number): number => {
 };
 
 // ============================================================================
-// IRPF UNIFICADO 2027 — Lei nº 15.270/2025 (Tabela Progressiva + Redutor)
+// IRPF UNIFICADO — Lei nº 15.270/2025 (Tabela Progressiva + Redutor)
 // ============================================================================
-const calculateProgressiveIr = (base: number): { tax: number; rate: number; deduction: number } => {
+const calculateProgressiveIr = (
+  base: number,
+  params: ActiveTaxParameters
+): { tax: number; rate: number; deduction: number } => {
   const safeBase = nonNegative(base);
-  for (const bracket of IRPF_BRACKETS) {
+  for (const bracket of params.irpfBrackets) {
     if (safeBase <= bracket.limit) {
       const tax = Math.max(0, safeBase * bracket.rate - bracket.deduction);
       return { tax, rate: bracket.rate, deduction: bracket.deduction };
     }
   }
-  const last = IRPF_BRACKETS[IRPF_BRACKETS.length - 1];
+  const last = params.irpfBrackets[params.irpfBrackets.length - 1];
   return {
     tax: Math.max(0, safeBase * last.rate - last.deduction),
     rate: last.rate,
@@ -90,58 +63,73 @@ const calculateProgressiveIr = (base: number): { tax: number; rate: number; dedu
   };
 };
 
-export const calculateIrRedutor = (preliminaryTax: number, grossTaxableIncome: number): number => {
+export const calculateIrRedutor = (
+  preliminaryTax: number,
+  grossTaxableIncome: number,
+  paramsOverride?: ActiveTaxParameters
+): number => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const safeGross = nonNegative(grossTaxableIncome);
   const safeTax = nonNegative(preliminaryTax);
   if (safeGross <= 0 || safeTax <= 0) return 0;
 
-  if (safeGross <= IR_EXEMPTION_LIMIT) {
-    return roundHelper(Math.min(safeTax, IR_MAX_REDUTOR));
+  if (safeGross <= params.irExemptionLimit) {
+    return roundHelper(Math.min(safeTax, params.irMaxRedutor));
   }
 
-  if (safeGross <= IR_TRANSITION_CEILING) {
-    const rawRedutor = IR_REDUTOR_CONSTANT - IR_REDUTOR_FACTOR * safeGross;
+  if (safeGross <= params.irTransitionCeiling) {
+    const rawRedutor = params.irRedutorConstant - params.irRedutorFactor * safeGross;
     return roundHelper(Math.min(safeTax, Math.max(0, rawRedutor)));
   }
 
   return 0;
 };
 
-export const calculateIrpfOnly = (taxableBase: number, grossForTransition: number): number => {
+export const calculateIrpfOnly = (
+  taxableBase: number,
+  grossForTransition: number,
+  paramsOverride?: ActiveTaxParameters
+): number => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const safeGross = nonNegative(grossForTransition);
   if (safeGross <= 0) return 0;
 
   // Etapa 1: Melhor opção entre Deduções Legais e Desconto Simplificado (R$ 607,20)
-  const taxLegal = calculateProgressiveIr(taxableBase).tax;
-  const baseSimplified = Math.max(0, safeGross - SIMPLIFIED_DISCOUNT_VALUE);
-  const taxSimplified = calculateProgressiveIr(baseSimplified).tax;
+  const taxLegal = calculateProgressiveIr(taxableBase, params).tax;
+  const baseSimplified = Math.max(0, safeGross - params.simplifiedDiscountValue);
+  const taxSimplified = calculateProgressiveIr(baseSimplified, params).tax;
   const preliminaryTax = Math.min(taxLegal, taxSimplified);
 
   // Etapa 2: Redutor Lei nº 15.270/2025 sobre o rendimento tributável bruto
-  const redutor = calculateIrRedutor(preliminaryTax, safeGross);
+  const redutor = calculateIrRedutor(preliminaryTax, safeGross, params);
 
   return roundHelper(Math.max(0, preliminaryTax - redutor));
 };
 
 // ============================================================================
-// INSS PROGRESSIVO 2027 (Base PLOA / INPC 5,40%)
+// INSS PROGRESSIVO (Lido da configuração central versionada)
 // ============================================================================
-export const calculateInssOnly = (value: number): number => {
+export const calculateInssOnly = (
+  value: number,
+  paramsOverride?: ActiveTaxParameters
+): number => {
+  const params = paramsOverride ?? getActiveTaxParameters();
+  const brackets = params.inssBrackets;
   const safeValue = nonNegative(value);
   let inss = 0;
   let previousLimit = 0;
-  const maxLimit = INSS_BRACKETS[INSS_BRACKETS.length - 1].limit;
+  const maxLimit = brackets[brackets.length - 1].limit;
 
   if (safeValue > maxLimit) {
     let accumulatedTax = 0;
     let prev = 0;
-    for (const bracket of INSS_BRACKETS) {
+    for (const bracket of brackets) {
       accumulatedTax += (bracket.limit - prev) * bracket.rate;
       prev = bracket.limit;
     }
     inss = accumulatedTax;
   } else {
-    for (const bracket of INSS_BRACKETS) {
+    for (const bracket of brackets) {
       if (safeValue <= previousLimit) break;
       const currentLimit = bracket.limit;
       const rangeBase = Math.min(safeValue, currentLimit) - previousLimit;
@@ -221,7 +209,11 @@ const calculateConsignedValues = (netBase: number, consigned: ConsignedInput, is
 // ============================================================================
 // SALÁRIO LÍQUIDO MENSAL (Com Insalubridade, Periculosidade e Pensão)
 // ============================================================================
-export const calculateSalary = (data: SalaryInput): CalculationResult => {
+export const calculateSalary = (
+  data: SalaryInput,
+  paramsOverride?: ActiveTaxParameters
+): CalculationResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossSalary = nonNegative(data.grossSalary);
   const otherDiscounts = nonNegative(data.otherDiscounts);
   const healthInsurance = nonNegative(data.healthInsurance);
@@ -233,7 +225,7 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
 
   // Adicionais CLT: Art. 193 §2º proíbe acumulação simultânea (prevalece o maior)
   const grade = data.insalubrityGrade ?? 'none';
-  const rawInsalubrity = grossSalary > 0 ? roundHelper(MINIMUM_WAGE_2027 * INSALUBRITY_RATES[grade]) : 0;
+  const rawInsalubrity = grossSalary > 0 ? roundHelper(params.minimumWage * INSALUBRITY_RATES[grade]) : 0;
   const rawDangerousness = data.hasDangerousness && grossSalary > 0 ? roundHelper(grossSalary * DANGEROUSNESS_RATE) : 0;
 
   let insalubrityValue = 0;
@@ -255,12 +247,12 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
 
   const totalGrossForTax = grossSalary + insalubrityValue + dangerousnessValue + extrasBreakdown.total;
 
-  const inss = calculateInssOnly(totalGrossForTax);
-  const fgtsMonthly = roundHelper(totalGrossForTax * 0.08);
+  const inss = calculateInssOnly(totalGrossForTax, params);
+  const fgtsMonthly = roundHelper(totalGrossForTax * params.fgtsRules.monthlyRate);
 
-  const deductionVal = data.includeDependents ? dependents * DEDUCTION_PER_DEPENDENT : 0;
+  const deductionVal = data.includeDependents ? dependents * params.deductionPerDependent : 0;
   const irBase = Math.max(0, totalGrossForTax - inss - deductionVal - alimonyDiscount);
-  const irpf = calculateIrpfOnly(irBase, totalGrossForTax);
+  const irpf = calculateIrpfOnly(irBase, totalGrossForTax, params);
 
   let transportVoucher = 0;
   if (data.includeTransportVoucher) {
@@ -276,8 +268,8 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
   const totalDiscounts = roundHelper(inss + irpf + alimonyDiscount + otherDiscounts + transportVoucher + healthInsurance);
 
   let familySalary = 0;
-  if (data.includeDependents && dependents > 0 && totalGrossForTax > 0 && totalGrossForTax <= FAMILY_SALARY_THRESHOLD) {
-    familySalary = roundHelper(dependents * FAMILY_SALARY_VALUE);
+  if (data.includeDependents && dependents > 0 && totalGrossForTax > 0 && totalGrossForTax <= params.familySalaryThreshold) {
+    familySalary = roundHelper(dependents * params.familySalaryValue);
   }
 
   const netSalaryBase = totalGrossForTax - totalDiscounts + familySalary;
@@ -322,7 +314,11 @@ export const calculateSalary = (data: SalaryInput): CalculationResult => {
 // ============================================================================
 // 13º SALÁRIO
 // ============================================================================
-export const calculateThirteenth = (data: ThirteenthInput): ThirteenthResult => {
+export const calculateThirteenth = (
+  data: ThirteenthInput,
+  paramsOverride?: ActiveTaxParameters
+): ThirteenthResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossSalary = nonNegative(data.grossSalary);
   const monthsWorked = Math.min(12, Math.max(1, Math.floor(nonNegative(data.monthsWorked || 12))));
   const dependents = Math.floor(nonNegative(data.dependents));
@@ -336,10 +332,10 @@ export const calculateThirteenth = (data: ThirteenthInput): ThirteenthResult => 
   const fullValue = (baseSalary / 12) * monthsWorked;
   const firstInstallmentValue = roundHelper(fullValue / 2);
 
-  const inss = calculateInssOnly(fullValue);
-  const deductionVal = data.includeDependents ? dependents * DEDUCTION_PER_DEPENDENT : 0;
+  const inss = calculateInssOnly(fullValue, params);
+  const deductionVal = data.includeDependents ? dependents * params.deductionPerDependent : 0;
   const irBase = Math.max(0, fullValue - inss - deductionVal);
-  const irpf = calculateIrpfOnly(irBase, fullValue);
+  const irpf = calculateIrpfOnly(irBase, fullValue, params);
 
   const secondInstallmentNetBase = fullValue - inss - irpf - firstInstallmentValue;
   const secondInstallmentNetFixed = Math.max(0, roundHelper(secondInstallmentNetBase));
@@ -377,9 +373,13 @@ export const calculateThirteenth = (data: ThirteenthInput): ThirteenthResult => 
 };
 
 // ============================================================================
-// SEGURO-DESEMPREGO 2027 (MTE — 3 a 5 parcelas | Piso R$ 1.741 | Teto R$ 2.654,66)
+// SEGURO-DESEMPREGO (MTE — 3 a 5 parcelas)
 // ============================================================================
-export const calculateUnemploymentBenefit = (input: UnemploymentInput): UnemploymentResult => {
+export const calculateUnemploymentBenefit = (
+  input: UnemploymentInput,
+  paramsOverride?: ActiveTaxParameters
+): UnemploymentResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const salaries = [nonNegative(input.salary1), nonNegative(input.salary2), nonNegative(input.salary3)].filter((s) => s > 0);
   const averageSalary = salaries.length > 0 ? roundHelper(salaries.reduce((a, b) => a + b, 0) / salaries.length) : 0;
   const monthsWorked = Math.floor(nonNegative(input.monthsWorked));
@@ -442,15 +442,19 @@ export const calculateUnemploymentBenefit = (input: UnemploymentInput): Unemploy
   }
 
   let rawInstallment: number;
-  if (averageSalary <= UNEMPLOYMENT_BRACKET_1_LIMIT) {
-    rawInstallment = averageSalary * UNEMPLOYMENT_BRACKET_1_RATE;
-  } else if (averageSalary <= UNEMPLOYMENT_BRACKET_2_LIMIT) {
-    rawInstallment = UNEMPLOYMENT_BRACKET_2_BASE + (averageSalary - UNEMPLOYMENT_BRACKET_1_LIMIT) * UNEMPLOYMENT_BRACKET_2_EXCESS_RATE;
+  if (averageSalary <= params.unemploymentBracket1Limit) {
+    rawInstallment = averageSalary * params.unemploymentBracket1Rate;
+  } else if (averageSalary <= params.unemploymentBracket2Limit) {
+    rawInstallment =
+      params.unemploymentBracket2Base +
+      (averageSalary - params.unemploymentBracket1Limit) * params.unemploymentBracket2ExcessRate;
   } else {
-    rawInstallment = UNEMPLOYMENT_MAX_VALUE;
+    rawInstallment = params.unemploymentMaxValue;
   }
 
-  const installmentValue = roundHelper(Math.min(UNEMPLOYMENT_MAX_VALUE, Math.max(UNEMPLOYMENT_MIN_VALUE, rawInstallment)));
+  const installmentValue = roundHelper(
+    Math.min(params.unemploymentMaxValue, Math.max(params.unemploymentMinValue, rawInstallment))
+  );
 
   return {
     eligible: true,
@@ -502,9 +506,13 @@ const calculateAvos = (start: Date, end: Date): number => {
 const formatDate = (date: Date): string => date.toLocaleDateString('pt-BR');
 
 // ============================================================================
-// RESCISÃO DE CONTRATO — CLT 2027
+// RESCISÃO DE CONTRATO — CLT
 // ============================================================================
-export const calculateTermination = (data: TerminationInput): TerminationResult => {
+export const calculateTermination = (
+  data: TerminationInput,
+  paramsOverride?: ActiveTaxParameters
+): TerminationResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossSalary = nonNegative(data.grossSalary);
   const dependents = Math.floor(nonNegative(data.dependents));
   const start = new Date(data.startDate + 'T12:00:00');
@@ -665,18 +673,18 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
 
   // ========== FGTS ==========
   const totalMonthsWorked = Math.max(1, Math.floor(diffDaysTotal / 30));
-  const estimatedFgtsBalance = roundHelper(remunerationBase * 0.08 * totalMonthsWorked);
+  const estimatedFgtsBalance = roundHelper(remunerationBase * params.fgtsRules.monthlyRate * totalMonthsWorked);
 
   let fgtsFineRate = 0;
   let canWithdrawFgts = false;
   let fgtsWithdrawRate = 0;
 
   if (data.reason === 'dismissal_no_cause') {
-    fgtsFineRate = 0.40;
+    fgtsFineRate = params.fgtsRules.fineDismissalNoCause;
     canWithdrawFgts = true;
     fgtsWithdrawRate = 1.00;
   } else if (data.reason === 'agreement') {
-    fgtsFineRate = 0.20;
+    fgtsFineRate = params.fgtsRules.fineAgreement;
     canWithdrawFgts = true;
     fgtsWithdrawRate = 0.80;
   }
@@ -685,16 +693,16 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   const totalFgtsFromJob = roundHelper(estimatedFgtsBalance + fgtsFine);
 
   // ========== CÁLCULO TRIBUTÁRIO ==========
-  const inssSalary = calculateInssOnly(balanceSalary);
-  const inss13 = calculateInssOnly(thirteenthProportional);
+  const inssSalary = calculateInssOnly(balanceSalary, params);
+  const inss13 = calculateInssOnly(thirteenthProportional, params);
   const totalInss = roundHelper(inssSalary + inss13);
 
-  const deductionVal = data.includeDependents ? dependents * DEDUCTION_PER_DEPENDENT : 0;
+  const deductionVal = data.includeDependents ? dependents * params.deductionPerDependent : 0;
   const irBaseSalary = Math.max(0, balanceSalary - inssSalary - deductionVal);
-  const irSalary = calculateIrpfOnly(irBaseSalary, balanceSalary);
+  const irSalary = calculateIrpfOnly(irBaseSalary, balanceSalary, params);
 
   const irBase13 = Math.max(0, thirteenthProportional - inss13 - deductionVal);
-  const ir13 = calculateIrpfOnly(irBase13, thirteenthProportional);
+  const ir13 = calculateIrpfOnly(irBase13, thirteenthProportional, params);
 
   const discountIr = roundHelper(irSalary + ir13);
 
@@ -775,13 +783,16 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
   let unemploymentEstimate: TerminationResult['unemploymentEstimate'];
   if (data.reason === 'dismissal_no_cause' && remunerationBase > 0) {
     const reqNumber = data.unemploymentRequestNumber ?? 1;
-    const est = calculateUnemploymentBenefit({
-      salary1: remunerationBase,
-      salary2: remunerationBase,
-      salary3: remunerationBase,
-      monthsWorked: totalMonthsWorked,
-      requestNumber: reqNumber,
-    });
+    const est = calculateUnemploymentBenefit(
+      {
+        salary1: remunerationBase,
+        salary2: remunerationBase,
+        salary3: remunerationBase,
+        monthsWorked: totalMonthsWorked,
+        requestNumber: reqNumber,
+      },
+      params
+    );
     unemploymentEstimate = {
       eligible: est.eligible,
       estimatedInstallment: est.installmentValue,
@@ -838,7 +849,7 @@ export const calculateTermination = (data: TerminationInput): TerminationResult 
 };
 
 // ============================================================================
-// FÉRIAS — CLT 2027 (Com tabela Art. 130 CLT de faltas injustificadas)
+// FÉRIAS — CLT (Com tabela Art. 130 CLT de faltas injustificadas)
 // ============================================================================
 export const getVacationEntitledDays = (absences: number | undefined): number => {
   const safeAbsences = Math.floor(nonNegative(absences));
@@ -849,7 +860,11 @@ export const getVacationEntitledDays = (absences: number | undefined): number =>
   return 0;
 };
 
-export const calculateVacation = (data: VacationInput): VacationResult => {
+export const calculateVacation = (
+  data: VacationInput,
+  paramsOverride?: ActiveTaxParameters
+): VacationResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossSalary = nonNegative(data.grossSalary);
   const dependents = Math.floor(nonNegative(data.dependents));
   const entitledDays = getVacationEntitledDays(data.unjustifiedAbsences);
@@ -911,11 +926,11 @@ export const calculateVacation = (data: VacationInput): VacationResult => {
   const totalGross = vacationGross + vacationThird + allowanceGross + allowanceThird + advanceThirteenth;
 
   const taxableBase = vacationGross + vacationThird;
-  const discountInss = calculateInssOnly(taxableBase);
+  const discountInss = calculateInssOnly(taxableBase, params);
 
-  const deductionVal = data.includeDependents ? dependents * DEDUCTION_PER_DEPENDENT : 0;
+  const deductionVal = data.includeDependents ? dependents * params.deductionPerDependent : 0;
   const irBase = Math.max(0, taxableBase - discountInss - deductionVal);
-  const discountIr = calculateIrpfOnly(irBase, taxableBase);
+  const discountIr = calculateIrpfOnly(irBase, taxableBase, params);
 
   const totalDiscounts = roundHelper(discountInss + discountIr);
   const totalNet = Math.max(0, roundHelper(totalGross - totalDiscounts));
@@ -956,32 +971,36 @@ export const calculateVacation = (data: VacationInput): VacationResult => {
 // ============================================================================
 // SIMULADOR IRPF DETALHADO (Lei nº 15.270/2025)
 // ============================================================================
-export const calculateIrpfSimulated = (data: IrpfInput): IrpfResult => {
+export const calculateIrpfSimulated = (
+  data: IrpfInput,
+  paramsOverride?: ActiveTaxParameters
+): IrpfResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossIncome = nonNegative(data.grossIncome);
   const dependents = Math.floor(nonNegative(data.dependents));
   const alimony = nonNegative(data.alimony);
   const otherDeductions = nonNegative(data.otherDeductions);
   const officialPension = nonNegative(data.officialPension);
 
-  const inssValue = officialPension > 0 ? officialPension : calculateInssOnly(grossIncome);
+  const inssValue = officialPension > 0 ? officialPension : calculateInssOnly(grossIncome, params);
 
-  const dependentsValue = roundHelper(dependents * DEDUCTION_PER_DEPENDENT);
+  const dependentsValue = roundHelper(dependents * params.deductionPerDependent);
   const otherDeductionsTotal = roundHelper(alimony + otherDeductions);
   const totalLegalDeductions = inssValue + dependentsValue + otherDeductionsTotal;
   const legalBase = Math.max(0, roundHelper(grossIncome - totalLegalDeductions));
 
-  const simplifiedDiscount = SIMPLIFIED_DISCOUNT_VALUE;
+  const simplifiedDiscount = params.simplifiedDiscountValue;
   const simplifiedBase = Math.max(0, roundHelper(grossIncome - simplifiedDiscount));
 
-  const progLegal = calculateProgressiveIr(legalBase);
-  const progSimplified = calculateProgressiveIr(simplifiedBase);
+  const progLegal = calculateProgressiveIr(legalBase, params);
+  const progSimplified = calculateProgressiveIr(simplifiedBase, params);
 
   const isSimplifiedBest = progSimplified.tax <= progLegal.tax && simplifiedDiscount > totalLegalDeductions;
   const chosen = isSimplifiedBest ? progSimplified : progLegal;
   const appliedBase = isSimplifiedBest ? simplifiedBase : legalBase;
 
-  const bracketsBreakdown = IRPF_BRACKETS.map((bracket, index) => {
-    const prevLimit = index === 0 ? 0 : IRPF_BRACKETS[index - 1].limit;
+  const bracketsBreakdown = params.irpfBrackets.map((bracket, index) => {
+    const prevLimit = index === 0 ? 0 : params.irpfBrackets[index - 1].limit;
     const slice = Math.max(0, Math.min(appliedBase, bracket.limit) - prevLimit);
     return {
       limit: bracket.limit,
@@ -991,7 +1010,7 @@ export const calculateIrpfSimulated = (data: IrpfInput): IrpfResult => {
   });
 
   const preliminaryTax = roundHelper(chosen.tax);
-  const redutor2026 = calculateIrRedutor(preliminaryTax, grossIncome);
+  const redutor2026 = calculateIrRedutor(preliminaryTax, grossIncome, params);
   const taxValue = roundHelper(Math.max(0, preliminaryTax - redutor2026));
   const effectiveRate = grossIncome > 0 ? roundHelper((taxValue / grossIncome) * 100) : 0;
 
@@ -999,11 +1018,11 @@ export const calculateIrpfSimulated = (data: IrpfInput): IrpfResult => {
   const annualProjected = grossIncome * 12;
   let highIncomeEffectiveRate = 0;
   let highIncomeMinimumTaxAnnual = 0;
-  if (annualProjected > IR_HIGH_INCOME_FLOOR_ANNUAL) {
+  if (annualProjected > params.irHighIncomeFloorAnnual) {
     const ratio =
-      (annualProjected - IR_HIGH_INCOME_FLOOR_ANNUAL) /
-      (IR_HIGH_INCOME_CEILING_ANNUAL - IR_HIGH_INCOME_FLOOR_ANNUAL);
-    highIncomeEffectiveRate = roundHelper(Math.min(IR_HIGH_INCOME_MAX_RATE, Math.max(0, ratio) * IR_HIGH_INCOME_MAX_RATE) * 100);
+      (annualProjected - params.irHighIncomeFloorAnnual) /
+      (params.irHighIncomeCeilingAnnual - params.irHighIncomeFloorAnnual);
+    highIncomeEffectiveRate = roundHelper(Math.min(params.irHighIncomeMaxRate, Math.max(0, ratio) * params.irHighIncomeMaxRate) * 100);
     highIncomeMinimumTaxAnnual = roundHelper(annualProjected * (highIncomeEffectiveRate / 100));
   }
 
@@ -1030,7 +1049,7 @@ export const calculateIrpfSimulated = (data: IrpfInput): IrpfResult => {
 };
 
 // ============================================================================
-// PJ CALCULATOR (2027 — Com Fator R e Pró-Labore opcional)
+// PJ CALCULATOR (Com Fator R e Pró-Labore opcional)
 // ============================================================================
 const calculateSimplesEffectiveRate = (rbt12: number, brackets: SimplesBracket[]): number => {
   if (rbt12 <= 0) return brackets[0].rate * 100;
@@ -1039,7 +1058,11 @@ const calculateSimplesEffectiveRate = (rbt12: number, brackets: SimplesBracket[]
   return Math.max(0, effectiveRate * 100);
 };
 
-export const calculatePjTax = (data: PjInput): PjResult => {
+export const calculatePjTax = (
+  data: PjInput,
+  paramsOverride?: ActiveTaxParameters
+): PjResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossMonthly = nonNegative(data.grossMonthly);
   const accountantCost = nonNegative(data.accountantCost);
   const otherMonthlyExpenses = nonNegative(data.otherMonthlyExpenses);
@@ -1049,18 +1072,18 @@ export const calculatePjTax = (data: PjInput): PjResult => {
   let regimeLabel = '';
 
   const annualGrossProjected = grossMonthly * 12;
-  const meiLimitExceeded = data.regime === 'mei' && annualGrossProjected > MEI_ANNUAL_LIMIT;
+  const meiLimitExceeded = data.regime === 'mei' && annualGrossProjected > params.meiDas.annualLimit;
 
   switch (data.regime) {
     case 'mei':
-      regimeLabel = 'MEI (Serviços 2027)';
+      regimeLabel = 'MEI (Serviços)';
       break;
     case 'simples_nacional_3':
-      taxRate = calculateSimplesEffectiveRate(annualGrossProjected, SIMPLES_ANEXO_III_BRACKETS);
+      taxRate = calculateSimplesEffectiveRate(annualGrossProjected, params.simplesAnexoIII);
       regimeLabel = data.useFactorR ? 'Simples Nacional (Anexo III c/ Fator R)' : 'Simples Nacional (Anexo III)';
       break;
     case 'simples_nacional_5':
-      taxRate = calculateSimplesEffectiveRate(annualGrossProjected, SIMPLES_ANEXO_V_BRACKETS);
+      taxRate = calculateSimplesEffectiveRate(annualGrossProjected, params.simplesAnexoV);
       regimeLabel = 'Simples Nacional (Anexo V)';
       break;
     case 'lucro_presumido':
@@ -1074,14 +1097,14 @@ export const calculatePjTax = (data: PjInput): PjResult => {
   let proLaboreIrpf = 0;
 
   if (data.regime === 'simples_nacional_3' && data.useFactorR && grossMonthly > 0) {
-    proLaboreGross = roundHelper(Math.max(MINIMUM_WAGE_2027, grossMonthly * 0.28));
-    proLaboreInss = roundHelper(Math.min(proLaboreGross, INSS_CEILING) * 0.11);
-    proLaboreIrpf = calculateIrpfOnly(Math.max(0, proLaboreGross - proLaboreInss), proLaboreGross);
+    proLaboreGross = roundHelper(Math.max(params.minimumWage, grossMonthly * 0.28));
+    proLaboreInss = roundHelper(Math.min(proLaboreGross, params.inssCeiling) * 0.11);
+    proLaboreIrpf = calculateIrpfOnly(Math.max(0, proLaboreGross - proLaboreInss), proLaboreGross, params);
   }
 
   let taxValueMonthly: number;
   if (data.regime === 'mei') {
-    taxValueMonthly = grossMonthly > 0 ? MEI_DAS_SERVICES_2027 : 0;
+    taxValueMonthly = grossMonthly > 0 ? params.meiDas.services : 0;
     taxRate = grossMonthly > 0 ? (taxValueMonthly / grossMonthly) * 100 : 0;
   } else {
     const companyTax = grossMonthly * (taxRate / 100);
@@ -1117,16 +1140,18 @@ export const calculatePjTax = (data: PjInput): PjResult => {
 };
 
 // ============================================================================
-// EMPLOYER COST CALCULATOR (Legado + Versão Completa 2027)
+// EMPLOYER COST CALCULATOR
 // ============================================================================
 export const calculateEmployerCost = (
   grossSalaryInput: number,
-  regime: 'simples' | 'lucro_real_presumido' = 'lucro_real_presumido'
+  regime: 'simples' | 'lucro_real_presumido' = 'lucro_real_presumido',
+  paramsOverride?: ActiveTaxParameters
 ): EmployerCost => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossSalary = nonNegative(grossSalaryInput);
   const inssRate = regime === 'simples' ? 0 : 0.20;
   const inssPatronal = grossSalary * inssRate;
-  const fgts = grossSalary * 0.08;
+  const fgts = grossSalary * params.fgtsRules.monthlyRate;
   const ratRate = regime === 'simples' ? 0 : 0.02;
   const rat = grossSalary * ratRate;
   const terceirosRate = regime === 'simples' ? 0 : 0.058;
@@ -1150,7 +1175,11 @@ export const calculateEmployerCost = (
   };
 };
 
-export const calculateEmployerCostDetailed = (input: EmployerCostInput): EmployerCostDetailedResult => {
+export const calculateEmployerCostDetailed = (
+  input: EmployerCostInput,
+  paramsOverride?: ActiveTaxParameters
+): EmployerCostDetailedResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossSalary = nonNegative(input.grossSalary);
   const ratRate = input.regime === 'simples_i_iii_v' ? 0 : Math.min(0.06, Math.max(0.01, nonNegative(input.ratPercent) / 100));
   const inssPatronalRate = input.regime === 'simples_i_iii_v' ? 0 : 0.20;
@@ -1159,18 +1188,20 @@ export const calculateEmployerCostDetailed = (input: EmployerCostInput): Employe
   const inssPatronal = roundHelper(grossSalary * inssPatronalRate);
   const ratValue = roundHelper(grossSalary * ratRate);
   const terceirosValue = roundHelper(grossSalary * terceirosRate);
-  const fgtsMonthly = roundHelper(grossSalary * 0.08);
+  const fgtsMonthly = roundHelper(grossSalary * params.fgtsRules.monthlyRate);
 
   const provision13th = roundHelper(grossSalary / 12);
   const provisionVacationThird = roundHelper((grossSalary * (4 / 3)) / 12);
   const provisionsBase = provision13th + provisionVacationThird;
 
   // Encargos mensais incidentes sobre provisões de 13º e férias
-  const provisionTaxRate = inssPatronalRate + ratRate + terceirosRate + 0.08;
+  const provisionTaxRate = inssPatronalRate + ratRate + terceirosRate + params.fgtsRules.monthlyRate;
   const chargesOnProvisions = roundHelper(provisionsBase * provisionTaxRate);
 
   // Reserva para multa rescisória de 40% do FGTS sobre depósitos mensais e provisões
-  const fgtsFineReserve = roundHelper((fgtsMonthly + provisionsBase * 0.08) * 0.40);
+  const fgtsFineReserve = roundHelper(
+    (fgtsMonthly + provisionsBase * params.fgtsRules.monthlyRate) * params.fgtsRules.fineDismissalNoCause
+  );
 
   const benefitsTotal = roundHelper(
     nonNegative(input.transportVoucherCompanyCost) +
@@ -1215,9 +1246,13 @@ export const calculateEmployerCostDetailed = (input: EmployerCostInput): Employe
 };
 
 // ============================================================================
-// HORAS EXTRAS, ADICIONAL NOTURNO (52m30s) & DSR 2027 (CLT Art. 59 / Art. 73)
+// HORAS EXTRAS, ADICIONAL NOTURNO (52m30s) & DSR (CLT Art. 59 / Art. 73)
 // ============================================================================
-export const calculateOvertime = (input: OvertimeInput): OvertimeResult => {
+export const calculateOvertime = (
+  input: OvertimeInput,
+  paramsOverride?: ActiveTaxParameters
+): OvertimeResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossSalary = nonNegative(input.grossSalary);
   const workload = input.workload > 0 ? input.workload : 220;
   const dependents = Math.floor(nonNegative(input.dependents));
@@ -1263,21 +1298,22 @@ export const calculateOvertime = (input: OvertimeInput): OvertimeResult => {
   const dsrValue = input.includeDsr ? roundHelper((subtotalExtras / safeBusinessDays) * safeRestDays) : 0;
   const totalGrossExtras = roundHelper(subtotalExtras + dsrValue);
 
-  const inssWithoutExtras = calculateInssOnly(grossSalary);
-  const inssWithExtras = calculateInssOnly(grossSalary + totalGrossExtras);
+  const inssWithoutExtras = calculateInssOnly(grossSalary, params);
+  const inssWithExtras = calculateInssOnly(grossSalary + totalGrossExtras, params);
   const additionalInss = roundHelper(Math.max(0, inssWithExtras - inssWithoutExtras));
 
-  const depDeduction = dependents * DEDUCTION_PER_DEPENDENT;
-  const irWithoutExtras = calculateIrpfOnly(Math.max(0, grossSalary - inssWithoutExtras - depDeduction), grossSalary);
+  const depDeduction = dependents * params.deductionPerDependent;
+  const irWithoutExtras = calculateIrpfOnly(Math.max(0, grossSalary - inssWithoutExtras - depDeduction), grossSalary, params);
   const irWithExtras = calculateIrpfOnly(
     Math.max(0, grossSalary + totalGrossExtras - inssWithExtras - depDeduction),
-    grossSalary + totalGrossExtras
+    grossSalary + totalGrossExtras,
+    params
   );
   const additionalIrpf = roundHelper(Math.max(0, irWithExtras - irWithoutExtras));
 
   const netExtras = roundHelper(Math.max(0, totalGrossExtras - additionalInss - additionalIrpf));
 
-  const fgtsReflection = roundHelper(totalGrossExtras * 0.08);
+  const fgtsReflection = roundHelper(totalGrossExtras * params.fgtsRules.monthlyRate);
   const vacationThirdReflection = roundHelper((totalGrossExtras / 12) * (4 / 3));
   const thirteenthReflection = roundHelper(totalGrossExtras / 12);
   const totalLaborImpact = roundHelper(totalGrossExtras + fgtsReflection + vacationThirdReflection + thirteenthReflection);
@@ -1304,27 +1340,32 @@ export const calculateOvertime = (input: OvertimeInput): OvertimeResult => {
 };
 
 // ============================================================================
-// SIMULADOR DE FGTS & SAQUE-ANIVERSÁRIO 2027 (Lei nº 13.932/2019)
+// SIMULADOR DE FGTS & SAQUE-ANIVERSÁRIO (Lei nº 13.932/2019)
 // ============================================================================
-const computeBirthdayWithdrawal = (balance: number) => {
+const computeBirthdayWithdrawal = (balance: number, params: ActiveTaxParameters) => {
   const safeBalance = nonNegative(balance);
+  const brackets = params.fgtsRules.birthdayBrackets;
   if (safeBalance <= 0) {
     return {
       amount: 0,
-      bracket: FGTS_BIRTHDAY_BRACKETS[0],
+      bracket: brackets[0],
     };
   }
-  const bracket = FGTS_BIRTHDAY_BRACKETS.find((b) => safeBalance <= b.limit) ?? FGTS_BIRTHDAY_BRACKETS[FGTS_BIRTHDAY_BRACKETS.length - 1];
+  const bracket = brackets.find((b) => safeBalance <= b.limit) ?? brackets[brackets.length - 1];
   const amount = roundHelper(safeBalance * bracket.rate + bracket.additionalParcel);
   return { amount, bracket };
 };
 
-export const calculateFgts = (input: FgtsInput): FgtsResult => {
+export const calculateFgts = (
+  input: FgtsInput,
+  paramsOverride?: ActiveTaxParameters
+): FgtsResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const grossSalary = nonNegative(input.grossSalary);
   const currentBalance = nonNegative(input.currentBalance);
   const months = Math.min(480, Math.floor(nonNegative(input.months)));
   const annualRate = Math.min(30, nonNegative(input.annualInterestPercent)) / 100;
-  const depositRate = input.isApprentice ? 0.02 : 0.08;
+  const depositRate = input.isApprentice ? params.fgtsRules.apprenticeRate : params.fgtsRules.monthlyRate;
 
   const monthlyDeposit = roundHelper(grossSalary * depositRate);
   const monthlyRate = annualRate > 0 ? Math.pow(1 + annualRate, 1 / 12) - 1 : 0;
@@ -1338,11 +1379,11 @@ export const calculateFgts = (input: FgtsInput): FgtsResult => {
   const totalDeposited = roundHelper(currentBalance + monthlyDeposit * months);
   const totalInterestEarned = roundHelper(Math.max(0, projectedBalance - totalDeposited));
 
-  const currentBirthday = computeBirthdayWithdrawal(currentBalance);
-  const projectedBirthday = computeBirthdayWithdrawal(projectedBalance);
+  const currentBirthday = computeBirthdayWithdrawal(currentBalance, params);
+  const projectedBirthday = computeBirthdayWithdrawal(projectedBalance, params);
 
-  const fine40Current = roundHelper(currentBalance * 0.40);
-  const fine20Current = roundHelper(currentBalance * 0.20);
+  const fine40Current = roundHelper(currentBalance * params.fgtsRules.fineDismissalNoCause);
+  const fine20Current = roundHelper(currentBalance * params.fgtsRules.fineAgreement);
 
   return {
     monthlyDeposit,
@@ -1362,20 +1403,27 @@ export const calculateFgts = (input: FgtsInput): FgtsResult => {
 };
 
 // ============================================================================
-// ABONO SALARIAL PIS/PASEP 2027 (EC nº 135/2024 — Ano-Base 2025)
+// ABONO SALARIAL PIS/PASEP (EC nº 135/2024)
 // ============================================================================
-const findPaymentMonthByBirth = (birthMonth: number): string => {
+const findPaymentMonthByBirth = (
+  birthMonth: number,
+  calendar: ActiveTaxParameters['pisCalendar']
+): string => {
   const m = Math.min(12, Math.max(1, Math.floor(birthMonth)));
-  if (m === 1) return PIS_PAYMENT_CALENDAR_2027[0].paymentMonth;
-  if (m === 2) return PIS_PAYMENT_CALENDAR_2027[1].paymentMonth;
-  if (m <= 4) return PIS_PAYMENT_CALENDAR_2027[2].paymentMonth;
-  if (m <= 6) return PIS_PAYMENT_CALENDAR_2027[3].paymentMonth;
-  if (m <= 8) return PIS_PAYMENT_CALENDAR_2027[4].paymentMonth;
-  if (m <= 10) return PIS_PAYMENT_CALENDAR_2027[5].paymentMonth;
-  return PIS_PAYMENT_CALENDAR_2027[6].paymentMonth;
+  if (m === 1) return calendar[0].paymentMonth;
+  if (m === 2) return calendar[1].paymentMonth;
+  if (m <= 4) return calendar[2].paymentMonth;
+  if (m <= 6) return calendar[3].paymentMonth;
+  if (m <= 8) return calendar[4].paymentMonth;
+  if (m <= 10) return calendar[5].paymentMonth;
+  return calendar[6].paymentMonth;
 };
 
-export const calculatePisPasep = (input: PisPasepInput): PisPasepResult => {
+export const calculatePisPasep = (
+  input: PisPasepInput,
+  paramsOverride?: ActiveTaxParameters
+): PisPasepResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
   const avgSalary = nonNegative(input.averageMonthlySalary);
   const monthsWorked = Math.min(12, Math.max(0, Math.floor(nonNegative(input.monthsWorkedInBaseYear))));
   const yearsRegistered = nonNegative(input.yearsRegistered);
@@ -1385,12 +1433,14 @@ export const calculatePisPasep = (input: PisPasepInput): PisPasepResult => {
     failingReasons.push('Cadastro no PIS/PASEP há menos de 5 anos.');
   }
   if (monthsWorked < 1) {
-    failingReasons.push('Mínimo exigido de 30 dias (1 mês) trabalhados com carteira assinada em 2025.');
+    failingReasons.push(`Mínimo exigido de 30 dias (1 mês) trabalhados com carteira assinada em ${params.pisBaseYear}.`);
   }
   if (avgSalary <= 0) {
-    failingReasons.push('Informe a remuneração média mensal recebida no ano-base 2025.');
-  } else if (avgSalary > PIS_INCOME_LIMIT_2027) {
-    failingReasons.push(`Média mensal acima do limite de renda da EC nº 135/2024 para 2027 (R$ ${PIS_INCOME_LIMIT_2027.toFixed(2).replace('.', ',')}).`);
+    failingReasons.push(`Informe a remuneração média mensal recebida no ano-base ${params.pisBaseYear}.`);
+  } else if (avgSalary > params.pisIncomeLimit) {
+    failingReasons.push(
+      `Média mensal acima do limite de renda da EC nº 135/2024 (R$ ${params.pisIncomeLimit.toFixed(2).replace('.', ',')}).`
+    );
   }
   if (!input.employerReportedEsocial) {
     failingReasons.push('Dados não declarados/atualizados pelo empregador no eSocial / RAIS.');
@@ -1398,7 +1448,7 @@ export const calculatePisPasep = (input: PisPasepInput): PisPasepResult => {
 
   const eligible = failingReasons.length === 0;
   const benefitValue = eligible
-    ? roundHelper(Math.min(PIS_MAX_VALUE_2027, (PIS_MAX_VALUE_2027 / 12) * monthsWorked))
+    ? roundHelper(Math.min(params.pisMaxValue, (params.pisMaxValue / 12) * monthsWorked))
     : 0;
 
   return {
@@ -1406,6 +1456,6 @@ export const calculatePisPasep = (input: PisPasepInput): PisPasepResult => {
     failingReasons,
     benefitValue,
     parcelsRatioLabel: `${monthsWorked}/12 avos`,
-    paymentMonthLabel: findPaymentMonthByBirth(input.birthMonth),
+    paymentMonthLabel: findPaymentMonthByBirth(input.birthMonth, params.pisCalendar),
   };
 };

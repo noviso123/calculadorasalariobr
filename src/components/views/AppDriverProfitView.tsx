@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MEI_DAS_SERVICES } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, ResultCard, Row } from '../Shared';
 import Schema from '../Schema';
@@ -25,7 +25,7 @@ const AppDriverProfitView: React.FC = () => {
 
   // Custos comuns
   const [dailyFoodExtra, setDailyFoodExtra] = useState<number>(25);
-  const [monthlyMei, setMonthlyMei] = useState<number>(92.05);
+  const [monthlyMei, setMonthlyMei] = useState<number>(MEI_DAS_SERVICES);
 
   const sim = useMemo(() => {
     const workingDaysMonth = Math.max(1, daysPerWeek * 4.33);
@@ -212,7 +212,7 @@ const AppDriverProfitView: React.FC = () => {
             label="DAS-MEI Mensal (R$)"
             value={monthlyMei}
             onChange={(v) => setMonthlyMei(Number(v) || 0)}
-            placeholder="92.05"
+            placeholder={MEI_DAS_SERVICES.toFixed(2)}
           />
         </div>
       </div>

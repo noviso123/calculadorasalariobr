@@ -4,9 +4,12 @@ import { Award, CheckCircle2, XCircle } from 'lucide-react';
 import { PisPasepInput } from '../../types';
 import { calculatePisPasep } from '../../services/taxService';
 import {
-  PIS_INCOME_LIMIT_2027,
-  PIS_MAX_VALUE_2027,
-  PIS_PAYMENT_CALENDAR_2027,
+  ACTIVE_YEAR,
+  MINIMUM_WAGE,
+  PIS_BASE_YEAR,
+  PIS_INCOME_LIMIT,
+  PIS_MAX_VALUE,
+  PIS_PAYMENT_CALENDAR,
 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips } from '../Shared';
@@ -40,18 +43,18 @@ const PisPasepView: React.FC = () => {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        name: 'Calculadora PIS/PASEP 2027 (Abono Salarial EC 135)',
+        name: `Calculadora PIS/PASEP ${ACTIVE_YEAR} (Abono Salarial EC 135)`,
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          'Verifique quem tem direito ao Abono Salarial PIS/PASEP 2027 pela Emenda Constitucional nº 135/2024 (limite de renda média de R$ 2.873,87 no ano-base 2025 para elegibilidade) e calcule o valor proporcional até R$ 1.741,00.',
+          `Verifique quem tem direito ao Abono Salarial PIS/PASEP ${ACTIVE_YEAR} pela Emenda Constitucional nº 135/2024 (limite de renda média de ${formatCurrency(PIS_INCOME_LIMIT)} no ano-base ${PIS_BASE_YEAR} para elegibilidade) e calcule o valor proporcional até ${formatCurrency(PIS_MAX_VALUE)}.`,
       },
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: 'PIS/PASEP 2027', item: 'https://calculadorasalariobr.com.br/pis-pasep' },
+          { '@type': 'ListItem', position: 2, name: `PIS/PASEP ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/pis-pasep' },
         ],
       },
     ],
@@ -60,14 +63,14 @@ const PisPasepView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>Calculadora PIS/PASEP 2027 | Abono Salarial</title>
+        <title>{`Calculadora PIS/PASEP ${ACTIVE_YEAR} | Abono Salarial`}</title>
         <meta
           name="description"
-          content="Veja se tem direito ao PIS/PASEP 2027 (ano-base 2025, EC 135/2024) e estime o valor proporcional e calendário."
+          content={`Veja se tem direito ao PIS/PASEP ${ACTIVE_YEAR} (ano-base ${PIS_BASE_YEAR}, EC 135/2024) e calcule o valor proporcional e calendário oficial.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/pis-pasep" />
-        <meta property="og:title" content="Calculadora PIS/PASEP 2027 | Regra EC nº 135/2024" />
-        <meta property="og:description" content="Consulte elegibilidade, avos proporcionais (até R$ 1.741,00) e calendário estimado do Abono Salarial 2027." />
+        <meta property="og:title" content={`Calculadora PIS/PASEP ${ACTIVE_YEAR} | Regra EC nº 135/2024`} />
+        <meta property="og:description" content={`Consulte elegibilidade, avos proporcionais (até ${formatCurrency(PIS_MAX_VALUE)}) e calendário do Abono Salarial ${ACTIVE_YEAR}.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/pis-pasep" />
       </Helmet>
 
@@ -78,10 +81,10 @@ const PisPasepView: React.FC = () => {
           <Award size={14} /> Emenda Constitucional nº 135/2024
         </div>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
-          PIS / PASEP <span className="text-sky-600">2027</span>
+          PIS / PASEP <span className="text-sky-600">{ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Simule seu direito ao Abono Salarial 2027 (ano-base 2025) já atualizado com o limite de transição de {formatCurrency(PIS_INCOME_LIMIT_2027)} e valor de até {formatCurrency(PIS_MAX_VALUE_2027)}.
+          Simule seu direito ao Abono Salarial {ACTIVE_YEAR} (ano-base {PIS_BASE_YEAR}) com o limite oficial de {formatCurrency(PIS_INCOME_LIMIT)} e valor de até {formatCurrency(PIS_MAX_VALUE)}.
         </p>
       </header>
 
@@ -89,24 +92,24 @@ const PisPasepView: React.FC = () => {
         <section className="lg:col-span-5 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] border-none shadow-2xl">
           <div className="mb-6">
             <h2 className="text-xl font-black text-slate-800">Critérios do Trabalhador</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Ano-Base 2025 → Saque 2027</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Ano-Base {PIS_BASE_YEAR} → Saque {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">
             <div className="space-y-2.5">
               <InputGroup
-                label="Média Salarial Mensal em 2025 (R$)"
+                label={`Média Salarial Mensal em ${PIS_BASE_YEAR} (R$)`}
                 value={data.averageMonthlySalary}
                 onChange={(v) => setData({ ...data, averageMonthlySalary: Math.max(0, Number(v)) })}
                 required
               />
               <PresetChips
-                title="Sugestões de Renda (Ano-Base 2025)"
+                title={`Sugestões de Renda (Ano-Base ${PIS_BASE_YEAR})`}
                 accent="sky"
                 items={[
-                  { label: 'Mínimo (R$ 1.741)', value: 1741 },
+                  { label: `Mínimo (${formatCurrency(MINIMUM_WAGE)})`, value: MINIMUM_WAGE },
                   { label: 'R$ 2.200', value: 2200 },
-                  { label: 'Limite renda (R$ 2.873,87)', value: PIS_INCOME_LIMIT_2027 },
+                  { label: `Limite renda (${formatCurrency(PIS_INCOME_LIMIT)})`, value: PIS_INCOME_LIMIT },
                   { label: 'Acima (R$ 3.200)', value: 3200 },
                 ].map((p) => ({
                   label: p.label,
@@ -118,7 +121,7 @@ const PisPasepView: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-4">
               <InputGroup
-                label="Meses Trabalhados em 2025"
+                label={`Meses Trabalhados em ${PIS_BASE_YEAR}`}
                 value={data.monthsWorkedInBaseYear}
                 onChange={(v) => setData({ ...data, monthsWorkedInBaseYear: Math.min(12, Math.max(0, Math.floor(Number(v)))) })}
                 isSmall
@@ -132,7 +135,7 @@ const PisPasepView: React.FC = () => {
             </div>
 
             <PresetChips
-              title="Meses Trabalhados em 2025"
+              title={`Meses Trabalhados em ${PIS_BASE_YEAR}`}
               accent="sky"
               items={[1, 3, 6, 9, 12].map((m) => ({
                 label: `${m} ${m === 1 ? 'mês' : 'meses'}`,
@@ -185,7 +188,7 @@ const PisPasepView: React.FC = () => {
             <div className="flex items-center gap-2">
               {result.eligible ? <CheckCircle2 size={20} className="text-emerald-300" /> : <XCircle size={20} className="text-rose-300" />}
               <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-white/15 px-3 py-1 rounded-full">
-                {result.eligible ? `Elegível ao Abono 2027 (${result.parcelsRatioLabel})` : 'Não Elegível no Critério Atual'}
+                {result.eligible ? `Elegível ao Abono ${ACTIVE_YEAR} (${result.parcelsRatioLabel})` : 'Não Elegível no Critério Atual'}
               </span>
             </div>
 
@@ -206,20 +209,20 @@ const PisPasepView: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-              <h3 className="font-bold text-slate-800 text-sm mb-3">Tabela Proporcional 2027 (Base R$ 1.741)</h3>
+              <h3 className="font-bold text-slate-800 text-sm mb-3">Tabela Proporcional {ACTIVE_YEAR} (Base {formatCurrency(PIS_MAX_VALUE)})</h3>
               <div className="responsive-table-wrap max-h-64">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-50 text-slate-500 uppercase">
                     <tr>
-                      <th className="px-3 py-2">Meses (2025)</th>
-                      <th className="px-3 py-2 text-right">Valor em 2027</th>
+                      <th className="px-3 py-2">Meses ({PIS_BASE_YEAR})</th>
+                      <th className="px-3 py-2 text-right">Valor em {ACTIVE_YEAR}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                       <tr key={m} className={m === data.monthsWorkedInBaseYear ? 'bg-sky-50 font-bold text-sky-900' : ''}>
                         <td className="px-3 py-1.5">{m} {m === 1 ? 'mês' : 'meses'}</td>
-                        <td className="px-3 py-1.5 text-right">{formatCurrency(Math.round((PIS_MAX_VALUE_2027 / 12) * m * 100) / 100)}</td>
+                        <td className="px-3 py-1.5 text-right">{formatCurrency(Math.round((PIS_MAX_VALUE / 12) * m * 100) / 100)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -228,7 +231,7 @@ const PisPasepView: React.FC = () => {
             </div>
 
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
-              <h3 className="font-bold text-slate-800 text-sm mb-3">Calendário Estimado PIS/PASEP 2027</h3>
+              <h3 className="font-bold text-slate-800 text-sm mb-3">Calendário PIS/PASEP {ACTIVE_YEAR}</h3>
               <div className="responsive-table-wrap">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-50 text-slate-500 uppercase">
@@ -238,7 +241,7 @@ const PisPasepView: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {PIS_PAYMENT_CALENDAR_2027.map((row) => (
+                    {PIS_PAYMENT_CALENDAR.map((row) => (
                       <tr key={row.birthMonths} className={row.paymentMonth === result.paymentMonthLabel ? 'bg-sky-50 font-bold text-sky-900' : ''}>
                         <td className="px-3 py-2">{row.birthMonths}</td>
                         <td className="px-3 py-2 text-right">{row.paymentMonth}</td>

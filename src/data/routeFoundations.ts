@@ -8,7 +8,7 @@ export const ROUTE_FOUNDATIONS: Record<string, RouteFoundation> = {
   salary: {
     whatIsTitle: 'O que é CLT e Salário Líquido?',
     whatIsBody:
-      'A CLT (Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943) rege o contrato com carteira assinada no Brasil. O salário líquido é o valor que realmente cai na conta bancária após descontar INSS progressivo, IRRF (com redutor 2027 da Lei nº 15.270), vale-transporte e outros itens do holerite.',
+      'A CLT (Consolidação das Leis do Trabalho — Decreto-Lei nº 5.452/1943) rege o contrato com carteira assinada no Brasil. O salário líquido é o valor que realmente cai na conta bancária após descontar INSS progressivo, IRRF (com redutor da Lei nº 15.270/2025), vale-transporte e outros itens do holerite.',
     whoHasRightOrUses:
       'Todo trabalhador com carteira assinada (presencial, híbrido ou home office) e candidatos avaliando propostas salariais.',
   },
@@ -83,7 +83,7 @@ export const ROUTE_FOUNDATIONS: Record<string, RouteFoundation> = {
       'Profissionais avaliando propostas de contratação como Pessoa Jurídica, freelancers em transição e empresas estruturando vagas.',
   },
   irpf: {
-    whatIsTitle: 'O que é o Simulador de IRPF 2027 e Redutor da Lei nº 15.270?',
+    whatIsTitle: 'O que é o Simulador de IRPF e Redutor da Lei nº 15.270?',
     whatIsBody:
       'Imposto de Renda Pessoa Física retido na fonte sobre rendimentos após deduções legais (INSS, dependentes, pensão ou desconto simplificado), aplicando a isenção até R$ 5.000,00 e o redutor linear até R$ 7.350,00 previstos na Lei nº 15.270/2025.',
     whoHasRightOrUses:
@@ -97,7 +97,7 @@ export const ROUTE_FOUNDATIONS: Record<string, RouteFoundation> = {
       'Empreendedores, microempresas do Simples Nacional, empresas no Lucro Presumido/Real, departamentos de RH e contadores.',
   },
   tables: {
-    whatIsTitle: 'O que são as Tabelas Oficiais INSS, IRRF, PIS e MEI 2027?',
+    whatIsTitle: 'O que são as Tabelas Oficiais INSS, IRRF, PIS e MEI (2026 × 2027)?',
     whatIsBody:
       'Painel consolidado com todas as faixas salariais progressivas do INSS, tabela e redutor do IRRF, faixas de Seguro-Desemprego, limite de renda do PIS/PASEP e valores do DAS-MEI vigentes para o exercício.',
     whoHasRightOrUses:

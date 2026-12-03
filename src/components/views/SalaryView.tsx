@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SalaryInput, ExtrasInput, ConsignedInput, AIContext, InsalubrityGrade } from '../../types';
 import { calculateSalary } from '../../services/taxService';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, ResultCard, ShareResultActions } from '../Shared';
@@ -32,7 +32,7 @@ const initialConsigned: ConsignedInput = {
 };
 
 const SALARY_PRESETS = [
-  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+  { label: `Mínimo (${formatCurrency(MINIMUM_WAGE)})`, value: MINIMUM_WAGE },
   { label: 'R$ 2.500', value: 2500 },
   { label: 'R$ 3.500', value: 3500 },
   { label: 'R$ 5.000', value: 5000 },
@@ -127,7 +127,7 @@ const SalaryView: React.FC = () => {
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          `Cálculo preciso de salário líquido ${ACTIVE_YEAR} com descontos de INSS (teto R$ 8.933,23 / SM R$ 1.741,00), FGTS e IRPF atualizado pela Lei nº 15.270/2025.`,
+          `Cálculo preciso de salário líquido ${ACTIVE_YEAR} com descontos oficiais de INSS (teto ${formatCurrency(INSS_CEILING)} / SM ${formatCurrency(MINIMUM_WAGE)}), FGTS e IRPF (Lei nº 15.270/2025).`,
       },
       {
         '@type': 'BreadcrumbList',
@@ -163,7 +163,7 @@ const SalaryView: React.FC = () => {
           Salário Líquido <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
-          Simule seus ganhos reais em {ACTIVE_YEAR}, descontos progressivos do INSS (projeção PLOA/INPC) e o redutor do IRPF (Lei nº 15.270/2025 em vigor) com clareza e transparência.
+          Simule seus ganhos reais em {ACTIVE_YEAR}, descontos progressivos oficiais do INSS e o redutor do IRPF (Lei nº 15.270/2025) com clareza e transparência.
         </p>
       </header>
 
@@ -172,7 +172,7 @@ const SalaryView: React.FC = () => {
           <div className="mb-6 pl-1 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-xl font-black text-slate-800">Configuração de Ganhos</h2>
-              <p className="text-xs text-slate-600 font-bold uppercase tracking-widest mt-1">Base CLT {ACTIVE_YEAR} (Lei + Projeção)</p>
+              <p className="text-xs text-slate-600 font-bold uppercase tracking-widest mt-1">Base Oficial CLT {ACTIVE_YEAR}</p>
             </div>
             {data.grossSalary > 0 && (
               <button
@@ -259,7 +259,7 @@ const SalaryView: React.FC = () => {
                 <div className="p-5 pt-0 space-y-4 border-t border-indigo-100/50 mt-1 animate-fade-in">
                   <div className="pt-3">
                     <label htmlFor="insalubrityGrade" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2">
-                      Insalubridade (sobre Mínimo R$ 1.741)
+                      Insalubridade (sobre Mínimo {formatCurrency(MINIMUM_WAGE)})
                     </label>
                     <select
                       id="insalubrityGrade"
@@ -268,9 +268,9 @@ const SalaryView: React.FC = () => {
                       className="w-full p-3 rounded-2xl bg-white border border-indigo-100 text-sm font-bold text-slate-700 outline-none"
                     >
                       <option value="none">Não recebe</option>
-                      <option value="min">Grau Mínimo (10% — R$ 174,10)</option>
-                      <option value="medium">Grau Médio (20% — R$ 348,20)</option>
-                      <option value="max">Grau Máximo (40% — R$ 696,40)</option>
+                      <option value="min">Grau Mínimo (10% — {formatCurrency(MINIMUM_WAGE * 0.1)})</option>
+                      <option value="medium">Grau Médio (20% — {formatCurrency(MINIMUM_WAGE * 0.2)})</option>
+                      <option value="max">Grau Máximo (40% — {formatCurrency(MINIMUM_WAGE * 0.4)})</option>
                     </select>
                   </div>
 
@@ -475,7 +475,7 @@ const SalaryView: React.FC = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2027</h3>
+                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente {ACTIVE_YEAR}</h3>
                 <p className="text-sm text-slate-500">Receba insights financeiros baseados no seu cálculo.</p>
               </div>
             </div>

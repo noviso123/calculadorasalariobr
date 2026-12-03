@@ -27,8 +27,8 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
     ],
     popularSearches: [
-      { to: '/', label: 'Calcular Novo Salário Líquido 2027' },
-      { to: '/tabela-inss-irrf', label: 'Tabela INSS e IRRF 2027' },
+      { to: '/', label: 'Calcular Novo Salário Líquido 2026' },
+      { to: '/tabela-inss-irrf', label: 'Tabela INSS e IRRF 2026' },
       { to: '/correcao-ipca', label: 'Correção pela Inflação (IPCA)' },
       { to: '/salario-anual', label: 'Simulador de Salário Anual' },
     ],
@@ -54,13 +54,13 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     popularSearches: [
       { to: '/horas-extras', label: 'Calculadora de Horas Extras e DSR' },
-      { to: '/', label: 'Holerite Líquido 2027' },
+      { to: '/', label: 'Holerite Líquido 2026' },
       { to: '/ferias', label: 'Reflexo nas Férias CLT' },
       { to: '/decimo-terceiro', label: 'Reflexo no 13º Salário' },
     ],
   },
   'inss-autonomo-mei': {
-    title: 'Contribuição INSS para Autônomo e DAS-MEI (2027)',
+    title: 'Contribuição INSS para Autônomo e DAS-MEI (2026)',
     summary:
       'Autônomos contribuem via GPS/Carnê-Leão (11% ou 20%) e o MEI recolhe valor fixo mensal via DAS com acesso à Previdência.',
     bullets: [
@@ -80,9 +80,9 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     popularSearches: [
       { to: '/comparar', label: 'Comparador CLT vs PJ / MEI' },
-      { to: '/tabela-inss-irrf', label: 'Tabela INSS e IRRF 2027' },
+      { to: '/tabela-inss-irrf', label: 'Tabela INSS e IRRF 2026' },
       { to: '/lucro-motorista-app', label: 'Lucro Motorista de App + MEI' },
-      { to: '/irpf-simulador', label: 'Simulador IRPF 2027' },
+      { to: '/irpf-simulador', label: 'Simulador IRPF 2026' },
     ],
   },
   'calendario-trabalhista': {
@@ -105,7 +105,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
     ],
     popularSearches: [
-      { to: '/feriados-nacionais', label: 'Feriados Nacionais e Facultativos 2027' },
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais e Facultativos 2026' },
       { to: '/dias-entre-datas', label: 'Contador de Dias Úteis' },
       { to: '/decimo-terceiro', label: 'Calcular 13º Salário' },
       { to: '/ferias', label: 'Calcular Férias CLT' },
@@ -295,7 +295,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
     ],
     popularSearches: [
-      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2027' },
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2026' },
       { to: '/dia-da-semana', label: 'Descobrir Dia da Semana' },
       { to: '/calculadora-idade', label: 'Calculadora de Idade Exata' },
       { to: '/calendario-trabalhista', label: 'Calendário Trabalhista CLT' },
@@ -321,7 +321,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
     ],
     popularSearches: [
-      { to: '/comparar', label: 'Comparador CLT vs PJ 2027' },
+      { to: '/comparar', label: 'Comparador CLT vs PJ 2026' },
       { to: '/', label: 'Salário Líquido Mensal' },
       { to: '/decimo-terceiro', label: 'Simulador de 13º Salário' },
       { to: '/ferias', label: 'Simulador de Férias' },
@@ -508,7 +508,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     popularSearches: [
       { to: '/dias-entre-datas', label: 'Dias Entre Datas' },
       { to: '/dia-da-semana', label: 'Descobrir Dia da Semana' },
-      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2027' },
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2026' },
       { to: '/calculadora-imc', label: 'Calculadora de IMC' },
     ],
   },
@@ -856,8 +856,8 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     faqs: [
       {
-        q: 'Como saber se um feriado de 2027 ou outro ano cai em dia útil?',
-        a: 'Digite a data desejada ou acesse nossa página de Feriados Nacionais 2027 para ver todos os dias da semana completos.',
+        q: 'Como saber se um feriado de 2026 ou outro ano cai em dia útil?',
+        a: 'Digite a data desejada ou acesse nossa página de Feriados Nacionais para ver todos os dias da semana completos.',
       },
       {
         q: 'A ferramenta funciona para datas muito antigas ou futuras?',
@@ -865,7 +865,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
     ],
     popularSearches: [
-      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2027' },
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2026' },
       { to: '/dias-entre-datas', label: 'Contar Dias Entre Datas' },
       { to: '/calculadora-idade', label: 'Calculadora de Idade' },
       { to: '/calendario-trabalhista', label: 'Calendário Trabalhista' },
@@ -942,7 +942,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     popularSearches: [
       { to: '/dias-entre-datas', label: 'Contar Dias Úteis do Mês' },
-      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2027' },
+      { to: '/feriados-nacionais', label: 'Feriados Nacionais 2026' },
       { to: '/', label: 'Calcular Salário Líquido' },
       { to: '/orcamento-pessoal', label: 'Orçamento Pessoal 50-30-20' },
     ],
@@ -968,7 +968,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     popularSearches: [
       { to: '/alcool-ou-gasolina', label: 'Álcool ou Gasolina Hoje' },
-      { to: '/inss-autonomo-mei', label: 'DAS-MEI e INSS 2027' },
+      { to: '/inss-autonomo-mei', label: 'DAS-MEI e INSS 2026' },
       { to: '/simulador-ipva', label: 'Simulador de IPVA' },
       { to: '/financiamento-veiculo', label: 'Financiamento de Veículo' },
     ],
@@ -1019,7 +1019,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     popularSearches: [
       { to: '/horas-extras', label: 'Calcular Hora Extra 100% (Feriado)' },
-      { to: '/calendario-trabalhista', label: 'Calendário Trabalhista 2027' },
+      { to: '/calendario-trabalhista', label: 'Calendário Trabalhista 2026' },
       { to: '/dias-entre-datas', label: 'Contar Dias Úteis entre Datas' },
       { to: '/escala-6x1', label: 'Simulador Escala 6x1 / 12x36' },
     ],
@@ -1045,7 +1045,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     popularSearches: [
       { to: '/', label: 'Holerite Completo com Pensão' },
-      { to: '/irpf-simulador', label: 'Simulador IRRF 2027' },
+      { to: '/irpf-simulador', label: 'Simulador IRRF 2026' },
       { to: '/decimo-terceiro', label: 'Calcular 13º Salário' },
       { to: '/ferias', label: 'Calcular Férias CLT' },
     ],
@@ -1096,7 +1096,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     popularSearches: [
       { to: '/comparar', label: 'Comparar CLT vs PJ' },
       { to: '/conversor-moedas', label: 'Conversor de Moedas' },
-      { to: '/irpf-simulador', label: 'Simulador IRPF 2027' },
+      { to: '/irpf-simulador', label: 'Simulador IRPF 2026' },
     ],
   },
   'ganhos-youtube-tiktok': {
@@ -1229,14 +1229,14 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     faqs: [
       {
-        q: 'O que muda nos impostos em 2027 para quem empreende ou trabalha CLT?',
-        a: 'A tabela de 2027 traz isenção de IRRF até R$ 5.000/mês na Pessoa Física, tornando essencial comparar CLT, MEI e Simples Nacional.',
+        q: 'O que muda nos impostos no comparativo 2026 × 2027?',
+        a: 'A Lei nº 15.270/2025 já garante isenção de IRRF até R$ 5.000/mês na Pessoa Física em 2026 e segue em 2027, tornando essencial comparar CLT, MEI e Simples Nacional.',
       },
     ],
     popularSearches: [
       { to: '/como-ganhar-dinheiro-na-internet', label: 'Ganhar Dinheiro na Internet' },
       { to: '/juros-compostos', label: 'Simulador de Juros Compostos' },
-      { to: '/tabela-inss-irrf', label: 'Tabelas INSS e IRRF 2027' },
+      { to: '/tabela-inss-irrf#comparativo-2026-2027', label: 'Comparativo 2026 × 2027' },
     ],
   },
   'como-ganhar-renda-extra': {

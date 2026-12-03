@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import {
   Sparkles,
   ArrowRight,
@@ -31,7 +32,7 @@ export default function MakeMoney2027View() {
         </div>
 
         <p className="text-sm text-slate-600 leading-relaxed mt-3">
-          Em 2027, o mercado remunera quem domina duas coisas: <strong>produtividade com Inteligência Artificial</strong> e <strong>receita descorrelacionada da moeda local</strong> (ganhos em dólar/euro ou ativos financeiros). Além disso, a entrada em vigor da <strong>isenção do IRRF até R$ 5.000/mês</strong> muda completamente o planejamento tributário de CLT, MEI e PJ.
+          Planejamento prospectivo de renda para 2027: <strong>produtividade com Inteligência Artificial</strong> e <strong>receita descorrelacionada da moeda local</strong> (ganhos em dólar/euro ou ativos financeiros). As simulações tributárias do portal utilizam a base oficial vigente ({ACTIVE_YEAR}) com comparativo separado para 2027.
         </p>
 
         <div className="mt-5 pt-4 border-t border-slate-100">
@@ -143,7 +144,7 @@ export default function MakeMoney2027View() {
           <Shield className="w-6 h-6" /> 5. Planejamento Tributário 2027 (Lei nº 15.270 e Comparativo de Regimes)
         </div>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Com a isenção do IRRF até <strong>R$ 5.000,00/mês</strong> e o redutor gradual até R$ 7.350,00 na tabela de 2027, profissionais nessa faixa passaram a economizar centenas de reais por mês na CLT e no Carnê-Leão. Já acima de R$ 7.500/mês, o CNPJ (Simples Nacional com Fator R de 28%) continua oferecendo grande vantagem líquida.
+          Com a isenção do IRRF até <strong>R$ 5.000,00/mês</strong> e o redutor gradual até R$ 7.350,00 vigentes desde 2026 (Lei nº 15.270/2025) e mantidos no horizonte de 2027, profissionais nessa faixa passaram a economizar centenas de reais por mês na CLT e no Carnê-Leão. Já acima de R$ 7.500/mês, o CNPJ (Simples Nacional com Fator R de 28%) continua oferecendo grande vantagem líquida.
         </p>
 
         <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
@@ -157,11 +158,11 @@ export default function MakeMoney2027View() {
         </div>
 
         <div className="flex flex-wrap gap-4">
-          <Link to="/tabela-inss-irrf" className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-700">
-            Ver Tabelas INSS e IRRF 2027 <ArrowRight className="w-3.5 h-3.5" />
+          <Link to="/tabela-inss-irrf#comparativo-2026-2027" className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-700">
+            Ver Tabelas {ACTIVE_YEAR} e Comparativo 2027 <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link to="/comparar" className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-700">
-            Comparar CLT vs PJ 2027 <ArrowRight className="w-3.5 h-3.5" />
+            Comparar CLT vs PJ {ACTIVE_YEAR} <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </article>

@@ -35,7 +35,7 @@ export default [
     },
   },
   {
-    files: ['scripts/**/*.{js,ts}', 'vite.config.ts', 'tailwind.config.js', 'postcss.config.js'],
+    files: ['api/**/*.ts', 'scripts/**/*.{js,mjs,ts}', 'vite.config.ts', 'tailwind.config.js', 'postcss.config.js'],
     languageOptions: {
       globals: {
         ...globals.node,

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027, INSS_CEILING } from '../../config/taxConstants';
+import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
@@ -9,17 +9,17 @@ import { ShieldCheck } from 'lucide-react';
 const InssAutonomousView: React.FC = () => {
   const [income, setIncome] = useState<number>(() =>
     typeof window !== 'undefined'
-      ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || MINIMUM_WAGE_2027)
-      : MINIMUM_WAGE_2027
+      ? Math.max(0, Number(new URLSearchParams(window.location.search).get('salario')) || MINIMUM_WAGE)
+      : MINIMUM_WAGE
   );
   const [plan, setPlan] = useState<'mei' | 'simplified' | 'normal'>('simplified');
 
   const result = useMemo(() => {
-    const baseClamped = Math.min(Math.max(income, MINIMUM_WAGE_2027), INSS_CEILING);
+    const baseClamped = Math.min(Math.max(income, MINIMUM_WAGE), INSS_CEILING);
     if (plan === 'mei') {
-      const inss = MINIMUM_WAGE_2027 * 0.05;
+      const inss = MINIMUM_WAGE * 0.05;
       return {
-        base: MINIMUM_WAGE_2027,
+        base: MINIMUM_WAGE,
         rateLabel: '5% (MEI — Código GPS/DAS)',
         inss,
         annual: inss * 12,
@@ -27,9 +27,9 @@ const InssAutonomousView: React.FC = () => {
       };
     }
     if (plan === 'simplified') {
-      const inss = MINIMUM_WAGE_2027 * 0.11;
+      const inss = MINIMUM_WAGE * 0.11;
       return {
-        base: MINIMUM_WAGE_2027,
+        base: MINIMUM_WAGE,
         rateLabel: '11% (Simplificado — Código 1163 / 1473)',
         inss,
         annual: inss * 12,
@@ -77,7 +77,7 @@ const InssAutonomousView: React.FC = () => {
           INSS Autônomo e MEI {ACTIVE_YEAR}
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
-          Simule o valor mensal da contribuição ao INSS como autônomo, facultativo ou MEI usando o salário mínimo ({formatCurrency(MINIMUM_WAGE_2027)}) e teto ({formatCurrency(INSS_CEILING)}) de {ACTIVE_YEAR}.
+          Simule o valor mensal da contribuição ao INSS como autônomo, facultativo ou MEI usando o salário mínimo ({formatCurrency(MINIMUM_WAGE)}) e teto ({formatCurrency(INSS_CEILING)}) de {ACTIVE_YEAR}.
         </p>
       </header>
 
@@ -118,7 +118,7 @@ const InssAutonomousView: React.FC = () => {
                 isCurrency
               />
               <PresetChips
-                items={[MINIMUM_WAGE_2027, 3000, 5000, INSS_CEILING].map((val) => ({
+                items={[MINIMUM_WAGE, 3000, 5000, INSS_CEILING].map((val) => ({
                   label: formatCurrency(val),
                   active: income === val,
                   onClick: () => setIncome(val),
@@ -143,7 +143,7 @@ const InssAutonomousView: React.FC = () => {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
             <h2 className="text-base font-black text-slate-800 mb-2">{result.rateLabel}</h2>
             <p className="text-sm text-slate-600">{result.benefitNote}</p>
-            <Row label="Salário Mínimo Vigente" value={MINIMUM_WAGE_2027} />
+            <Row label="Salário Mínimo Vigente" value={MINIMUM_WAGE} />
             <Row label="Teto INSS Vigente" value={INSS_CEILING} />
             <Row label="Guia Mensal" value={result.inss} highlight />
           </div>

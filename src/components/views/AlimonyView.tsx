@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
@@ -101,7 +101,7 @@ const AlimonyView: React.FC = () => {
             isCurrency
           />
           <PresetChips
-            items={[MINIMUM_WAGE_2027, 2500, 3500, 5000, 8000].map((v) => ({
+            items={[MINIMUM_WAGE, 2500, 3500, 5000, 8000].map((v) => ({
               label: formatCurrency(v),
               active: grossSalary === v,
               onClick: () => {

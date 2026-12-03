@@ -127,8 +127,14 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|marketing/|ads\\.txt|c41ca7a9e8b24f61a3d5f0e29b8147cd\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json|sw\\.js|icon-.*\\.png|google.*\\.html).*)",
+      "source": "/((?!api/|assets/|marketing/|ads\\.txt|c41ca7a9e8b24f61a3d5f0e29b8147cd\\.txt|robots\\.txt|sitemap\\.xml|manifest\\.json|sw\\.js|icon-.*\\.png|google.*\\.html).*)",
       "destination": "/index.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/transition-cron",
+      "schedule": "1 3 * * *"
     }
   ]
 }

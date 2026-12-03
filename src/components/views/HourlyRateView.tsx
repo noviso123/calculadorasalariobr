@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
@@ -8,7 +8,7 @@ import Schema from '../Schema';
 import { Coins } from 'lucide-react';
 
 const HourlyRateView: React.FC = () => {
-  const [monthlySalary, setMonthlySalary] = useState<number>(() => getSavedSalary() || MINIMUM_WAGE_2027);
+  const [monthlySalary, setMonthlySalary] = useState<number>(() => getSavedSalary() || MINIMUM_WAGE);
   const [monthlyHours, setMonthlyHours] = useState<number>(220);
 
   const sim = useMemo(() => {

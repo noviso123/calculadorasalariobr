@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { PiggyBank, Download } from 'lucide-react';
 import { AIContext, FgtsInput } from '../../types';
 import { calculateFgts } from '../../services/taxService';
-import { ACTIVE_YEAR, FGTS_BIRTHDAY_BRACKETS, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, FGTS_BIRTHDAY_BRACKETS, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
@@ -11,7 +11,7 @@ import Schema from '../Schema';
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
 
 const FGTS_PRESETS = [
-  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+  { label: `Mínimo (${formatCurrency(MINIMUM_WAGE)})`, value: MINIMUM_WAGE },
   { label: 'R$ 3.500', value: 3500 },
   { label: 'R$ 6.000', value: 6000 },
   { label: 'R$ 10.000', value: 10000 },
@@ -103,7 +103,7 @@ const FgtsView: React.FC = () => {
         <section className="lg:col-span-5 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] border-none shadow-2xl">
           <div className="mb-6">
             <h2 className="text-xl font-black text-slate-800">Parâmetros da Conta FGTS</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Simulação 2027</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Simulação {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">

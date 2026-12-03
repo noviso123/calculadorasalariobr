@@ -3,7 +3,7 @@ import { Sun } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { VacationInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateVacation, getVacationEntitledDays } from '../../services/taxService';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { getShareUrl } from '../../utils/siteUrl';
@@ -160,14 +160,14 @@ const VacationView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Calculadora de <span className="text-blue-600">Férias {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-2">Simule o valor estimado a receber nas suas férias CLT {ACTIVE_YEAR}, incluindo redução por faltas (Art. 130) e projeção de INSS.</p>
+        <p className="fluid-subtitle text-slate-500 mt-2">Simule o valor estimado a receber nas suas férias CLT {ACTIVE_YEAR}, incluindo redução por faltas (Art. 130) e INSS vigente.</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-6 xl:gap-10 items-start w-full relative">
         <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Parâmetros das Férias</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Regras CLT e projeção {ACTIVE_YEAR}</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Regras CLT {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-6">
@@ -181,7 +181,7 @@ const VacationView: React.FC = () => {
               <PresetChips
                 title="Sugestões de Salário"
                 items={[
-                  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+                  { label: `Mínimo (${formatCurrency(MINIMUM_WAGE)})`, value: MINIMUM_WAGE },
                   { label: 'R$ 2.500', value: 2500 },
                   { label: 'R$ 3.500', value: 3500 },
                   { label: 'R$ 5.000', value: 5000 },
@@ -439,7 +439,7 @@ const VacationView: React.FC = () => {
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
               </div>
               <div>
-                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente 2027</h3>
+                <h3 className="text-xl font-bold text-slate-800">Análise Inteligente {ACTIVE_YEAR}</h3>
                 <p className="text-sm text-slate-500">Receba insights financeiros baseados no seu cálculo.</p>
               </div>
             </div>

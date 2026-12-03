@@ -53,8 +53,8 @@ const AboutView: React.FC = () => {
                   desc: 'Decreto-lei nº 5.452/1943 para horas extras, adicional noturno, férias, 13º, escalas, seguro-desemprego e rescisão.',
                 },
                 {
-                  title: `Base ${ACTIVE_YEAR} (PLOA / INPC)`,
-                  desc: 'Salário mínimo projetado de R$ 1.741,00 e teto do INSS estimado em R$ 8.933,23 até Portaria Interministerial MPS/MF.',
+                  title: `Base Oficial ${ACTIVE_YEAR} & Virada 2027`,
+                  desc: `Salário mínimo oficial de R$ 1.621,00 e teto do INSS de R$ 8.475,55 vigentes em ${ACTIVE_YEAR}, com transição programada para 01/01/2027 às 00h01 (America/Sao_Paulo).`,
                 },
                 {
                   title: 'Lei nº 15.270/2025 (IRPF)',
@@ -62,7 +62,7 @@ const AboutView: React.FC = () => {
                 },
                 {
                   title: 'EC 135, BACEN, ANEEL, Saneamento & OMS',
-                  desc: 'PIS/PASEP (R$ 2.873,87), FGTS, Price/SAC, ANEEL, faixas residenciais de água/esgoto, OMS/Lipschitz 60+ e Mifflin-St Jeor.',
+                  desc: 'PIS/PASEP (ano-base 2024: R$ 2.766,00), FGTS, Price/SAC, ANEEL, faixas residenciais de água/esgoto, OMS/Lipschitz 60+ e Mifflin-St Jeor.',
                 },
               ].map((item, i) => (
                 <div key={i} className="p-5 bg-slate-50/70 rounded-2xl border border-slate-100">

@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ACTIVE_YEAR, INSS_CEILING } from '../../config/taxConstants';
+import { ACTIVE_YEAR, INSS_CEILING, MEI_DAS_SERVICES, MINIMUM_WAGE } from '../../config/taxConstants';
+import { getActiveTaxParameters } from '../../config/yearTransitionEngine';
 import { calculateIrpfOnly } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
@@ -45,7 +46,7 @@ const CreatorIncomeView: React.FC = () => {
 
     // 1. Simples Nacional Anexo III (6% inicial)
     const dasSimples = totalGrossBrl * 0.06;
-    const proLabore = Math.min(INSS_CEILING, Math.max(1741, totalGrossBrl * 0.28));
+    const proLabore = Math.min(INSS_CEILING, Math.max(MINIMUM_WAGE, totalGrossBrl * 0.28));
     const inssPj = proLabore * 0.11;
     const irpfPj = calculateIrpfOnly(proLabore - inssPj, proLabore);
     const netPj = Math.max(0, totalGrossBrl - dasSimples - inssPj - irpfPj);
@@ -55,10 +56,11 @@ const CreatorIncomeView: React.FC = () => {
     const irpfPf = calculateIrpfOnly(totalGrossBrl - inssPf, totalGrossBrl);
     const netPf = Math.max(0, totalGrossBrl - inssPf - irpfPf);
 
-    // 3. MEI (DAS fixo ~R$ 80-95 se faturamento <= R$ 81.000/ano)
+    // 3. MEI (DAS fixo conforme base vigente se faturamento <= limite anual)
+    const activeMei = getActiveTaxParameters().meiDas;
     const annualBrl = totalGrossBrl * 12;
-    const meiEligible = annualBrl <= 81000;
-    const meiDas = 86.05;
+    const meiEligible = annualBrl <= activeMei.annualLimit;
+    const meiDas = activeMei.services || MEI_DAS_SERVICES;
     const netMei = meiEligible ? Math.max(0, totalGrossBrl - meiDas) : netPj;
 
     return {

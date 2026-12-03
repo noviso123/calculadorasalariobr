@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Clock, Download } from 'lucide-react';
 import { AIContext, OvertimeInput } from '../../types';
 import { calculateOvertime } from '../../services/taxService';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { getShareUrl } from '../../utils/siteUrl';
@@ -13,7 +13,7 @@ import Schema from '../Schema';
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
 
 const OVERTIME_PRESETS = [
-  { label: 'Mínimo (R$ 1.741)', value: MINIMUM_WAGE_2027 },
+  { label: `Mínimo (${formatCurrency(MINIMUM_WAGE)})`, value: MINIMUM_WAGE },
   { label: 'R$ 3.000', value: 3000 },
   { label: 'R$ 5.000', value: 5000 },
   { label: 'R$ 8.000', value: 8000 },
@@ -119,7 +119,7 @@ const OvertimeView: React.FC = () => {
         <section className="lg:col-span-5 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] border-none shadow-2xl">
           <div className="mb-6">
             <h2 className="text-xl font-black text-slate-800">Jornada e Horas Trabalhadas</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Padrão 2027</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Padrão {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">
@@ -300,7 +300,7 @@ const OvertimeView: React.FC = () => {
               </div>
 
               <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-2">
-                <h3 className="font-bold text-slate-800 mb-3 pb-2 border-b border-slate-100">Detalhamento de Verbas e Tributos 2027</h3>
+                <h3 className="font-bold text-slate-800 mb-3 pb-2 border-b border-slate-100">Detalhamento de Verbas e Tributos {ACTIVE_YEAR}</h3>
                 <Row label="Horas Extras 50%" value={result.value50} />
                 <Row label="Horas Extras 100%" value={result.value100} />
                 <Row label={`Adicional Noturno (${result.effectiveNightHours.toFixed(2)}h efetivas)`} value={result.valueNight} />
@@ -308,7 +308,7 @@ const OvertimeView: React.FC = () => {
                 <Row label="Interjornada (50%)" value={result.valueInterjornada} />
                 <Row label={`DSR (${data.restDays}/${data.businessDays} dias)`} value={result.dsrValue} isPositive />
                 <Row label="Subtotal Bruto das Extras" value={result.totalGrossExtras} highlight />
-                <Row label="INSS Adicional (Tabela 2027)" value={-result.additionalInss} isNegative />
+                <Row label={`INSS Adicional (Tabela ${ACTIVE_YEAR})`} value={-result.additionalInss} isNegative />
                 <Row label="IRRF Adicional (Lei 15.270)" value={-result.additionalIrpf} isNegative />
                 {effectiveAlimony > 0 && <Row label="Pensão Alimentícia sobre Extras" value={-effectiveAlimony} isNegative />}
                 <Row label="Ganho Líquido Real no Contracheque" value={netExtrasWithAlimony} highlight isPositive />
@@ -357,9 +357,9 @@ const OvertimeView: React.FC = () => {
             </div>
           ) : (
             <div className="bg-white/70 border border-slate-200/80 rounded-[2rem] p-8 sm:p-10 text-center space-y-3">
-              <p className="text-lg font-black text-slate-700">Informe seu salário para calcular o valor exato da sua hora</p>
+              <p className="text-lg font-black text-slate-700">Informe seu salário para calcular o valor estimado da sua hora</p>
               <p className="text-sm text-slate-500 max-w-md mx-auto">
-                Simulamos automaticamente a hora noturna reduzida de 52m30s, o DSR exato do calendário e os descontos marginais de INSS e IRRF 2027.
+                Simulamos automaticamente a hora noturna reduzida de 52m30s, o DSR do calendário e os descontos marginais de INSS e IRRF {ACTIVE_YEAR}.
               </p>
             </div>
           )}

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { ACTIVE_YEAR, MINIMUM_WAGE_2027 } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { calculateEmployerCostDetailed } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
@@ -73,7 +73,7 @@ const WorkSchedule6x1View: React.FC = () => {
     const newWeeklyCapacity = employees * scale.weeklyHours;
     const weeklyGapHours = Math.max(0, totalWeeklyDemand - newWeeklyCapacity);
 
-    // Custo patronal unitário atual (base 2027)
+    // Custo patronal unitário na base oficial vigente (2026 até a virada)
     const unitCost = calculateEmployerCostDetailed({
       grossSalary: avgSalary,
       regime,
@@ -210,7 +210,7 @@ const WorkSchedule6x1View: React.FC = () => {
             isCurrency
           />
           <PresetChips
-            items={[MINIMUM_WAGE_2027, 2500, 3500, 5000].map((val) => ({
+            items={[MINIMUM_WAGE, 2500, 3500, 5000].map((val) => ({
               label: formatCurrency(val),
               active: avgSalary === val,
               onClick: () => setAvgSalary(val),

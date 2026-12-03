@@ -164,7 +164,7 @@ const IrpfView: React.FC = () => {
                       <span>Rendimento:</span> <span>{formatCurrency(result.baseSalary)}</span>
                     </div>
                     <div className="flex justify-between text-slate-600">
-                      <span>Dedução Padrão (2027):</span> <span>- {formatCurrency(result.standardDeduction)}</span>
+                      <span>Dedução Padrão ({ACTIVE_YEAR}):</span> <span>- {formatCurrency(result.standardDeduction)}</span>
                     </div>
                     <div className="border-t border-slate-200 my-2"></div>
                     <div className="flex justify-between font-bold">
@@ -210,7 +210,7 @@ const IrpfView: React.FC = () => {
                     </span>
                     <p className="text-sm text-emerald-900 mt-2">
                       Imposto preliminar de <strong>{formatCurrency(result.preliminaryTax)}</strong> reduzido em{' '}
-                      <strong>{formatCurrency(result.redutor2026)}</strong> pela regra de isenção/transição vigente em 2027.
+                      <strong>{formatCurrency(result.redutor2026)}</strong> pela regra de isenção/transição vigente em {ACTIVE_YEAR}.
                     </p>
                   </div>
                 </div>
@@ -286,7 +286,7 @@ const IrpfView: React.FC = () => {
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                     <p>
                       <strong>Dica:</strong> Embora a alíquota nominal possa chegar a {result.nominalRate}%, sua alíquota efetiva é de apenas{' '}
-                      <strong>{result.effectiveRate}%</strong> devido à progressividade das faixas e ao redutor de 2027.
+                      <strong>{result.effectiveRate}%</strong> devido à progressividade das faixas e ao redutor de {ACTIVE_YEAR}.
                     </p>
                   </div>
                 </div>
