@@ -72,7 +72,7 @@ const UnemploymentView: React.FC = () => {
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-        description: `Simulador oficial do Seguro-Desemprego ${ACTIVE_YEAR} conforme regras do MTE (3 a 5 parcelas, carência por solicitação, piso R$ 1.741,00 e teto projetado R$ 2.654,66).`,
+        description: `Simulador do Seguro-Desemprego ${ACTIVE_YEAR} conforme regras do MTE (3 a 5 parcelas, carência por solicitação, piso R$ 1.741,00 e teto projetado R$ 2.654,66).`,
       },
       {
         '@type': 'BreadcrumbList',

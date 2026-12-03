@@ -147,7 +147,7 @@ const VacationView: React.FC = () => {
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/ferias" />
         <meta property="og:title" content={`Calculadora de Férias ${ACTIVE_YEAR} | Simule seu Recibo CLT`} />
-        <meta property="og:description" content={`Simulador completo de férias ${ACTIVE_YEAR} com abono e descontos oficiais.`} />
+        <meta property="og:description" content={`Simulador completo de férias ${ACTIVE_YEAR} com abono e descontos estimados.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/ferias" />
       </Helmet>
 
@@ -167,7 +167,7 @@ const VacationView: React.FC = () => {
         <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Parâmetros das Férias</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Regras oficiais {ACTIVE_YEAR}</p>
+            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Regras CLT e projeção {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-6">

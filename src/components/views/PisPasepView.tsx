@@ -45,7 +45,7 @@ const PisPasepView: React.FC = () => {
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          'Verifique quem tem direito ao Abono Salarial PIS/PASEP 2027 pela Emenda Constitucional nº 135/2024 (teto de renda R$ 2.873,87 no ano-base 2025) e calcule o valor proporcional até R$ 1.741,00.',
+          'Verifique quem tem direito ao Abono Salarial PIS/PASEP 2027 pela Emenda Constitucional nº 135/2024 (limite de renda média de R$ 2.873,87 no ano-base 2025 para elegibilidade) e calcule o valor proporcional até R$ 1.741,00.',
       },
       {
         '@type': 'BreadcrumbList',
@@ -106,7 +106,7 @@ const PisPasepView: React.FC = () => {
                 items={[
                   { label: 'Mínimo (R$ 1.741)', value: 1741 },
                   { label: 'R$ 2.200', value: 2200 },
-                  { label: 'Teto (R$ 2.873,87)', value: PIS_INCOME_LIMIT_2027 },
+                  { label: 'Limite renda (R$ 2.873,87)', value: PIS_INCOME_LIMIT_2027 },
                   { label: 'Acima (R$ 3.200)', value: 3200 },
                 ].map((p) => ({
                   label: p.label,

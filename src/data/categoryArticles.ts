@@ -77,7 +77,7 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       },
       {
         heading: 'Pacote Anual Real e Comparação CLT vs. PJ',
-        body: 'Ao comparar uma vaga CLT com uma proposta PJ, o erro mais comum é comparar apenas o líquido mensal. Somando 12 salários, 13º, 1/3 de férias e FGTS mensal, o trabalhador CLT recebe o equivalente a mais de 14 remunerações brutas por ano além de seguro-desemprego e multa rescisória de 40%.',
+        body: 'Ao comparar uma vaga CLT com uma proposta PJ, o erro mais comum é olhar apenas o líquido mensal. Na remuneração regular anual entram 12 salários, 13º salário e 1/3 constitucional de férias. Além disso, a empresa deposita 8% mensais no FGTS (fundo vinculado com regras específicas de saque). Já a multa rescisória de 40% e o Seguro-Desemprego não são ganhos anuais garantidos: funcionam como proteções condicionais, devidas apenas em caso de dispensa sem justa causa e cumpridos os requisitos legais.',
       },
     ],
     practicalExample: {
@@ -92,7 +92,7 @@ export const CATEGORY_BLOG_ARTICLES: Record<
       columns: ['Item / Verba', 'Regime CLT', 'Regime PJ / MEI'],
       rows: [
         ['13º Salário e Férias + 1/3', 'Obrigatórios por lei', 'Precisa incluir no preço/hora'],
-        ['FGTS (8% + Multa 40%)', 'Depositado pela empresa', 'Inexistente'],
+        ['FGTS (8%) e Multa 40%', '8% em conta vinculada; multa de 40% só na dispensa sem justa causa', 'Inexistente'],
         ['INSS / Previdência', '7,5% a 14% progressivo em folha', 'DAS-MEI ou pró-labore 11%'],
         ['IRRF / Imposto', 'Tabela progressiva com redutor', 'DAS fixo (MEI) ou Simples Nacional'],
       ],

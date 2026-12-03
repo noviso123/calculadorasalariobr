@@ -378,7 +378,7 @@ const Layout: React.FC = () => {
         <meta property="og:site_name" content={`Calculadora Salário BR ${ACTIVE_YEAR}`} />
         <meta property="og:locale" content="pt_BR" />
         <meta property="og:image" content="https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png" />
-        <meta property="og:image:alt" content={`Calculadora Salário BR ${ACTIVE_YEAR} — Simuladores Trabalhistas Oficiais`} />
+        <meta property="og:image:alt" content={`Calculadora Salário BR ${ACTIVE_YEAR} — Simuladores Trabalhistas e Financeiros`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@calc_salariobr" />
         <meta name="twitter:image" content="https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png" />
@@ -625,10 +625,10 @@ const Layout: React.FC = () => {
                 </button>
               )}
               <p className="font-black text-white mb-2 text-xs tracking-tight uppercase">Base Legal & Projeção {ACTIVE_YEAR}</p>
-              <p className="flex justify-between py-0.5"><span>Salário Mínimo:</span> <span className="text-white font-bold">R$ 1.741,00</span></p>
-              <p className="flex justify-between py-0.5"><span>Teto INSS:</span> <span className="text-white font-bold">R$ 8.933,23</span></p>
-              <p className="flex justify-between py-0.5"><span>Isenção IRRF:</span> <span className="text-white font-bold">Até R$ 5.000</span></p>
-              <p className="flex justify-between py-0.5"><span>Teto PIS {ACTIVE_YEAR}:</span> <span className="text-white font-bold">R$ 2.873,87</span></p>
+              <p className="flex justify-between py-0.5"><span>Salário Mínimo (proj.):</span> <span className="text-white font-bold">R$ 1.741,00</span></p>
+              <p className="flex justify-between py-0.5"><span>Teto INSS (proj.):</span> <span className="text-white font-bold">R$ 8.933,23</span></p>
+              <p className="flex justify-between py-0.5"><span>Isenção IRRF (Lei):</span> <span className="text-white font-bold">Até R$ 5.000</span></p>
+              <p className="flex justify-between py-0.5"><span>Limite Renda PIS {ACTIVE_YEAR}:</span> <span className="text-white font-bold">R$ 2.873,87</span></p>
             </div>
             <div className="mt-4 text-center flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-[10px]">
               <Link to="/sobre" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Sobre</Link>
@@ -686,7 +686,7 @@ const Layout: React.FC = () => {
                 <li><Link to="/rescisao" className="hover:text-blue-600 transition-colors">Rescisão CLT (TRCT)</Link></li>
                 <li><Link to="/horas-extras" className="hover:text-blue-600 transition-colors">Horas Extras, Noturno & DSR</Link></li>
                 <li><Link to="/seguro-desemprego" className="hover:text-blue-600 transition-colors">Seguro-Desemprego MTE</Link></li>
-                <li><Link to="/tabela-inss-irrf" className="hover:text-blue-600 transition-colors font-bold text-blue-600">Tabelas Oficiais {ACTIVE_YEAR}</Link></li>
+                <li><Link to="/tabela-inss-irrf" className="hover:text-blue-600 transition-colors font-bold text-blue-600">Tabelas INSS &amp; IRRF {ACTIVE_YEAR}</Link></li>
               </ul>
             </div>
 

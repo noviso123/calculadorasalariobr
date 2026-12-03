@@ -40,7 +40,7 @@ const CALENDAR_EVENTS = [
 
 const Calendar2027View: React.FC = () => {
   const pageTitle = `Calendário Trabalhista ${ACTIVE_YEAR} | 13º, PIS, FGTS e IRPF`;
-  const pageDesc = `Confira as datas oficiais de pagamento do 13º salário, PIS/PASEP, Saque-Aniversário FGTS e Restituição do IRPF em ${ACTIVE_YEAR}.`;
+  const pageDesc = `Confira o calendário estimado de pagamento do 13º salário, PIS/PASEP, Saque-Aniversário FGTS e Restituição do IRPF em ${ACTIVE_YEAR}.`;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -62,7 +62,7 @@ const Calendar2027View: React.FC = () => {
 
       <header className="space-y-2">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider">
-          <Calendar size={14} /> Datas Oficiais {ACTIVE_YEAR}
+          <Calendar size={14} /> Calendário Estimado {ACTIVE_YEAR}
         </span>
         <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
           Calendário Trabalhista e Pagamentos {ACTIVE_YEAR}

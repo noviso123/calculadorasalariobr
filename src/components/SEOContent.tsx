@@ -47,14 +47,14 @@ const SALARY_REFERENCE_POINTS = [
 
 const RELATED_TOOLS: { view: ViewType; to: string; title: string; desc: string }[] = [
   { view: 'salary', to: '/', title: 'Salário Líquido 2027', desc: 'INSS, IRRF e FGTS mensais' },
-  { view: 'tables', to: '/tabela-inss-irrf', title: 'Tabelas Oficiais 2027', desc: 'INSS, IRRF, PIS e MEI 2027 vs 2026' },
+  { view: 'tables', to: '/tabela-inss-irrf', title: 'Tabelas INSS e IRRF 2027', desc: 'INSS, IRRF, PIS e MEI 2027 vs 2026' },
   { view: 'vacation', to: '/ferias', title: 'Férias CLT', desc: '1/3 constitucional, abono e faltas' },
   { view: 'thirteenth', to: '/decimo-terceiro', title: '13º Salário', desc: '1ª e 2ª parcelas com descontos' },
   { view: 'termination', to: '/rescisao', title: 'Rescisão (TRCT)', desc: 'Aviso, multa 40% FGTS e acordo' },
   { view: 'overtime', to: '/horas-extras', title: 'Horas Extras & DSR', desc: '50%, 100% e noturno 52m30s' },
   { view: 'unemployment', to: '/seguro-desemprego', title: 'Seguro-Desemprego', desc: 'Valor e parcelas MTE 2027' },
   { view: 'fgts', to: '/fgts', title: 'FGTS & Aniversário', desc: 'Projeção de saldo e 7 faixas' },
-  { view: 'pis', to: '/pis-pasep', title: 'PIS / PASEP 2027', desc: 'Teto R$ 2.873,87 (EC 135)' },
+  { view: 'pis', to: '/pis-pasep', title: 'PIS / PASEP 2027', desc: 'Limite de renda R$ 2.873,87 (EC 135)' },
   { view: 'irpf', to: '/irpf-simulador', title: 'Simulador IRPF 2027', desc: 'Redutor Lei 15.270 e alta renda' },
   { view: 'compare', to: '/comparar', title: 'CLT vs PJ 2027', desc: 'MEI R$ 92,05, Fator R e anual' },
   { view: 'employer_cost', to: '/custo-funcionario', title: 'Custo Funcionário', desc: 'Simples Nacional vs Lucro Real' },
@@ -754,7 +754,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     tables: [
       {
         q: 'Os valores de 2027 no portal já são definitivos?',
-        a: 'A tabela do IRRF (Lei nº 15.270/2025) e o teto de renda do PIS/PASEP 2027 (EC nº 135/2024) decorrem de leis em vigor. Já o salário mínimo de R$ 1.741,00 e o teto do INSS de R$ 8.933,23 seguem a projeção do PLOA 2027 + INPC de 5,40% e serão confirmados na Portaria MPS/MF de janeiro/2027.',
+        a: 'A tabela do IRRF (Lei nº 15.270/2025) e o limite de renda média para elegibilidade do PIS/PASEP 2027 (EC nº 135/2024) decorrem de leis em vigor. Já o salário mínimo de R$ 1.741,00 e o teto do INSS de R$ 8.933,23 seguem a projeção do PLOA 2027 + INPC de 5,40% e serão confirmados na Portaria MPS/MF de janeiro/2027.',
       },
       {
         q: 'A tabela de alíquotas do IRRF mudou em 2027?',
@@ -821,7 +821,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     ),
     vacation: (
       <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
-        <h2 className="text-2xl font-black text-slate-800">Regras Oficiais das Férias CLT em 2027</h2>
+        <h2 className="text-2xl font-black text-slate-800">Regras das Férias CLT e Parâmetros 2027</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           A cada 12 meses trabalhados, o empregado conquista férias remuneradas acrescidas de <strong>1/3 constitucional (+33,33%)</strong>. Pela CLT, até 1/3 do período pode ser convertido em <strong>abono pecuniário</strong> (isento de INSS e IRRF), e eventuais faltas injustificadas seguem a escala do Art. 130 da CLT.
         </p>
@@ -921,7 +921,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     ),
     tables: (
       <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
-        <h2 className="text-2xl font-black text-slate-800">Como Usar as Tabelas Oficiais de 2027 no Planejamento Trabalhista</h2>
+        <h2 className="text-2xl font-black text-slate-800">Como Usar as Tabelas de 2027 (Lei e Projeção) no Planejamento Trabalhista</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Esta página centraliza todas as alíquotas progressivas do <strong>INSS 2027</strong>, a tabela e o redutor do <strong>IRRF (Lei nº 15.270/2025)</strong>, os limites do <strong>Seguro-Desemprego</strong>, a regra de transição do <strong>PIS/PASEP 2027 (EC nº 135/2024)</strong> e os novos valores de contribuição do <strong>DAS-MEI 2027</strong>.
         </p>
@@ -1053,7 +1053,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                 Guia Prático e Metodologia de Cálculo ({ACTIVE_YEAR})
               </h2>
               <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-                Este simulador utiliza fórmulas matemáticas e parâmetros oficiais vigentes em {ACTIVE_YEAR} para
+                Este simulador utiliza fórmulas matemáticas, leis vigentes e parâmetros de referência de {ACTIVE_YEAR} para
                 oferecer estimativas rápidas, gratuitas e transparentes diretamente no seu navegador. Compare cenários,
                 ajuste os valores de entrada e utilize as calculadoras relacionadas abaixo para planejar suas finanças.
               </p>

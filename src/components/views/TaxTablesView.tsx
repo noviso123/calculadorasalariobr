@@ -54,7 +54,7 @@ const TaxTablesView: React.FC = () => {
     '@graph': [
       {
         '@type': 'WebPage',
-        name: 'Tabelas Oficiais 2027: INSS, IRRF (Lei 15.270), Seguro-Desemprego, FGTS e MEI',
+        name: 'Tabelas 2027 (Lei e Projeção): INSS, IRRF (Lei 15.270), Seguro-Desemprego, FGTS e MEI',
         description:
           'Consulte todas as tabelas trabalhistas e tributárias atualizadas para 2027 em um único lugar: alíquotas do INSS, isenção de IRPF até R$ 5.000, Seguro-Desemprego, PIS/PASEP e DAS-MEI.',
         url: 'https://calculadorasalariobr.com.br/tabela-inss-irrf',
@@ -78,7 +78,7 @@ const TaxTablesView: React.FC = () => {
           content="Consulte as tabelas de 2027: INSS progressivo (projeção PLOA/INPC), IRRF com isenção até R$ 5.000 (Lei 15.270), PIS/PASEP e DAS-MEI."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/tabela-inss-irrf" />
-        <meta property="og:title" content="Tabelas Oficiais INSS, IRRF, PIS, FGTS e MEI 2027" />
+        <meta property="og:title" content="Tabelas INSS, IRRF, PIS, FGTS e MEI 2027" />
         <meta property="og:description" content="Hub completo de referência tributária e trabalhista de 2027 com comparativo 2026 e simulador rápido." />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/tabela-inss-irrf" />
       </Helmet>
@@ -87,7 +87,7 @@ const TaxTablesView: React.FC = () => {
 
       <header>
         <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-          <Table2 size={14} /> Central Oficial de Referência 2027
+          <Table2 size={14} /> Central de Referência 2027 (Lei + Projeção)
         </div>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Tabelas INSS, IRRF e <span className="text-blue-600">Salário Mínimo 2027</span>

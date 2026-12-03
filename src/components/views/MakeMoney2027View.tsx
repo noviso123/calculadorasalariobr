@@ -158,7 +158,7 @@ export default function MakeMoney2027View() {
 
         <div className="flex flex-wrap gap-4">
           <Link to="/tabela-inss-irrf" className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-700">
-            Ver Tabelas Oficiais INSS e IRRF 2027 <ArrowRight className="w-3.5 h-3.5" />
+            Ver Tabelas INSS e IRRF 2027 <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link to="/comparar" className="inline-flex items-center gap-1.5 text-xs font-black text-blue-600 hover:text-blue-700">
             Comparar CLT vs PJ 2027 <ArrowRight className="w-3.5 h-3.5" />

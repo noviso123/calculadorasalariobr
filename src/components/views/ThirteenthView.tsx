@@ -48,7 +48,7 @@ const ThirteenthView: React.FC = () => {
         operatingSystem: 'Web',
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
-        description: `Calcule as parcelas do décimo terceiro salário ${ACTIVE_YEAR} com descontos oficiais de INSS e IRRF (Lei nº 15.270/2025).`,
+        description: `Calcule as parcelas do décimo terceiro salário ${ACTIVE_YEAR} com descontos estimados de INSS e IRRF (Lei nº 15.270/2025).`,
       },
       {
         '@type': 'BreadcrumbList',

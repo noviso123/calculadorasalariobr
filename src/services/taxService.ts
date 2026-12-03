@@ -1390,7 +1390,7 @@ export const calculatePisPasep = (input: PisPasepInput): PisPasepResult => {
   if (avgSalary <= 0) {
     failingReasons.push('Informe a remuneração média mensal recebida no ano-base 2025.');
   } else if (avgSalary > PIS_INCOME_LIMIT_2027) {
-    failingReasons.push(`Média mensal acima do teto da EC nº 135/2024 para 2027 (R$ ${PIS_INCOME_LIMIT_2027.toFixed(2).replace('.', ',')}).`);
+    failingReasons.push(`Média mensal acima do limite de renda da EC nº 135/2024 para 2027 (R$ ${PIS_INCOME_LIMIT_2027.toFixed(2).replace('.', ',')}).`);
   }
   if (!input.employerReportedEsocial) {
     failingReasons.push('Dados não declarados/atualizados pelo empregador no eSocial / RAIS.');

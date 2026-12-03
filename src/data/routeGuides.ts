@@ -80,7 +80,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     popularSearches: [
       { to: '/comparar', label: 'Comparador CLT vs PJ / MEI' },
-      { to: '/tabela-inss-irrf', label: 'Tabela Oficial INSS 2027' },
+      { to: '/tabela-inss-irrf', label: 'Tabela INSS e IRRF 2027' },
       { to: '/lucro-motorista-app', label: 'Lucro Motorista de App + MEI' },
       { to: '/irpf-simulador', label: 'Simulador IRPF 2027' },
     ],

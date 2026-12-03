@@ -148,7 +148,7 @@ const SalaryView: React.FC = () => {
           content={`Simule seu salário líquido CLT em ${ACTIVE_YEAR} com INSS, IRRF, dependentes e descontos. Veja os valores e entenda cada cálculo.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/" />
-        <meta property="og:title" content={`Calculadora Salário Líquido ${ACTIVE_YEAR} | Simulação CLT Oficial`} />
+        <meta property="og:title" content={`Calculadora Salário Líquido ${ACTIVE_YEAR} | Simulação CLT, INSS e IRRF`} />
         <meta property="og:description" content={`Simulação precisa de ganhos reais com a tabela INSS e IRRF ${ACTIVE_YEAR}. Grátis e rápida.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/" />
       </Helmet>
@@ -172,7 +172,7 @@ const SalaryView: React.FC = () => {
           <div className="mb-6 pl-1 flex items-center justify-between gap-2">
             <div>
               <h2 className="text-xl font-black text-slate-800">Configuração de Ganhos</h2>
-              <p className="text-xs text-slate-600 font-bold uppercase tracking-widest mt-1">Dados oficiais CLT</p>
+              <p className="text-xs text-slate-600 font-bold uppercase tracking-widest mt-1">Base CLT {ACTIVE_YEAR} (Lei + Projeção)</p>
             </div>
             {data.grossSalary > 0 && (
               <button

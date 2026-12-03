@@ -40,7 +40,7 @@ const IrpfView: React.FC = () => {
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          `Simulador oficial de Imposto de Renda ${ACTIVE_YEAR} conforme a Lei nº 15.270/2025. Compare Desconto Simplificado vs Deduções Legais, Redutor e Tributação Alta Renda.`,
+          `Simulador de Imposto de Renda ${ACTIVE_YEAR} conforme a Lei nº 15.270/2025. Compare Desconto Simplificado vs Deduções Legais, Redutor e Tributação Alta Renda.`,
       },
       {
         '@type': 'BreadcrumbList',
@@ -61,7 +61,7 @@ const IrpfView: React.FC = () => {
           content={`Simulador de Imposto de Renda ${ACTIVE_YEAR}: isenção mensal até R$ 5.000, redutor até R$ 7.350 (Lei 15.270) e comparativo simplificado x legal.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/irpf-simulador" />
-        <meta property="og:title" content={`Simulador IRPF ${ACTIVE_YEAR} | Alíquota Efetiva e Cálculo Oficial`} />
+        <meta property="og:title" content={`Simulador IRPF ${ACTIVE_YEAR} | Alíquota Efetiva e Redutor`} />
         <meta property="og:description" content={`Simule o IRPF ${ACTIVE_YEAR} com tabela progressiva, desconto simplificado (R$ 607,20) e redutor da Lei nº 15.270/2025.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/irpf-simulador" />
       </Helmet>

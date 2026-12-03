@@ -84,7 +84,7 @@ const AlimonyView: React.FC = () => {
           Calculadora de Pensão Alimentícia ({ACTIVE_YEAR})
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
-          Calcule o desconto mensal da pensão alimentícia sobre o salário líquido oficial após INSS e IRRF {ACTIVE_YEAR}.
+          Calcule o desconto mensal da pensão alimentícia sobre o salário líquido estimado após INSS e IRRF {ACTIVE_YEAR}.
         </p>
       </header>
 
