@@ -30,7 +30,7 @@ import {
 } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
-import { PresetChips, ShareResultActions } from '../Shared';
+import { InputGroup, PresetChips, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 import Comparative2026x2027Section from '../Comparative2026x2027Section';
 
@@ -107,17 +107,11 @@ const TaxTablesView: React.FC = () => {
       <section className="glass-card p-6 sm:p-8 rounded-3xl border border-blue-100 shadow-lg">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-5 space-y-2">
-            <label htmlFor="quick-table-gross" className="block text-xs font-black uppercase tracking-wider text-slate-500">
-              Consulta Rápida na Tabela Vigente {ACTIVE_YEAR} (Salário Bruto R$)
-            </label>
-            <input
-              id="quick-table-gross"
-              type="number"
-              min="0"
-              step="100"
-              value={quickGross || ''}
-              onChange={(e) => setQuickGross(Math.max(0, Number(e.target.value)))}
-              className="w-full px-4 py-3.5 rounded-2xl border-2 border-blue-200 bg-white font-black text-xl text-slate-800 outline-none focus:border-blue-600 tabular-nums"
+            <InputGroup
+              label={`Consulta Rápida na Tabela Vigente ${ACTIVE_YEAR} (Salário Bruto R$)`}
+              value={quickGross}
+              onChange={(v) => setQuickGross(Math.max(0, Number(v)))}
+              isCurrency
             />
             <PresetChips
               items={[MINIMUM_WAGE, 3000, 4500, 5000, 7350, INSS_CEILING, 12000].map((val) => ({
