@@ -24,6 +24,7 @@ import { formatCurrency } from '../utils/formatters';
 import { ShieldCheck, ChevronRight, FileText, HelpCircle, ArrowRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 import Schema from './Schema';
 import AdUnit from './AdUnit';
+import { ADSENSE_SLOTS } from '../config/adSlots';
 import { ROUTE_GUIDES } from '../data/routeGuides';
 import { CATEGORY_BLOG_ARTICLES } from '../data/categoryArticles';
 import { ROUTE_DEEP_CONTENT } from '../data/routeDeepContent';
@@ -1230,7 +1231,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         </section>
 
         {/* IN-ARTICLE AD SLOT NO MEIO DO CONTEÚDO EDITORIAL */}
-        <AdUnit key={`in-article-${view}`} slotId="7977197949" format="auto" placement="in-article" />
+        <AdUnit key={`in-article-${view}`} slotId={ADSENSE_SLOTS.inArticle} format="auto" placement="in-article" />
 
         {/* ARTIGO EDITORIAL COMPLETO (BLOG POST TEMÁTICO) */}
         {(() => {

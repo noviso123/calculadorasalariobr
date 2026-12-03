@@ -6,6 +6,7 @@ import Layout from './components/Layout';
 import SEOContent from './components/SEOContent';
 import ErrorBoundary from './components/ErrorBoundary';
 import AdUnit from './components/AdUnit';
+import { ADSENSE_SLOTS } from './config/adSlots';
 
 import SalaryView from './components/views/SalaryView';
 import VacationView from './components/views/VacationView';
@@ -176,7 +177,7 @@ const CalculatorPage = ({
         </p>
       </div>
 
-      <AdUnit key={`in-content-${view}`} slotId="7977197949" format="horizontal" placement="in-content" />
+      <AdUnit key={`in-content-${view}`} slotId={ADSENSE_SLOTS.inContent} format="horizontal" placement="in-content" />
       <SEOContent view={view} />
     </>
   );

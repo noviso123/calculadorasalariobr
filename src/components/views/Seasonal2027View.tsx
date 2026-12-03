@@ -10,6 +10,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 import Schema from '../Schema';
 import AdUnit from '../AdUnit';
+import { ADSENSE_SLOTS } from '../../config/adSlots';
 
 export type Seasonal2027Mode = 'salario-minimo-2027' | 'tabela-inss-2027' | 'salario-liquido-2027';
 
@@ -303,7 +304,7 @@ const Seasonal2027View: React.FC<Props> = ({ mode }) => {
         </div>
       </section>
 
-      <AdUnit key={`seasonal-${mode}`} slotId="7977197949" format="auto" placement="in-content" />
+      <AdUnit key={`seasonal-${mode}`} slotId={ADSENSE_SLOTS.inContent} format="auto" placement="in-content" />
     </div>
   );
 };

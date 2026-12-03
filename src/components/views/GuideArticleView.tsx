@@ -6,6 +6,7 @@ import { GUIDE_ARTICLES, GuideArticleSlug } from '../../data/guideArticles';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 import Schema from '../Schema';
 import AdUnit from '../AdUnit';
+import { ADSENSE_SLOTS } from '../../config/adSlots';
 
 interface Props {
   slug: GuideArticleSlug;
@@ -106,7 +107,7 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
         </ul>
       </section>
 
-      <AdUnit key={`guide-${article.slug}`} slotId="7977197949" format="auto" placement="in-article" />
+      <AdUnit key={`guide-${article.slug}`} slotId={ADSENSE_SLOTS.inArticle} format="auto" placement="in-article" />
     </article>
   );
 };

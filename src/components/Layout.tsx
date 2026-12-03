@@ -26,6 +26,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import AdUnit from './AdUnit';
+import { ADSENSE_SLOTS } from '../config/adSlots';
 import CookieConsent from './CookieConsent';
 import { useViewport } from '../hooks/useViewport';
 import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE, PIS_INCOME_LIMIT } from '../config/taxConstants';
@@ -597,7 +598,7 @@ const Layout: React.FC = () => {
             <div className="bg-white/5 p-3 rounded-2xl border border-white/10 backdrop-blur-md">
               <AdUnit
                 key={`sidebar-${location.pathname}`}
-                slotId="7977197949"
+                slotId={ADSENSE_SLOTS.sidebar}
                 format="rectangle"
                 label="Publicidade"
                 desktopOnly
@@ -703,7 +704,7 @@ const Layout: React.FC = () => {
           <Outlet />
           <AdUnit
             key={`footer-${location.pathname}`}
-            slotId="7977197949"
+            slotId={ADSENSE_SLOTS.footer}
             format="auto"
             placement="footer"
             className="mt-8"
