@@ -76,6 +76,7 @@ import PasswordGeneratorView from './components/views/PasswordGeneratorView';
 import WaterBillView from './components/views/WaterBillView';
 import PrivacyView from './components/views/PrivacyView';
 import Seasonal2027View from './components/views/Seasonal2027View';
+import GuideArticleView from './components/views/GuideArticleView';
 import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -263,6 +264,11 @@ const App: React.FC = () => {
           <Route path="salario-minimo-2027" element={<Seasonal2027View mode="salario-minimo-2027" />} />
           <Route path="tabela-inss-2027" element={<Seasonal2027View mode="tabela-inss-2027" />} />
           <Route path="salario-liquido-2027" element={<Seasonal2027View mode="salario-liquido-2027" />} />
+          <Route path="guia/salario-liquido-2026" element={<GuideArticleView slug="salario-liquido-2026" />} />
+          <Route path="guia/ferias-clt" element={<GuideArticleView slug="ferias-clt" />} />
+          <Route path="guia/decimo-terceiro-2026" element={<GuideArticleView slug="decimo-terceiro-2026" />} />
+          <Route path="guia/rescisao-clt" element={<GuideArticleView slug="rescisao-clt" />} />
+          <Route path="guia/horas-extras-dsr" element={<GuideArticleView slug="horas-extras-dsr" />} />
           <Route path="politica-privacidade" element={<PrivacyView />} />
           <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
           <Route path="termos" element={<TermsView />} />

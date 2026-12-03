@@ -1,0 +1,111 @@
+import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
+import { ArrowRight, BookOpen, Calendar, ExternalLink } from 'lucide-react';
+import { GUIDE_ARTICLES, GuideArticleSlug } from '../../data/guideArticles';
+import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
+import Schema from '../Schema';
+
+interface Props {
+  slug: GuideArticleSlug;
+}
+
+const GuideArticleView: React.FC<Props> = ({ slug }) => {
+  const article = GUIDE_ARTICLES[slug];
+  const canonicalUrl = `${CANONICAL_ORIGIN}/guia/${article.slug}`;
+
+  return (
+    <article className="max-w-4xl mx-auto space-y-8 animate-fade-in">
+      <Helmet>
+        <title>{article.title}</title>
+        <meta name="description" content={article.description} />
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content={article.title} />
+        <meta property="og:description" content={article.description} />
+        <meta property="og:url" content={canonicalUrl} />
+        <link rel="canonical" href={canonicalUrl} />
+      </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Article',
+          headline: article.h1,
+          description: article.description,
+          datePublished: article.updatedIso,
+          dateModified: article.updatedIso,
+          mainEntityOfPage: canonicalUrl,
+          author: {
+            '@type': 'Organization',
+            name: 'Calculadora Salário BR',
+          },
+          publisher: {
+            '@type': 'Organization',
+            name: 'Calculadora Salário BR',
+            url: CANONICAL_ORIGIN,
+          },
+        }}
+      />
+
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider">
+            <BookOpen size={14} /> Guia Prático 2026
+          </span>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+            <Calendar size={13} /> Atualizado em {article.updatedAt}
+          </span>
+        </div>
+        <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">{article.h1}</h1>
+        <p className="text-slate-600 text-sm sm:text-base leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <strong>Resumo:</strong> {article.summary}
+        </p>
+      </header>
+
+      <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
+        {article.sections.map((sec) => (
+          <section key={sec.heading} className="space-y-2.5">
+            <h2 className="text-xl font-black text-slate-900">{sec.heading}</h2>
+            {sec.paragraphs.map((p, idx) => (
+              <p key={idx} className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                {p}
+              </p>
+            ))}
+          </section>
+        ))}
+
+        <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+          <Link
+            to={article.calculatorTo}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-black transition-colors"
+          >
+            {article.calculatorLabel} <ArrowRight size={16} />
+          </Link>
+          <Link to="/tabela-inss-irrf" className="text-xs font-black text-blue-600 hover:underline">
+            Ver Tabelas INSS e IRRF 2026
+          </Link>
+        </div>
+      </div>
+
+      <section className="bg-slate-50 rounded-3xl border border-slate-200 p-6 space-y-3">
+        <h2 className="text-base font-black text-slate-800">Fontes Oficiais Consultadas</h2>
+        <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
+          {article.sources.map((src) => (
+            <li key={src.url}>
+              <a
+                href={src.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-blue-700 hover:underline font-semibold"
+              >
+                {src.label} <ExternalLink size={13} />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </article>
+  );
+};
+
+export default GuideArticleView;

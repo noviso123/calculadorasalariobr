@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { calculateInssOnly, calculateOvertime, calculateSalary } from '../taxService';
+import { calculateInssOnly, calculateOvertime, calculateSalary, calculateThirteenth, calculateVacation } from '../taxService';
 import { TABELA_2027 } from '../../config/tabelas/2027';
 import { buildParametersFromRegistry } from '../../config/yearTransitionEngine';
 import { ConsignedInput, ExtrasInput, SalaryInput } from '../../types';
@@ -123,6 +123,54 @@ describe('Golden Tests — Anexo A (Tolerância R$ 0,00)', () => {
     expect(calculateInssOnly(3000, params2027)).toBe(goldenData.projecao2027.inss3000);
     expect(calculateInssOnly(4000, params2027)).toBe(goldenData.projecao2027.inss4000);
     expect(calculateInssOnly(15000, params2027)).toBe(goldenData.projecao2027.inssMaximo);
+  });
+
+  it('T-108: valida golden extra (férias R$ 3.000, 13º R$ 5.000 e hora/extra R$ 3.000)', () => {
+    const ferias = calculateVacation({
+      grossSalary: 3000,
+      daysTaken: 30,
+      unjustifiedAbsences: 0,
+      sellDays: false,
+      daysSold: 0,
+      advanceThirteenth: false,
+      includeDependents: false,
+      dependents: 0,
+      includeExtras: false,
+      extras: baseExtras,
+      includeConsigned: false,
+      consigned: baseConsigned,
+    });
+    expect(ferias.finalNetVacation).toBe(3631.4);
+
+    const decimo = calculateThirteenth({
+      grossSalary: 5000,
+      monthsWorked: 12,
+      includeDependents: false,
+      dependents: 0,
+      includeExtras: false,
+      extras: baseExtras,
+      includeConsigned: false,
+      consigned: baseConsigned,
+    });
+    expect(decimo.parcel2.value).toBe(1998.49);
+
+    const ot3k = calculateOvertime({
+      grossSalary: 3000,
+      workload: 220,
+      hours50: 1,
+      hours100: 1,
+      hoursNight: 0,
+      hoursStandby: 0,
+      hoursInterjornada: 0,
+      applyNightHourReduction: true,
+      businessDays: 25,
+      restDays: 5,
+      includeDsr: false,
+      dependents: 0,
+    });
+    expect(ot3k.hourlyRate).toBe(13.64);
+    expect(ot3k.value50).toBe(20.45);
+    expect(ot3k.value100).toBe(27.27);
   });
 
   it('valida >= 200 casos aleatórios contra implementação independente (tolerância R$ 0,01)', () => {

@@ -232,7 +232,7 @@ const TaxTablesView: React.FC = () => {
                       <td className="px-3 py-2 font-medium text-slate-700">
                         {i === 0 ? `Até ${formatCurrency(b.limit)}` : `De ${formatCurrency(prev)} até ${formatCurrency(b.limit)}`}
                       </td>
-                      <td className="px-3 py-2 text-right font-bold text-slate-800">{(b.rate * 100).toFixed(1)}%</td>
+                      <td className="px-3 py-2 text-right font-bold text-slate-800">{(b.rate * 100).toFixed(1).replace(/\.0$/, '').replace('.', ',')}%</td>
                     </tr>
                   );
                 })}
@@ -273,7 +273,7 @@ const TaxTablesView: React.FC = () => {
                             ? `Até ${formatCurrency(b.limit)}`
                             : `${formatCurrency(prev)} a ${formatCurrency(b.limit)}`}
                       </td>
-                      <td className="px-3 py-2 text-right font-bold">{(b.rate * 100).toFixed(1)}%</td>
+                      <td className="px-3 py-2 text-right font-bold">{(b.rate * 100).toFixed(1).replace(/\.0$/, '').replace('.', ',')}%</td>
                       <td className="px-3 py-2 text-right">{formatCurrency(b.deduction)}</td>
                     </tr>
                   );
