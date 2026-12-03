@@ -49,10 +49,10 @@ const PrivacyView: React.FC = () => {
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
-              Arquitetura Zero-Coleta: Minimização de Dados e Processamento 100% Local
+              Arquitetura de Minimização de Dados: Cálculos Processados Localmente
             </h2>
             <p className="text-emerald-800 font-medium leading-relaxed text-sm sm:text-base">
-              Nós <strong>não possuímos banco de dados próprio de usuários</strong>, <strong>não exigimos cadastro, login ou envio de documentos</strong> e <strong>não coletamos, armazenamos nem comercializamos</strong> dados pessoais identificados ou sensíveis (nome, CPF, RG, holerite, dados bancários, peso/altura clínicos ou senhas). Todas as mais de 70 calculadoras, conversores e utilitários executam os cálculos matematicamente <strong>exclusivamente no navegador do usuário</strong>.
+              Nós <strong>não possuímos banco de dados próprio de usuários</strong>, <strong>não exigimos cadastro, login ou envio de documentos</strong> e <strong>não coletamos nem comercializamos</strong> dados pessoais identificados ou sensíveis (nome, CPF, RG, holerite, dados bancários ou senhas). Todas as 67 calculadoras, conversores e utilitários executam os cálculos matematicamente <strong>exclusivamente no navegador do usuário</strong>. Quando autorizado na Central de Cookies, provedores externos (Google AdSense e Vercel Analytics) podem tratar metadados técnicos de navegação conforme suas respectivas políticas.
             </p>
             <div className="flex flex-wrap gap-2.5 mt-4">
               <button
@@ -90,14 +90,14 @@ const PrivacyView: React.FC = () => {
             <a href="mailto:jtsatiro@hotmail.com" className="text-blue-600 font-bold hover:underline">
               jtsatiro@hotmail.com
             </a>
-            , com prazo máximo de resposta de até 15 (quinze) dias conforme o Art. 19 da LGPD.
+            , com retorno nos prazos previstos na LGPD (incluindo até 15 dias para declaração completa nos termos do Art. 19, II, quando aplicável).
           </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
             2. Simulações Locais, Dados Sensíveis (Art. 5º, II) e Consultas Públicas
           </h2>
           <p>
-            Todas as mais de 70 ferramentas do portal — trabalhistas e previdenciárias (CLT, Férias, 13º, Rescisão, FGTS, PIS/PASEP, Seguro-Desemprego, Escala 6x1, Consignado e Portabilidade), empresas/renda digital (Salário Exterior USD/EUR, Ganhos YouTube/TikTok/Kwai, CLT vs PJ, IRPF {ACTIVE_YEAR}, Preço de Venda), crédito e investimentos (Price/SAC, MCMV, Imóvel, Veículo, Juros Compostos, CDB/LCI, Poupança e IPCA), casa e mobilidade (Energia kWh, Conta de Água m³, BTUs, IPVA, Combustível, Motorista de App), datas/feriados, conversores (Moedas, Medidas, Texto, Calculadora Normal, Gerador de Senhas) e saúde (IMC, Água Diária, Calorias/Macros) — processam os valores digitados <strong>exclusivamente na memória local (RAM) do seu dispositivo</strong>.
+            Todas as 67 ferramentas do portal — trabalhistas e previdenciárias (CLT, Férias, 13º, Rescisão, FGTS, PIS/PASEP, Seguro-Desemprego, Escala 6x1, Consignado e Portabilidade), empresas/renda digital (Salário Exterior USD/EUR, Ganhos YouTube/TikTok/Kwai, CLT vs PJ, IRPF {ACTIVE_YEAR}, Preço de Venda), crédito e investimentos (Price/SAC, MCMV, Imóvel, Veículo, Juros Compostos, CDB/LCI, Poupança e IPCA), casa e mobilidade (Energia kWh, Conta de Água m³, BTUs, IPVA, Combustível, Motorista de App), datas/feriados, conversores (Moedas, Medidas, Texto, Calculadora Normal, Gerador de Senhas) e saúde (IMC, Água Diária, Calorias/Macros) — processam os valores digitados <strong>exclusivamente na memória local (RAM) do seu dispositivo</strong>.
           </p>
           <p className="mt-3">
             <strong>Proteção especial para dados sensíveis de saúde e credenciais:</strong> parâmetros corporais digitados nas calculadoras de IMC, Água Diária e Calorias (Art. 5º, II, LGPD), textos colados no Conversor de Texto e senhas geradas via <code>window.crypto.getRandomValues</code> no Gerador de Senhas <strong>nunca são transmitidos pela rede, registrados em logs ou armazenados em servidores</strong>.

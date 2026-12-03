@@ -379,22 +379,22 @@ const CATEGORY_DEEP_DIVE: Record<
     ],
   },
   conversores: {
-    referenceLabel: 'Padrões SI (INMETRO/BIPM) e Regras de Câmbio/IOF',
+    referenceLabel: 'Padrões Técnicos de Conversão e Formatação',
     referenceText:
-      'Fatores exatos do Sistema Internacional de Unidades (SI), escalas termométricas (°C, °F, K), base binária de dados (1.024) e referência cambial com simulação de IOF.',
+      'Conversões padronizadas no navegador com validação instantânea, precisão numérica e processamento local sem envio de dados a servidores externos.',
     practicalTip:
-      'Ao converter moedas para compras ou viagens, adicione o percentual real de IOF e spread bancário para evitar surpresas na fatura.',
+      'Confira sempre a unidade, o formato ou a codificação selecionada antes de copiar ou exportar o resultado final.',
     checklist: [
-      'Conferir se a cotação de moeda inclui IOF e spread do cartão ou conta global.',
-      'Usar o conversor simultâneo de medidas para comparar unidades métricas e imperiais.',
-      'Validar caracteres, acentos e slugs no conversor de texto antes de publicar.',
+      'Validar o formato de entrada e a unidade de destino antes de copiar o resultado.',
+      'Conferir arredondamentos, acentos ou caracteres especiais quando aplicável.',
+      'Usar os botões de cópia rápida para evitar erros manuais de digitação.',
     ],
     howToInterpret:
-      'Confira os valores convertidos tanto na unidade principal quanto na tabela rápida de equivalências, observando eventuais arredondamentos decimais ou incidência de IOF.',
+      'Os resultados são calculados em tempo real no seu dispositivo para referência imediata e conferência prática.',
     commonMistakes: [
-      'Usar o dólar comercial puro como custo final de compra no cartão de crédito internacional (que tem IOF + spread).',
-      'Confundir escala Celsius/Fahrenheit sem somar/subtrair o deslocamento de 32 graus.',
-      'Misturar MB decimal (1.000) com MiB/MB binário de sistemas operacionais (1.024).',
+      'Copiar o resultado sem verificar se a unidade ou o formato selecionado corresponde ao destino desejado.',
+      'Ignorar diferenças entre padrões métricos, imperiais ou codificações de texto.',
+      'Não revisar espaços extras ou separadores decimais ao colar em planilhas e sistemas.',
     ],
   },
   clt: {

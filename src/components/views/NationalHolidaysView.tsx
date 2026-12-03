@@ -531,7 +531,7 @@ const NationalHolidaysView: React.FC = () => {
                 Feriados Nacionais, Estaduais e Municipais {ACTIVE_YEAR}
               </h1>
               <p className="text-sm text-slate-500">
-                Todas as 27 UFs e os 5.570 municípios brasileiros (base oficial IBGE), com exportação .ics e PDF.
+                Feriados nacionais, estaduais das 27 UFs e diretório dos 5.570 municípios (IBGE) para registro de feriados locais conforme legislação municipal, com exportação .ics e PDF.
               </p>
             </div>
           </div>

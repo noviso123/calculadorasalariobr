@@ -32,7 +32,7 @@ const TermsView: React.FC = () => {
               Última atualização: 02 de dezembro de 2026 • Vigência {ACTIVE_YEAR}
             </p>
             <span className="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
-              Portal Informativo Independente • 70+ Ferramentas
+              Portal Informativo Independente • 67 Ferramentas
             </span>
           </div>
 
