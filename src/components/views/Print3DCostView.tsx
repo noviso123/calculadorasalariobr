@@ -4,9 +4,51 @@ import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
+import AdUnit from '../AdUnit';
+import { ADSENSE_SLOTS } from '../../config/adSlots';
 import { Box, Download, Printer } from 'lucide-react';
 
+interface PrinterPreset {
+  id: string;
+  name: string;
+  tech: 'FDM' | 'Resina SLA';
+  watts: number;
+  price: number;
+  lifespanHours: number;
+  maintenancePerHour: number;
+}
+
+const PRINTER_CATALOG: PrinterPreset[] = [
+  { id: 'bambu-a1-mini', name: 'Bambu Lab A1 Mini (FDM)', tech: 'FDM', watts: 95, price: 2100, lifespanHours: 3500, maintenancePerHour: 0.55 },
+  { id: 'bambu-a1', name: 'Bambu Lab A1 (FDM)', tech: 'FDM', watts: 120, price: 2900, lifespanHours: 3500, maintenancePerHour: 0.65 },
+  { id: 'bambu-p1s', name: 'Bambu Lab P1S (FDM Fechada)', tech: 'FDM', watts: 135, price: 4900, lifespanHours: 4000, maintenancePerHour: 0.80 },
+  { id: 'bambu-x1c', name: 'Bambu Lab X1 Carbon (FDM Fechada)', tech: 'FDM', watts: 150, price: 8900, lifespanHours: 4500, maintenancePerHour: 1.10 },
+  { id: 'ender3-v3-se', name: 'Creality Ender-3 V3 SE (FDM)', tech: 'FDM', watts: 145, price: 1450, lifespanHours: 2500, maintenancePerHour: 0.50 },
+  { id: 'ender3-v3-ke', name: 'Creality Ender-3 V3 KE (FDM)', tech: 'FDM', watts: 155, price: 1950, lifespanHours: 2800, maintenancePerHour: 0.55 },
+  { id: 'creality-k1', name: 'Creality K1 / K1C (FDM Fechada)', tech: 'FDM', watts: 185, price: 3800, lifespanHours: 3500, maintenancePerHour: 0.75 },
+  { id: 'creality-k1-max', name: 'Creality K1 Max (FDM Grande)', tech: 'FDM', watts: 230, price: 5900, lifespanHours: 3500, maintenancePerHour: 0.95 },
+  { id: 'elegoo-neptune4', name: 'Elegoo Neptune 4 / Pro (FDM)', tech: 'FDM', watts: 150, price: 1900, lifespanHours: 2800, maintenancePerHour: 0.55 },
+  { id: 'anycubic-kobra2', name: 'Anycubic Kobra 2 / Neo (FDM)', tech: 'FDM', watts: 150, price: 1650, lifespanHours: 2500, maintenancePerHour: 0.50 },
+  { id: 'prusa-mk4s', name: 'Prusa MK4S (FDM)', tech: 'FDM', watts: 115, price: 7500, lifespanHours: 5000, maintenancePerHour: 0.70 },
+  { id: 'flashforge-5m', name: 'Flashforge Adventurer 5M (FDM)', tech: 'FDM', watts: 140, price: 2700, lifespanHours: 3200, maintenancePerHour: 0.65 },
+  { id: 'sovol-sv06', name: 'Sovol SV06 / SV07 (FDM)', tech: 'FDM', watts: 150, price: 1800, lifespanHours: 2800, maintenancePerHour: 0.55 },
+  { id: 'elegoo-mars4', name: 'Elegoo Mars 4 (Resina SLA)', tech: 'Resina SLA', watts: 55, price: 1700, lifespanHours: 2000, maintenancePerHour: 0.90 },
+  { id: 'elegoo-saturn3', name: 'Elegoo Saturn 3 Ultra (Resina SLA)', tech: 'Resina SLA', watts: 75, price: 3200, lifespanHours: 2200, maintenancePerHour: 1.15 },
+  { id: 'anycubic-m5s', name: 'Anycubic Photon Mono M5s (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2900, lifespanHours: 2200, maintenancePerHour: 1.10 },
+  { id: 'creality-halot', name: 'Creality Halot-Mage (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2400, lifespanHours: 2000, maintenancePerHour: 1.00 },
+];
+
+const MATERIAL_PRESETS = [
+  { label: 'PLA (R$ 100/kg)', price: 100 },
+  { label: 'PETG (R$ 115/kg)', price: 115 },
+  { label: 'ABS/ASA (R$ 130/kg)', price: 130 },
+  { label: 'TPU Flex (R$ 160/kg)', price: 160 },
+  { label: 'Resina Standard (R$ 140/L)', price: 140 },
+  { label: 'Resina ABS-Like (R$ 175/L)', price: 175 },
+];
+
 const Print3DCostView: React.FC = () => {
+  const [selectedPrinterId, setSelectedPrinterId] = useState<string>('bambu-a1');
   // 1. Material (Filamento / Resina)
   const [filamentPricePerKg, setFilamentPricePerKg] = useState<number>(110);
   const [partWeightGrams, setPartWeightGrams] = useState<number>(85);
@@ -33,6 +75,17 @@ const Print3DCostView: React.FC = () => {
   const [marketplaceFeePercent, setMarketplaceFeePercent] = useState<number>(14);
   const [taxPercent, setTaxPercent] = useState<number>(6);
   const [desiredProfitPercent, setDesiredProfitPercent] = useState<number>(35);
+
+  const handleSelectPrinter = (printerId: string) => {
+    setSelectedPrinterId(printerId);
+    const found = PRINTER_CATALOG.find((p) => p.id === printerId);
+    if (found) {
+      setPrinterWatts(found.watts);
+      setPrinterPrice(found.price);
+      setPrinterLifespanHours(found.lifespanHours);
+      setMaintenancePerHour(found.maintenancePerHour);
+    }
+  };
 
   const sim = useMemo(() => {
     const totalPrintHours = Math.max(0.01, printHours + printMinutes / 60);
@@ -185,8 +238,33 @@ const Print3DCostView: React.FC = () => {
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
+          <div className="space-y-1.5">
+            <label htmlFor="printer-catalog-select" className="block text-xs font-black uppercase tracking-wider text-blue-700">
+              Modelo da Impressora 3D (Preenche Watts, Valor e Manutenção)
+            </label>
+            <select
+              id="printer-catalog-select"
+              value={selectedPrinterId}
+              onChange={(e) => handleSelectPrinter(e.target.value)}
+              className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
+            >
+              {PRINTER_CATALOG.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name} — {p.watts}W · {formatCurrency(p.price)}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="space-y-4">
             <h2 className="text-xs font-black uppercase tracking-wider text-blue-700">1. Material (Filamento / Resina)</h2>
+            <PresetChips
+              items={MATERIAL_PRESETS.map((m) => ({
+                label: m.label,
+                active: filamentPricePerKg === m.price,
+                onClick: () => setFilamentPricePerKg(m.price),
+              }))}
+            />
             <InputGroup label="Preço do Rolo / Litro (R$/kg)" value={filamentPricePerKg} onChange={(v) => setFilamentPricePerKg(Math.max(0, Number(v)))} isCurrency />
             <div className="grid grid-cols-2 gap-3">
               <InputGroup label="Peso da Peça (gramas)" value={partWeightGrams} onChange={(v) => setPartWeightGrams(Math.max(0, Number(v)))} isSmall />
@@ -306,8 +384,35 @@ const Print3DCostView: React.FC = () => {
             <Row label={`Impostos (${taxPercent}%)`} value={-sim.taxValue} isNegative />
             <Row label={`Lucro Líquido Real (${sim.realNetMarginPct.toFixed(1)}%)`} value={sim.netProfitValue} isPositive />
           </div>
+
+          <AdUnit slotId={ADSENSE_SLOTS.inArticle} format="auto" />
         </section>
       </div>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Como calcular o custo real de uma impressão 3D?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Some o custo do filamento ou resina (incluindo perdas e suportes), energia elétrica (kWh × tarifa), depreciação da impressora por hora, manutenção, reserva para falhas, mão de obra e embalagem. Para definir o preço de venda, divida o custo total por (1 - soma das taxas de marketplace, impostos e margem líquida desejada).',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Qual a potência média de uma impressora 3D em Watts?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Impressoras FDM abertas (como Bambu Lab A1 e Ender-3) consomem em média de 95W a 155W durante a impressão contínua após aquecer a mesa. Modelos fechados chegam a 150W–230W, enquanto impressoras de resina SLA consomem cerca de 55W a 75W.',
+              },
+            },
+          ],
+        }}
+      />
     </div>
   );
 };
