@@ -159,6 +159,7 @@ const getRouteCategory = (view: string): RouteCategory => {
       'regra-de-tres',
       'calculadora-desconto',
       'preco-de-venda',
+      'custo-impressao-3d',
     ].includes(view)
   ) {
     return 'utilidades';

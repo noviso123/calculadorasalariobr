@@ -193,6 +193,37 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       { to: '/reserva-emergencia', label: 'Reserva de Emergência' },
     ],
   },
+  'custo-impressao-3d': {
+    title: 'Como Calcular Custo de Impressão 3D e Lucrar Vendendo Peças na Internet',
+    summary:
+      'Guia passo a passo para precificar peças em FDM ou Resina SLA sem prejuízo: material com perdas, energia elétrica, depreciação da máquina, taxa de falhas, mão de obra e taxas de marketplace.',
+    bullets: [
+      '1. Material real: multiplique o peso fatiado (g) pela margem de perda/suportes (5% a 15%) antes de aplicar o preço do quilo do filamento ou litro de resina.',
+      '2. Energia e máquina: considere a potência média contínua (ex: 95W–155W em FDM, 55W–75W em SLA), a depreciação por hora (valor da impressora ÷ vida útil) e a manutenção (bicos, PEI, correias, FEP).',
+      '3. Preço de venda sem prejuízo: divida o Custo Total de Produção por (1 - soma de taxas de marketplace + impostos + margem líquida desejada) — nunca some a porcentagem direto no custo.',
+      '4. Como ganhar dinheiro com Impressão 3D: nichos de maior margem incluem peças sob medida/reposição, organizadores/suportes, miniaturas/colecionáveis em resina, brindes corporativos e vendas em Mercado Livre, Shopee, Elo7 e Instagram.',
+    ],
+    faqs: [
+      {
+        q: 'Qual margem de lucro usar na impressão 3D?',
+        a: 'Para vendas em marketplaces (Mercado Livre, Shopee) ou sob encomenda, o padrão saudável é trabalhar com 30% a 50% de margem líquida real já descontando taxas da plataforma (12%–18%), impostos (MEI/Simples) e reserva de falhas.',
+      },
+      {
+        q: 'Quanto uma impressora 3D gasta de energia por hora?',
+        a: 'Uma impressora FDM moderna como Bambu Lab A1 ou Ender-3 V3 consome em média 0,095 a 0,155 kWh por hora após aquecer a mesa — cerca de R$ 0,09 a R$ 0,15 por hora com tarifa de R$ 0,95/kWh.',
+      },
+      {
+        q: 'Por que incluir taxa de falha e depreciação no orçamento?',
+        a: 'Mesmo em impressoras calibradas, ocorrem quedas de energia, entupimentos e descolamento de peças. Reservar 5% a 10% para falhas e diluir o valor da máquina em 2.500–4.000 horas garante que o negócio se pague e consiga repor equipamentos.',
+      },
+    ],
+    popularSearches: [
+      { to: '/preco-de-venda', label: 'Preço de Venda e Markup' },
+      { to: '/como-ganhar-dinheiro-na-internet', label: 'Ganhar Dinheiro na Internet' },
+      { to: '/como-ganhar-renda-extra', label: 'Ideias de Renda Extra' },
+      { to: '/consumo-energia', label: 'Simulador de Consumo de Energia' },
+    ],
+  },
   'financiamento-price-sac': {
     title: 'Tabela SAC vs. Tabela Price: Qual Escolher?',
     summary:
