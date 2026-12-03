@@ -16,35 +16,39 @@ interface PrinterPreset {
   price: number;
   lifespanHours: number;
   maintenancePerHour: number;
-  speedFactor: number; // 1.0 = padrão; 0.65 = CoreXY alta velocidade; 1.25 = mais lenta
+  speedFactor: number;
+  wasteBonus: number;
 }
 
 const PRINTER_CATALOG: PrinterPreset[] = [
-  { id: 'bambu-a1-mini', name: 'Bambu Lab A1 Mini (FDM Rápida)', tech: 'FDM', watts: 95, price: 2100, lifespanHours: 3500, maintenancePerHour: 0.55, speedFactor: 0.75 },
-  { id: 'bambu-a1', name: 'Bambu Lab A1 (FDM Rápida)', tech: 'FDM', watts: 120, price: 2900, lifespanHours: 3500, maintenancePerHour: 0.65, speedFactor: 0.72 },
-  { id: 'bambu-p1p', name: 'Bambu Lab P1P (CoreXY)', tech: 'FDM', watts: 125, price: 4200, lifespanHours: 4000, maintenancePerHour: 0.75, speedFactor: 0.68 },
-  { id: 'bambu-p1s', name: 'Bambu Lab P1S (CoreXY Fechada)', tech: 'FDM', watts: 135, price: 4900, lifespanHours: 4000, maintenancePerHour: 0.80, speedFactor: 0.68 },
-  { id: 'bambu-x1c', name: 'Bambu Lab X1 Carbon (CoreXY Pro)', tech: 'FDM', watts: 150, price: 8900, lifespanHours: 4500, maintenancePerHour: 1.10, speedFactor: 0.65 },
-  { id: 'ender3-v3-se', name: 'Creality Ender-3 V3 SE (FDM)', tech: 'FDM', watts: 145, price: 1450, lifespanHours: 2500, maintenancePerHour: 0.50, speedFactor: 1.00 },
-  { id: 'ender3-v3-ke', name: 'Creality Ender-3 V3 KE (Klipper)', tech: 'FDM', watts: 155, price: 1950, lifespanHours: 2800, maintenancePerHour: 0.55, speedFactor: 0.82 },
-  { id: 'ender3-s1', name: 'Creality Ender-3 S1 / Pro (FDM)', tech: 'FDM', watts: 150, price: 1750, lifespanHours: 2500, maintenancePerHour: 0.55, speedFactor: 1.25 },
-  { id: 'creality-k1', name: 'Creality K1 / K1C (CoreXY)', tech: 'FDM', watts: 185, price: 3800, lifespanHours: 3500, maintenancePerHour: 0.75, speedFactor: 0.70 },
-  { id: 'creality-k1-max', name: 'Creality K1 Max (CoreXY Grande)', tech: 'FDM', watts: 230, price: 5900, lifespanHours: 3500, maintenancePerHour: 0.95, speedFactor: 0.72 },
-  { id: 'creality-hi', name: 'Creality Hi / K2 Plus (FDM)', tech: 'FDM', watts: 210, price: 6500, lifespanHours: 4000, maintenancePerHour: 0.95, speedFactor: 0.68 },
-  { id: 'elegoo-neptune4', name: 'Elegoo Neptune 4 / Pro (Klipper)', tech: 'FDM', watts: 150, price: 1900, lifespanHours: 2800, maintenancePerHour: 0.55, speedFactor: 0.85 },
-  { id: 'elegoo-neptune4-max', name: 'Elegoo Neptune 4 Max (Grande)', tech: 'FDM', watts: 210, price: 3200, lifespanHours: 3000, maintenancePerHour: 0.75, speedFactor: 0.88 },
-  { id: 'anycubic-kobra2', name: 'Anycubic Kobra 2 / Neo (FDM)', tech: 'FDM', watts: 150, price: 1650, lifespanHours: 2500, maintenancePerHour: 0.50, speedFactor: 0.90 },
-  { id: 'anycubic-kobra3', name: 'Anycubic Kobra 3 Combo (FDM)', tech: 'FDM', watts: 160, price: 2950, lifespanHours: 3200, maintenancePerHour: 0.70, speedFactor: 0.75 },
-  { id: 'prusa-mk4s', name: 'Prusa MK4S (Input Shaper)', tech: 'FDM', watts: 115, price: 7500, lifespanHours: 5000, maintenancePerHour: 0.70, speedFactor: 0.78 },
-  { id: 'prusa-xl', name: 'Prusa XL Multi-Tool (Industrial)', tech: 'FDM', watts: 240, price: 16500, lifespanHours: 6000, maintenancePerHour: 1.40, speedFactor: 0.75 },
-  { id: 'flashforge-5m', name: 'Flashforge Adventurer 5M (CoreXY)', tech: 'FDM', watts: 140, price: 2700, lifespanHours: 3200, maintenancePerHour: 0.65, speedFactor: 0.72 },
-  { id: 'qidi-xplus3', name: 'QIDI X-Plus 3 / Q1 Pro (Aquecida)', tech: 'FDM', watts: 220, price: 4600, lifespanHours: 3500, maintenancePerHour: 0.85, speedFactor: 0.72 },
-  { id: 'sovol-sv06', name: 'Sovol SV06 / SV07 (FDM)', tech: 'FDM', watts: 150, price: 1800, lifespanHours: 2800, maintenancePerHour: 0.55, speedFactor: 0.95 },
-  { id: 'voron-24', name: 'Voron 2.4 / Trident (CoreXY Custom)', tech: 'FDM', watts: 260, price: 7800, lifespanHours: 4500, maintenancePerHour: 1.00, speedFactor: 0.65 },
-  { id: 'elegoo-mars4', name: 'Elegoo Mars 4 (Resina SLA)', tech: 'Resina SLA', watts: 55, price: 1700, lifespanHours: 2000, maintenancePerHour: 0.90, speedFactor: 0.85 },
-  { id: 'elegoo-saturn3', name: 'Elegoo Saturn 3 Ultra (Resina SLA)', tech: 'Resina SLA', watts: 75, price: 3200, lifespanHours: 2200, maintenancePerHour: 1.15, speedFactor: 0.75 },
-  { id: 'anycubic-m5s', name: 'Anycubic Photon Mono M5s (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2900, lifespanHours: 2200, maintenancePerHour: 1.10, speedFactor: 0.75 },
-  { id: 'creality-halot', name: 'Creality Halot-Mage (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2400, lifespanHours: 2000, maintenancePerHour: 1.00, speedFactor: 0.85 },
+  { id: 'bambu-a1-mini', name: 'Bambu Lab A1 Mini (FDM Rápida)', tech: 'FDM', watts: 95, price: 2100, lifespanHours: 3500, maintenancePerHour: 0.55, speedFactor: 0.72, wasteBonus: 0 },
+  { id: 'bambu-a1', name: 'Bambu Lab A1 (FDM Rápida)', tech: 'FDM', watts: 120, price: 2900, lifespanHours: 3500, maintenancePerHour: 0.65, speedFactor: 0.70, wasteBonus: 0 },
+  { id: 'bambu-a1-ams', name: 'Bambu Lab A1 + AMS Lite (Multicor)', tech: 'FDM', watts: 130, price: 4200, lifespanHours: 3500, maintenancePerHour: 0.75, speedFactor: 0.90, wasteBonus: 12 },
+  { id: 'bambu-p1s', name: 'Bambu Lab P1S (FDM Fechada)', tech: 'FDM', watts: 135, price: 4900, lifespanHours: 4000, maintenancePerHour: 0.80, speedFactor: 0.68, wasteBonus: 0 },
+  { id: 'bambu-p1s-ams', name: 'Bambu Lab P1S + AMS (Multicor)', tech: 'FDM', watts: 145, price: 6800, lifespanHours: 4000, maintenancePerHour: 0.90, speedFactor: 0.88, wasteBonus: 12 },
+  { id: 'bambu-x1c', name: 'Bambu Lab X1 Carbon (FDM Pro)', tech: 'FDM', watts: 150, price: 8900, lifespanHours: 4500, maintenancePerHour: 1.10, speedFactor: 0.65, wasteBonus: 0 },
+  { id: 'ender3-v2', name: 'Creality Ender-3 V2 / Neo (FDM Padrão)', tech: 'FDM', watts: 130, price: 1200, lifespanHours: 2200, maintenancePerHour: 0.45, speedFactor: 1.25, wasteBonus: 0 },
+  { id: 'ender3-v3-se', name: 'Creality Ender-3 V3 SE (FDM)', tech: 'FDM', watts: 145, price: 1450, lifespanHours: 2500, maintenancePerHour: 0.50, speedFactor: 0.95, wasteBonus: 0 },
+  { id: 'ender3-v3-ke', name: 'Creality Ender-3 V3 KE (FDM Rápida)', tech: 'FDM', watts: 155, price: 1950, lifespanHours: 2800, maintenancePerHour: 0.55, speedFactor: 0.78, wasteBonus: 0 },
+  { id: 'creality-k1', name: 'Creality K1 / K1C (FDM Fechada)', tech: 'FDM', watts: 185, price: 3800, lifespanHours: 3500, maintenancePerHour: 0.75, speedFactor: 0.70, wasteBonus: 0 },
+  { id: 'creality-k1-max', name: 'Creality K1 Max (FDM Grande)', tech: 'FDM', watts: 230, price: 5900, lifespanHours: 3500, maintenancePerHour: 0.95, speedFactor: 0.72, wasteBonus: 0 },
+  { id: 'creality-k2-plus', name: 'Creality K2 Plus + CFS (Multicor)', tech: 'FDM', watts: 260, price: 9500, lifespanHours: 4000, maintenancePerHour: 1.15, speedFactor: 0.82, wasteBonus: 12 },
+  { id: 'elegoo-neptune4', name: 'Elegoo Neptune 4 / Pro (FDM)', tech: 'FDM', watts: 150, price: 1900, lifespanHours: 2800, maintenancePerHour: 0.55, speedFactor: 0.82, wasteBonus: 0 },
+  { id: 'elegoo-neptune4-max', name: 'Elegoo Neptune 4 Max (FDM Grande)', tech: 'FDM', watts: 220, price: 3400, lifespanHours: 2800, maintenancePerHour: 0.75, speedFactor: 0.88, wasteBonus: 0 },
+  { id: 'anycubic-kobra2', name: 'Anycubic Kobra 2 / Neo (FDM)', tech: 'FDM', watts: 150, price: 1650, lifespanHours: 2500, maintenancePerHour: 0.50, speedFactor: 0.85, wasteBonus: 0 },
+  { id: 'anycubic-kobra3-combo', name: 'Anycubic Kobra 3 Combo (Multicor)', tech: 'FDM', watts: 165, price: 3600, lifespanHours: 3000, maintenancePerHour: 0.70, speedFactor: 0.88, wasteBonus: 12 },
+  { id: 'prusa-mk4s', name: 'Prusa MK4S (FDM Industrial)', tech: 'FDM', watts: 115, price: 7500, lifespanHours: 5000, maintenancePerHour: 0.70, speedFactor: 0.76, wasteBonus: 0 },
+  { id: 'prusa-xl', name: 'Prusa XL Multi-Tool (Industrial)', tech: 'FDM', watts: 240, price: 18500, lifespanHours: 6000, maintenancePerHour: 1.40, speedFactor: 0.75, wasteBonus: 4 },
+  { id: 'flashforge-5m', name: 'Flashforge Adventurer 5M (FDM)', tech: 'FDM', watts: 140, price: 2700, lifespanHours: 3200, maintenancePerHour: 0.65, speedFactor: 0.74, wasteBonus: 0 },
+  { id: 'qidi-q1-pro', name: 'QIDI Q1 Pro (FDM Câmara Aquecida)', tech: 'FDM', watts: 210, price: 4100, lifespanHours: 3500, maintenancePerHour: 0.80, speedFactor: 0.74, wasteBonus: 0 },
+  { id: 'sovol-sv06', name: 'Sovol SV06 / SV07 (FDM)', tech: 'FDM', watts: 150, price: 1800, lifespanHours: 2800, maintenancePerHour: 0.55, speedFactor: 0.92, wasteBonus: 0 },
+  { id: 'voron-24', name: 'Voron 2.4 / Trident (CoreXY Custom)', tech: 'FDM', watts: 250, price: 7800, lifespanHours: 5000, maintenancePerHour: 0.85, speedFactor: 0.66, wasteBonus: 0 },
+  { id: 'elegoo-mars4', name: 'Elegoo Mars 4 (Resina SLA)', tech: 'Resina SLA', watts: 55, price: 1700, lifespanHours: 2000, maintenancePerHour: 0.90, speedFactor: 0.85, wasteBonus: 5 },
+  { id: 'elegoo-mars5-ultra', name: 'Elegoo Mars 5 Ultra (Resina Rápida)', tech: 'Resina SLA', watts: 65, price: 2400, lifespanHours: 2200, maintenancePerHour: 0.95, speedFactor: 0.70, wasteBonus: 5 },
+  { id: 'elegoo-saturn3', name: 'Elegoo Saturn 3 Ultra (Resina SLA)', tech: 'Resina SLA', watts: 75, price: 3200, lifespanHours: 2200, maintenancePerHour: 1.15, speedFactor: 0.78, wasteBonus: 5 },
+  { id: 'elegoo-saturn4-ultra', name: 'Elegoo Saturn 4 Ultra (Resina 12K)', tech: 'Resina SLA', watts: 85, price: 4200, lifespanHours: 2500, maintenancePerHour: 1.25, speedFactor: 0.68, wasteBonus: 5 },
+  { id: 'anycubic-m5s', name: 'Anycubic Photon Mono M5s (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2900, lifespanHours: 2200, maintenancePerHour: 1.10, speedFactor: 0.75, wasteBonus: 5 },
+  { id: 'creality-halot', name: 'Creality Halot-Mage / Pro (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2400, lifespanHours: 2000, maintenancePerHour: 1.00, speedFactor: 0.80, wasteBonus: 5 },
 ];
 
 const MATERIAL_PRESETS = [
@@ -108,6 +112,46 @@ const ITEM_PRESETS: ItemPreset[] = [
   { id: 'enfeite-natal', label: 'Enfeite Temático / Natalino Kit 3un (45g)', weight: 45, waste: 6, hours: 2, minutes: 10, laborMinutes: 10, packaging: 2.5 },
   { id: 'maquete-arq', label: 'Maquete Arquitetônica / Protótipo (280g)', weight: 280, waste: 15, hours: 13, minutes: 30, laborMinutes: 60, packaging: 8.5 },
   { id: 'protese-estetica', label: 'Modelo Anatômico / Didático (175g)', weight: 175, waste: 12, hours: 8, minutes: 0, laborMinutes: 30, packaging: 5.0 },
+  { id: 'suporte-monitor', label: 'Elevador / Suporte de Monitor (310g)', weight: 310, waste: 8, hours: 12, minutes: 0, laborMinutes: 20, packaging: 8.0 },
+  { id: 'suporte-tvbox', label: 'Suporte Parede Roteador / TV Box (45g)', weight: 45, waste: 8, hours: 2, minutes: 10, laborMinutes: 8, packaging: 2.0 },
+  { id: 'suporte-tablet', label: 'Suporte Mesa Tablet / iPad (95g)', weight: 95, waste: 8, hours: 4, minutes: 20, laborMinutes: 12, packaging: 3.5 },
+  { id: 'suporte-guitarra', label: 'Suporte Parede Violão / Guitarra (115g)', weight: 115, waste: 10, hours: 5, minutes: 10, laborMinutes: 15, packaging: 4.0 },
+  { id: 'suporte-vinho', label: 'Suporte / Adega 1 Garrafa Vinho (150g)', weight: 150, waste: 6, hours: 6, minutes: 30, laborMinutes: 12, packaging: 4.5 },
+  { id: 'cachepo-groot', label: 'Cachepô / Vaso Personagem Geek (135g)', weight: 135, waste: 12, hours: 6, minutes: 15, laborMinutes: 25, packaging: 4.5 },
+  { id: 'porta-canetas', label: 'Porta-Canetas / Lápis Criativo (70g)', weight: 70, waste: 6, hours: 3, minutes: 10, laborMinutes: 10, packaging: 2.5 },
+  { id: 'porta-cartoes', label: 'Porta-Cartões de Visita Mesa (36g)', weight: 36, waste: 5, hours: 1, minutes: 40, laborMinutes: 6, packaging: 2.0 },
+  { id: 'suporte-escova', label: 'Organizador Banheiro / Escovas (68g)', weight: 68, waste: 6, hours: 3, minutes: 5, laborMinutes: 10, packaging: 2.5 },
+  { id: 'saboneteira', label: 'Saboneteira Drenante Minimalista (42g)', weight: 42, waste: 5, hours: 1, minutes: 55, laborMinutes: 8, packaging: 2.0 },
+  { id: 'fecho-embalagem', label: 'Kit 6 Clipes Fecha-Embalagem (30g)', weight: 30, waste: 5, hours: 1, minutes: 20, laborMinutes: 5, packaging: 1.5 },
+  { id: 'funil-dobravel', label: 'Funil / Dosador Cozinha ou Café (34g)', weight: 34, waste: 6, hours: 1, minutes: 35, laborMinutes: 6, packaging: 1.8 },
+  { id: 'suporte-capsula', label: 'Torre Porta-Cápsulas Nespresso (195g)', weight: 195, waste: 8, hours: 8, minutes: 40, laborMinutes: 15, packaging: 5.5 },
+  { id: 'forma-hamburguer', label: 'Prensa / Modelador Hambúrguer (78g)', weight: 78, waste: 6, hours: 3, minutes: 30, laborMinutes: 10, packaging: 3.0 },
+  { id: 'marcador-livro', label: 'Marcador de Livro 3D Personalizado (8g)', weight: 8, waste: 5, hours: 0, minutes: 18, laborMinutes: 4, packaging: 1.0 },
+  { id: 'placa-porta', label: 'Placa Número Residencial / Apto (55g)', weight: 55, waste: 6, hours: 2, minutes: 30, laborMinutes: 12, packaging: 2.5 },
+  { id: 'placa-wifi', label: 'Placa QR Code Wi-Fi Balcão (48g)', weight: 48, waste: 6, hours: 2, minutes: 10, laborMinutes: 10, packaging: 2.2 },
+  { id: 'luminaria-neon', label: 'Base Letreiro LED / Neon Flex (160g)', weight: 160, waste: 8, hours: 7, minutes: 0, laborMinutes: 30, packaging: 5.0 },
+  { id: 'dice-tower', label: 'Torre de Dados RPG (Dice Tower) (185g)', weight: 185, waste: 12, hours: 8, minutes: 30, laborMinutes: 20, packaging: 5.5 },
+  { id: 'deck-box', label: 'Deck Box Cartas Magic / Pokémon (92g)', weight: 92, waste: 6, hours: 4, minutes: 15, laborMinutes: 10, packaging: 3.0 },
+  { id: 'suporte-action', label: 'Base / Stand Articulado Action Figure (40g)', weight: 40, waste: 10, hours: 1, minutes: 50, laborMinutes: 10, packaging: 2.0 },
+  { id: 'espada-cosplay', label: 'Adaga / Espada Cosplay Desmontável (390g)', weight: 390, waste: 16, hours: 17, minutes: 30, laborMinutes: 65, packaging: 10.0 },
+  { id: 'armadura-ombro', label: 'Ombreira / Peça Armadura Cosplay (260g)', weight: 260, waste: 18, hours: 12, minutes: 0, laborMinutes: 45, packaging: 8.0 },
+  { id: 'chibi-anime', label: 'Boneco Chibi / Funkos Personalizado (95g)', weight: 95, waste: 15, hours: 5, minutes: 10, laborMinutes: 35, packaging: 4.5 },
+  { id: 'diorama-base', label: 'Diorama / Cenário para Miniaturas (220g)', weight: 220, waste: 14, hours: 10, minutes: 20, laborMinutes: 40, packaging: 6.5 },
+  { id: 'peca-geladeira', label: 'Trava / Puxador / Peça Eletrodoméstico (32g)', weight: 32, waste: 10, hours: 1, minutes: 35, laborMinutes: 12, packaging: 2.0 },
+  { id: 'adaptador-aspirador', label: 'Bocal / Adaptador Aspirador de Pó (58g)', weight: 58, waste: 8, hours: 2, minutes: 40, laborMinutes: 10, packaging: 2.5 },
+  { id: 'organizador-baterias', label: 'Organizador Pilhas AA/AAA/18650 (76g)', weight: 76, waste: 6, hours: 3, minutes: 25, laborMinutes: 8, packaging: 2.5 },
+  { id: 'caixa-ferramentas', label: 'Berço / Organizador Bits e Chaves (105g)', weight: 105, waste: 6, hours: 4, minutes: 45, laborMinutes: 10, packaging: 3.5 },
+  { id: 'suporte-furadeira', label: 'Suporte Parede Parafusadeira (140g)', weight: 140, waste: 8, hours: 6, minutes: 10, laborMinutes: 12, packaging: 4.0 },
+  { id: 'coleira-airtag', label: 'Case AirTag / Rastreador Coleira Pet (12g)', weight: 12, waste: 8, hours: 0, minutes: 35, laborMinutes: 6, packaging: 1.2 },
+  { id: 'comedouro-lento', label: 'Comedouro Lento Pet Anti-Engasgo (230g)', weight: 230, waste: 8, hours: 10, minutes: 0, laborMinutes: 15, packaging: 6.0 },
+  { id: 'apito-pet', label: 'Apito / Brinquedo Treino Pet TPU (18g)', weight: 18, waste: 8, hours: 0, minutes: 50, laborMinutes: 6, packaging: 1.5 },
+  { id: 'suporte-caramanhola', label: 'Suporte Garrafa / Caramanhola Bike (44g)', weight: 44, waste: 10, hours: 2, minutes: 5, laborMinutes: 10, packaging: 2.2 },
+  { id: 'capa-goPro', label: 'Mount / Suporte Câmera Ação GoPro (28g)', weight: 28, waste: 12, hours: 1, minutes: 25, laborMinutes: 10, packaging: 1.8 },
+  { id: 'porta-aliancas', label: 'Caixinha Porta-Alianças Casamento (46g)', weight: 46, waste: 8, hours: 2, minutes: 15, laborMinutes: 15, packaging: 3.0 },
+  { id: 'lembrancinha-festa', label: 'Lembrancinha Aniversário / Batizado (20g)', weight: 20, waste: 6, hours: 0, minutes: 50, laborMinutes: 6, packaging: 1.2 },
+  { id: 'moldura-foto', label: 'Porta-Retrato / Moldura 10x15cm (88g)', weight: 88, waste: 6, hours: 4, minutes: 0, laborMinutes: 12, packaging: 3.0 },
+  { id: 'relogio-parede', label: 'Base Relógio de Parede Minimalista (165g)', weight: 165, waste: 8, hours: 7, minutes: 15, laborMinutes: 20, packaging: 5.5 },
+  { id: 'peca-rc', label: 'Bandeja / Para-choque Automodelo RC (52g)', weight: 52, waste: 12, hours: 2, minutes: 30, laborMinutes: 15, packaging: 2.5 },
 ];
 
 const Print3DCostView: React.FC = () => {
@@ -135,16 +179,10 @@ const Print3DCostView: React.FC = () => {
   const [laborHourlyRate, setLaborHourlyRate] = useState<number>(45);
   const [packagingCost, setPackagingCost] = useState<number>(3.5);
 
-  // 5. Taxas de Venda, Impostos, Margem e Desconto
+  // 5. Taxas de Venda, Impostos e Margem Desejada
   const [marketplaceFeePercent, setMarketplaceFeePercent] = useState<number>(14);
   const [taxPercent, setTaxPercent] = useState<number>(6);
   const [desiredProfitPercent, setDesiredProfitPercent] = useState<number>(35);
-  const [discountPercent, setDiscountPercent] = useState<number>(0);
-
-  const selectedPrinter = useMemo(
-    () => PRINTER_CATALOG.find((p) => p.id === selectedPrinterId) ?? PRINTER_CATALOG[1],
-    [selectedPrinterId]
-  );
 
   const handleSelectPrinter = (printerId: string) => {
     setSelectedPrinterId(printerId);
@@ -154,24 +192,14 @@ const Print3DCostView: React.FC = () => {
       setPrinterPrice(found.price);
       setPrinterLifespanHours(found.lifespanHours);
       setMaintenancePerHour(found.maintenancePerHour);
-      // Ajusta tempo estimado se houver item do catálogo selecionado
-      const currentItem = ITEM_PRESETS.find((i) => i.weight === partWeightGrams);
-      if (currentItem) {
-        const baseMins = currentItem.hours * 60 + currentItem.minutes;
-        const scaledMins = Math.max(5, Math.round(baseMins * found.speedFactor));
-        setPrintHours(Math.floor(scaledMins / 60));
-        setPrintMinutes(scaledMins % 60);
-      }
     }
   };
 
   const handleSelectItemPreset = (item: ItemPreset) => {
     setPartWeightGrams(item.weight);
     setWastePercent(item.waste);
-    const baseMins = item.hours * 60 + item.minutes;
-    const scaledMins = Math.max(5, Math.round(baseMins * selectedPrinter.speedFactor));
-    setPrintHours(Math.floor(scaledMins / 60));
-    setPrintMinutes(scaledMins % 60);
+    setPrintHours(item.hours);
+    setPrintMinutes(item.minutes);
     setLaborMinutes(item.laborMinutes);
     setPackagingCost(item.packaging);
   };
@@ -218,13 +246,6 @@ const Print3DCostView: React.FC = () => {
         ? totalProductionCost / (1 - (marketplaceFeePercent + taxPercent) / 100)
         : totalProductionCost;
 
-    // Simulação com Desconto (%)
-    const discountedPrice = suggestedPrice * (1 - Math.min(99, Math.max(0, discountPercent)) / 100);
-    const discountedMarketplaceFee = discountedPrice * (marketplaceFeePercent / 100);
-    const discountedTax = discountedPrice * (taxPercent / 100);
-    const discountedNetProfit = discountedPrice - totalProductionCost - discountedMarketplaceFee - discountedTax;
-    const discountedMarginPct = discountedPrice > 0 ? (discountedNetProfit / discountedPrice) * 100 : 0;
-
     return {
       totalPrintHours,
       effectiveGrams,
@@ -243,9 +264,6 @@ const Print3DCostView: React.FC = () => {
       realNetMarginPct,
       markupMultiplier,
       breakEvenPrice,
-      discountedPrice,
-      discountedNetProfit,
-      discountedMarginPct,
       exceedsMarginCap: totalDeductionPct >= 95,
     };
   }, [
@@ -266,7 +284,6 @@ const Print3DCostView: React.FC = () => {
     marketplaceFeePercent,
     taxPercent,
     desiredProfitPercent,
-    discountPercent,
   ]);
 
   const handleExportCsv = () => {
@@ -358,7 +375,7 @@ const Print3DCostView: React.FC = () => {
 
           <div className="space-y-2.5">
             <label htmlFor="item-catalog-select" className="block text-xs font-black uppercase tracking-wider text-blue-700">
-              Catálogo Completo de Produtos 3D (40 Modelos Prontos)
+              Catálogo Completo de Produtos 3D (80 Modelos Prontos)
             </label>
             <select
               id="item-catalog-select"
@@ -454,16 +471,6 @@ const Print3DCostView: React.FC = () => {
               <InputGroup label="Imposto (%)" value={taxPercent} onChange={(v) => setTaxPercent(Math.max(0, Number(v)))} isSmall />
               <InputGroup label="Margem (%)" value={desiredProfitPercent} onChange={(v) => setDesiredProfitPercent(Math.max(0, Number(v)))} isSmall />
             </div>
-            <div className="pt-2 border-t border-slate-200/60 space-y-2">
-              <InputGroup label="Simular Desconto ao Cliente (%)" value={discountPercent} onChange={(v) => setDiscountPercent(Math.min(90, Math.max(0, Number(v))))} isSmall />
-              <PresetChips
-                items={[0, 5, 10, 15, 20, 30].map((d) => ({
-                  label: d === 0 ? 'Sem desc.' : `-${d}%`,
-                  active: discountPercent === d,
-                  onClick: () => setDiscountPercent(d),
-                }))}
-              />
-            </div>
           </div>
         </section>
 
@@ -505,44 +512,6 @@ const Print3DCostView: React.FC = () => {
               <p className="text-xl font-black text-slate-800 tabular-nums mt-1">{formatCurrency(sim.breakEvenPrice)}</p>
             </div>
           </div>
-
-          {discountPercent > 0 && (
-            <div
-              className={`p-4 rounded-2xl border text-xs space-y-2 ${
-                sim.discountedNetProfit >= 0
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
-                  : 'bg-rose-50 border-rose-200 text-rose-950'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-black uppercase tracking-wider">
-                  Simulação com {discountPercent}% de Desconto:{' '}
-                  {sim.discountedNetProfit >= 0 ? 'AINDA DÁ LUCRO' : 'ATENÇÃO: PREJUÍZO'}
-                </span>
-                <span className="font-black">
-                  Margem Real: {sim.discountedMarginPct.toFixed(1)}%
-                </span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                <div>
-                  <span className="block text-[10px] opacity-75">Venda Unit. c/ Desc.</span>
-                  <strong className="text-sm tabular-nums">{formatCurrency(sim.discountedPrice)}</strong>
-                </div>
-                <div>
-                  <span className="block text-[10px] opacity-75">Lucro Unit. c/ Desc.</span>
-                  <strong className="text-sm tabular-nums">{formatCurrency(sim.discountedNetProfit)}</strong>
-                </div>
-                <div>
-                  <span className="block text-[10px] opacity-75">Venda Lote ({quantity} un.)</span>
-                  <strong className="text-sm tabular-nums">{formatCurrency(sim.discountedPrice * quantity)}</strong>
-                </div>
-                <div>
-                  <span className="block text-[10px] opacity-75">Lucro Lote ({quantity} un.)</span>
-                  <strong className="text-sm tabular-nums">{formatCurrency(sim.discountedNetProfit * quantity)}</strong>
-                </div>
-              </div>
-            </div>
-          )}
 
           <div className="flex flex-wrap items-center gap-2.5 print:hidden">
             <ShareResultActions
