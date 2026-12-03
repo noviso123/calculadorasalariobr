@@ -231,6 +231,22 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'Vale a pena dar 15% ou 20% de desconto em pedidos no atacado?',
         a: 'Só se a sua margem líquida inicial comportar o desconto sem cruzar o ponto de equilíbrio. Em lotes maiores, você dilui o tempo de acabamento e embalagem, mas taxas de marketplace e impostos continuam incidindo sobre o valor final.',
       },
+      {
+        q: 'Qual o melhor filamento para peças funcionais ou que ficam no sol?',
+        a: 'Para peças externas, automotivas ou expostas ao calor/sol, prefira ASA ou ABS (suportam até ~90–100°C). O PETG é excelente para uso interno resistente e contato com umidade, enquanto o PLA é indicado para decoração e action figures longe do calor.',
+      },
+      {
+        q: 'Como calcular o custo da hora de impressão na depreciação da máquina?',
+        a: 'Divida o valor pago na impressora pela vida útil estimada em horas (ex: R$ 2.900 ÷ 3.500h = R$ 0,83/h) e some a manutenção preventiva (bicos, correias, placa PEI). Isso garante caixa para reposição de peças e troca futura da máquina.',
+      },
+      {
+        q: 'Quanto cobrar de mão de obra e pós-processamento na impressão 3D?',
+        a: 'Defina o valor da sua hora técnica (ex: R$ 35 a R$ 60/h) e multiplique pelo tempo real gasto removendo suportes, lixando, lavando/curando (no caso de resina), pintando e embalando o pedido.',
+      },
+      {
+        q: 'Onde vender peças 3D na internet com maior lucro?',
+        a: 'Marketplaces como Mercado Livre e Shopee trazem tráfego rápido (com taxas de 12% a 18%), enquanto vendas diretas via Instagram, WhatsApp, loja própria e encomendas B2B (brindes e peças de reposição) eliminam a comissão do marketplace e aumentam a margem líquida.',
+      },
     ],
     popularSearches: [
       { to: '/preco-de-venda', label: 'Preço de Venda e Markup' },
