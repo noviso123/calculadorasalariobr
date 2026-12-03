@@ -124,7 +124,7 @@ const CompareView: React.FC = () => {
         <title>{`Comparador CLT x PJ ${ACTIVE_YEAR} | Cálculo Anual Completo`}</title>
         <meta
           name="description"
-          content={`Descubra qual regime vale mais a pena em ${ACTIVE_YEAR}. Comparação real entre CLT e PJ (MEI DAS R$ 92,05 / Simples com Fator R), incluindo 13º, férias, FGTS e benefícios.`}
+          content={`Compare CLT e PJ em ${ACTIVE_YEAR} (MEI ou Simples Nacional com Fator R), incluindo 13º, férias, FGTS e benefícios.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/comparar" />
         <meta property="og:title" content={`Comparador CLT vs PJ ${ACTIVE_YEAR} | Simulador Anual e Mensal`} />

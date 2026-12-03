@@ -74,7 +74,7 @@ const FgtsView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>{`Calculadora de FGTS ${ACTIVE_YEAR} | Saque-Aniversário, Multa 40% e Saldo`}</title>
+        <title>{`Calculadora de FGTS ${ACTIVE_YEAR} | Saque-Aniversário e Multa`}</title>
         <meta
           name="description"
           content={`Calcule quanto a empresa deposita no seu FGTS por mês (8%), projete seu saldo futuro, simule a multa de 40% e veja o valor exato do Saque-Aniversário ${ACTIVE_YEAR}.`}

@@ -140,7 +140,7 @@ const VacationView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-8">
       <Helmet>
-        <title>{`Calculadora de Férias CLT ${ACTIVE_YEAR} (1/3, Abono e Líquido) | Calculadora Salário BR`}</title>
+        <title>{`Calculadora de Férias CLT ${ACTIVE_YEAR} | 1/3, Abono e Líquido`}</title>
         <meta
           name="description"
           content={`Calcule o valor exato das suas férias em ${ACTIVE_YEAR}. Simule abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º.`}

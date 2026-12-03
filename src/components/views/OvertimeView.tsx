@@ -93,7 +93,7 @@ const OvertimeView: React.FC = () => {
         <title>{`Calculadora de Horas Extras ${ACTIVE_YEAR} | 50%, 100%, Noturno e DSR`}</title>
         <meta
           name="description"
-          content={`Calcule horas extras 50% e 100%, adicional noturno (hora reduzida 52m30s Art. 73 CLT), DSR exato por dias úteis/domingos e reflexos no FGTS, férias e 13º em ${ACTIVE_YEAR}.`}
+          content={`Calcule horas extras 50% e 100%, adicional noturno (52m30s Art. 73 CLT), DSR e reflexos no FGTS, férias e 13º em ${ACTIVE_YEAR}.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/horas-extras" />
         <meta property="og:title" content={`Calculadora de Horas Extras e DSR ${ACTIVE_YEAR} | Simulador CLT`} />
