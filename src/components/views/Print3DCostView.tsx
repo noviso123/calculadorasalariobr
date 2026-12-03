@@ -89,6 +89,16 @@ const ITEM_PRESETS: ItemPreset[] = [
   { id: 'brinde', label: 'Brinde / Troféu Corporativo (95g)', weight: 95, waste: 8, hours: 4, minutes: 0, laborMinutes: 20, packaging: 3.0 },
   { id: 'medalha-3d', label: 'Medalha Personalizada Evento (28g)', weight: 28, waste: 6, hours: 1, minutes: 10, laborMinutes: 8, packaging: 1.5 },
   { id: 'porta-joias', label: 'Porta-Joias / Caixa Tampa Giratória (85g)', weight: 85, waste: 8, hours: 4, minutes: 0, laborMinutes: 15, packaging: 3.5 },
+  { id: 'tag-pet', label: 'Plaquinha Identificação Pet (10g)', weight: 10, waste: 5, hours: 0, minutes: 20, laborMinutes: 5, packaging: 1.0 },
+  { id: 'comedouro-elevado', label: 'Suporte / Comedouro Pet Pequeno (190g)', weight: 190, waste: 8, hours: 8, minutes: 10, laborMinutes: 15, packaging: 5.5 },
+  { id: 'painel-skadis', label: 'Gancho / Suporte Painel Skadis (32g)', weight: 32, waste: 6, hours: 1, minutes: 25, laborMinutes: 5, packaging: 1.8 },
+  { id: 'gaveteiro-modular', label: 'Gaveteiro Modular Parafusos (240g)', weight: 240, waste: 8, hours: 10, minutes: 30, laborMinutes: 20, packaging: 6.5 },
+  { id: 'suporte-bike', label: 'Suporte Ciclocomputador / Lanterna Bike (38g)', weight: 38, waste: 10, hours: 1, minutes: 50, laborMinutes: 12, packaging: 2.2 },
+  { id: 'peca-drone', label: 'Protetor Hélice / Suporte Câmera Drone TPU (26g)', weight: 26, waste: 12, hours: 1, minutes: 40, laborMinutes: 15, packaging: 2.0 },
+  { id: 'topo-bolo', label: 'Topo de Bolo Personalizado 3D (22g)', weight: 22, waste: 6, hours: 0, minutes: 55, laborMinutes: 10, packaging: 2.0 },
+  { id: 'enfeite-natal', label: 'Enfeite Temático / Natalino Kit 3un (45g)', weight: 45, waste: 6, hours: 2, minutes: 10, laborMinutes: 10, packaging: 2.5 },
+  { id: 'maquete-arq', label: 'Maquete Arquitetônica / Protótipo (280g)', weight: 280, waste: 15, hours: 13, minutes: 30, laborMinutes: 60, packaging: 8.5 },
+  { id: 'protese-estetica', label: 'Modelo Anatômico / Didático (175g)', weight: 175, waste: 12, hours: 8, minutes: 0, laborMinutes: 30, packaging: 5.0 },
 ];
 
 const Print3DCostView: React.FC = () => {
@@ -312,7 +322,7 @@ const Print3DCostView: React.FC = () => {
 
           <div className="space-y-2.5">
             <label htmlFor="item-catalog-select" className="block text-xs font-black uppercase tracking-wider text-blue-700">
-              Catálogo Completo de Produtos 3D (30 Modelos Prontos)
+              Catálogo Completo de Produtos 3D (40 Modelos Prontos)
             </label>
             <select
               id="item-catalog-select"
