@@ -6,22 +6,57 @@ import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '..
 import Schema from '../Schema';
 import { Wind } from 'lucide-react';
 
-type InmetroTier = 'inverter_a_plus' | 'inverter_a' | 'convencional_a' | 'convencional_bc' | 'convencional_df';
+type InmetroTier = 'inverter_a_ultra' | 'inverter_a' | 'classe_b' | 'classe_c' | 'classe_de' | 'classe_f';
 
 const BTU_OPTIONS = [9000, 12000, 18000, 24000, 30000];
 
-const INMETRO_FACTOR: Record<InmetroTier, { label: string; kwPer1000Btu: number }> = {
-  inverter_a_plus: { label: 'Dual Inverter / Inverter A+++ (Ultra Econômico)', kwPer1000Btu: 0.037 },
-  inverter_a: { label: 'Inverter — Selo INMETRO A (Econômico)', kwPer1000Btu: 0.048 },
-  convencional_a: { label: 'Convencional — Selo INMETRO A', kwPer1000Btu: 0.065 },
-  convencional_bc: { label: 'Convencional — Selo INMETRO B/C', kwPer1000Btu: 0.085 },
-  convencional_df: { label: 'Antigo / Sem Inverter — Selo INMETRO D–F', kwPer1000Btu: 0.105 },
+// Faixas oficiais da Nova Etiqueta INMETRO (Portaria nº 269/2021 — PBE 2025/2026, base IDRS e 2.080h/ano)
+const INMETRO_FACTOR: Record<InmetroTier, { label: string; idrs: number; badge: string }> = {
+  inverter_a_ultra: { label: 'Inverter Ultra Econômico — Classe A (IDRS ~7,20)', idrs: 7.2, badge: 'A+' },
+  inverter_a: { label: 'Inverter — Classe A INMETRO (IDRS ≥ 5,50)', idrs: 6.0, badge: 'A' },
+  classe_b: { label: 'Classe B INMETRO (IDRS 5,00 a 5,49)', idrs: 5.25, badge: 'B' },
+  classe_c: { label: 'Classe C INMETRO (IDRS 4,50 a 4,99)', idrs: 4.75, badge: 'C' },
+  classe_de: { label: 'Convencional — Classe D/E INMETRO (IDRS 3,50 a 4,49)', idrs: 4.0, badge: 'D/E' },
+  classe_f: { label: 'Antigo / Sem Inverter — Classe F INMETRO (IDRS < 3,50)', idrs: 3.2, badge: 'F' },
 };
+
+interface InmetroModelPreset {
+  id: string;
+  brand: string;
+  model: string;
+  btu: number;
+  kwhYear: number;
+  idrs: number;
+  classe: string;
+}
+
+// Modelos populares do Catálogo INMETRO PBE (Portaria nº 269/2021 — valores de referência da etiqueta ENCE)
+const INMETRO_MODELS: InmetroModelPreset[] = [
+  { id: 'daikin-9', brand: 'Daikin', model: 'EcoSwing Smart R-32 9.000 BTU', btu: 9000, kwhYear: 302, idrs: 7.22, classe: 'A' },
+  { id: 'lg-dual-9', brand: 'LG', model: 'Dual Inverter Voice +AI 9.000 BTU', btu: 9000, kwhYear: 363, idrs: 6.01, classe: 'A' },
+  { id: 'samsung-wf-9', brand: 'Samsung', model: 'WindFree Connect Inverter 9.000 BTU', btu: 9000, kwhYear: 364, idrs: 6.0, classe: 'A' },
+  { id: 'midea-xs-9', brand: 'Midea', model: 'Xtreme Save Connect 9.000 BTU', btu: 9000, kwhYear: 356, idrs: 6.13, classe: 'A' },
+  { id: 'gree-gtop-9', brand: 'Gree', model: 'G-Top Auto Inverter 9.000 BTU', btu: 9000, kwhYear: 370, idrs: 5.9, classe: 'A' },
+  { id: 'daikin-12', brand: 'Daikin', model: 'EcoSwing Smart R-32 12.000 BTU', btu: 12000, kwhYear: 412, idrs: 7.06, classe: 'A' },
+  { id: 'lg-dual-12', brand: 'LG', model: 'Dual Inverter Voice +AI 12.000 BTU', btu: 12000, kwhYear: 484, idrs: 6.01, classe: 'A' },
+  { id: 'samsung-wf-12', brand: 'Samsung', model: 'WindFree Connect Inverter 12.000 BTU', btu: 12000, kwhYear: 485, idrs: 6.0, classe: 'A' },
+  { id: 'midea-xs-12', brand: 'Midea', model: 'Xtreme Save Connect 12.000 BTU', btu: 12000, kwhYear: 472, idrs: 6.16, classe: 'A' },
+  { id: 'consul-inv-12', brand: 'Consul', model: 'Inverter Bem Estar 12.000 BTU', btu: 12000, kwhYear: 515, idrs: 5.65, classe: 'A' },
+  { id: 'electrolux-12', brand: 'Electrolux', model: 'Color Adapt Inverter 12.000 BTU', btu: 12000, kwhYear: 505, idrs: 5.76, classe: 'A' },
+  { id: 'elgin-eco-12', brand: 'Elgin', model: 'Eco II Inverter R-32 12.000 BTU', btu: 12000, kwhYear: 525, idrs: 5.54, classe: 'A' },
+  { id: 'lg-dual-18', brand: 'LG', model: 'Dual Inverter Voice +AI 18.000 BTU', btu: 18000, kwhYear: 725, idrs: 6.02, classe: 'A' },
+  { id: 'samsung-wf-18', brand: 'Samsung', model: 'WindFree Connect Inverter 18.000 BTU', btu: 18000, kwhYear: 730, idrs: 5.98, classe: 'A' },
+  { id: 'midea-xs-18', brand: 'Midea', model: 'Xtreme Save Connect 18.000 BTU', btu: 18000, kwhYear: 710, idrs: 6.14, classe: 'A' },
+  { id: 'lg-dual-24', brand: 'LG', model: 'Dual Inverter Voice +AI 24.000 BTU', btu: 24000, kwhYear: 970, idrs: 6.0, classe: 'A' },
+  { id: 'daikin-24', brand: 'Daikin', model: 'EcoSwing Smart R-32 24.000 BTU', btu: 24000, kwhYear: 890, idrs: 6.53, classe: 'A' },
+  { id: 'gree-30', brand: 'Gree', model: 'G-Top Inverter 30.000 BTU', btu: 30000, kwhYear: 1280, idrs: 5.68, classe: 'A' },
+];
 
 const AirConditionerView: React.FC = () => {
   const [btu, setBtu] = useState<number>(12000);
   const [tier, setTier] = useState<InmetroTier>('inverter_a');
-  const [inmetroKwhYear, setInmetroKwhYear] = useState<number>(415);
+  const [selectedModelId, setSelectedModelId] = useState<string>('');
+  const [inmetroKwhYear, setInmetroKwhYear] = useState<number>(485);
   const [kwhPrice, setKwhPrice] = useState<number>(1.08);
   const [advancedMode, setAdvancedMode] = useState<boolean>(false);
 
@@ -42,21 +77,33 @@ const AirConditionerView: React.FC = () => {
   const [topFloorRoof, setTopFloorRoof] = useState<boolean>(false);
   const [largeWindow, setLargeWindow] = useState<boolean>(false);
 
-  const sim = useMemo(() => {
-    let kwPerHour = (btu / 1000) * INMETRO_FACTOR[tier].kwPer1000Btu;
-    if (advancedMode) {
-      // Etiqueta INMETRO nova (IDRS): consumo anual padrão baseado em 2.080h/ano
-      kwPerHour = inmetroKwhYear > 0 ? inmetroKwhYear / 2080 : 0;
+  const handleSelectModel = (modelId: string) => {
+    setSelectedModelId(modelId);
+    const found = INMETRO_MODELS.find((m) => m.id === modelId);
+    if (found) {
+      setBtu(found.btu);
+      setInmetroKwhYear(found.kwhYear);
+      setAdvancedMode(true);
     }
+  };
 
-    // IDRS oficial INMETRO (Portaria nº 269/2021 — fator 827h equivalentes/ano)
+  const sim = useMemo(() => {
+    // Fórmula oficial INMETRO (Portaria nº 269/2021 — ciclo sazonal de 2.080h/ano e fator 827h equivalentes)
+    // Consumo Anual INMETRO (kWh/ano) = (BTU × 0,293071 × 827) / (IDRS × 1000)
+    // Consumo Médio Real por Hora (kWh/h) = Consumo Anual INMETRO / 2080
     const computedIdrs = advancedMode
       ? inmetroKwhYear > 0
         ? (btu * 0.293071 * 827) / (inmetroKwhYear * 1000)
         : 0
-      : kwPerHour > 0
-        ? (btu * 0.293071) / 1000 / kwPerHour
+      : INMETRO_FACTOR[tier].idrs;
+
+    const estimatedAnnualInmetroKwh = advancedMode
+      ? inmetroKwhYear
+      : computedIdrs > 0
+        ? (btu * 0.293071 * 827) / (computedIdrs * 1000)
         : 0;
+
+    const kwPerHour = estimatedAnnualInmetroKwh > 0 ? estimatedAnnualInmetroKwh / 2080 : 0;
 
     const costPerHour = kwPerHour * kwhPrice;
 
@@ -168,6 +215,26 @@ const AirConditionerView: React.FC = () => {
             >
               Avançado Completo
             </button>
+          </div>
+
+          {/* Seletor rápido de Modelos Reais — Catálogo INMETRO PBE */}
+          <div className="space-y-1.5">
+            <label htmlFor="inmetro-model-select" className="block text-xs font-black uppercase tracking-wider text-slate-500">
+              Modelo de Referência (Catálogo INMETRO PBE)
+            </label>
+            <select
+              id="inmetro-model-select"
+              value={selectedModelId}
+              onChange={(e) => handleSelectModel(e.target.value)}
+              className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
+            >
+              <option value="">Selecionar modelo popular (preenche BTU e kWh/ano)...</option>
+              {INMETRO_MODELS.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.brand} {m.model} — {m.kwhYear} kWh/ano (IDRS {m.idrs.toFixed(2)} · Classe {m.classe})
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Capacidade (BTU/h) sempre visível nos 2 modos */}
