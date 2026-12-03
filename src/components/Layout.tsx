@@ -275,6 +275,7 @@ const GLOBAL_ORG_SCHEMA = {
 
 const Layout: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [openMobileGroup, setOpenMobileGroup] = useState<string>('clt');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [menuSearch, setMenuSearch] = useState('');
   const runtime = useTaxRuntime();
@@ -574,24 +575,45 @@ const Layout: React.FC = () => {
               </button>
             </div>
           ) : (
-            visibleGroups.map((grp, idx) => (
-              <div key={grp.id} className={idx > 0 ? 'pt-3' : ''}>
-                {!isSidebarCollapsed && (
-                  <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
-                    {grp.title}
-                  </p>
-                )}
-                {grp.visibleItems.map((entry) => (
-                  <NavItem
-                    key={entry.to}
-                    entry={entry}
-                    currentPath={location.pathname}
-                    collapsed={isSidebarCollapsed}
-                    onSelect={closeMobileMenu}
-                  />
-                ))}
-              </div>
-            ))
+            visibleGroups.map((grp, idx) => {
+              const hasActiveItem = grp.visibleItems.some((item) => item.to === location.pathname);
+              const isGroupExpanded =
+                isDesktop || isSidebarCollapsed || Boolean(menuSearch.trim()) || openMobileGroup === grp.id || (openMobileGroup === '' && hasActiveItem);
+
+              return (
+                <div key={grp.id} className={idx > 0 ? 'pt-2' : ''}>
+                  {!isSidebarCollapsed && (
+                    isDesktop ? (
+                      <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
+                        {grp.title}
+                      </p>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setOpenMobileGroup((prev) => (prev === grp.id ? '' : grp.id))}
+                        className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-left text-xs font-black uppercase tracking-[0.14em] text-blue-100 transition-colors cursor-pointer"
+                      >
+                        <span>{grp.title} ({grp.visibleItems.length})</span>
+                        <span className="text-blue-300 text-sm leading-none">{isGroupExpanded ? '−' : '+'}</span>
+                      </button>
+                    )
+                  )}
+                  {isGroupExpanded && (
+                    <div className={!isDesktop ? 'mt-1 space-y-0.5' : ''}>
+                      {grp.visibleItems.map((entry) => (
+                        <NavItem
+                          key={entry.to}
+                          entry={entry}
+                          currentPath={location.pathname}
+                          collapsed={isSidebarCollapsed}
+                          onSelect={closeMobileMenu}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })
           )}
         </nav>
 
