@@ -223,6 +223,7 @@ const CATEGORY_TOOLS: Record<RouteCategory, { to: string; title: string; desc: s
     { to: '/como-ganhar-dinheiro-2027', title: 'Ganhar Dinheiro em 2027', desc: 'IA, moeda forte e planejamento fiscal' },
     { to: '/como-ganhar-renda-extra', title: 'Como Ganhar Renda Extra', desc: 'Apps, revenda, milhas e meta diária' },
     { to: '/preco-de-venda', title: 'Preço de Venda e Margem', desc: 'Taxas de marketplace e lucro líquido' },
+    { to: '/custo-impressao-3d', title: 'Custo Impressão 3D', desc: 'Shopee, Mercado Livre e lucro real' },
   ],
   conversores: [
     { to: '/conversor-moedas', title: 'Conversor de Moedas', desc: '15 moedas, IOF, spread e cotação livre' },
