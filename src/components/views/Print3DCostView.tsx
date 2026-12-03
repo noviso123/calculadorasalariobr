@@ -16,26 +16,35 @@ interface PrinterPreset {
   price: number;
   lifespanHours: number;
   maintenancePerHour: number;
+  speedFactor: number; // 1.0 = padrão; 0.65 = CoreXY alta velocidade; 1.25 = mais lenta
 }
 
 const PRINTER_CATALOG: PrinterPreset[] = [
-  { id: 'bambu-a1-mini', name: 'Bambu Lab A1 Mini (FDM)', tech: 'FDM', watts: 95, price: 2100, lifespanHours: 3500, maintenancePerHour: 0.55 },
-  { id: 'bambu-a1', name: 'Bambu Lab A1 (FDM)', tech: 'FDM', watts: 120, price: 2900, lifespanHours: 3500, maintenancePerHour: 0.65 },
-  { id: 'bambu-p1s', name: 'Bambu Lab P1S (FDM Fechada)', tech: 'FDM', watts: 135, price: 4900, lifespanHours: 4000, maintenancePerHour: 0.80 },
-  { id: 'bambu-x1c', name: 'Bambu Lab X1 Carbon (FDM Fechada)', tech: 'FDM', watts: 150, price: 8900, lifespanHours: 4500, maintenancePerHour: 1.10 },
-  { id: 'ender3-v3-se', name: 'Creality Ender-3 V3 SE (FDM)', tech: 'FDM', watts: 145, price: 1450, lifespanHours: 2500, maintenancePerHour: 0.50 },
-  { id: 'ender3-v3-ke', name: 'Creality Ender-3 V3 KE (FDM)', tech: 'FDM', watts: 155, price: 1950, lifespanHours: 2800, maintenancePerHour: 0.55 },
-  { id: 'creality-k1', name: 'Creality K1 / K1C (FDM Fechada)', tech: 'FDM', watts: 185, price: 3800, lifespanHours: 3500, maintenancePerHour: 0.75 },
-  { id: 'creality-k1-max', name: 'Creality K1 Max (FDM Grande)', tech: 'FDM', watts: 230, price: 5900, lifespanHours: 3500, maintenancePerHour: 0.95 },
-  { id: 'elegoo-neptune4', name: 'Elegoo Neptune 4 / Pro (FDM)', tech: 'FDM', watts: 150, price: 1900, lifespanHours: 2800, maintenancePerHour: 0.55 },
-  { id: 'anycubic-kobra2', name: 'Anycubic Kobra 2 / Neo (FDM)', tech: 'FDM', watts: 150, price: 1650, lifespanHours: 2500, maintenancePerHour: 0.50 },
-  { id: 'prusa-mk4s', name: 'Prusa MK4S (FDM)', tech: 'FDM', watts: 115, price: 7500, lifespanHours: 5000, maintenancePerHour: 0.70 },
-  { id: 'flashforge-5m', name: 'Flashforge Adventurer 5M (FDM)', tech: 'FDM', watts: 140, price: 2700, lifespanHours: 3200, maintenancePerHour: 0.65 },
-  { id: 'sovol-sv06', name: 'Sovol SV06 / SV07 (FDM)', tech: 'FDM', watts: 150, price: 1800, lifespanHours: 2800, maintenancePerHour: 0.55 },
-  { id: 'elegoo-mars4', name: 'Elegoo Mars 4 (Resina SLA)', tech: 'Resina SLA', watts: 55, price: 1700, lifespanHours: 2000, maintenancePerHour: 0.90 },
-  { id: 'elegoo-saturn3', name: 'Elegoo Saturn 3 Ultra (Resina SLA)', tech: 'Resina SLA', watts: 75, price: 3200, lifespanHours: 2200, maintenancePerHour: 1.15 },
-  { id: 'anycubic-m5s', name: 'Anycubic Photon Mono M5s (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2900, lifespanHours: 2200, maintenancePerHour: 1.10 },
-  { id: 'creality-halot', name: 'Creality Halot-Mage (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2400, lifespanHours: 2000, maintenancePerHour: 1.00 },
+  { id: 'bambu-a1-mini', name: 'Bambu Lab A1 Mini (FDM Rápida)', tech: 'FDM', watts: 95, price: 2100, lifespanHours: 3500, maintenancePerHour: 0.55, speedFactor: 0.75 },
+  { id: 'bambu-a1', name: 'Bambu Lab A1 (FDM Rápida)', tech: 'FDM', watts: 120, price: 2900, lifespanHours: 3500, maintenancePerHour: 0.65, speedFactor: 0.72 },
+  { id: 'bambu-p1p', name: 'Bambu Lab P1P (CoreXY)', tech: 'FDM', watts: 125, price: 4200, lifespanHours: 4000, maintenancePerHour: 0.75, speedFactor: 0.68 },
+  { id: 'bambu-p1s', name: 'Bambu Lab P1S (CoreXY Fechada)', tech: 'FDM', watts: 135, price: 4900, lifespanHours: 4000, maintenancePerHour: 0.80, speedFactor: 0.68 },
+  { id: 'bambu-x1c', name: 'Bambu Lab X1 Carbon (CoreXY Pro)', tech: 'FDM', watts: 150, price: 8900, lifespanHours: 4500, maintenancePerHour: 1.10, speedFactor: 0.65 },
+  { id: 'ender3-v3-se', name: 'Creality Ender-3 V3 SE (FDM)', tech: 'FDM', watts: 145, price: 1450, lifespanHours: 2500, maintenancePerHour: 0.50, speedFactor: 1.00 },
+  { id: 'ender3-v3-ke', name: 'Creality Ender-3 V3 KE (Klipper)', tech: 'FDM', watts: 155, price: 1950, lifespanHours: 2800, maintenancePerHour: 0.55, speedFactor: 0.82 },
+  { id: 'ender3-s1', name: 'Creality Ender-3 S1 / Pro (FDM)', tech: 'FDM', watts: 150, price: 1750, lifespanHours: 2500, maintenancePerHour: 0.55, speedFactor: 1.25 },
+  { id: 'creality-k1', name: 'Creality K1 / K1C (CoreXY)', tech: 'FDM', watts: 185, price: 3800, lifespanHours: 3500, maintenancePerHour: 0.75, speedFactor: 0.70 },
+  { id: 'creality-k1-max', name: 'Creality K1 Max (CoreXY Grande)', tech: 'FDM', watts: 230, price: 5900, lifespanHours: 3500, maintenancePerHour: 0.95, speedFactor: 0.72 },
+  { id: 'creality-hi', name: 'Creality Hi / K2 Plus (FDM)', tech: 'FDM', watts: 210, price: 6500, lifespanHours: 4000, maintenancePerHour: 0.95, speedFactor: 0.68 },
+  { id: 'elegoo-neptune4', name: 'Elegoo Neptune 4 / Pro (Klipper)', tech: 'FDM', watts: 150, price: 1900, lifespanHours: 2800, maintenancePerHour: 0.55, speedFactor: 0.85 },
+  { id: 'elegoo-neptune4-max', name: 'Elegoo Neptune 4 Max (Grande)', tech: 'FDM', watts: 210, price: 3200, lifespanHours: 3000, maintenancePerHour: 0.75, speedFactor: 0.88 },
+  { id: 'anycubic-kobra2', name: 'Anycubic Kobra 2 / Neo (FDM)', tech: 'FDM', watts: 150, price: 1650, lifespanHours: 2500, maintenancePerHour: 0.50, speedFactor: 0.90 },
+  { id: 'anycubic-kobra3', name: 'Anycubic Kobra 3 Combo (FDM)', tech: 'FDM', watts: 160, price: 2950, lifespanHours: 3200, maintenancePerHour: 0.70, speedFactor: 0.75 },
+  { id: 'prusa-mk4s', name: 'Prusa MK4S (Input Shaper)', tech: 'FDM', watts: 115, price: 7500, lifespanHours: 5000, maintenancePerHour: 0.70, speedFactor: 0.78 },
+  { id: 'prusa-xl', name: 'Prusa XL Multi-Tool (Industrial)', tech: 'FDM', watts: 240, price: 16500, lifespanHours: 6000, maintenancePerHour: 1.40, speedFactor: 0.75 },
+  { id: 'flashforge-5m', name: 'Flashforge Adventurer 5M (CoreXY)', tech: 'FDM', watts: 140, price: 2700, lifespanHours: 3200, maintenancePerHour: 0.65, speedFactor: 0.72 },
+  { id: 'qidi-xplus3', name: 'QIDI X-Plus 3 / Q1 Pro (Aquecida)', tech: 'FDM', watts: 220, price: 4600, lifespanHours: 3500, maintenancePerHour: 0.85, speedFactor: 0.72 },
+  { id: 'sovol-sv06', name: 'Sovol SV06 / SV07 (FDM)', tech: 'FDM', watts: 150, price: 1800, lifespanHours: 2800, maintenancePerHour: 0.55, speedFactor: 0.95 },
+  { id: 'voron-24', name: 'Voron 2.4 / Trident (CoreXY Custom)', tech: 'FDM', watts: 260, price: 7800, lifespanHours: 4500, maintenancePerHour: 1.00, speedFactor: 0.65 },
+  { id: 'elegoo-mars4', name: 'Elegoo Mars 4 (Resina SLA)', tech: 'Resina SLA', watts: 55, price: 1700, lifespanHours: 2000, maintenancePerHour: 0.90, speedFactor: 0.85 },
+  { id: 'elegoo-saturn3', name: 'Elegoo Saturn 3 Ultra (Resina SLA)', tech: 'Resina SLA', watts: 75, price: 3200, lifespanHours: 2200, maintenancePerHour: 1.15, speedFactor: 0.75 },
+  { id: 'anycubic-m5s', name: 'Anycubic Photon Mono M5s (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2900, lifespanHours: 2200, maintenancePerHour: 1.10, speedFactor: 0.75 },
+  { id: 'creality-halot', name: 'Creality Halot-Mage (Resina SLA)', tech: 'Resina SLA', watts: 70, price: 2400, lifespanHours: 2000, maintenancePerHour: 1.00, speedFactor: 0.85 },
 ];
 
 const MATERIAL_PRESETS = [
@@ -126,10 +135,16 @@ const Print3DCostView: React.FC = () => {
   const [laborHourlyRate, setLaborHourlyRate] = useState<number>(45);
   const [packagingCost, setPackagingCost] = useState<number>(3.5);
 
-  // 5. Taxas de Venda, Impostos e Margem Desejada
+  // 5. Taxas de Venda, Impostos, Margem e Desconto
   const [marketplaceFeePercent, setMarketplaceFeePercent] = useState<number>(14);
   const [taxPercent, setTaxPercent] = useState<number>(6);
   const [desiredProfitPercent, setDesiredProfitPercent] = useState<number>(35);
+  const [discountPercent, setDiscountPercent] = useState<number>(0);
+
+  const selectedPrinter = useMemo(
+    () => PRINTER_CATALOG.find((p) => p.id === selectedPrinterId) ?? PRINTER_CATALOG[1],
+    [selectedPrinterId]
+  );
 
   const handleSelectPrinter = (printerId: string) => {
     setSelectedPrinterId(printerId);
@@ -139,14 +154,24 @@ const Print3DCostView: React.FC = () => {
       setPrinterPrice(found.price);
       setPrinterLifespanHours(found.lifespanHours);
       setMaintenancePerHour(found.maintenancePerHour);
+      // Ajusta tempo estimado se houver item do catálogo selecionado
+      const currentItem = ITEM_PRESETS.find((i) => i.weight === partWeightGrams);
+      if (currentItem) {
+        const baseMins = currentItem.hours * 60 + currentItem.minutes;
+        const scaledMins = Math.max(5, Math.round(baseMins * found.speedFactor));
+        setPrintHours(Math.floor(scaledMins / 60));
+        setPrintMinutes(scaledMins % 60);
+      }
     }
   };
 
   const handleSelectItemPreset = (item: ItemPreset) => {
     setPartWeightGrams(item.weight);
     setWastePercent(item.waste);
-    setPrintHours(item.hours);
-    setPrintMinutes(item.minutes);
+    const baseMins = item.hours * 60 + item.minutes;
+    const scaledMins = Math.max(5, Math.round(baseMins * selectedPrinter.speedFactor));
+    setPrintHours(Math.floor(scaledMins / 60));
+    setPrintMinutes(scaledMins % 60);
     setLaborMinutes(item.laborMinutes);
     setPackagingCost(item.packaging);
   };
@@ -193,6 +218,13 @@ const Print3DCostView: React.FC = () => {
         ? totalProductionCost / (1 - (marketplaceFeePercent + taxPercent) / 100)
         : totalProductionCost;
 
+    // Simulação com Desconto (%)
+    const discountedPrice = suggestedPrice * (1 - Math.min(99, Math.max(0, discountPercent)) / 100);
+    const discountedMarketplaceFee = discountedPrice * (marketplaceFeePercent / 100);
+    const discountedTax = discountedPrice * (taxPercent / 100);
+    const discountedNetProfit = discountedPrice - totalProductionCost - discountedMarketplaceFee - discountedTax;
+    const discountedMarginPct = discountedPrice > 0 ? (discountedNetProfit / discountedPrice) * 100 : 0;
+
     return {
       totalPrintHours,
       effectiveGrams,
@@ -211,6 +243,9 @@ const Print3DCostView: React.FC = () => {
       realNetMarginPct,
       markupMultiplier,
       breakEvenPrice,
+      discountedPrice,
+      discountedNetProfit,
+      discountedMarginPct,
       exceedsMarginCap: totalDeductionPct >= 95,
     };
   }, [
@@ -231,6 +266,7 @@ const Print3DCostView: React.FC = () => {
     marketplaceFeePercent,
     taxPercent,
     desiredProfitPercent,
+    discountPercent,
   ]);
 
   const handleExportCsv = () => {
@@ -418,6 +454,16 @@ const Print3DCostView: React.FC = () => {
               <InputGroup label="Imposto (%)" value={taxPercent} onChange={(v) => setTaxPercent(Math.max(0, Number(v)))} isSmall />
               <InputGroup label="Margem (%)" value={desiredProfitPercent} onChange={(v) => setDesiredProfitPercent(Math.max(0, Number(v)))} isSmall />
             </div>
+            <div className="pt-2 border-t border-slate-200/60 space-y-2">
+              <InputGroup label="Simular Desconto ao Cliente (%)" value={discountPercent} onChange={(v) => setDiscountPercent(Math.min(90, Math.max(0, Number(v))))} isSmall />
+              <PresetChips
+                items={[0, 5, 10, 15, 20, 30].map((d) => ({
+                  label: d === 0 ? 'Sem desc.' : `-${d}%`,
+                  active: discountPercent === d,
+                  onClick: () => setDiscountPercent(d),
+                }))}
+              />
+            </div>
           </div>
         </section>
 
@@ -459,6 +505,44 @@ const Print3DCostView: React.FC = () => {
               <p className="text-xl font-black text-slate-800 tabular-nums mt-1">{formatCurrency(sim.breakEvenPrice)}</p>
             </div>
           </div>
+
+          {discountPercent > 0 && (
+            <div
+              className={`p-4 rounded-2xl border text-xs space-y-2 ${
+                sim.discountedNetProfit >= 0
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-950'
+                  : 'bg-rose-50 border-rose-200 text-rose-950'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-black uppercase tracking-wider">
+                  Simulação com {discountPercent}% de Desconto:{' '}
+                  {sim.discountedNetProfit >= 0 ? 'AINDA DÁ LUCRO' : 'ATENÇÃO: PREJUÍZO'}
+                </span>
+                <span className="font-black">
+                  Margem Real: {sim.discountedMarginPct.toFixed(1)}%
+                </span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                <div>
+                  <span className="block text-[10px] opacity-75">Venda Unit. c/ Desc.</span>
+                  <strong className="text-sm tabular-nums">{formatCurrency(sim.discountedPrice)}</strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] opacity-75">Lucro Unit. c/ Desc.</span>
+                  <strong className="text-sm tabular-nums">{formatCurrency(sim.discountedNetProfit)}</strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] opacity-75">Venda Lote ({quantity} un.)</span>
+                  <strong className="text-sm tabular-nums">{formatCurrency(sim.discountedPrice * quantity)}</strong>
+                </div>
+                <div>
+                  <span className="block text-[10px] opacity-75">Lucro Lote ({quantity} un.)</span>
+                  <strong className="text-sm tabular-nums">{formatCurrency(sim.discountedNetProfit * quantity)}</strong>
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-wrap items-center gap-2.5 print:hidden">
             <ShareResultActions
