@@ -673,7 +673,10 @@ export const calculateTermination = (
 
   // ========== FGTS ==========
   const totalMonthsWorked = Math.max(1, Math.floor(diffDaysTotal / 30));
-  const estimatedFgtsBalance = roundHelper(remunerationBase * params.fgtsRules.monthlyRate * totalMonthsWorked);
+  const estimatedFgtsBalance =
+    data.fgtsBalanceOverride && data.fgtsBalanceOverride > 0
+      ? roundHelper(data.fgtsBalanceOverride)
+      : roundHelper(remunerationBase * params.fgtsRules.monthlyRate * totalMonthsWorked);
 
   let fgtsFineRate = 0;
   let canWithdrawFgts = false;

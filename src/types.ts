@@ -92,6 +92,7 @@ export interface TerminationInput {
   includeConsigned: boolean;
   consigned: ConsignedInput;
   unemploymentRequestNumber?: 1 | 2 | 3;
+  fgtsBalanceOverride?: number;
 }
 
 export interface VacationInput {

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { calculateInssOnly, calculateOvertime, calculateSalary, calculateThirteenth, calculateVacation } from '../taxService';
+import { calculateInssOnly, calculateOvertime, calculateSalary, calculateTermination, calculateThirteenth, calculateVacation } from '../taxService';
 import { TABELA_2027 } from '../../config/tabelas/2027';
 import { buildParametersFromRegistry } from '../../config/yearTransitionEngine';
 import { ConsignedInput, ExtrasInput, SalaryInput } from '../../types';
@@ -171,6 +171,70 @@ describe('Golden Tests — Anexo A (Tolerância R$ 0,00)', () => {
     expect(ot3k.hourlyRate).toBe(13.64);
     expect(ot3k.value50).toBe(20.45);
     expect(ot3k.value100).toBe(27.27);
+  });
+
+  it('valida incidência separada em Férias (abono pecuniário + 1/3 isentos de INSS e IRRF)', () => {
+    const vacSold = calculateVacation({
+      grossSalary: 6000,
+      daysTaken: 20,
+      unjustifiedAbsences: 0,
+      sellDays: true,
+      daysSold: 10,
+      advanceThirteenth: false,
+      includeDependents: false,
+      dependents: 0,
+      includeExtras: false,
+      extras: baseExtras,
+      includeConsigned: false,
+      consigned: baseConsigned,
+    });
+    // 20 dias = 4000 + 1/3 (1333.33) = 5333.33 tributável; abono = 2000 + 666.67 isentos
+    expect(vacSold.vacationGross).toBe(4000);
+    expect(vacSold.allowanceGross).toBe(2000);
+    expect(vacSold.allowanceThird).toBe(666.67);
+    expect(vacSold.discountInss).toBe(calculateInssOnly(5333.33));
+  });
+
+  it('valida multa do FGTS na Rescisão com saldo real informado vs estimado em diferentes motivos', () => {
+    const baseTerm = {
+      grossSalary: 4000,
+      startDate: '2024-01-01',
+      endDate: '2026-12-01',
+      noticeStatus: 'indemnified' as const,
+      hasExpiredVacation: false,
+      thirteenthAdvancePaid: false,
+      includeDependents: false,
+      dependents: 0,
+      includeExtras: false,
+      extras: baseExtras,
+      includeConsigned: false,
+      consigned: baseConsigned,
+    };
+
+    const semJustaReal = calculateTermination({
+      ...baseTerm,
+      reason: 'dismissal_no_cause',
+      fgtsBalanceOverride: 25000,
+    });
+    expect(semJustaReal.fgtsFineRate).toBe(0.4);
+    expect(semJustaReal.fgtsFine).toBeGreaterThanOrEqual(10000);
+
+    const acordoReal = calculateTermination({
+      ...baseTerm,
+      reason: 'agreement',
+      fgtsBalanceOverride: 25000,
+    });
+    expect(acordoReal.fgtsFineRate).toBe(0.2);
+    expect(acordoReal.fgtsWithdrawRate).toBe(0.8);
+
+    const pedido = calculateTermination({
+      ...baseTerm,
+      reason: 'resignation',
+      fgtsBalanceOverride: 25000,
+    });
+    expect(pedido.fgtsFine).toBe(0);
+    expect(pedido.canWithdrawFgts).toBe(false);
+    expect(pedido.finalFgtsToWithdraw).toBe(0);
   });
 
   it('valida >= 200 casos aleatórios contra implementação independente (tolerância R$ 0,01)', () => {

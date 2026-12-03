@@ -196,7 +196,7 @@ const PisPasepView: React.FC = () => {
 
             {result.eligible ? (
               <p className="text-sm text-sky-100 mt-2">
-                Previsão de liberação no calendário unificado: <strong>{result.paymentMonthLabel}</strong>.
+                Mês de liberação no calendário unificado {ACTIVE_YEAR}: <strong>{result.paymentMonthLabel}</strong> (lotes liberados entre fevereiro e agosto de {ACTIVE_YEAR}, com saque aberto até o encerramento do calendário anual).
               </p>
             ) : (
               <ul className="mt-3 space-y-1 text-xs text-rose-100 list-disc pl-4">
