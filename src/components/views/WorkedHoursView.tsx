@@ -242,14 +242,14 @@ const WorkedHoursView: React.FC = () => {
 
       {/* Inputs do Ponto Diário */}
       <div className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {[
             { label: 'Entrada', val: entry1, set: setEntry1 },
             { label: 'Saída Almoço', val: exit1, set: setExit1 },
             { label: 'Volta Almoço', val: entry2, set: setEntry2 },
             { label: 'Saída Final', val: exit2, set: setExit2 },
           ].map((f) => (
-            <label key={f.label} className="space-y-1">
+            <label key={f.label} className="space-y-1 min-w-0">
               <span className="block text-[11px] font-black uppercase text-slate-500">{f.label}</span>
               <input
                 type="time"
@@ -259,7 +259,7 @@ const WorkedHoursView: React.FC = () => {
               />
             </label>
           ))}
-          <label className="space-y-1 col-span-2 sm:col-span-1">
+          <label className="space-y-1 col-span-2 sm:col-span-1 min-w-0">
             <span className="block text-[11px] font-black uppercase text-slate-500">Meta (h/dia)</span>
             <input
               type="number"
@@ -273,7 +273,7 @@ const WorkedHoursView: React.FC = () => {
           </label>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-slate-100">
+        <div className="space-y-3 pt-3 border-t border-slate-100">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-black uppercase text-slate-500 mr-1">Tipo de Dia:</span>
             {[
@@ -296,39 +296,41 @@ const WorkedHoursView: React.FC = () => {
             ))}
           </div>
 
-          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={applyCltTolerance}
-              onChange={(e) => setApplyCltTolerance(e.target.checked)}
-              className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
-            />
-            <span className="text-xs font-bold text-slate-700">
-              Tolerância CLT 10 min/dia
-            </span>
-          </label>
-          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={noLunchBreak}
-              onChange={(e) => setNoLunchBreak(e.target.checked)}
-              className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
-            />
-            <span className="text-xs font-bold text-slate-700">
-              Sem intervalo (jornada contínua)
-            </span>
-          </label>
-          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={nightReduction}
-              onChange={(e) => setNightReduction(e.target.checked)}
-              className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500"
-            />
-            <span className="text-xs font-bold text-slate-700">
-              Hora noturna reduzida (52m30s)
-            </span>
-          </label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label className="inline-flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={applyCltTolerance}
+                onChange={(e) => setApplyCltTolerance(e.target.checked)}
+                className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 shrink-0"
+              />
+              <span className="text-xs font-bold text-slate-700">
+                Tolerância CLT 10 min/dia
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={noLunchBreak}
+                onChange={(e) => setNoLunchBreak(e.target.checked)}
+                className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 shrink-0"
+              />
+              <span className="text-xs font-bold text-slate-700">
+                Sem intervalo (jornada contínua)
+              </span>
+            </label>
+            <label className="inline-flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={nightReduction}
+                onChange={(e) => setNightReduction(e.target.checked)}
+                className="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 shrink-0"
+              />
+              <span className="text-xs font-bold text-slate-700">
+                Hora noturna reduzida (52m30s)
+              </span>
+            </label>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -656,7 +658,7 @@ const WorkedHoursView: React.FC = () => {
               className="w-full px-3 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-800"
             />
           </label>
-          <label className="space-y-1 col-span-2 sm:col-span-1">
+          <label className="space-y-1 col-span-2 sm:col-span-1 min-w-0">
             <span className="block text-[11px] font-black uppercase text-slate-500">Folgas Tiradas</span>
             <input
               type="number"
