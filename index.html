@@ -5,12 +5,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- DNS Prefetch & Preconnects (Fonts + Google AdSense) -->
+    <!-- DNS Prefetch & Preconnects (Fonts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
-    <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossorigin>
-    <link rel="dns-prefetch" href="https://tpc.googlesyndication.com">
+    <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
+    <link rel="dns-prefetch" href="https://googleads.g.doubleclick.net">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Outfit:wght@700;900&display=swap"
       rel="stylesheet" media="print" onload="this.media='all'">
     <noscript>
@@ -100,7 +99,7 @@
         window.addEventListener('keydown', loadAdSense, { once: true, passive: true });
         window.addEventListener('scroll', loadAdSense, { once: true, passive: true });
         window.addEventListener('load', function () {
-          setTimeout(loadAdSense, 1200);
+          setTimeout(loadAdSense, 3500);
         });
       })();
     </script>
