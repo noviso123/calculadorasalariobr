@@ -91,7 +91,7 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
       </label>
       <div className="relative group">
         {showPrefix && (
-          <span className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 text-slate-500 font-black pointer-events-none group-focus-within:text-blue-600 transition-colors text-sm sm:text-base">
+          <span className="absolute left-4 sm:left-5 top-1/2 -translate-y-1/2 z-10 text-slate-600 font-black pointer-events-none group-focus-within:text-blue-600 transition-colors text-sm sm:text-base">
             R$
           </span>
         )}
