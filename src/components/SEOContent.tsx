@@ -504,7 +504,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
       {
         q: 'Quem ganha R$ 6.000, R$ 6.500 ou R$ 6.700 paga quanto de Imposto de Renda?',
-        a: 'Entre R$ 5.000,01 e R$ 7.350,00 aplica-se o redutor gradual da Lei nº 15.270/2025: o IRRF cresce progressivamente conforme a renda se aproxima de R$ 7.350,00, somado ao INSS progressivo. Use o simulador acima para ver o valor exato de INSS, IRRF e líquido para R$ 6.000, R$ 6.500 ou R$ 6.700.',
+        a: 'Entre R$ 5.000,01 e R$ 7.350,00 aplica-se o redutor gradual da Lei nº 15.270/2025: o IRRF cresce progressivamente conforme a renda se aproxima de R$ 7.350,00, somado ao INSS progressivo. Use o simulador acima para ver a estimativa detalhada de INSS, IRRF e líquido para R$ 6.000, R$ 6.500 ou R$ 6.700.',
       },
       {
         q: 'Quem ganha R$ 7.000 ou R$ 7.900 bruto recebe quanto líquido e paga quanto de IR?',
@@ -1092,6 +1092,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         {/* ARTIGO EDITORIAL COMPLETO (BLOG POST TEMÁTICO) */}
         {(() => {
           const blog = CATEGORY_BLOG_ARTICLES[getRouteCategory(view)];
+          if (contentMap[view as ViewType]) return null;
           return (
             <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
               <Schema

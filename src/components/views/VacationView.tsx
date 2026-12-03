@@ -143,7 +143,7 @@ const VacationView: React.FC = () => {
         <title>{`Calculadora de Férias CLT ${ACTIVE_YEAR} | 1/3, Abono e Líquido`}</title>
         <meta
           name="description"
-          content={`Calcule o valor exato das suas férias em ${ACTIVE_YEAR}. Simule abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º.`}
+          content={`Simule o valor estimado das suas férias em ${ACTIVE_YEAR}: abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/ferias" />
         <meta property="og:title" content={`Calculadora de Férias ${ACTIVE_YEAR} | Simule seu Recibo CLT`} />
@@ -160,7 +160,7 @@ const VacationView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Calculadora de <span className="text-blue-600">Férias {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-2">Simule o valor exato a receber nas suas férias CLT {ACTIVE_YEAR}, incluindo redução por faltas (Art. 130).</p>
+        <p className="fluid-subtitle text-slate-500 mt-2">Simule o valor estimado a receber nas suas férias CLT {ACTIVE_YEAR}, incluindo redução por faltas (Art. 130) e projeção de INSS.</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-6 xl:gap-10 items-start w-full relative">

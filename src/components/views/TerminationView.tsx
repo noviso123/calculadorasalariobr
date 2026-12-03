@@ -145,7 +145,7 @@ const TerminationView: React.FC = () => {
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/rescisao" />
         <meta property="og:title" content={`Calculadora de Rescisão ${ACTIVE_YEAR} | Simulação de Contrato CLT`} />
-        <meta property="og:description" content={`Saiba o valor exato da sua rescisão trabalhista ${ACTIVE_YEAR} em segundos.`} />
+        <meta property="og:description" content={`Simule o valor estimado da sua rescisão trabalhista ${ACTIVE_YEAR} com saldo de salário, férias, 13º e multa FGTS.`} />
         <meta property="og:url" content="https://calculadorasalariobr.com.br/rescisao" />
       </Helmet>
 
@@ -293,6 +293,26 @@ const TerminationView: React.FC = () => {
                   <option value={2}>2ª Solicitação (mín. 9 meses nos últimos 12m)</option>
                   <option value={3}>3ª+ Solicitação (mín. 6 meses imediatamente anteriores)</option>
                 </select>
+              </div>
+            )}
+
+            {(data.reason === 'dismissal_no_cause' || data.reason === 'agreement') && (
+              <div className="space-y-1">
+                <InputGroup
+                  label={`Saldo Base do FGTS para Multa (${data.reason === 'agreement' ? '20%' : '40%'}) — Opcional`}
+                  value={data.consigned.fgtsBalance}
+                  onChange={(v) =>
+                    setData({
+                      ...data,
+                      consigned: { ...data.consigned, fgtsBalance: Math.max(0, Number(v)) },
+                    })
+                  }
+                  isCurrency
+                  placeholder="0,00"
+                />
+                <p className="text-[11px] text-slate-500 px-1">
+                  Se deixar R$ 0,00, o simulador estima o saldo pelo tempo de casa (8%/mês). Informe o saldo real do app FGTS para cálculo mais fiel da multa.
+                </p>
               </div>
             )}
 
