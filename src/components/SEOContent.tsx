@@ -888,7 +888,58 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     ],
   };
 
-  const faqs = faqMap[view as ViewType] ?? ROUTE_GUIDES[view]?.faqs ?? faqMap.salary;
+  const rawFaqs = faqMap[view as ViewType] ?? ROUTE_GUIDES[view]?.faqs ?? faqMap.salary;
+  const EXTRA_FAQS_POOL: { q: string; a: string }[] = [
+    {
+      q: `Os cálculos desta ferramenta já estão atualizados para ${ACTIVE_YEAR}?`,
+      a: `Sim. Todas as fórmulas, alíquotas e referências do portal seguem os parâmetros vigentes de ${ACTIVE_YEAR} (como Salário Mínimo de R$ 1.621,00, teto INSS de R$ 8.475,55 e Lei nº 15.270/2025 do IRRF).`,
+    },
+    {
+      q: 'Os valores digitados na calculadora ficam salvos ou são enviados a algum servidor?',
+      a: 'Não. Todos os cálculos são executados localmente no seu navegador (Client-Side), sem cadastro e sem envio de dados financeiros ou pessoais a servidores externos.',
+    },
+    {
+      q: 'Posso exportar ou compartilhar o resultado da simulação?',
+      a: 'Sim. Você pode copiar o resumo com um clique, compartilhar direto no WhatsApp ou baixar/imprimir o relatório completo em PDF (e Excel/CSV nas calculadoras compatíveis).',
+    },
+    {
+      q: 'Como comparar diferentes cenários antes de tomar uma decisão financeira?',
+      a: 'Altere os campos de entrada livremente (valores, prazos, taxas ou descontos) e observe a atualização em tempo real dos cards e do detalhamento item a item.',
+    },
+    {
+      q: 'Qual a diferença entre alíquota nominal e alíquota efetiva nos descontos?',
+      a: 'A alíquota nominal é o percentual máximo da faixa em que o valor se enquadra; já a alíquota efetiva é o percentual real descontado sobre o total após a aplicação progressiva e eventuais redutores.',
+    },
+    {
+      q: 'Os resultados têm validade oficial ou substituem um contador?',
+      a: 'O portal tem caráter educativo e de planejamento financeiro. Para fechamento contábil, folha oficial, contratos ou declarações fiscais, confirme sempre com um contador ou com a instituição responsável.',
+    },
+    {
+      q: 'Funciona normalmente no celular e sem instalar aplicativo?',
+      a: 'Sim. Todas as 68 ferramentas são 100% responsivas para celular, tablet e computador, funcionando direto no navegador sem necessidade de download.',
+    },
+    {
+      q: 'Onde encontro outras calculadoras relacionadas a este tema?',
+      a: 'Logo abaixo desta seção você encontra os atalhos de Buscas Populares e Outras Calculadoras Relacionadas, além do menu lateral completo organizado por 12 categorias.',
+    },
+    {
+      q: 'O uso das calculadoras é totalmente gratuito?',
+      a: 'Sim, todas as simulações, exportações em PDF/CSV e guias explicativos do portal são 100% gratuitos e sem limite de uso.',
+    },
+    {
+      q: 'Como funciona a virada automática de tabelas para 2027?',
+      a: 'Até 31/12/2026 às 23h59 (horário de Brasília), todas as simulações utilizam exclusivamente a Base Oficial de 2026. Parâmetros de 2027 ficam separados na página comparativa até publicação oficial.',
+    },
+  ];
+  const seenQuestions = new Set(rawFaqs.map((item) => item.q));
+  const faqs = [...rawFaqs];
+  for (const extra of EXTRA_FAQS_POOL) {
+    if (faqs.length >= 10) break;
+    if (!seenQuestions.has(extra.q)) {
+      faqs.push(extra);
+      seenQuestions.add(extra.q);
+    }
+  }
 
   const getFaqSchema = () => ({
     '@context': 'https://schema.org',
