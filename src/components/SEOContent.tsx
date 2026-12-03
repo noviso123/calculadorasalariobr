@@ -488,7 +488,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
       {
         q: 'Quem ganha 12 mil brutos recebe quanto líquido?',
-        a: 'Em 2027, um salário bruto de R$ 12.000,00 atinge o teto do INSS (desconto máximo projetado de R$ 1.040,96 sobre o teto de R$ 8.933,23) e entra na alíquota máxima de 27,5% do IRRF (aproximadamente R$ 2.104,90, sem dependentes), resultando em cerca de R$ 8.854,14 líquidos.',
+        a: 'Em 2027, um salário bruto de R$ 12.000,00 atinge o teto do INSS (desconto máximo projetado de R$ 1.040,96 sobre o teto de R$ 8.933,23) e entra na alíquota máxima de 27,5% do IRRF (R$ 2.105,01, sem dependentes), resultando em R$ 8.854,03 líquidos.',
       },
       {
         q: 'Quem recebe R$ 1.700, R$ 1.900 ou R$ 2.000 bruto recebe quanto líquido?',
@@ -516,11 +516,11 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
       {
         q: 'Quem ganha R$ 10.000 ou R$ 11.000 CLT recebe quanto líquido e paga quanto de IR?',
-        a: 'Com R$ 10.000,00 brutos, o INSS fica no teto (R$ 1.040,96 em 2027) e o IRRF fica em torno de R$ 1.554,90, sobrando cerca de R$ 7.404,14 líquidos. Com R$ 11.000,00 brutos, o líquido fica próximo de R$ 8.129,14.',
+        a: 'Com R$ 10.000,00 brutos, o INSS fica no teto projetado (R$ 1.040,96 em 2027) e o IRRF em R$ 1.555,01, sobrando R$ 7.404,03 líquidos (sem dependentes). Com R$ 11.000,00 brutos, o IRRF é de R$ 1.830,01 e o líquido fica em R$ 8.129,03.',
       },
       {
         q: 'Quem ganha R$ 15.000, R$ 16.000 ou R$ 20.000 bruto recebe quanto líquido?',
-        a: 'Acima do teto do INSS (R$ 1.040,96), o desconto previdenciário é fixo e apenas o IRRF (27,5%) cresce: R$ 15.000,00 gera cerca de R$ 11.029 líquidos (IRRF ~R$ 2.930); R$ 16.000,00 gera cerca de R$ 11.754 líquidos; e R$ 20.000,00 gera cerca de R$ 14.654 líquidos (sem dependentes).',
+        a: 'Acima do teto projetado do INSS (R$ 1.040,96), o desconto previdenciário é fixo e apenas o IRRF (27,5%) cresce: R$ 15.000,00 gera R$ 11.029,03 líquidos (IRRF R$ 2.930,01); R$ 16.000,00 gera R$ 11.754,03 líquidos; e R$ 20.000,00 gera R$ 14.654,03 líquidos (sem dependentes).',
       },
       {
         q: 'Quanto custa 1 hora de trabalho no CLT em 2026/2027?',
@@ -649,8 +649,8 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         a: 'Trabalhadores inscritos há pelo menos 5 anos, com ao menos 30 dias de carteira assinada em 2025, dados enviados no eSocial/RAIS e média salarial de até R$ 2.873,87 (regra de transição da EC nº 135/2024).',
       },
       {
-        q: 'Por que o teto do PIS 2027 não é mais exatamente 2 salários mínimos?',
-        a: 'A Emenda Constitucional nº 135/2024 desvinculou o limite do salário mínimo: partiu de R$ 2.640 em 2023 corrigido apenas pelo INPC até alcançar 1,5 salário mínimo ao longo da transição.',
+        q: 'Por que o limite de renda média para ter direito ao PIS 2027 não é mais exatamente 2 salários mínimos?',
+        a: 'A Emenda Constitucional nº 135/2024 desvinculou o limite de elegibilidade do salário mínimo: partiu de R$ 2.640 em 2023 corrigido apenas pelo INPC (chegando a R$ 2.873,87 em 2025) até alcançar 1,5 salário mínimo. O valor máximo pago do abono continua sendo 1 salário mínimo proporcional aos meses trabalhados.',
       },
       {
         q: 'Qual o valor máximo do Abono Salarial em 2027?',
