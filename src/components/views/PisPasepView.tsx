@@ -228,6 +228,9 @@ const PisPasepView: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+              <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                <strong>Prazo final de saque ({ACTIVE_YEAR}):</strong> o encerramento do saque do calendário 2026 ocorre em <strong>28/12/2026</strong>, conforme regras do MTE / CODEFAT.
+              </p>
             </div>
 
             <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
@@ -250,6 +253,9 @@ const PisPasepView: React.FC = () => {
                   </tbody>
                 </table>
               </div>
+              <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                <strong>Prazo final de saque ({ACTIVE_YEAR}):</strong> o encerramento do saque do calendário 2026 ocorre em <strong>28/12/2026</strong>, conforme regras do MTE / CODEFAT.
+              </p>
             </div>
           </div>
         </section>
