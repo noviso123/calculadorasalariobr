@@ -339,6 +339,9 @@ const WorkSchedule6x1View: React.FC = () => {
             </p>
             <p>{sim.scale.note}</p>
             <p className="font-semibold">{sim.openDaysNote}</p>
+            <p className="text-[11px] text-indigo-900/80 pt-1 border-t border-indigo-200/70">
+              <strong>Ressalva jurídica:</strong> esta é uma simulação gerencial de custos. A validade de qualquer escala, compensação de jornada ou eventual ajuste salarial depende da CLT, de convenção ou acordo coletivo da categoria (CF/88, Art. 7º, VI e XIII) e da legislação vigente.
+            </p>
           </div>
 
           <ShareResultActions

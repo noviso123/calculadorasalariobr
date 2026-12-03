@@ -343,16 +343,16 @@ const ThirteenthView: React.FC = () => {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
-            <h3 className="font-black text-slate-800">1. Primeira Parcela (até 30 de Novembro)</h3>
+            <h3 className="font-black text-slate-800">1. Primeira Parcela (prazo até 30 de Novembro)</h3>
             <p>
               Corresponde a <strong>50% do salário bruto proporcional</strong> aos meses trabalhados no ano, sem
-              nenhum desconto de INSS ou Imposto de Renda. Também pode ser adiantada junto com as férias.
+              nenhum desconto de INSS ou Imposto de Renda. Em {ACTIVE_YEAR}, o prazo legal da 1ª parcela (30/11) já foi encerrado; também pode ser adiantada junto com as férias.
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
-            <h3 className="font-black text-slate-800">2. Segunda Parcela (até 20 de Dezembro)</h3>
+            <h3 className="font-black text-slate-800">2. Segunda Parcela (vence até 20 de Dezembro)</h3>
             <p>
-              Paga a outra metade, porém com os descontos integrais de <strong>INSS e IRRF</strong> calculados
+              Paga a outra metade até <strong>20 de dezembro</strong>, com os descontos integrais de <strong>INSS e IRRF</strong> calculados
               sobre o valor total do 13º salário (tributação exclusiva na fonte).
             </p>
           </div>

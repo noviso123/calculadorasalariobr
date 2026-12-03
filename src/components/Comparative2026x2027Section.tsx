@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ExternalLink, Filter, Scale, Clock, CheckCircle2, AlertTriangle, HelpCircle } from 'lucide-react';
 import {
   COMPARATIVE_2026_2027_ITEMS,
@@ -220,6 +221,43 @@ const Comparative2026x2027Section: React.FC = () => {
             </div>
           </article>
         ))}
+      </div>
+
+      <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-5 space-y-4">
+        <div>
+          <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">Páginas Dedicadas de Projeção 2027</h3>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <Link to="/salario-minimo-2027" className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-blue-700 hover:bg-blue-50">
+              Salário Mínimo 2027 (PLOA)
+            </Link>
+            <Link to="/tabela-inss-2027" className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-blue-700 hover:bg-blue-50">
+              Tabela INSS 2027 (Projeção)
+            </Link>
+            <Link to="/salario-liquido-2027" className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-blue-700 hover:bg-blue-50">
+              Salário Líquido 2027 (Simulação)
+            </Link>
+          </div>
+        </div>
+        <div className="pt-3 border-t border-slate-200/70">
+          <h3 className="text-sm font-black text-slate-800 uppercase tracking-wider">Guias Trabalhistas Completos</h3>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <Link to="/guia/salario-liquido-2026" className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
+              Guia Salário Líquido 2026
+            </Link>
+            <Link to="/guia/ferias-clt" className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
+              Guia Férias CLT
+            </Link>
+            <Link to="/guia/decimo-terceiro-2026" className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
+              Guia 13º Salário 2026
+            </Link>
+            <Link to="/guia/rescisao-clt" className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
+              Guia Rescisão CLT
+            </Link>
+            <Link to="/guia/horas-extras-dsr" className="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-100">
+              Guia Horas Extras e DSR
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );
