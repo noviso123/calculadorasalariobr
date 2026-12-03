@@ -311,8 +311,29 @@ const Print3DCostView: React.FC = () => {
         </p>
       </header>
 
+      <div className="hidden print:block border-b-2 border-slate-900 pb-4 mb-6">
+        <div className="flex items-start justify-between">
+          <div>
+            <p className="text-xs font-black uppercase tracking-widest text-blue-700">Orçamento Comercial — Impressão 3D</p>
+            <h2 className="text-2xl font-black text-slate-900 mt-1">
+              {ITEM_PRESETS.find((i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes)?.label || `Peça Personalizada (${partWeightGrams}g)`}
+            </h2>
+            <p className="text-xs text-slate-600 mt-1">
+              Equipamento: {PRINTER_CATALOG.find((p) => p.id === selectedPrinterId)?.name || 'Impressora 3D'} · Quantidade: {quantity} un. · Prazo estimado: {printHours}h{String(printMinutes).padStart(2, '0')}m/un.
+            </p>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-slate-500">Emissão: {new Date().toLocaleDateString('pt-BR')}</p>
+            {discountPercent > 0 && (
+              <p className="text-xs font-black text-emerald-700 mt-0.5">Desconto aplicado: {discountPercent}% OFF</p>
+            )}
+            <p className="text-xl font-black text-slate-900 mt-1">Total: {formatCurrency(sim.suggestedPrice * quantity)}</p>
+          </div>
+        </div>
+      </div>
+
       <div className="flex flex-col lg:flex-row gap-8 items-start">
-        <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
+        <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5 print:hidden">
           <div className="space-y-1.5">
             <label htmlFor="printer-catalog-select" className="block text-xs font-black uppercase tracking-wider text-blue-700">
               Modelo da Impressora 3D (Preenche Watts, Valor e Manutenção)
