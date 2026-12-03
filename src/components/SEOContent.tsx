@@ -889,7 +889,43 @@ const SEOContent: React.FC<Props> = ({ view }) => {
   };
 
   const rawFaqs = faqMap[view as ViewType] ?? ROUTE_GUIDES[view]?.faqs ?? faqMap.salary;
+  const category = getRouteCategory(view);
+  const CATEGORY_EXTRA_FAQS: Partial<Record<RouteCategory, { q: string; a: string }[]>> = {
+    renda_digital: [
+      {
+        q: 'Qual a diferença prática entre Markup e Margem de Lucro na precificação?',
+        a: 'O Markup é um multiplicador aplicado sobre o custo (ex: 2,0x), enquanto a Margem de Lucro é o percentual que sobra sobre o preço final de venda após descontar taxas de marketplace, cartão e impostos.',
+      },
+      {
+        q: 'Como incluir taxas de Shopee, Mercado Livre e maquininha sem perder dinheiro?',
+        a: 'Nunca some a taxa direto ao custo; divida o custo total por (1 - soma das taxas % + impostos % + margem desejada %) para que a comissão incida sobre o preço cheio.',
+      },
+      {
+        q: 'Como precificar produtos para vender no Mercado Livre, Shopee e Elo7 com lucro real?',
+        a: 'Considere o custo completo de produção (material, energia, desgaste, embalagem e mão de obra), some a comissão da plataforma (12%–18% + taxa fixa por item) e impostos (MEI/Simples) antes de definir promoções.',
+      },
+      {
+        q: 'Preciso abrir MEI para vender na internet ou trabalhar para o exterior?',
+        a: 'Para vendas recorrentes em marketplaces ou prestação de serviços digitais/exterior, o MEI (até R$ 81 mil/ano) ou Simples Nacional reduz drasticamente a carga tributária em comparação ao Carnê-Leão na pessoa física.',
+      },
+      {
+        q: 'Como calcular o ganho líquido de entregas (Mercado Livre Flex, iFood, Uber) descontando custos?',
+        a: 'Subtraia do faturamento bruto os gastos reais com combustível/energia, manutenção por km, depreciação do veículo, seguro e taxa do app para descobrir o lucro líquido real por hora e por km.',
+      },
+    ],
+    clt: [
+      {
+        q: 'Como funciona a isenção de IRRF até R$ 5.000,00 pela Lei nº 15.270/2025?',
+        a: 'Trabalhadores com rendimento tributável mensal de até R$ 5.000,00 têm isenção total de IRRF na fonte em 2026; entre R$ 5.000,01 e R$ 7.350,00 aplica-se o redutor linear gradual.',
+      },
+      {
+        q: 'O FGTS de 8% é descontado do salário líquido do trabalhador?',
+        a: 'Não. O depósito de 8% do FGTS é uma obrigação patronal paga pela empresa além do salário bruto, sem nenhum desconto no holerite do empregado.',
+      },
+    ],
+  };
   const EXTRA_FAQS_POOL: { q: string; a: string }[] = [
+    ...(CATEGORY_EXTRA_FAQS[category] ?? []),
     {
       q: `Os cálculos desta ferramenta já estão atualizados para ${ACTIVE_YEAR}?`,
       a: `Sim. Todas as fórmulas, alíquotas e referências do portal seguem os parâmetros vigentes de ${ACTIVE_YEAR} (como Salário Mínimo de R$ 1.621,00, teto INSS de R$ 8.475,55 e Lei nº 15.270/2025 do IRRF).`,
