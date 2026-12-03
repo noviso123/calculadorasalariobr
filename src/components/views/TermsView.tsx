@@ -21,7 +21,7 @@ const TermsView: React.FC = () => {
           Termos de <span className="text-blue-600">Uso e Isenções</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Condições gerais de acesso, proteção jurídica, transparência metodológica e limitações de responsabilidade aplicáveis a todas as mais de 70 calculadoras, conversores e guias do portal.
+          Condições gerais de acesso, proteção jurídica, transparência metodológica e limitações de responsabilidade aplicáveis a todas as 67 calculadoras, conversores e guias do portal.
         </p>
       </header>
 
