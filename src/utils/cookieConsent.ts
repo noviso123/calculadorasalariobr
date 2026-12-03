@@ -1,6 +1,6 @@
-export const CONSENT_STORAGE_KEY = 'cookie_consent_2026_v3';
+export const CONSENT_STORAGE_KEY = 'cookie_consent_2026_v4';
 export const LEGACY_CONSENT_KEY = 'cookie_consent_2026_v2';
-export const CONSENT_POLICY_VERSION = '2026.2';
+export const CONSENT_POLICY_VERSION = '2026.3';
 export const CONSENT_CHANGE_EVENT = 'cookie-consent-change';
 export const OPEN_COOKIE_MODAL_EVENT = 'open-cookie-preferences';
 
