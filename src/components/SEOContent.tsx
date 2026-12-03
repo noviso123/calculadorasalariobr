@@ -572,76 +572,44 @@ const SEOContent: React.FC<Props> = ({ view }) => {
   const faqMap: Record<ViewType, { q: string; a: string }[]> = {
     salary: [
       {
-        q: 'O que é CLT (Consolidação das Leis do Trabalho) e quais direitos garante?',
-        a: 'A CLT (Decreto-Lei nº 5.452/1943) é a legislação que rege o trabalho formal com carteira assinada no Brasil. Garante salário mínimo, jornada máxima de 44h semanais, descanso semanal remunerado, férias anuais + 1/3, 13º salário, FGTS de 8% pago pela empresa, INSS, seguro-desemprego e multa de 40% na demissão sem justa causa.',
-      },
-      {
         q: `Como funciona o cálculo do salário líquido em ${ACTIVE_YEAR}?`,
-        a: `O cálculo aplica a tabela progressiva do INSS ${ACTIVE_YEAR} (7,5% a 14% sobre faixas até o teto de ${formatCurrency(INSS_CEILING)}, com desconto máximo de ${formatCurrency(INSS_MAX_CONTRIBUTION)}) e o IRRF conforme a Lei nº 15.270/2025.`,
+        a: `O cálculo parte do salário bruto (mais adicionais e horas extras) e aplica a tabela progressiva do INSS ${ACTIVE_YEAR} (7,5% a 14% até o teto de ${formatCurrency(INSS_CEILING)}, com desconto máximo de ${formatCurrency(INSS_MAX_CONTRIBUTION)}), seguida do IRRF conforme a Lei nº 15.270/2025 e eventuais descontos de vale-transporte, pensão ou plano de saúde.`,
       },
       {
-        q: `Qual o valor do salário mínimo e da isenção de IR em ${ACTIVE_YEAR}?`,
-        a: `O salário mínimo em ${ACTIVE_YEAR} é de ${formatCurrency(MINIMUM_WAGE)}, enquanto a Lei nº 15.270/2025 garante isenção total de IRRF para rendimentos tributáveis mensais até R$ 5.000,00 e redução gradual entre R$ 5.000,01 e R$ 7.350,00.`,
+        q: `Qual o valor do salário mínimo e da isenção de Imposto de Renda em ${ACTIVE_YEAR}?`,
+        a: `Em ${ACTIVE_YEAR}, o salário mínimo oficial é de ${formatCurrency(MINIMUM_WAGE)}, e a Lei nº 15.270/2025 garante isenção total de IRRF na fonte para quem recebe até R$ 5.000,00 de rendimento tributável mensal.`,
       },
       {
-        q: `Quanto desconta de INSS sobre 1 salário mínimo (${formatCurrency(MINIMUM_WAGE)}) em ${ACTIVE_YEAR}?`,
-        a: `Quem ganha exatamente ${formatCurrency(MINIMUM_WAGE)} paga apenas a primeira faixa de 7,5%, totalizando ${formatCurrency(faqExamples.sMin.inss)} de INSS, ficando isento de IRRF e recebendo ${formatCurrency(faqExamples.sMin.finalNetSalary)} líquidos.`,
+        q: 'Como funciona o desconto gradual do IRRF entre R$ 5.000,01 e R$ 7.350,00?',
+        a: 'Nessa faixa de transição, aplica-se um redutor linear progressivo sobre o imposto calculado pela tabela tradicional, reduzindo o IRRF de forma gradual até zerar o benefício a partir de R$ 7.350,01.',
       },
       {
-        q: 'Insalubridade e periculosidade podem ser acumuladas?',
+        q: 'Qual a diferença entre alíquota nominal e alíquota efetiva do INSS e IRRF?',
+        a: 'A alíquota nominal é o percentual máximo da faixa em que o salário se enquadra (ex: 14% no INSS ou 27,5% no IRRF), mas o desconto real é calculado por fatias progressivas. Por isso, a alíquota efetiva descontada no holerite é sempre menor.',
+      },
+      {
+        q: 'O FGTS de 8% é descontado do salário líquido do trabalhador?',
+        a: 'Não. O depósito de 8% do FGTS é uma obrigação patronal paga pela empresa além do salário bruto, sem nenhum desconto no contracheque do empregado.',
+      },
+      {
+        q: 'Como vale-transporte, dependentes e pensão alimentícia afetam o salário líquido?',
+        a: 'O vale-transporte pode descontar até 6% do salário base. Já dependentes (R$ 189,59 por dependente) e pensão alimentícia judicial reduzem a base de cálculo do IRRF, diminuindo o imposto retido na fonte.',
+      },
+      {
+        q: `Quanto vale 1 hora de trabalho no CLT em ${ACTIVE_YEAR}?`,
+        a: `Para jornada padrão de 220 horas mensais (44h semanais), divide-se o salário bruto por 220. Sobre o mínimo de ${formatCurrency(MINIMUM_WAGE)}, 1 hora normal vale ${formatCurrency(MINIMUM_WAGE / 220)} e 1 hora extra de 50% vale ${formatCurrency((MINIMUM_WAGE / 220) * 1.5)}.`,
+      },
+      {
+        q: 'Vale mais a pena o Desconto Legal ou o Desconto Simplificado Mensal no IRRF?',
+        a: 'O simulador compara automaticamente os dois e aplica o mais vantajoso: o Desconto Simplificado (R$ 607,20 em 2026) costuma ser melhor quando o INSS + dependentes + pensão somam menos que esse valor.',
+      },
+      {
+        q: 'Insalubridade e periculosidade podem ser acumuladas no salário?',
         a: 'Não. Conforme o Art. 193 §2º da CLT, os adicionais não se acumulam: o trabalhador recebe apenas o adicional mais vantajoso entre insalubridade (10%, 20% ou 40% do salário mínimo) e periculosidade (30% do salário base).',
       },
       {
-        q: 'Quem ganha R$ 1.800 desconta quanto?',
-        a: `Em ${ACTIVE_YEAR}, quem ganha R$ 1.800,00 brutos (sem dependentes ou benefícios) tem desconto apenas do INSS progressivo (${formatCurrency(faqExamples.s1800.inss)}) e fica totalmente isento de IRRF (isenção até R$ 5.000,00), recebendo ${formatCurrency(faqExamples.s1800.finalNetSalary)} líquidos.`,
-      },
-      {
-        q: 'Quem ganha 3 mil brutos recebe quanto líquido?',
-        a: `Em ${ACTIVE_YEAR}, um salário bruto de R$ 3.000,00 sofre apenas o desconto progressivo do INSS (${formatCurrency(faqExamples.s3000.inss)}) e tem isenção total de IRRF pela Lei nº 15.270/2025, resultando em ${formatCurrency(faqExamples.s3000.finalNetSalary)} líquidos (sem considerar vale-transporte ou outros descontos opcionais).`,
-      },
-      {
-        q: 'Quem ganha 4.000 bruto recebe quanto líquido?',
-        a: `Em ${ACTIVE_YEAR}, quem recebe R$ 4.000,00 brutos desconta ${formatCurrency(faqExamples.s4000.inss)} de INSS progressivo e permanece isento de IRRF (faixa de isenção até R$ 5.000,00), recebendo ${formatCurrency(faqExamples.s4000.finalNetSalary)} líquidos na conta.`,
-      },
-      {
-        q: 'Quem ganha 12 mil brutos recebe quanto líquido?',
-        a: `Em ${ACTIVE_YEAR}, um salário bruto de R$ 12.000,00 atinge o teto do INSS (desconto máximo de ${formatCurrency(INSS_MAX_CONTRIBUTION)} sobre o teto de ${formatCurrency(INSS_CEILING)}) e entra na alíquota máxima de 27,5% do IRRF (${formatCurrency(faqExamples.s12000.irpf)}, sem dependentes), resultando em ${formatCurrency(faqExamples.s12000.finalNetSalary)} líquidos.`,
-      },
-      {
-        q: 'Quem recebe R$ 1.700, R$ 1.900 ou R$ 2.000 bruto recebe quanto líquido?',
-        a: `Com a isenção de IRRF até R$ 5.000,00 (Lei nº 15.270/2025), essas faixas pagam apenas o INSS progressivo (7,5% a 9%): quem ganha R$ 1.700,00 recebe ${formatCurrency(faqExamples.s1700.finalNetSalary)}; R$ 1.900,00 recebe ${formatCurrency(faqExamples.s1900.finalNetSalary)}; e R$ 2.000,00 recebe ${formatCurrency(faqExamples.s2000.finalNetSalary)} líquidos.`,
-      },
-      {
-        q: 'Quem ganha R$ 2.400 desconta quanto?',
-        a: `Sobre R$ 2.400,00 brutos não há desconto de IRRF (isento até R$ 5.000,00). O desconto obrigatório é apenas o INSS progressivo (${formatCurrency(faqExamples.s2400.inss)} em ${ACTIVE_YEAR}), sobrando ${formatCurrency(faqExamples.s2400.finalNetSalary)} líquidos antes de benefícios opcionais.`,
-      },
-      {
-        q: 'Quem ganha R$ 5.000 ou R$ 5.300 bruto paga quanto de Imposto de Renda e recebe quanto líquido?',
-        a: `Quem ganha até R$ 5.000,00 brutos tem isenção total de IRRF e paga apenas o INSS (${formatCurrency(faqExamples.s5000.inss)} em ${ACTIVE_YEAR}), recebendo ${formatCurrency(faqExamples.s5000.finalNetSalary)} líquidos. Já R$ 5.300,00 têm INSS de R$ 543,51, IRRF de R$ 108,84 e líquido de R$ 4.647,65.`,
-      },
-      {
-        q: 'Quem ganha R$ 6.000, R$ 6.500 ou R$ 6.700 paga quanto de Imposto de Renda?',
-        a: 'Em 2026 (sem dependentes), aplica-se o redutor gradual da Lei nº 15.270/2025 até R$ 7.350,00: R$ 6.000,00 têm INSS de R$ 641,51, IRRF de R$ 385,10 e líquido de R$ 4.973,39; R$ 6.500,00 têm INSS de R$ 711,51, IRRF de R$ 569,92 e líquido de R$ 5.218,57; R$ 6.700,00 têm INSS de R$ 739,51, IRRF de R$ 643,85 e líquido de R$ 5.316,64.',
-      },
-      {
-        q: 'Quem ganha R$ 7.000 ou R$ 7.900 bruto recebe quanto líquido e paga quanto de IR?',
-        a: 'Em 2026, sem dependentes: R$ 7.000,00 brutos têm INSS de R$ 781,51, IRRF de R$ 754,74 (já com o redutor parcial da Lei nº 15.270/2025) e líquido de R$ 5.463,75. A partir de R$ 7.350,01 o redutor deixa de existir e vale a tabela cheia: R$ 7.900,00 têm INSS de R$ 907,51, IRRF de R$ 1.014,20 e líquido de R$ 5.978,29.',
-      },
-      {
-        q: 'Quem ganha R$ 8.000, R$ 8.500 ou R$ 9.000 bruto recebe quanto líquido?',
-        a: `Nessas faixas o INSS chega próximo ou atinge o teto (${formatCurrency(INSS_MAX_CONTRIBUTION)} em ${ACTIVE_YEAR} sobre ${formatCurrency(INSS_CEILING)}) e o IRRF incide na alíquota de 27,5%. Em ${ACTIVE_YEAR} (sem dependentes), R$ 8.000,00 rende ${formatCurrency(faqExamples.s8000.finalNetSalary)} líquidos; R$ 8.500,00 rende ${formatCurrency(faqExamples.s8500.finalNetSalary)} líquidos; e R$ 9.000,00 rende ${formatCurrency(faqExamples.s9000.finalNetSalary)} líquidos.`,
-      },
-      {
-        q: 'Quem ganha R$ 10.000 ou R$ 11.000 CLT recebe quanto líquido e paga quanto de IR?',
-        a: `Com R$ 10.000,00 brutos, o INSS fica no teto (${formatCurrency(INSS_MAX_CONTRIBUTION)} em ${ACTIVE_YEAR}) e o IRRF em ${formatCurrency(faqExamples.s10000.irpf)}, sobrando ${formatCurrency(faqExamples.s10000.finalNetSalary)} líquidos (sem dependentes). Com R$ 11.000,00 brutos, o IRRF é de ${formatCurrency(faqExamples.s11000.irpf)} e o líquido fica em ${formatCurrency(faqExamples.s11000.finalNetSalary)}.`,
-      },
-      {
-        q: 'Quem ganha R$ 15.000, R$ 16.000 ou R$ 20.000 bruto recebe quanto líquido?',
-        a: `Acima do teto do INSS (${formatCurrency(INSS_MAX_CONTRIBUTION)}), o desconto previdenciário é fixo e apenas o IRRF (27,5%) cresce: R$ 15.000,00 gera ${formatCurrency(faqExamples.s15000.finalNetSalary)} líquidos (IRRF ${formatCurrency(faqExamples.s15000.irpf)}); R$ 16.000,00 gera ${formatCurrency(faqExamples.s16000.finalNetSalary)} líquidos; e R$ 20.000,00 gera ${formatCurrency(faqExamples.s20000.finalNetSalary)} líquidos (sem dependentes).`,
-      },
-      {
-        q: `Quanto custa 1 hora de trabalho no CLT em ${ACTIVE_YEAR}?`,
-        a: `Para uma jornada padrão de 220 horas mensais (44h semanais), basta dividir o salário bruto por 220. Sobre o salário mínimo de ${formatCurrency(MINIMUM_WAGE)} em ${ACTIVE_YEAR}, 1 hora normal vale ${formatCurrency(MINIMUM_WAGE / 220)} (e 1 hora extra de 50% vale ${formatCurrency((MINIMUM_WAGE / 220) * 1.5)}).`,
+        q: 'Quando vale a pena trocar CLT por PJ ou MEI?',
+        a: 'Em regra, a proposta PJ precisa ser pelo menos 30% a 45% maior que o salário bruto CLT para compensar a ausência de 13º salário, férias + 1/3, FGTS (8% + multa de 40%) e custos com impostos e contabilidade.',
       },
     ],
     vacation: [
