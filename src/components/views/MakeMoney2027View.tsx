@@ -58,7 +58,7 @@ export default function MakeMoney2027View() {
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <h3 className="text-sm font-black text-slate-900">5 Serviços com Alta Demanda Imediata</h3>
+            <h2 className="text-sm font-black text-slate-900">5 Serviços com Alta Demanda Imediata</h2>
             <p><strong>• Atendente IA no WhatsApp:</strong> triagem automática de leads, agendamento de horários e respostas sobre preços 24h por dia.</p>
             <p><strong>• Produção de Vídeos Curtos (Reels/TikTok/Shorts):</strong> corte dinâmico, legendagem automática e roteiro para negócios locais.</p>
             <p><strong>• Sites, Landing Pages &amp; Google Meu Negócio:</strong> páginas rápidas voltadas para captar clientes no bairro via busca local.</p>
@@ -66,7 +66,7 @@ export default function MakeMoney2027View() {
             <p><strong>• SEO e Conteúdo Técnico:</strong> criação e atualização de artigos, descrições de e-commerce e anúncios.</p>
           </div>
           <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-1.5">
-            <h3 className="text-sm font-black text-indigo-950">Como Conseguir os Primeiros Clientes</h3>
+            <h2 className="text-sm font-black text-indigo-950">Como Conseguir os Primeiros Clientes</h2>
             <p className="flex items-start gap-1.5"><CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" /> Monte 2 demonstrações reais (ex.: um protótipo de atendimento para clínica odontológica e outro para loja).</p>
             <p className="flex items-start gap-1.5"><CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" /> Liste 30 empresas da sua cidade no Google Maps que respondem lento ou não têm site moderno.</p>
             <p className="flex items-start gap-1.5"><CheckCircle2 className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" /> Envie um vídeo curto de 60 segundos mostrando exatamente o problema e a solução funcionando.</p>
@@ -147,7 +147,7 @@ export default function MakeMoney2027View() {
         </p>
 
         <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-          <h3 className="text-base font-black text-slate-900">Roteiro Trimestral de Evolução em 2027</h3>
+          <h2 className="text-base font-black text-slate-900">Roteiro Trimestral de Evolução em 2027</h2>
           <ul className="space-y-1.5 text-xs sm:text-sm text-slate-600">
             <li><strong>1º Trimestre:</strong> cortar gastos vazamentos no orçamento (50-30-20), zerar juros rotativos e escolher 1 habilidade digital lucrativa.</li>
             <li><strong>2º Trimestre:</strong> faturar os primeiros R$ 1.500 a R$ 3.000 extras por mês com serviços IA, freelancing ou canal digital.</li>

@@ -19,7 +19,7 @@ const PrivacyView: React.FC = () => {
         <title>{`Política de Privacidade e LGPD - Calculadora Salário ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
-          content={`Política de Privacidade completa do Calculadora Salário BR ${ACTIVE_YEAR} em conformidade com a LGPD (Lei 13.709/2018), Marco Civil da Internet e Google AdSense Consent Mode v2.`}
+          content={`Política de Privacidade do Calculadora Salário BR ${ACTIVE_YEAR}: conformidade LGPD (Lei 13.709/2018), Marco Civil e Consent Mode v2.`}
         />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/politica-privacidade`} />
       </Helmet>

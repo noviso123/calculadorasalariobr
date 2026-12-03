@@ -40,7 +40,7 @@ const EnergyCostView: React.FC = () => {
     };
   }, [watts, hoursPerDay, daysPerMonth, kwhPrice, flag, advancedMode, publicLightingFee]);
 
-  const pageTitle = `Simulador de Consumo de Energia (kWh) e Bandeiras ${ACTIVE_YEAR} | Conta de Luz`;
+  const pageTitle = `Consumo de Energia (kWh) ${ACTIVE_YEAR} | Conta de Luz e Bandeiras`;
   const pageDesc = `Calcule quanto um aparelho gasta na conta de luz por mês e por ano em ${ACTIVE_YEAR} com Bandeiras Tarifárias ANEEL (Verde, Amarela e Vermelha).`;
 
   return (

@@ -499,8 +499,8 @@ const NationalHolidaysView: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  const pageTitle = `Feriados Nacionais, Estaduais (27 UFs) e Municipais (5.570 Cidades) ${ACTIVE_YEAR} | Calendário CLT e PDF`;
-  const pageDesc = `Consulte todos os feriados nacionais, pontos facultativos, feriados estaduais dos 27 estados e todos os 5.570 municípios do IBGE no Brasil em ${ACTIVE_YEAR}. Exporte para agenda (.ics) ou PDF.`;
+  const pageTitle = `Feriados Nacionais, Estaduais e Municipais ${ACTIVE_YEAR}`;
+  const pageDesc = `Consulte feriados nacionais, pontos facultativos, estaduais (27 UFs) e municipais (5.570 cidades) em ${ACTIVE_YEAR}. Exporte para agenda ou PDF.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

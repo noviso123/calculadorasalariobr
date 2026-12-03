@@ -16,7 +16,7 @@ const MealVoucherDailyView: React.FC = () => {
     return { dailyLimit, weeklyLimit };
   }, [balance, businessDaysLeft]);
 
-  const pageTitle = `Calculadora de VR e VA por Dia Útil ${ACTIVE_YEAR} | Quanto Gastar por Dia`;
+  const pageTitle = `VR e VA por Dia Útil ${ACTIVE_YEAR} | Quanto Gastar por Dia`;
   const pageDesc = `Descubra quanto você pode gastar por dia útil no Vale-Refeição ou Vale-Alimentação sem zerar o saldo antes do próximo pagamento.`;
 
   return (

@@ -31,7 +31,7 @@ const CashVsInstallmentsView: React.FC = () => {
     };
   }, [cashPrice, installmentsCount, installmentPrice, cdiMonthlyPct]);
 
-  const pageTitle = `À Vista ou Parcelado ${ACTIVE_YEAR} | Calculadora de Compra Inteligente`;
+  const pageTitle = `À Vista ou Parcelado ${ACTIVE_YEAR} | Qual Compensa?`;
   const pageDesc = `Descubra se compensa mais pagar à vista com desconto ou parcelar deixando o dinheiro rendendo no CDI em ${ACTIVE_YEAR}.`;
 
   return (

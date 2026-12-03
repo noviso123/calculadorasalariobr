@@ -40,7 +40,7 @@ const FinancingView: React.FC = () => {
     };
   }, [amount, annualRate, months]);
 
-  const pageTitle = `Simulador de Financiamento Price e SAC ${ACTIVE_YEAR} | Veículo e Imóvel`;
+  const pageTitle = `Financiamento Price e SAC ${ACTIVE_YEAR} | Compare Parcelas`;
   const pageDesc = `Compare financiamento pela Tabela Price (parcela fixa) e Tabela SAC (parcela decrescente) em ${ACTIVE_YEAR}: veja juros totais e economia.`;
 
   return (

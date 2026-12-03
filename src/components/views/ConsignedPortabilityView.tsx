@@ -122,7 +122,7 @@ const ConsignedPortabilityView: React.FC = () => {
   return (
     <div className="space-y-6 animate-fade-in">
       <Helmet>
-        <title>{`Simulador de Portabilidade de Crédito Consignado e CLT ${ACTIVE_YEAR} | Calculadora Salário BR`}</title>
+        <title>{`Portabilidade de Consignado ${ACTIVE_YEAR} | Compare Juros e Parcela`}</title>
         <meta
           name="description"
           content={`Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}. Compare juros, nova parcela, economia total, margem de 35% e documentos necessários.`}

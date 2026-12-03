@@ -63,10 +63,10 @@ const EmployerCostView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12">
       <Helmet>
-        <title>{`Custo de Funcionário CLT ${ACTIVE_YEAR} | Simples Nacional e Lucro Presumido`}</title>
+        <title>{`Custo de Funcionário CLT ${ACTIVE_YEAR} | Simulador de Encargos`}</title>
         <meta
           name="description"
-          content={`Descubra quanto custa contratar um funcionário CLT em ${ACTIVE_YEAR} no Simples Nacional ou Lucro Presumido/Real. Inclui INSS patronal (20%), FGTS (8%), RAT, Terceiros, 13º, férias + 1/3 e benefícios.`}
+          content={`Estime quanto custa um funcionário CLT em ${ACTIVE_YEAR} no Simples Nacional ou Lucro Presumido (INSS, FGTS, 13º, férias e provisões).`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/custo-funcionario" />
         <meta property="og:title" content={`Calculadora de Custo de Funcionário CLT ${ACTIVE_YEAR} | Para Empresas e RH`} />

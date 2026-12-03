@@ -42,7 +42,7 @@ const McmvSimulatorView: React.FC = () => {
     };
   }, [familyIncome, propertyValue, downPayment, months]);
 
-  const pageTitle = `Simulador Minha Casa, Minha Vida ${ACTIVE_YEAR} | Faixas, Subsídio e Parcela`;
+  const pageTitle = `Simulador Minha Casa, Minha Vida ${ACTIVE_YEAR} | Faixas e Juros`;
   const pageDesc = `Simule seu financiamento pelo Minha Casa, Minha Vida em ${ACTIVE_YEAR}: descubra sua faixa de renda, subsídio estimado, taxa de juros e parcela mensal.`;
 
   return (

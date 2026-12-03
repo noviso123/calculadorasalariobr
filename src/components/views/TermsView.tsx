@@ -11,7 +11,7 @@ const TermsView: React.FC = () => {
         <title>{`Termos de Uso e Isenções Legais - Calculadora Salário ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
-          content={`Termos de Uso, cláusulas de isenção integral e limitações de responsabilidade do portal Calculadora Salário BR ${ACTIVE_YEAR} para todos os simuladores trabalhistas, financeiros, renda digital, energia, água, saúde e utilitários.`}
+          content={`Termos de Uso e limitações de responsabilidade do Calculadora Salário BR ${ACTIVE_YEAR} para todos os simuladores e guias do portal.`}
         />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/termos`} />
       </Helmet>

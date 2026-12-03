@@ -54,7 +54,7 @@ const FuelCompareView: React.FC = () => {
     };
   }, [alcoholPrice, gasolinePrice, useCustomConsumption, alcoholKmL, gasolineKmL, monthlyKm]);
 
-  const pageTitle = `Calculadora Álcool ou Gasolina ${ACTIVE_YEAR} | Consumo Real e Economia`;
+  const pageTitle = `Álcool ou Gasolina ${ACTIVE_YEAR} | Qual Compensa Mais?`;
   const pageDesc = `Descubra se compensa mais Álcool (Etanol) ou Gasolina em ${ACTIVE_YEAR} pela regra dos 70% ou pelo consumo real (km/L) do seu carro, com economia mensal e anual.`;
 
   return (

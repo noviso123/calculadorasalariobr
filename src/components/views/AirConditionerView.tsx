@@ -107,7 +107,7 @@ const AirConditionerView: React.FC = () => {
     };
   }, [roomArea, peopleCount, electronicsCount, sunExposure, highCeiling, topFloorRoof, largeWindow, btu]);
 
-  const pageTitle = `Simulador de Consumo de Ar-Condicionado ${ACTIVE_YEAR} | BTU, Inverter e INMETRO`;
+  const pageTitle = `Consumo de Ar-Condicionado ${ACTIVE_YEAR} | BTU, kWh e IDRS`;
   const pageDesc = `Calcule quanto gasta o ar-condicionado na conta de luz em ${ACTIVE_YEAR} pela etiqueta do INMETRO (kWh/mês ou kWh/ano), BTU, Inverter e horas de uso.`;
 
   const equipmentLabel = !advancedMode

@@ -496,7 +496,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
       {
         q: 'Quem ganha R$ 2.400 desconta quanto?',
-        a: 'Sobre R$ 2.400,00 brutos não há desconto de IRRF (isento até R$ 5.000,00). O desconto obrigatório é apenas o INSS progressivo (cerca de R$ 191,42), sobrando aproximadamente R$ 2.208,58 líquidos antes de benefícios opcionais.',
+        a: 'Sobre R$ 2.400,00 brutos não há desconto de IRRF (isento até R$ 5.000,00). O desconto obrigatório é apenas o INSS progressivo (R$ 189,89 pela tabela projetada de 2027), sobrando R$ 2.210,11 líquidos antes de benefícios opcionais.',
       },
       {
         q: 'Quem ganha R$ 5.000 ou R$ 5.300 bruto paga quanto de Imposto de Renda e recebe quanto líquido?',
@@ -936,11 +936,11 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           <FileText className="text-white" size={22} />
         </div>
         <div>
-          <h3 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-none">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-none">
             {ROUTE_GUIDES[view]
               ? `Guia Completo & Metodologia ${ACTIVE_YEAR}`
               : `Guia Trabalhista & Base Legal ${ACTIVE_YEAR}`}
-          </h3>
+          </h2>
           <p className="text-[10px] font-bold text-slate-600 uppercase tracking-[0.2em] mt-1.5">Explicação Completa, Tabelas e Perguntas Frequentes</p>
         </div>
       </div>

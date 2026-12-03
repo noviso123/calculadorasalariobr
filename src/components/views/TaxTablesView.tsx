@@ -72,10 +72,10 @@ const TaxTablesView: React.FC = () => {
   return (
     <div className="calc-shell w-full pb-12 space-y-8">
       <Helmet>
-        <title>Tabela INSS e IRRF 2027 Atualizada | Mínimo R$ 1.741, PIS, FGTS e MEI</title>
+        <title>Tabela INSS e IRRF 2027 | Faixas, Teto e Alíquotas</title>
         <meta
           name="description"
-          content="Consulte as tabelas completas de 2027: INSS progressivo (teto R$ 8.933,23), IRRF com isenção até R$ 5.000 (Lei 15.270), Seguro-Desemprego, PIS/PASEP (EC 135) e DAS-MEI."
+          content="Consulte as tabelas de 2027: INSS progressivo (projeção PLOA/INPC), IRRF com isenção até R$ 5.000 (Lei 15.270), PIS/PASEP e DAS-MEI."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/tabela-inss-irrf" />
         <meta property="og:title" content="Tabelas Oficiais INSS, IRRF, PIS, FGTS e MEI 2027" />

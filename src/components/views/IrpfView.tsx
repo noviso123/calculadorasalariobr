@@ -58,7 +58,7 @@ const IrpfView: React.FC = () => {
         <title>{`Simulador IRPF ${ACTIVE_YEAR} | Alíquota Efetiva e Redutor Lei 15.270`}</title>
         <meta
           name="description"
-          content={`Simulador oficial de Imposto de Renda ${ACTIVE_YEAR} com isenção até R$ 5.000, redutor até R$ 7.350 e alerta de tributação mínima de alta renda. Compare desconto simplificado x legal.`}
+          content={`Simulador de Imposto de Renda ${ACTIVE_YEAR}: isenção mensal até R$ 5.000, redutor até R$ 7.350 (Lei 15.270) e comparativo simplificado x legal.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/irpf-simulador" />
         <meta property="og:title" content={`Simulador IRPF ${ACTIVE_YEAR} | Alíquota Efetiva e Cálculo Oficial`} />

@@ -68,10 +68,10 @@ const CookiesPolicyView: React.FC = () => {
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
-        <title>{`Política de Cookies e Consent Mode - Calculadora Salário ${ACTIVE_YEAR}`}</title>
+        <title>{`Política de Cookies | Calculadora Salário BR ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
-          content={`Política de Cookies detalhada do Calculadora Salário BR ${ACTIVE_YEAR}. Inventário completo, Google Consent Mode v2, localStorage, instruções por navegador e conformidade LGPD/ANPD.`}
+          content={`Política de Cookies do Calculadora Salário BR ${ACTIVE_YEAR}: Consent Mode v2, localStorage, preferências e conformidade com a LGPD.`}
         />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/politica-de-cookies`} />
       </Helmet>

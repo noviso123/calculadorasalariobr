@@ -59,7 +59,7 @@ const SalaryRaiseView: React.FC = () => {
     };
   }, [currentSalary, mode, raiseValue]);
 
-  const pageTitle = `Calculadora de Aumento Salarial e Dissídio ${ACTIVE_YEAR} | Reajuste Líquido`;
+  const pageTitle = `Calculadora de Reajuste Salarial ${ACTIVE_YEAR} | Dissídio Líquido`;
   const pageDesc = `Simule seu aumento salarial ou dissídio em ${ACTIVE_YEAR} em % ou R$ e descubra quanto realmente sobra no salário líquido após INSS e IRRF.`;
 
   return (

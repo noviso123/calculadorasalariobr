@@ -75,7 +75,7 @@ const AppDriverProfitView: React.FC = () => {
     monthlyMei,
   ]);
 
-  const pageTitle = `Calculadora de Lucro Real Motorista de App ${ACTIVE_YEAR} | Carro Alugado e Próprio`;
+  const pageTitle = `Lucro Motorista de App ${ACTIVE_YEAR} | Uber, 99 e iFood`;
   const pageDesc = `Calcule o lucro líquido real na Uber, 99 e iFood com carro alugado ou próprio em ${ACTIVE_YEAR}: combustível, aluguel semanal, manutenção, MEI, lucro por hora e por km.`;
 
   return (

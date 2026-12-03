@@ -88,7 +88,7 @@ const BudgetPlannerView: React.FC = () => {
     };
   }, [monthlyIncome, housing, groceries, utilities, otherBills, activeRule, annualReturnRate]);
 
-  const pageTitle = `Orçamento Pessoal ${ACTIVE_YEAR} | Contas, Regra 50-30-20 e Projeção de Reserva`;
+  const pageTitle = `Calculadora de Orçamento Pessoal ${ACTIVE_YEAR} | Regra 50-30-20`;
   const pageDesc = `Organize seu orçamento mensal em ${ACTIVE_YEAR}: compare renda vs contas fixas, aplique as regras 50-30-20 ou 60-20-20 e simule quanto acumula em 1, 5 e 10 anos.`;
 
   return (

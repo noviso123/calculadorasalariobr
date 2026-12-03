@@ -39,7 +39,7 @@ const CALENDAR_EVENTS = [
 ];
 
 const Calendar2027View: React.FC = () => {
-  const pageTitle = `Calendário Trabalhista e Pagamentos ${ACTIVE_YEAR} | 13º, PIS, FGTS e IRPF`;
+  const pageTitle = `Calendário Trabalhista ${ACTIVE_YEAR} | 13º, PIS, FGTS e IRPF`;
   const pageDesc = `Confira as datas oficiais de pagamento do 13º salário, PIS/PASEP, Saque-Aniversário FGTS e Restituição do IRPF em ${ACTIVE_YEAR}.`;
 
   return (

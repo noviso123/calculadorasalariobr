@@ -95,7 +95,7 @@ const BmiCalculatorView: React.FC = () => {
     };
   }, [weight, heightCm, age, sex, activity]);
 
-  const pageTitle = `Calculadora de IMC e Gasto Calórico ${ACTIVE_YEAR} | Faixa Saudável OMS`;
+  const pageTitle = `Calculadora de IMC ${ACTIVE_YEAR} | Índice de Massa Corporal`;
   const pageDesc = `Calcule seu IMC em ${ACTIVE_YEAR}, veja sua faixa de peso de referência OMS e estime sua Taxa Metabólica Basal (TMB) e gasto calórico diário.`;
 
   return (

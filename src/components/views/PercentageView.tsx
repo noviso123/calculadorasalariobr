@@ -64,7 +64,7 @@ const PercentageView: React.FC = () => {
     return `Valor Original: preço final ${formatCurrency(finalValue)} com ${reverseType === 'discount' ? 'desconto' : 'aumento'} de ${percent}% → original era ${formatCurrency(sim.originalPrice)}`;
   }, [mode, percent, baseValue, valueA, valueB, finalValue, reverseType, sim]);
 
-  const pageTitle = `Calculadora de Porcentagem ${ACTIVE_YEAR} | Aumento, Desconto, Variação e Reverso`;
+  const pageTitle = `Calculadora de Porcentagem ${ACTIVE_YEAR} | Aumento e Desconto`;
   const pageDesc = `Calcule porcentagem online em ${ACTIVE_YEAR}: X% de um valor, variação percentual entre dois valores, quanto X representa de Y e cálculo reverso.`;
 
   return (

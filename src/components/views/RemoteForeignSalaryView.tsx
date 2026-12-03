@@ -81,7 +81,7 @@ const RemoteForeignSalaryView: React.FC = () => {
   }, [foreignAmount, exchangeRate, platformFeePct, accountingFee, exportTaxExemption, useFatorR]);
 
   const curMeta = CURRENCY_DEFAULTS[currency];
-  const pageTitle = `Calculadora Salário Home Office Exterior (Dólar, Euro) e Impostos ${ACTIVE_YEAR}`;
+  const pageTitle = `Salário no Exterior ${ACTIVE_YEAR} | Dólar, Euro e Impostos`;
   const pageDesc = `Simule salário em dólar, euro ou libra trabalhando home office para o exterior em ${ACTIVE_YEAR}. Compare PJ Simples Nacional (isenção exportação) vs Carnê-Leão PF.`;
 
   return (
