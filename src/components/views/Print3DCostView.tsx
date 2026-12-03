@@ -184,22 +184,20 @@ const Print3DCostView: React.FC = () => {
     const denominator = Math.max(0.05, 1 - totalDeductionPct / 100);
     const suggestedPrice = totalProductionCost / denominator;
 
-    const marketplaceFeeValue = suggestedPrice * (marketplaceFeePercent / 100);
-    const taxValue = suggestedPrice * (taxPercent / 100);
-    const netProfitValue = suggestedPrice - totalProductionCost - marketplaceFeeValue - taxValue;
-    const realNetMarginPct = suggestedPrice > 0 ? (netProfitValue / suggestedPrice) * 100 : 0;
-    const markupMultiplier = totalProductionCost > 0 ? suggestedPrice / totalProductionCost : 0;
+    const effectiveSellingPrice = suggestedPrice * (1 - discountPercent / 100);
+    const marketplaceFeeValue = effectiveSellingPrice * (marketplaceFeePercent / 100);
+    const taxValue = effectiveSellingPrice * (taxPercent / 100);
+    const netProfitValue = effectiveSellingPrice - totalProductionCost - marketplaceFeeValue - taxValue;
+    const realNetMarginPct = effectiveSellingPrice > 0 ? (netProfitValue / effectiveSellingPrice) * 100 : 0;
+    const markupMultiplier = totalProductionCost > 0 ? effectiveSellingPrice / totalProductionCost : 0;
     const breakEvenPrice =
       1 - (marketplaceFeePercent + taxPercent) / 100 > 0
         ? totalProductionCost / (1 - (marketplaceFeePercent + taxPercent) / 100)
         : totalProductionCost;
 
-    // Simulação com Desconto (%)
-    const discountedPrice = suggestedPrice * (1 - discountPercent / 100);
-    const discountedFee = discountedPrice * (marketplaceFeePercent / 100);
-    const discountedTax = discountedPrice * (taxPercent / 100);
-    const discountedNetProfit = discountedPrice - totalProductionCost - discountedFee - discountedTax;
-    const discountedMarginPct = discountedPrice > 0 ? (discountedNetProfit / discountedPrice) * 100 : 0;
+    const discountedPrice = effectiveSellingPrice;
+    const discountedNetProfit = netProfitValue;
+    const discountedMarginPct = realNetMarginPct;
 
     return {
       totalPrintHours,
@@ -212,7 +210,8 @@ const Print3DCostView: React.FC = () => {
       laborCost,
       failureReserve,
       totalProductionCost,
-      suggestedPrice,
+      suggestedPrice: effectiveSellingPrice,
+      originalSuggestedPrice: suggestedPrice,
       marketplaceFeeValue,
       taxValue,
       netProfitValue,
