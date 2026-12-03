@@ -149,11 +149,13 @@ const CookieConsent: React.FC = () => {
   return (
     <>
       {!hasConsented && !isModalOpen && (
-        <aside
+        <div
+          role="dialog"
+          aria-modal="true"
           aria-label="Preferências de cookies e privacidade"
-          className="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-lg z-40 animate-fade-in-up print:hidden"
+          className="fixed inset-0 z-[10000] bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in print:hidden"
         >
-          <div className="bg-slate-900/95 backdrop-blur-xl text-white rounded-2xl border border-slate-700/80 shadow-2xl p-4 sm:p-5">
+          <div className="w-full max-w-lg bg-slate-900 text-white rounded-3xl border border-slate-700/80 shadow-2xl p-5 sm:p-6">
             <div className="flex items-start gap-3">
               <div className="bg-slate-800 p-2 rounded-xl text-amber-400 shrink-0 border border-slate-700 mt-0.5">
                 <Cookie size={18} />
@@ -205,7 +207,7 @@ const CookieConsent: React.FC = () => {
               </div>
             </div>
           </div>
-        </aside>
+        </div>
       )}
 
       {isModalOpen && (
