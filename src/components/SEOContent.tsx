@@ -480,11 +480,11 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
       {
         q: 'Quem ganha 3 mil brutos recebe quanto líquido?',
-        a: 'Em 2027, um salário bruto de R$ 3.000,00 sofre apenas o desconto progressivo do INSS (aproximadamente R$ 245,42) e tem isenção total de IRRF pela Lei nº 15.270/2025, resultando em cerca de R$ 2.754,58 líquidos (sem considerar vale-transporte ou outros descontos opcionais).',
+        a: 'Em 2027, um salário bruto de R$ 3.000,00 sofre apenas o desconto progressivo do INSS (R$ 243,89 pela tabela projetada) e tem isenção total de IRRF pela Lei nº 15.270/2025, resultando em R$ 2.756,11 líquidos (sem considerar vale-transporte ou outros descontos opcionais).',
       },
       {
         q: 'Quem ganha 4.000 bruto recebe quanto líquido?',
-        a: 'Em 2027, quem recebe R$ 4.000,00 brutos desconta aproximadamente R$ 365,42 de INSS progressivo e permanece isento de IRRF (faixa de isenção até R$ 5.000,00), recebendo cerca de R$ 3.634,58 líquidos na conta.',
+        a: 'Em 2027, quem recebe R$ 4.000,00 brutos desconta R$ 362,10 de INSS progressivo e permanece isento de IRRF (faixa de isenção até R$ 5.000,00), recebendo R$ 3.637,90 líquidos na conta.',
       },
       {
         q: 'Quem ganha 12 mil brutos recebe quanto líquido?',
@@ -500,7 +500,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
       {
         q: 'Quem ganha R$ 5.000 ou R$ 5.300 bruto paga quanto de Imposto de Renda e recebe quanto líquido?',
-        a: 'Quem ganha até R$ 5.000,00 brutos tem isenção total de IRRF e paga apenas o INSS (cerca de R$ 505,42), recebendo aproximadamente R$ 4.494,58 líquidos. Já quem ganha R$ 5.300,00 entra na faixa de transição do redutor gradual (entre R$ 5.000,01 e R$ 7.350,00), pagando apenas uma fração reduzida de IRRF além do INSS.',
+        a: 'Quem ganha até R$ 5.000,00 brutos tem isenção total de IRRF e paga apenas o INSS (R$ 490,31 pela tabela projetada), recebendo R$ 4.509,69 líquidos. Já quem ganha R$ 5.300,00 entra na faixa de transição do redutor gradual (entre R$ 5.000,01 e R$ 7.350,00), pagando apenas uma fração reduzida de IRRF além do INSS.',
       },
       {
         q: 'Quem ganha R$ 6.000, R$ 6.500 ou R$ 6.700 paga quanto de Imposto de Renda?',
