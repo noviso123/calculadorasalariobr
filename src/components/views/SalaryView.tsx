@@ -163,7 +163,7 @@ const SalaryView: React.FC = () => {
           Salário Líquido <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
-          Simule seus ganhos reais em {ACTIVE_YEAR}, descontos progressivos do INSS e o redutor do IRPF (Lei nº 15.270/2025) com precisão cirúrgica.
+          Simule seus ganhos reais em {ACTIVE_YEAR}, descontos progressivos do INSS (projeção PLOA/INPC) e o redutor do IRPF (Lei nº 15.270/2025 em vigor) com clareza e transparência.
         </p>
       </header>
 
