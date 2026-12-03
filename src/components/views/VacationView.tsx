@@ -376,16 +376,41 @@ const VacationView: React.FC = () => {
         <section className="w-full lg:w-7/12 relative z-10 min-w-0">
           {result && (
             <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6 min-w-0">
-              <div className="bg-gradient-to-r from-blue-700 to-indigo-800 text-white p-5 sm:p-7 rounded-2xl shadow-xl border-t-4 border-yellow-400 flex flex-col items-center justify-center min-w-0 overflow-hidden">
-                <p className="text-blue-200 text-xs font-bold uppercase tracking-widest text-center mb-1">
-                  Total Líquido a Receber ({result.effectiveDaysTaken}d gozo{result.effectiveDaysSold > 0 ? ` + ${result.effectiveDaysSold}d abono` : ''})
-                </p>
-                <p className="fluid-metric font-black text-center tracking-tight drop-shadow-sm tabular-nums break-words">
-                  {formatCurrency(finalNetWithAlimony)}
-                </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-5 sm:p-7 rounded-[2rem] bg-gradient-to-br from-slate-800 to-slate-950 text-white shadow-2xl flex flex-col justify-between min-w-0 overflow-hidden">
+                  <p className="text-blue-200/80 text-[10px] font-black uppercase tracking-[0.2em] mb-2">
+                    Total Líquido a Receber ({result.effectiveDaysTaken}d gozo{result.effectiveDaysSold > 0 ? ` + ${result.effectiveDaysSold}d abono` : ''})
+                  </p>
+                  <p className="fluid-metric font-black tracking-tight tabular-nums break-words">
+                    {formatCurrency(finalNetWithAlimony)}
+                  </p>
+                  <p className="text-[11px] text-slate-400 mt-3 leading-relaxed">
+                    Valor estimado em conta até 2 dias antes do início das férias.
+                  </p>
+                </div>
+
+                <div className="p-5 sm:p-7 rounded-[2rem] bg-white border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0 overflow-hidden">
+                  <div className="space-y-3">
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Total Bruto (Férias + 1/3)</p>
+                      <p className="text-xl font-black text-slate-800 tabular-nums mt-0.5">
+                        {formatCurrency(result.totalGross)}
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-slate-100">
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-rose-500">Total de Descontos</p>
+                      <p className="text-xl font-black text-rose-600 tabular-nums mt-0.5">
+                        - {formatCurrency(totalDiscountsWithAlimony)}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-3">
+                    INSS + IRRF {effectiveAlimony > 0 ? '+ Pensão ' : ''}(Regras CLT {ACTIVE_YEAR})
+                  </p>
+                </div>
               </div>
 
-              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 mt-4">
+              <div className="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/80">
                 <h3 className="font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">Detalhamento</h3>
 
                 <Row label={`Férias Brutas (${result.effectiveDaysTaken} dias)`} value={result.vacationGross} />
