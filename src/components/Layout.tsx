@@ -489,7 +489,7 @@ const Layout: React.FC = () => {
       {/* SIDEBAR RESPONSIVA (DRAWER < 1024px | FIXA RETRÁTIL >= 1024px) */}
       <aside
         aria-label="Navegação principal"
-        className={`fixed inset-y-0 left-0 z-[9999] w-72 sm:w-80 bg-gradient-to-b from-[#1e3a8a] to-[#172554] text-white transform transition-all duration-300 shadow-2xl overflow-y-auto max-h-[100dvh] overscroll-contain safe-bottom print:hidden
+        className={`fixed inset-y-0 left-0 z-[9999] w-full bg-gradient-to-b from-[#1e3a8a] to-[#172554] text-white transform transition-all duration-300 shadow-2xl overflow-y-auto max-h-[100dvh] overscroll-contain safe-bottom print:hidden
         ${isDrawerOpen ? 'translate-x-0 touch-pan-y' : '-translate-x-full'}
         lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:flex lg:flex-col lg:shadow-none lg:shrink-0 ${
           isSidebarCollapsed ? 'lg:w-20' : 'lg:w-64 xl:w-72'
