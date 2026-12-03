@@ -4,17 +4,17 @@ import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
-import { Building2 } from 'lucide-react';
+import { Building2, Download, Printer } from 'lucide-react';
 
 const HomeFinancingView: React.FC = () => {
   const [propertyValue, setPropertyValue] = useState<number>(350000);
   const [downPayment, setDownPayment] = useState<number>(70000);
   const [annualRate, setAnnualRate] = useState<number>(10.5);
-  const [years, setYears] = useState<number>(30);
+  const [months, setMonths] = useState<number>(360);
 
   const sim = useMemo(() => {
     const financed = Math.max(0, propertyValue - downPayment);
-    const n = Math.max(12, years * 12);
+    const n = Math.min(420, Math.max(12, Math.round(months)));
     const i = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
     const amort = financed / n;
     const sacFirst = amort + financed * i;
@@ -24,13 +24,54 @@ const HomeFinancingView: React.FC = () => {
 
     return {
       financed,
+      n,
+      monthlyRate: i,
       sacFirst,
       sacLast,
       priceInstallment,
       sacTotal: ((sacFirst + sacLast) / 2) * n,
       priceTotal: priceInstallment * n,
     };
-  }, [propertyValue, downPayment, annualRate, years]);
+  }, [propertyValue, downPayment, annualRate, months]);
+
+  const handleExportCsv = () => {
+    const n = sim.n;
+    const i = sim.monthlyRate;
+    const sacAmort = sim.financed / n;
+    let sacBalance = sim.financed;
+    let priceBalance = sim.financed;
+
+    const fmt = (v: number) => v.toFixed(2).replace('.', ',');
+    const lines: string[] = [
+      `Simulacao Financiamento Imobiliario ${ACTIVE_YEAR} - Calculadora Salario BR`,
+      `Valor do Imovel;${fmt(propertyValue)};Entrada + FGTS;${fmt(downPayment)};Valor Financiado;${fmt(sim.financed)}`,
+      `Taxa Anual (%);${fmt(annualRate)};Prazo (Meses);${n};Total SAC;${fmt(sim.sacTotal)};Total Price;${fmt(sim.priceTotal)}`,
+      '',
+      'Mes;Parcela SAC (R$);Amortizacao SAC (R$);Juros SAC (R$);Saldo Devedor SAC (R$);Parcela Price (R$);Amortizacao Price (R$);Juros Price (R$);Saldo Devedor Price (R$)',
+    ];
+
+    for (let m = 1; m <= n; m++) {
+      const sacInterest = sacBalance * i;
+      const sacInstallment = sacAmort + sacInterest;
+      sacBalance = Math.max(0, sacBalance - sacAmort);
+
+      const priceInterest = priceBalance * i;
+      const priceAmort = Math.max(0, sim.priceInstallment - priceInterest);
+      priceBalance = Math.max(0, priceBalance - priceAmort);
+
+      lines.push(
+        `${m};${fmt(sacInstallment)};${fmt(sacAmort)};${fmt(sacInterest)};${fmt(sacBalance)};${fmt(sim.priceInstallment)};${fmt(priceAmort)};${fmt(priceInterest)};${fmt(priceBalance)}`
+      );
+    }
+
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `financiamento-imobiliario-${n}x-${ACTIVE_YEAR}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const pageTitle = `Simulador de Financiamento Imobiliário ${ACTIVE_YEAR} | SAC e Price`;
   const pageDesc = `Simule financiamento de imóvel em ${ACTIVE_YEAR} com entrada + FGTS, prazo de até 35 anos e comparação entre Tabela SAC e Price.`;
@@ -72,12 +113,17 @@ const HomeFinancingView: React.FC = () => {
           <InputGroup label="Valor do Imóvel (R$)" value={propertyValue} onChange={(v) => setPropertyValue(Math.max(0, Number(v)))} isCurrency />
           <InputGroup label="Entrada + FGTS (R$)" value={downPayment} onChange={(v) => setDownPayment(Math.max(0, Number(v)))} isCurrency />
           <InputGroup label="Taxa de Juros Anual (%)" value={annualRate} onChange={(v) => setAnnualRate(Math.max(0, Number(v)))} />
-          <InputGroup label="Prazo (Anos)" value={years} onChange={(v) => setYears(Math.min(35, Math.max(1, Number(v))))} />
+          <InputGroup label="Prazo (Meses — até 420)" value={months} onChange={(v) => setMonths(Math.min(420, Math.max(12, Number(v))))} />
           <PresetChips
-            items={[15, 20, 30, 35].map((y) => ({
-              label: `${y} anos`,
-              active: years === y,
-              onClick: () => setYears(y),
+            items={[
+              { m: 180, label: '180x (15 anos)' },
+              { m: 240, label: '240x (20 anos)' },
+              { m: 360, label: '360x (30 anos)' },
+              { m: 420, label: '420x (35 anos)' },
+            ].map((item) => ({
+              label: item.label,
+              active: months === item.m,
+              onClick: () => setMonths(item.m),
             }))}
           />
         </section>
@@ -89,10 +135,28 @@ const HomeFinancingView: React.FC = () => {
             <ResultCard label="Parcela Fixa (Price)" value={sim.priceInstallment} />
           </div>
 
-          <ShareResultActions
-            summaryText={`Financiamento Imobiliário: Imóvel ${formatCurrency(propertyValue)} | Entrada ${formatCurrency(downPayment)} | SAC 1ª: ${formatCurrency(sim.sacFirst)} | Price: ${formatCurrency(sim.priceInstallment)}`}
-            shareUrl="https://calculadorasalariobr.com.br/financiamento-imobiliario"
-          />
+          <div className="flex flex-wrap items-center gap-2.5 print:hidden">
+            <ShareResultActions
+              summaryText={`Financiamento Imobiliário (${sim.n} meses): Imóvel ${formatCurrency(propertyValue)} | Entrada ${formatCurrency(downPayment)} | SAC 1ª: ${formatCurrency(sim.sacFirst)} | Price: ${formatCurrency(sim.priceInstallment)}`}
+              shareUrl="https://calculadorasalariobr.com.br/financiamento-imobiliario"
+            />
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black shadow-sm transition-colors cursor-pointer"
+            >
+              <Download size={14} />
+              Exportar Tabela Completa (Excel/CSV)
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-black shadow-sm transition-colors cursor-pointer"
+            >
+              <Printer size={14} />
+              Imprimir / PDF
+            </button>
+          </div>
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
             <Row label="Última Parcela (SAC)" value={sim.sacLast} />
