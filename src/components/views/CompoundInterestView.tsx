@@ -13,13 +13,13 @@ const CompoundInterestView: React.FC = () => {
   const [years, setYears] = useState<number>(5);
 
   const sim = useMemo(() => {
-    const months = Math.max(1, Math.round(years * 12));
-    const monthlyRate = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
-    let balance = initialAmount;
+    const months = Math.max(0, Math.round(years * 12));
+    const monthlyRate = Math.pow(1 + Math.max(0, annualRate) / 100, 1 / 12) - 1;
+    let balance = Math.max(0, initialAmount);
     for (let i = 0; i < months; i++) {
-      balance = balance * (1 + monthlyRate) + monthlyContribution;
+      balance = balance * (1 + monthlyRate) + Math.max(0, monthlyContribution);
     }
-    const totalInvested = initialAmount + monthlyContribution * months;
+    const totalInvested = Math.max(0, initialAmount) + Math.max(0, monthlyContribution) * months;
     const totalInterest = Math.max(0, balance - totalInvested);
 
     return {
