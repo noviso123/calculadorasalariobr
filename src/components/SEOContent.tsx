@@ -614,15 +614,15 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
       {
         q: 'Quem ganha R$ 5.000 ou R$ 5.300 bruto paga quanto de Imposto de Renda e recebe quanto líquido?',
-        a: `Quem ganha até R$ 5.000,00 brutos tem isenção total de IRRF e paga apenas o INSS (${formatCurrency(faqExamples.s5000.inss)} em ${ACTIVE_YEAR}), recebendo ${formatCurrency(faqExamples.s5000.finalNetSalary)} líquidos. Já quem ganha R$ 5.300,00 entra na faixa de transição do redutor gradual (entre R$ 5.000,01 e R$ 7.350,00), pagando apenas uma fração reduzida de IRRF além do INSS.`,
+        a: `Quem ganha até R$ 5.000,00 brutos tem isenção total de IRRF e paga apenas o INSS (${formatCurrency(faqExamples.s5000.inss)} em ${ACTIVE_YEAR}), recebendo ${formatCurrency(faqExamples.s5000.finalNetSalary)} líquidos. Já R$ 5.300,00 têm INSS de R$ 543,51, IRRF de R$ 108,84 e líquido de R$ 4.647,65.`,
       },
       {
         q: 'Quem ganha R$ 6.000, R$ 6.500 ou R$ 6.700 paga quanto de Imposto de Renda?',
-        a: 'Entre R$ 5.000,01 e R$ 7.350,00 aplica-se o redutor gradual da Lei nº 15.270/2025: o IRRF cresce progressivamente conforme a renda se aproxima de R$ 7.350,00, somado ao INSS progressivo. Use o simulador acima para ver a estimativa detalhada de INSS, IRRF e líquido para R$ 6.000, R$ 6.500 ou R$ 6.700.',
+        a: 'Em 2026 (sem dependentes), aplica-se o redutor gradual da Lei nº 15.270/2025 até R$ 7.350,00: R$ 6.000,00 têm INSS de R$ 641,51, IRRF de R$ 385,10 e líquido de R$ 4.973,39; R$ 6.500,00 têm INSS de R$ 711,51, IRRF de R$ 569,92 e líquido de R$ 5.218,57; R$ 6.700,00 têm INSS de R$ 739,51, IRRF de R$ 643,85 e líquido de R$ 5.316,64.',
       },
       {
         q: 'Quem ganha R$ 7.000 ou R$ 7.900 bruto recebe quanto líquido e paga quanto de IR?',
-        a: 'Para R$ 7.000,00 brutos ainda há redução parcial no IRRF (abaixo de R$ 7.350,00). A partir de R$ 7.900,00, o cálculo segue a tabela cheia de 27,5% após o INSS progressivo, exigindo simulação individual conforme dependentes.',
+        a: 'Em 2026, sem dependentes: R$ 7.000,00 brutos têm INSS de R$ 781,51, IRRF de R$ 754,74 (já com o redutor parcial da Lei nº 15.270/2025) e líquido de R$ 5.463,75. A partir de R$ 7.350,01 o redutor deixa de existir e vale a tabela cheia: R$ 7.900,00 têm INSS de R$ 907,51, IRRF de R$ 1.014,20 e líquido de R$ 5.978,29.',
       },
       {
         q: 'Quem ganha R$ 8.000, R$ 8.500 ou R$ 9.000 bruto recebe quanto líquido?',
@@ -688,7 +688,11 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
       {
         q: 'Quem pede demissão perde o FGTS e o Seguro-Desemprego?',
-        a: 'Sim. No pedido de demissão o trabalhador recebe saldo de salário, férias proporcionais/vencidas + 1/3 e 13º proporcional, mas não saca o FGTS, não recebe a multa de 40% e não tem direito ao Seguro-Desemprego.',
+        a: 'Perde o direito ao seguro-desemprego e à multa de 40%, e não pode sacar o FGTS na saída. O saldo, porém, continua na conta vinculada e pode ser usado em outras hipóteses previstas em lei.',
+      },
+      {
+        q: 'O que recebo na demissão por justa causa?',
+        a: 'Na demissão por justa causa o trabalhador recebe apenas o saldo de salário dos dias trabalhados e eventuais férias vencidas acrescidas de 1/3 constitucional. Não há aviso prévio, 13º proporcional, férias proporcionais, multa de 40% do FGTS, saque do FGTS nem Seguro-Desemprego.',
       },
       {
         q: 'Qual a diferença entre aviso prévio trabalhado e indenizado na rescisão?',
@@ -908,10 +912,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
             <thead className="bg-slate-50 text-slate-500 uppercase text-[11px]">
               <tr>
                 <th className="px-4 py-3">Salário Bruto</th>
-                <th className="px-4 py-3 text-right">INSS {ACTIVE_YEAR}</th>
-                <th className="px-4 py-3 text-right">IRRF {ACTIVE_YEAR}</th>
+                <th className="px-4 py-3 text-right">INSS</th>
+                <th className="px-4 py-3 text-right">IRRF</th>
                 <th className="px-4 py-3 text-right">FGTS (8%)</th>
-                <th className="px-4 py-3 text-right font-black text-blue-700">Líquido {ACTIVE_YEAR}</th>
+                <th className="px-4 py-3 text-right font-black text-blue-700">Líquido</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -1381,48 +1385,56 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           </div>
         </section>
 
-        {/* BUSCAS POPULARES CONTEXTUAIS */}
-        <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8">
-          <h3 className="text-base sm:text-lg font-black text-slate-800 mb-3">
-            Buscas Populares e Simulações Relacionadas ({ACTIVE_YEAR})
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {(
-              ROUTE_GUIDES[view]?.popularSearches ??
-              (
-                {
-                  consigned: [
-                    { to: '/portabilidade-consignado', label: 'Portabilidade de Consignado CLT' },
-                    { to: '/consignado', label: 'Margem Consignável 35%' },
-                    { to: '/fgts', label: 'Garantia FGTS no Consignado' },
-                    { to: '/', label: `Salário Líquido ${ACTIVE_YEAR}` },
-                  ],
-                  consigned_portability: [
-                    { to: '/consignado', label: 'Calcular Margem 35% CLT' },
-                    { to: '/financiamento-price-sac', label: 'Simular Tabela Price vs SAC' },
-                    { to: '/conversor-juros', label: 'Converter Juros Mensal/Anual' },
-                    { to: '/fgts', label: 'Saldo FGTS e Saque-Aniversário' },
-                  ],
-                } as Partial<Record<string, { to: string; label: string }[]>>
-              )[view] ?? [
-                { to: `/?salario=${MINIMUM_WAGE}`, label: `Salário de ${formatCurrency(MINIMUM_WAGE)} líquido` },
-                { to: '/?salario=2500', label: `Salário de ${formatCurrency(2500)} líquido` },
-                { to: '/?salario=3000', label: `Salário de ${formatCurrency(3000)} líquido` },
-                { to: '/?salario=5000', label: `Salário de ${formatCurrency(5000)} líquido` },
-                { to: '/?salario=7500', label: `Salário de ${formatCurrency(7500)} líquido` },
-                { to: '/?salario=10000', label: `Salário de ${formatCurrency(10000)} líquido` },
-              ]
-            ).map((item) => (
-              <Link
-                key={item.to + item.label}
-                to={item.to}
-                className="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-slate-700 hover:text-blue-700 transition-colors"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </div>
-        </section>
+        {/* BUSCAS POPULARES CONTEXTUAIS (SOMENTE QUANDO ESPECÍFICAS DA ROTA) */}
+        {(() => {
+          const contextualPopular =
+            ROUTE_GUIDES[view]?.popularSearches ??
+            (
+              {
+                salary: [
+                  { to: `/?salario=${MINIMUM_WAGE}`, label: `Salário de ${formatCurrency(MINIMUM_WAGE)} líquido` },
+                  { to: '/?salario=2500', label: `Salário de ${formatCurrency(2500)} líquido` },
+                  { to: '/?salario=3000', label: `Salário de ${formatCurrency(3000)} líquido` },
+                  { to: '/?salario=5000', label: `Salário de ${formatCurrency(5000)} líquido` },
+                  { to: '/?salario=7500', label: `Salário de ${formatCurrency(7500)} líquido` },
+                  { to: '/?salario=10000', label: `Salário de ${formatCurrency(10000)} líquido` },
+                ],
+                consigned: [
+                  { to: '/portabilidade-consignado', label: 'Portabilidade de Consignado CLT' },
+                  { to: '/consignado', label: 'Margem Consignável 35%' },
+                  { to: '/fgts', label: 'Garantia FGTS no Consignado' },
+                  { to: '/', label: `Salário Líquido ${ACTIVE_YEAR}` },
+                ],
+                consigned_portability: [
+                  { to: '/consignado', label: 'Calcular Margem 35% CLT' },
+                  { to: '/financiamento-price-sac', label: 'Simular Tabela Price vs SAC' },
+                  { to: '/conversor-juros', label: 'Converter Juros Mensal/Anual' },
+                  { to: '/fgts', label: 'Saldo FGTS e Saque-Aniversário' },
+                ],
+              } as Partial<Record<string, { to: string; label: string }[]>>
+            )[view];
+
+          if (!contextualPopular || contextualPopular.length === 0) return null;
+
+          return (
+            <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8">
+              <h3 className="text-base sm:text-lg font-black text-slate-800 mb-3">
+                Buscas Populares e Simulações Relacionadas ({ACTIVE_YEAR})
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {contextualPopular.map((item) => (
+                  <Link
+                    key={item.to + item.label}
+                    to={item.to}
+                    className="px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-300 text-xs font-bold text-slate-700 hover:text-blue-700 transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </section>
+          );
+        })()}
 
         {/* MALHA DE LINKAGEM INTERNA ENTRE CALCULADORAS */}
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8">

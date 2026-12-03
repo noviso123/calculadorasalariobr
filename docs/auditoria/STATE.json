@@ -1,0 +1,22 @@
+{
+  "dataBase": "2026-12-03",
+  "site": "https://calculadorasalariobr.com.br",
+  "totalRotas": 71,
+  "totalCalculadoras": 67,
+  "totalInstitucionais": 4,
+  "tarefas": [
+    { "id": "T-001", "fase": "0", "titulo": "Detectar stack, roteador, SSR e tabelas legais", "status": "DONE", "agente": "Orquestrador", "evidencia": "React 19+Vite 8+React Router+react-helmet-async+SSR prerender (71 rotas)", "commit": "pendente" },
+    { "id": "T-002", "fase": "0", "titulo": "Inventariar 71 rotas e confirmar <h1> + <main> no HTML inicial", "status": "DONE", "agente": "Orquestrador", "evidencia": "71/71 HTMLs em dist/ com <h1> e <main> populado (missingH1=0, emptyMain=0)", "commit": "pendente" },
+    { "id": "T-003", "fase": "0", "titulo": "Baseline de build, lint, testes e tamanho de JS", "status": "DONE", "agente": "Orquestrador", "evidencia": "63/63 testes, tsc=0, eslint=0, index.js=1050.88KB (Lighthouse CLI indisponivel localmente)", "commit": "pendente" },
+    { "id": "T-004", "fase": "0", "titulo": "Criar tests/golden-tabelas.json (32 casos Anexo A) e teste automatizado tolerancia R$ 0,00", "status": "DONE", "agente": "Calculo/QA", "evidencia": "src/services/__tests__/goldenTabelas.test.ts: 32/32 golden + 250 casos aleatorios independentes aprovados", "commit": "pendente" },
+    { "id": "T-005", "fase": "0", "titulo": "Centralizar modulos por ano (src/config/tabelas/2026.ts e 2027.ts) com status e fonte", "status": "DONE", "agente": "Calculo/QA", "evidencia": "src/config/tabelas/2026.ts (oficial) e 2027.ts (projecao) criados e testados", "commit": "pendente" },
+    { "id": "T-006", "fase": "0", "titulo": "Criar constante unica TOTAL_CALCULADORAS derivada do registro de rotas", "status": "DONE", "agente": "Texto/Conteudo", "evidencia": "src/config/siteMetrics.ts (TOTAL_CALCULADORAS=67) aplicado em Layout.tsx e AboutView.tsx", "commit": "pendente" },
+    { "id": "T-101", "fase": "1", "titulo": "Aplicar substituicoes do Anexo B (FAQs home, rodape, /tabela-inss-irrf, /rescisao, /sobre, buscas contextuais, cabecalhos limpos)", "status": "DONE", "agente": "Texto/Conteudo", "evidencia": "SEOContent.tsx, Layout.tsx, AboutView.tsx, TaxTablesView.tsx, Comparative2026x2027Section.tsx atualizados + 71/71 SSR", "commit": "pendente" },
+    { "id": "T-102", "fase": "1", "titulo": "Preset R$ 4.500 em /tabela-inss-irrf e validacao cruzada >=250 casos independentes", "status": "DONE", "agente": "Calculo/QA", "evidencia": "Preset 4.500 adicionado em TaxTablesView.tsx; 250 casos independentes aprovados em goldenTabelas.test.ts", "commit": "pendente" },
+    { "id": "T-201", "fase": "2", "titulo": "SEO tecnico: OG tags completas em /sobre, auditoria title/desc/headings das 71 rotas", "status": "DONE", "agente": "SEO Tecnico", "evidencia": "og:title/og:description/og:url/og:type em AboutView.tsx; title>60=0, desc>160=0, heading skips=0", "commit": "pendente" },
+    { "id": "T-301", "fase": "3", "titulo": "Janela sazonal 2027: criar /salario-minimo-2027, /tabela-inss-2027 e /salario-liquido-2027 com selo PROJECAO", "status": "TODO", "agente": "Conteudo/SEO", "evidencia": "", "commit": "" },
+    { "id": "T-401", "fase": "4", "titulo": "UX, anuncios (altura reservada / sem CLS) e e-mail institucional", "status": "TODO", "agente": "UX/Acessibilidade/Ads", "evidencia": "", "commit": "" },
+    { "id": "T-501", "fase": "5", "titulo": "E-E-A-T: pagina Autor/Equipe, /metodologia e sameAs no JSON-LD", "status": "TODO", "agente": "Texto/SEO", "evidencia": "", "commit": "" },
+    { "id": "T-601", "fase": "6", "titulo": "Verificacao independente final e geracao de docs/auditoria/RELATORIO_FINAL.md", "status": "TODO", "agente": "Verificador", "evidencia": "", "commit": "" }
+  ]
+}

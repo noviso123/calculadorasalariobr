@@ -93,7 +93,7 @@ const TaxTablesView: React.FC = () => {
 
       <header>
         <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-800 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-          <Table2 size={14} /> Central Oficial {ACTIVE_YEAR} &amp; Comparativo {COMPARATIVE_YEAR}
+          <Table2 size={14} /> Tabelas de {ACTIVE_YEAR} com fontes oficiais e comparativo {COMPARATIVE_YEAR}
         </div>
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Tabelas INSS, IRRF e <span className="text-blue-600">Salário Mínimo {ACTIVE_YEAR}</span>
@@ -120,7 +120,7 @@ const TaxTablesView: React.FC = () => {
               className="w-full px-4 py-3.5 rounded-2xl border-2 border-blue-200 bg-white font-black text-xl text-slate-800 outline-none focus:border-blue-600 tabular-nums"
             />
             <PresetChips
-              items={[MINIMUM_WAGE, 3000, 5000, 7350, INSS_CEILING, 12000].map((val) => ({
+              items={[MINIMUM_WAGE, 3000, 4500, 5000, 7350, INSS_CEILING, 12000].map((val) => ({
                 label: formatCurrency(val),
                 active: quickGross === val,
                 onClick: () => setQuickGross(val),

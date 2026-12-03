@@ -29,6 +29,7 @@ import AdUnit from './AdUnit';
 import CookieConsent from './CookieConsent';
 import { useViewport } from '../hooks/useViewport';
 import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE, PIS_INCOME_LIMIT } from '../config/taxConstants';
+import { TOTAL_CALCULADORAS } from '../config/siteMetrics';
 import { useTaxRuntime } from '../context/TaxRuntimeContext';
 import { formatCurrency } from '../utils/formatters';
 import { openCookiePreferencesModal } from '../utils/cookieConsent';
@@ -715,7 +716,7 @@ const Layout: React.FC = () => {
             <div className="space-y-3">
               <p className="font-black text-slate-800 text-sm uppercase tracking-wider">Calculadora Salário BR</p>
               <p className="leading-relaxed text-slate-600">
-                Mais de 70 calculadoras, conversores e guias trabalhistas, tributários e financeiros usando a base oficial vigente de {ACTIVE_YEAR} (Decreto nº 12.797/2025, Portaria MPS/MF nº 13/2026, Lei nº 15.270/2025 e EC nº 135/2024), além de comparativo informativo 2026 × 2027 em /tabela-inss-irrf.
+                {TOTAL_CALCULADORAS} calculadoras, conversores e guias trabalhistas, tributários e financeiros usando os parâmetros oficiais vigentes de {ACTIVE_YEAR} (Decreto nº 12.797/2025, Portaria MPS/MF nº 13/2026, Lei nº 15.270/2025 e EC nº 135/2024), além de comparativo informativo 2026 × 2027 em /tabela-inss-irrf.
               </p>
             </div>
 
@@ -767,7 +768,7 @@ const Layout: React.FC = () => {
           </div>
 
           <div className="pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-600">
-            <span>&copy; {ACTIVE_YEAR} Calculadora Salário BR — Portal informativo independente, sem vínculo governamental. Cálculos executados localmente no dispositivo.</span>
+            <span>&copy; {ACTIVE_YEAR} Calculadora Salário BR — Portal informativo independente, sem vínculo governamental. Os valores digitados são processados no seu navegador e não são enviados aos nossos servidores; anúncios e métricas podem usar cookies (veja a Política de Cookies).</span>
             <span className="text-[11px]">Simulações educativas baseadas em leis vigentes (CLT, Lei 15.270/2025, EC 135/2024) e projeções PLOA/INPC. Não substitui contador ou advogado.</span>
           </div>
         </footer>

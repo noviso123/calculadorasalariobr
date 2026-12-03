@@ -76,7 +76,7 @@ const Comparative2026x2027Section: React.FC = () => {
             <Filter size={13} /> Filtrar por situação jurídica ou administrativa
           </span>
           <span className="text-[11px] text-slate-500 font-semibold">
-            Exibindo {filteredItems.length} de {COMPARATIVE_2026_2027_ITEMS.length} áreas obrigatórias
+            Exibindo {filteredItems.length} de {COMPARATIVE_2026_2027_ITEMS.length} temas
           </span>
         </div>
 
@@ -116,8 +116,8 @@ const Comparative2026x2027Section: React.FC = () => {
       <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 flex items-start gap-3 text-xs sm:text-sm text-amber-950">
         <AlertTriangle size={18} className="text-amber-600 shrink-0 mt-0.5" />
         <div>
-          <strong className="font-black">Regra de Proteção Contra Dados Incompletos:</strong>{' '}
-          até 31/12/2026 às 23h59 ({runtime.timezone}), nenhuma previsão de 2027 altera suas simulações. Após a virada, cada parâmetro de 2027 só entra em vigor após publicação oficial e aprovação na bateria de testes matemáticos.
+          <strong className="font-black">Como tratamos os dados de 2027:</strong>{' '}
+          até 31/12/2026 às 23h59 ({runtime.timezone}), nenhuma previsão de 2027 altera suas simulações. Após a virada, cada parâmetro de 2027 só entra em vigor após publicação oficial e conferência dos cálculos.
         </div>
       </div>
 

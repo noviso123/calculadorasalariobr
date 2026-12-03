@@ -1,0 +1,49 @@
+{
+  "ano": 2026,
+  "status": "oficial",
+  "tolerancia": 0,
+  "arredondamento": "ROUND_HALF_UP",
+  "casosSalarioLiquido": [
+    { "bruto": 1621.00, "inss": 121.58, "irrf": 0.00, "liquido": 1499.42 },
+    { "bruto": 1700.00, "inss": 128.69, "irrf": 0.00, "liquido": 1571.31 },
+    { "bruto": 1800.00, "inss": 137.69, "irrf": 0.00, "liquido": 1662.31 },
+    { "bruto": 1900.00, "inss": 146.69, "irrf": 0.00, "liquido": 1753.31 },
+    { "bruto": 2000.00, "inss": 155.69, "irrf": 0.00, "liquido": 1844.31 },
+    { "bruto": 2400.00, "inss": 191.69, "irrf": 0.00, "liquido": 2208.31 },
+    { "bruto": 2500.00, "inss": 200.69, "irrf": 0.00, "liquido": 2299.31 },
+    { "bruto": 3000.00, "inss": 248.60, "irrf": 0.00, "liquido": 2751.40 },
+    { "bruto": 3500.00, "inss": 308.60, "irrf": 0.00, "liquido": 3191.40 },
+    { "bruto": 4000.00, "inss": 368.60, "irrf": 0.00, "liquido": 3631.40 },
+    { "bruto": 4500.00, "inss": 431.51, "irrf": 0.00, "liquido": 4068.49 },
+    { "bruto": 5000.00, "inss": 501.51, "irrf": 0.00, "liquido": 4498.49 },
+    { "bruto": 5300.00, "inss": 543.51, "irrf": 108.84, "liquido": 4647.65 },
+    { "bruto": 5500.00, "inss": 571.51, "irrf": 190.47, "liquido": 4738.02 },
+    { "bruto": 6000.00, "inss": 641.51, "irrf": 385.10, "liquido": 4973.39 },
+    { "bruto": 6500.00, "inss": 711.51, "irrf": 569.92, "liquido": 5218.57 },
+    { "bruto": 6700.00, "inss": 739.51, "irrf": 643.85, "liquido": 5316.64 },
+    { "bruto": 7000.00, "inss": 781.51, "irrf": 754.74, "liquido": 5463.75 },
+    { "bruto": 7350.00, "inss": 830.51, "irrf": 884.13, "liquido": 5635.36 },
+    { "bruto": 7350.01, "inss": 830.52, "irrf": 884.13, "liquido": 5635.36 },
+    { "bruto": 7500.00, "inss": 851.51, "irrf": 919.60, "liquido": 5728.89 },
+    { "bruto": 7900.00, "inss": 907.51, "irrf": 1014.20, "liquido": 5978.29 },
+    { "bruto": 8000.00, "inss": 921.51, "irrf": 1037.85, "liquido": 6040.64 },
+    { "bruto": 8475.55, "inss": 988.09, "irrf": 1150.32, "liquido": 6337.14 },
+    { "bruto": 8500.00, "inss": 988.09, "irrf": 1157.05, "liquido": 6354.86 },
+    { "bruto": 9000.00, "inss": 988.09, "irrf": 1294.55, "liquido": 6717.36 },
+    { "bruto": 10000.00, "inss": 988.09, "irrf": 1569.55, "liquido": 7442.36 },
+    { "bruto": 11000.00, "inss": 988.09, "irrf": 1844.55, "liquido": 8167.36 },
+    { "bruto": 12000.00, "inss": 988.09, "irrf": 2119.55, "liquido": 8892.36 },
+    { "bruto": 15000.00, "inss": 988.09, "irrf": 2944.55, "liquido": 11067.36 },
+    { "bruto": 16000.00, "inss": 988.09, "irrf": 3219.55, "liquido": 11792.36 },
+    { "bruto": 20000.00, "inss": 988.09, "irrf": 4319.55, "liquido": 14692.36 }
+  ],
+  "outros2026": {
+    "valorHoraSalarioMinimo220": 7.37,
+    "horaExtra50SalarioMinimo220": 11.05
+  },
+  "projecao2027": {
+    "inss3000": 243.89,
+    "inss4000": 362.10,
+    "inssMaximo": 1040.96
+  }
+}

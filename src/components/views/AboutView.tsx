@@ -2,17 +2,22 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { TOTAL_CALCULADORAS } from '../../config/siteMetrics';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 
 const AboutView: React.FC = () => {
+  const pageTitle = `Sobre Nós e Metodologia | Calculadora Salário ${ACTIVE_YEAR}`;
+  const pageDesc = `Conheça a missão, metodologia, fontes oficiais e independência editorial do Calculadora Salário BR ${ACTIVE_YEAR}.`;
+
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
-        <title>{`Sobre Nós e Metodologia | Calculadora Salário ${ACTIVE_YEAR}`}</title>
-        <meta
-          name="description"
-          content={`Conheça a missão, metodologia, fontes oficiais e independência editorial do Calculadora Salário BR ${ACTIVE_YEAR}.`}
-        />
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDesc} />
+        <meta property="og:url" content={`${CANONICAL_ORIGIN}/sobre`} />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/sobre`} />
       </Helmet>
 
@@ -21,7 +26,7 @@ const AboutView: React.FC = () => {
           Sobre o <span className="text-blue-600">Projeto</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Nossa missão é democratizar a educação financeira, trabalhista, tributária e prática no Brasil com mais de 70 calculadoras, conversores e guias gratuitos e transparentes.
+          Nossa missão é democratizar a educação financeira, trabalhista, tributária e prática no Brasil com {TOTAL_CALCULADORAS} calculadoras, conversores e guias gratuitos e transparentes.
         </p>
       </header>
 
@@ -32,10 +37,10 @@ const AboutView: React.FC = () => {
           <section className="mb-10">
             <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">Propósito, Alcance e Organização</h2>
             <p className="leading-relaxed">
-              O <strong>Calculadora Salário BR {ACTIVE_YEAR}</strong> nasceu para tornar cálculos complexos simples e auditáveis por qualquer cidadão. Hoje o portal reúne <strong>mais de 70 ferramentas e guias organizados em 12 categorias temáticas</strong>: CLT &amp; Salário {ACTIVE_YEAR}, Benefícios &amp; INSS, Empresas &amp; Tabelas, Renda Digital &amp; Extra, Conversores &amp; Utilidades, Crédito &amp; Financiamentos, Investimentos &amp; Finanças, Matemática &amp; Compras, Casa &amp; Energia (incluindo conta de luz e conta de água em m³), Veículos &amp; Mobilidade, Datas &amp; Feriados e Saúde &amp; Bem-Estar.
+              O <strong>Calculadora Salário BR {ACTIVE_YEAR}</strong> nasceu para tornar cálculos complexos simples e auditáveis por qualquer cidadão. Hoje o portal reúne <strong>{TOTAL_CALCULADORAS} calculadoras, conversores e guias organizados em 12 categorias temáticas</strong>: CLT &amp; Salário {ACTIVE_YEAR}, Benefícios &amp; INSS, Empresas &amp; Tabelas, Renda Digital &amp; Extra, Conversores &amp; Utilidades, Crédito &amp; Financiamentos, Investimentos &amp; Finanças, Matemática &amp; Compras, Casa &amp; Energia (incluindo conta de luz e conta de água em m³), Veículos &amp; Mobilidade, Datas &amp; Feriados e Saúde &amp; Bem-Estar.
             </p>
             <p className="mt-4 leading-relaxed">
-              Todos os cálculos executam localmente no navegador do usuário sob arquitetura <em>Privacy by Design</em>, sem exigir cadastro ou coleta de dados pessoais, acompanhados de guias explicativos detalhados em cada rota.
+              Os valores que você digita nas calculadoras são processados no seu navegador e não são enviados aos nossos servidores. Anúncios e métricas podem usar cookies; consulte nossa Política de Cookies para gerenciar suas preferências.
             </p>
           </section>
 
