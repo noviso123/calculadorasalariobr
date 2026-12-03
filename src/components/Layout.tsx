@@ -578,28 +578,22 @@ const Layout: React.FC = () => {
             visibleGroups.map((grp, idx) => {
               const hasActiveItem = grp.visibleItems.some((item) => item.to === location.pathname);
               const isGroupExpanded =
-                isDesktop || isSidebarCollapsed || Boolean(menuSearch.trim()) || openMobileGroup === grp.id || (openMobileGroup === '' && hasActiveItem);
+                isSidebarCollapsed || Boolean(menuSearch.trim()) || openMobileGroup === grp.id || (openMobileGroup === '' && hasActiveItem);
 
               return (
                 <div key={grp.id} className={idx > 0 ? 'pt-2' : ''}>
                   {!isSidebarCollapsed && (
-                    isDesktop ? (
-                      <p className="px-4 pt-1 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-blue-300/80">
-                        {grp.title}
-                      </p>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setOpenMobileGroup((prev) => (prev === grp.id ? '' : grp.id))}
-                        className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-left text-xs font-black uppercase tracking-[0.14em] text-blue-100 transition-colors cursor-pointer"
-                      >
-                        <span>{grp.title} ({grp.visibleItems.length})</span>
-                        <span className="text-blue-300 text-sm leading-none">{isGroupExpanded ? '−' : '+'}</span>
-                      </button>
-                    )
+                    <button
+                      type="button"
+                      onClick={() => setOpenMobileGroup((prev) => (prev === grp.id ? '' : grp.id))}
+                      className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-left text-xs font-black uppercase tracking-[0.14em] text-blue-100 transition-colors cursor-pointer"
+                    >
+                      <span>{grp.title} ({grp.visibleItems.length})</span>
+                      <span className="text-blue-300 text-sm leading-none">{isGroupExpanded ? '−' : '+'}</span>
+                    </button>
                   )}
                   {isGroupExpanded && (
-                    <div className={!isDesktop ? 'mt-1 space-y-0.5' : ''}>
+                    <div className={!isSidebarCollapsed ? 'mt-1 space-y-0.5' : ''}>
                       {grp.visibleItems.map((entry) => (
                         <NavItem
                           key={entry.to}
