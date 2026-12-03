@@ -6,6 +6,7 @@ import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '..
 import Schema from '../Schema';
 import AdUnit from '../AdUnit';
 import { ADSENSE_SLOTS } from '../../config/adSlots';
+import { PRINT3D_ITEM_PRESETS as ITEM_PRESETS, Print3DItemPreset as ItemPreset } from '../../data/print3dCatalog';
 import { Box, Download, Printer } from 'lucide-react';
 
 interface PrinterPreset {
@@ -45,60 +46,6 @@ const MATERIAL_PRESETS = [
   { label: 'TPU Flex (R$ 160/kg)', price: 160 },
   { label: 'Resina Standard (R$ 140/L)', price: 140 },
   { label: 'Resina ABS-Like (R$ 175/L)', price: 175 },
-];
-
-interface ItemPreset {
-  id: string;
-  label: string;
-  weight: number;
-  waste: number;
-  hours: number;
-  minutes: number;
-  laborMinutes: number;
-  packaging: number;
-}
-
-const ITEM_PRESETS: ItemPreset[] = [
-  { id: 'chaveiro', label: 'Chaveiro Personalizado (12g)', weight: 12, waste: 5, hours: 0, minutes: 25, laborMinutes: 5, packaging: 1.0 },
-  { id: 'ima-geladeira', label: 'Ímã de Geladeira / Lembrancinha (15g)', weight: 15, waste: 5, hours: 0, minutes: 30, laborMinutes: 5, packaging: 1.0 },
-  { id: 'cortador-biscoito', label: 'Cortador de Biscoito / Confeitaria (18g)', weight: 18, waste: 5, hours: 0, minutes: 40, laborMinutes: 5, packaging: 1.2 },
-  { id: 'tag-pix', label: 'Placa / Tag QR Code Pix (35g)', weight: 35, waste: 8, hours: 1, minutes: 30, laborMinutes: 10, packaging: 2.0 },
-  { id: 'suporte-celular', label: 'Suporte de Celular Articulado (48g)', weight: 48, waste: 10, hours: 2, minutes: 15, laborMinutes: 10, packaging: 2.5 },
-  { id: 'suporte-alexa', label: 'Suporte Echo Dot / Alexa (60g)', weight: 60, waste: 10, hours: 2, minutes: 45, laborMinutes: 10, packaging: 2.5 },
-  { id: 'suporte-controle', label: 'Suporte Controle PS5 / Xbox (75g)', weight: 75, waste: 10, hours: 3, minutes: 30, laborMinutes: 12, packaging: 3.0 },
-  { id: 'suporte-headset', label: 'Suporte Headset Gamer (125g)', weight: 125, waste: 12, hours: 5, minutes: 45, laborMinutes: 15, packaging: 4.5 },
-  { id: 'suporte-notebook', label: 'Suporte Ergonômico Notebook (180g)', weight: 180, waste: 10, hours: 7, minutes: 45, laborMinutes: 15, packaging: 5.0 },
-  { id: 'organizador-mesa', label: 'Organizador de Mesa / Cabos (90g)', weight: 90, waste: 8, hours: 4, minutes: 10, laborMinutes: 10, packaging: 3.5 },
-  { id: 'organizador-maquiagem', label: 'Organizador de Maquiagem / Cosméticos (145g)', weight: 145, waste: 8, hours: 6, minutes: 20, laborMinutes: 15, packaging: 4.5 },
-  { id: 'porta-copos', label: 'Kit 4 Porta-Copos Geométricos (64g)', weight: 64, waste: 6, hours: 2, minutes: 50, laborMinutes: 8, packaging: 2.5 },
-  { id: 'vaso-geom', label: 'Vaso Decorativo Geométrico (110g)', weight: 110, waste: 5, hours: 5, minutes: 15, laborMinutes: 10, packaging: 4.0 },
-  { id: 'vaso-auto', label: 'Vaso Autorirrigável (165g)', weight: 165, waste: 8, hours: 7, minutes: 20, laborMinutes: 15, packaging: 5.0 },
-  { id: 'luminaria-lua', label: 'Luminária Lua / Globo Texturizada (170g)', weight: 170, waste: 6, hours: 8, minutes: 30, laborMinutes: 20, packaging: 6.0 },
-  { id: 'litofania', label: 'Luminária Litofania Personalizada (130g)', weight: 130, waste: 10, hours: 6, minutes: 30, laborMinutes: 25, packaging: 5.5 },
-  { id: 'letreiro-3d', label: 'Letreiro / Placa Nome 3D (120g)', weight: 120, waste: 8, hours: 5, minutes: 0, laborMinutes: 20, packaging: 4.5 },
-  { id: 'anime-resina', label: 'Miniatura / Anime Resina 10cm (65g)', weight: 65, waste: 15, hours: 3, minutes: 45, laborMinutes: 35, packaging: 4.5 },
-  { id: 'miniatura-rpg', label: 'Miniatura RPG / Tabletop 32mm (14g)', weight: 14, waste: 20, hours: 1, minutes: 15, laborMinutes: 15, packaging: 1.5 },
-  { id: 'anime-fdm', label: 'Action Figure / Anime 15cm FDM (140g)', weight: 140, waste: 18, hours: 7, minutes: 30, laborMinutes: 40, packaging: 5.5 },
-  { id: 'anime-grande', label: 'Action Figure / Estátua 25cm (320g)', weight: 320, waste: 20, hours: 16, minutes: 0, laborMinutes: 75, packaging: 9.0 },
-  { id: 'busto', label: 'Busto Colecionável Detalhado (210g)', weight: 210, waste: 18, hours: 11, minutes: 30, laborMinutes: 50, packaging: 7.0 },
-  { id: 'mascara-cosplay', label: 'Máscara / Capacete Cosplay (480g)', weight: 480, waste: 20, hours: 22, minutes: 0, laborMinutes: 90, packaging: 12.0 },
-  { id: 'case-eletronica', label: 'Caixa / Case para Eletrônica (55g)', weight: 55, waste: 10, hours: 2, minutes: 40, laborMinutes: 12, packaging: 2.5 },
-  { id: 'case-raspberry', label: 'Case Raspberry Pi / Arduino (42g)', weight: 42, waste: 10, hours: 2, minutes: 5, laborMinutes: 10, packaging: 2.0 },
-  { id: 'peca-tecnica', label: 'Peça Técnica / Engrenagem / Reposição (45g)', weight: 45, waste: 12, hours: 2, minutes: 20, laborMinutes: 20, packaging: 2.5 },
-  { id: 'peca-automotiva', label: 'Suporte / Peça Automotiva ABS/ASA (70g)', weight: 70, waste: 12, hours: 3, minutes: 20, laborMinutes: 18, packaging: 3.0 },
-  { id: 'brinde', label: 'Brinde / Troféu Corporativo (95g)', weight: 95, waste: 8, hours: 4, minutes: 0, laborMinutes: 20, packaging: 3.0 },
-  { id: 'medalha-3d', label: 'Medalha Personalizada Evento (28g)', weight: 28, waste: 6, hours: 1, minutes: 10, laborMinutes: 8, packaging: 1.5 },
-  { id: 'porta-joias', label: 'Porta-Joias / Caixa Tampa Giratória (85g)', weight: 85, waste: 8, hours: 4, minutes: 0, laborMinutes: 15, packaging: 3.5 },
-  { id: 'tag-pet', label: 'Plaquinha Identificação Pet (10g)', weight: 10, waste: 5, hours: 0, minutes: 20, laborMinutes: 5, packaging: 1.0 },
-  { id: 'comedouro-elevado', label: 'Suporte / Comedouro Pet Pequeno (190g)', weight: 190, waste: 8, hours: 8, minutes: 10, laborMinutes: 15, packaging: 5.5 },
-  { id: 'painel-skadis', label: 'Gancho / Suporte Painel Skadis (32g)', weight: 32, waste: 6, hours: 1, minutes: 25, laborMinutes: 5, packaging: 1.8 },
-  { id: 'gaveteiro-modular', label: 'Gaveteiro Modular Parafusos (240g)', weight: 240, waste: 8, hours: 10, minutes: 30, laborMinutes: 20, packaging: 6.5 },
-  { id: 'suporte-bike', label: 'Suporte Ciclocomputador / Lanterna Bike (38g)', weight: 38, waste: 10, hours: 1, minutes: 50, laborMinutes: 12, packaging: 2.2 },
-  { id: 'peca-drone', label: 'Protetor Hélice / Suporte Câmera Drone TPU (26g)', weight: 26, waste: 12, hours: 1, minutes: 40, laborMinutes: 15, packaging: 2.0 },
-  { id: 'topo-bolo', label: 'Topo de Bolo Personalizado 3D (22g)', weight: 22, waste: 6, hours: 0, minutes: 55, laborMinutes: 10, packaging: 2.0 },
-  { id: 'enfeite-natal', label: 'Enfeite Temático / Natalino Kit 3un (45g)', weight: 45, waste: 6, hours: 2, minutes: 10, laborMinutes: 10, packaging: 2.5 },
-  { id: 'maquete-arq', label: 'Maquete Arquitetônica / Protótipo (280g)', weight: 280, waste: 15, hours: 13, minutes: 30, laborMinutes: 60, packaging: 8.5 },
-  { id: 'protese-estetica', label: 'Modelo Anatômico / Didático (175g)', weight: 175, waste: 12, hours: 8, minutes: 0, laborMinutes: 30, packaging: 5.0 },
 ];
 
 const Print3DCostView: React.FC = () => {
@@ -312,22 +259,28 @@ const Print3DCostView: React.FC = () => {
       </header>
 
       <div className="hidden print:block border-b-2 border-slate-900 pb-4 mb-6">
-        <div className="flex items-start justify-between">
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-widest text-blue-700">Orçamento Comercial — Impressão 3D</p>
+            <p className="text-xs font-black uppercase tracking-widest text-blue-700">
+              Orçamento Experimental de Impressão 3D — Para Fins de Estudo
+            </p>
             <h2 className="text-2xl font-black text-slate-900 mt-1">
               {ITEM_PRESETS.find((i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes)?.label || `Peça Personalizada (${partWeightGrams}g)`}
             </h2>
             <p className="text-xs text-slate-600 mt-1">
-              Equipamento: {PRINTER_CATALOG.find((p) => p.id === selectedPrinterId)?.name || 'Impressora 3D'} · Quantidade: {quantity} un. · Prazo estimado: {printHours}h{String(printMinutes).padStart(2, '0')}m/un.
+              Equipamento: {PRINTER_CATALOG.find((p) => p.id === selectedPrinterId)?.name || 'Impressora 3D'} · Quantidade: {quantity} un. · Tempo est.: {printHours}h{String(printMinutes).padStart(2, '0')}m/un.
+            </p>
+            <p className="text-[10px] text-slate-500 mt-1 italic">
+              Documento experimental/educativo gerado em calculadorasalariobr.com.br para estudo de custos, formação de preço e análise de margem — não possui valor fiscal.
             </p>
           </div>
-          <div className="text-right">
+          <div className="text-right shrink-0">
             <p className="text-xs text-slate-500">Emissão: {new Date().toLocaleDateString('pt-BR')}</p>
             {discountPercent > 0 && (
-              <p className="text-xs font-black text-emerald-700 mt-0.5">Desconto aplicado: {discountPercent}% OFF</p>
+              <p className="text-xs font-black text-emerald-700 mt-0.5">Desconto: {discountPercent}% OFF</p>
             )}
-            <p className="text-xl font-black text-slate-900 mt-1">Total: {formatCurrency(sim.suggestedPrice * quantity)}</p>
+            <p className="text-xs text-slate-600 mt-0.5">Unitário: {formatCurrency(sim.suggestedPrice)}</p>
+            <p className="text-xl font-black text-slate-900 mt-0.5">Total: {formatCurrency(sim.suggestedPrice * quantity)}</p>
           </div>
         </div>
       </div>
@@ -354,7 +307,7 @@ const Print3DCostView: React.FC = () => {
 
           <div className="space-y-2.5">
             <label htmlFor="item-catalog-select" className="block text-xs font-black uppercase tracking-wider text-blue-700">
-              Catálogo Completo de Produtos 3D (40 Modelos Prontos)
+              Catálogo Completo de Produtos 3D ({ITEM_PRESETS.length} Modelos Prontos)
             </label>
             <select
               id="item-catalog-select"
@@ -593,7 +546,7 @@ const Print3DCostView: React.FC = () => {
       <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
         <div>
           <h2 className="text-lg sm:text-xl font-black text-slate-900">
-            Tabela de Preço de Venda e Lucro Real por Produto (Com Sua Máquina e Taxas Atuais)
+            Tabela de Preço de Venda e Lucro Real por Produto ({ITEM_PRESETS.length} Itens)
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Calculada ao vivo usando seus parâmetros atuais ({formatCurrency(filamentPricePerKg)}/kg, {printerWatts}W, {formatCurrency(kwhPrice)}/kWh, taxa {marketplaceFeePercent}%, imposto {taxPercent}% e margem {desiredProfitPercent}%). Clique em qualquer item para carregar na calculadora.
