@@ -27,16 +27,18 @@ const parsePtBrNumberString = (raw: string): string => {
   if (!cleaned) return '';
   // Se houver vírgula, pontos são separadores de milhar e vírgula é decimal
   if (cleaned.includes(',')) {
-    const normalized = cleaned.replace(/\./g, '').replace(',', '.');
-    return normalized;
+    const [intPart, ...decParts] = cleaned.split(',');
+    const normalizedInt = intPart.replace(/\./g, '') || '0';
+    const normalizedDec = decParts.join('').replace(/\./g, '');
+    return `${normalizedInt}.${normalizedDec}`;
   }
   // Se houver múltiplos pontos (ex: 1.000.000), todos são separadores de milhar
   const dotParts = cleaned.split('.');
   if (dotParts.length > 2) {
     return dotParts.join('');
   }
-  // Se houver 1 ponto seguido de exatamente 3 dígitos (ex: 300.000), trata como milhar
-  if (dotParts.length === 2 && dotParts[1].length === 3 && dotParts[0].length >= 1) {
+  // Se houver 1 ponto seguido de exatamente 3 dígitos e parte inteira != '0' (ex: 300.000), trata como milhar
+  if (dotParts.length === 2 && dotParts[1].length === 3 && dotParts[0].length >= 1 && dotParts[0] !== '0') {
     return dotParts.join('');
   }
   return cleaned;
@@ -69,12 +71,19 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
   const formatWhileTyping = (raw: string): string => {
     const cleaned = raw.replace(/[^\d.,]/g, '');
     if (!cleaned) return '';
-    const hasComma = cleaned.includes(',');
-    if (hasComma) {
-      const [intPart, decPart = ''] = cleaned.split(',');
+    if (cleaned.includes(',')) {
+      const [intPart, ...decParts] = cleaned.split(',');
       const intDigits = intPart.replace(/\./g, '');
+      const decDigits = decParts.join('').replace(/\./g, '');
       const formattedInt = intDigits ? new Intl.NumberFormat('pt-BR').format(Number(intDigits)) : '0';
-      return `${formattedInt},${decPart}`;
+      return `${formattedInt},${decDigits}`;
+    }
+    const dotParts = cleaned.split('.');
+    if (dotParts.length === 2 && (dotParts[0] === '0' || dotParts[1].length !== 3)) {
+      const intDigits = dotParts[0];
+      const decDigits = dotParts[1];
+      const formattedInt = intDigits ? new Intl.NumberFormat('pt-BR').format(Number(intDigits)) : '0';
+      return `${formattedInt},${decDigits}`;
     }
     const digitsOnly = cleaned.replace(/\./g, '');
     return digitsOnly ? new Intl.NumberFormat('pt-BR').format(Number(digitsOnly)) : '';
