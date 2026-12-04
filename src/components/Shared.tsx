@@ -83,11 +83,17 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
       return `${sign}${formattedInt},${decDigits}`;
     }
     const dotParts = cleaned.split('.');
-    if (dotParts.length === 2 && (dotParts[0] === '0' || dotParts[1].length !== 3)) {
-      const intDigits = dotParts[0];
+    if (dotParts.length === 2 && dotParts[0] === '0') {
       const decDigits = dotParts[1];
+      return `${sign}0,${decDigits}`;
+    }
+    if (cleaned.endsWith('.')) {
+      const intDigits = cleaned.slice(0, -1).replace(/\./g, '');
       const formattedInt = intDigits ? new Intl.NumberFormat('pt-BR').format(Number(intDigits)) : '0';
-      return `${sign}${formattedInt},${decDigits}`;
+      return `${sign}${formattedInt}.`;
+    }
+    if (dotParts.length === 2 && dotParts[1].length < 3) {
+      return `${sign}${cleaned}`;
     }
     const digitsOnly = cleaned.replace(/\./g, '');
     return digitsOnly ? `${sign}${new Intl.NumberFormat('pt-BR').format(Number(digitsOnly))}` : '';
