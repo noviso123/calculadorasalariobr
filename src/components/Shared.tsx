@@ -14,7 +14,7 @@ interface InputGroupProps {
   isCurrency?: boolean;
 }
 
-const formatNumberInputPtBr = (val: number): string => {
+export const formatNumberInputPtBr = (val: number): string => {
   if (!Number.isFinite(val) || val === 0) return '';
   return new Intl.NumberFormat('pt-BR', {
     maximumFractionDigits: 6,
@@ -22,7 +22,7 @@ const formatNumberInputPtBr = (val: number): string => {
   }).format(val);
 };
 
-const parsePtBrNumberString = (raw: string): string => {
+export const parsePtBrNumberString = (raw: string): string => {
   const isNegative = raw.trim().startsWith('-');
   const cleaned = raw.replace(/[^\d.,]/g, '');
   if (!cleaned) return isNegative ? '-' : '';
