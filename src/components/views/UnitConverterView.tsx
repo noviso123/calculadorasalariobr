@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeftRight, Ruler } from 'lucide-react';
 
 type CategoryKey =
@@ -133,6 +134,19 @@ export default function UnitConverterView() {
 
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Conversor de Medidas Completo: Peso, Comprimento, Volume e Mais</title>
+        <meta
+          name="description"
+          content="Converta unidades de temperatura, comprimento, peso, volume, área, velocidade e dados digitais de forma rápida e precisa."
+        />
+        <meta property="og:title" content="Conversor de Medidas Completo Online" />
+        <meta
+          property="og:description"
+          content="Transforme medidas de comprimento, peso, temperatura, volume, área e dados em segundos."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/conversor-medidas" />
+      </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-3 bg-indigo-100 text-indigo-700 rounded-2xl">

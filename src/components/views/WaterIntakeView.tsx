@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Droplets, Sun, Activity } from 'lucide-react';
 
 type ActivityOption = 'sedentary' | 'light' | 'moderate' | 'intense';
@@ -40,6 +41,19 @@ export default function WaterIntakeView() {
 
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Calculadora de Água Diária: Quantos Litros Beber por Dia 2026</title>
+        <meta
+          name="description"
+          content="Descubra quantos litros e copos de água você deve beber por dia de acordo com seu peso, idade, nível de atividade física e clima."
+        />
+        <meta property="og:title" content="Calculadora de Água Diária — Hidratação Ideal" />
+        <meta
+          property="og:description"
+          content="Calcule sua meta diária de hidratação em litros e ml com base no seu peso e rotina."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-agua" />
+      </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-3 bg-sky-100 text-sky-700 rounded-2xl">

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeftRight, Coins, RefreshCw } from 'lucide-react';
 
 interface CurrencyInfo {
@@ -56,6 +57,19 @@ export default function CurrencyConverterView() {
 
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Conversor de Moedas Completo (Dólar, Euro, Libra, Bitcoin) 2026</title>
+        <meta
+          name="description"
+          content="Converta Dólar, Euro, Libra, Iene, Peso e outras moedas para Real com simulação de IOF e taxa personalizada."
+        />
+        <meta property="og:title" content="Conversor de Moedas Completo — Dólar, Euro, Libra e mais" />
+        <meta
+          property="og:description"
+          content="Simule conversões entre moedas internacionais e Real Brasileiro com cálculo de IOF."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/conversor-moedas" />
+      </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-3 bg-emerald-100 text-emerald-700 rounded-2xl">

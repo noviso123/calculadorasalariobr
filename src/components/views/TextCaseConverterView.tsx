@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Type, Copy, Check, Trash2 } from 'lucide-react';
 
 function toSentenceCase(text: string): string {
@@ -67,6 +68,19 @@ export default function TextCaseConverterView() {
 
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Conversor de Texto: Maiúsculas, Minúsculas e Título 2026</title>
+        <meta
+          name="description"
+          content="Converta textos para maiúsculas, minúsculas, Primeira Letra Maiúscula, Título ou alternado com contador de palavras e caracteres."
+        />
+        <meta property="og:title" content="Conversor de Texto — Maiúsculas, Minúsculas e Formatação" />
+        <meta
+          property="og:description"
+          content="Transforme a capitalização de qualquer texto em um clique e conte caracteres e palavras."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/conversor-texto" />
+      </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-3 bg-violet-100 text-violet-700 rounded-2xl">

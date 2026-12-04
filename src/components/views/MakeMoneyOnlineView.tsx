@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import {
@@ -23,6 +24,19 @@ export default function MakeMoneyOnlineView() {
 
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Como Ganhar Dinheiro na Internet 2026: Guia e Simulador</title>
+        <meta
+          name="description"
+          content="Simule sua meta de ganhos online por hora e veja caminhos reais para trabalhar pela internet com serviços, conteúdo e vendas."
+        />
+        <meta property="og:title" content="Como Ganhar Dinheiro na Internet 2026: Guia e Simulador" />
+        <meta
+          property="og:description"
+          content="Calcule quanto precisa gerar por hora para bater sua meta mensal trabalhando pela internet."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/como-ganhar-dinheiro-na-internet" />
+      </Helmet>
       {/* Cabeçalho + Planejador */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-4">

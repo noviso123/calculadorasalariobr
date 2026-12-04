@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Flame } from 'lucide-react';
 
 type SexOption = 'M' | 'F';
@@ -37,6 +38,19 @@ export default function CalorieMacrosView() {
 
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Calculadora de Calorias e Macronutrientes (TMB / TDEE) 2026</title>
+        <meta
+          name="description"
+          content="Calcule sua Taxa Metabólica Basal (TMB), gasto calórico diário (TDEE) e divisão ideal de proteínas, carboidratos e gorduras para emagrecer ou ganhar massa."
+        />
+        <meta property="og:title" content="Calculadora de Calorias e Macronutrientes (TMB / TDEE)" />
+        <meta
+          property="og:description"
+          content="Descubra seu gasto calórico diário e a divisão ideal de macronutrientes para seu objetivo."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-calorias" />
+      </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-3 bg-orange-100 text-orange-700 rounded-2xl">

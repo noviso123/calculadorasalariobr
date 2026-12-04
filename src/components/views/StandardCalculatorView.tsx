@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Calculator, Delete, History, Trash2 } from 'lucide-react';
 
 interface HistoryItem {
@@ -110,6 +111,19 @@ export default function StandardCalculatorView() {
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <Helmet>
+        <title>Calculadora Online Normal e Científica com Histórico 2026</title>
+        <meta
+          name="description"
+          content="Calculadora online gratuita com modo padrão e científico, suporte a teclado, memória (M+, M-, MR) e histórico de operações."
+        />
+        <meta property="og:title" content="Calculadora Online Normal e Científica" />
+        <meta
+          property="og:description"
+          content="Faça cálculos rápidos no modo padrão ou científico diretamente no navegador."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-normal" />
+      </Helmet>
       <div className="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
           <div className="flex items-center gap-3">

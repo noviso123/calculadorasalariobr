@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { KeyRound, RefreshCw, Copy, Check, ShieldCheck } from 'lucide-react';
 
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -69,6 +70,19 @@ export default function PasswordGeneratorView() {
 
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Gerador de Senhas Seguras e Fortes Online 2026</title>
+        <meta
+          name="description"
+          content="Gere senhas aleatórias, fortes e seguras com letras maiúsculas, minúsculas, números e símbolos. Proteja suas contas com criptografia local."
+        />
+        <meta property="og:title" content="Gerador de Senhas Seguras e Fortes Online" />
+        <meta
+          property="og:description"
+          content="Crie senhas fortes instantaneamente no navegador sem enviar dados para servidores."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/gerador-senhas" />
+      </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-3 bg-indigo-100 text-indigo-700 rounded-2xl">

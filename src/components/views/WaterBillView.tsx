@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Droplets, Gauge, Home, AlertTriangle, TrendingDown } from 'lucide-react';
 
 type CalcMode = 'habits' | 'meter';
@@ -207,6 +208,19 @@ export default function WaterBillView() {
 
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Calculadora de Consumo e Conta de Água (Sabesp, Copasa, Sanepar) 2026</title>
+        <meta
+          name="description"
+          content="Estime sua conta de água mensal em m³ por hábitos ou leitura do hidrômetro, compare tarifas (Sabesp, Copasa, Sanepar) e identifique vazamentos."
+        />
+        <meta property="og:title" content="Calculadora de Consumo e Conta de Água 2026" />
+        <meta
+          property="og:description"
+          content="Simule o valor da sua conta de água por m³ e descubra quanto um vazamento custa no mês."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/consumo-agua" />
+      </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">

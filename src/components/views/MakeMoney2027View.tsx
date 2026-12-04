@@ -1,4 +1,5 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import {
@@ -16,6 +17,19 @@ import {
 export default function MakeMoney2027View() {
   return (
     <div className="space-y-6">
+      <Helmet>
+        <title>Como Ganhar Dinheiro em 2027: Tendências, IA e Renda Digital</title>
+        <meta
+          name="description"
+          content="Descubra as principais tendências para ganhar dinheiro em 2027 com inteligência artificial, serviços digitais e planejamento financeiro."
+        />
+        <meta property="og:title" content="Como Ganhar Dinheiro em 2027: Tendências e Renda Digital" />
+        <meta
+          property="og:description"
+          content="Guia prático com oportunidades de renda digital, automação e serviços para 2027."
+        />
+        <link rel="canonical" href="https://calculadorasalariobr.com.br/como-ganhar-dinheiro-2027" />
+      </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-4">
           <div className="p-3 bg-indigo-100 text-indigo-700 rounded-2xl">
