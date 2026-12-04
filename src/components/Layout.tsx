@@ -530,7 +530,7 @@ const Layout: React.FC = () => {
 
         <nav className={`flex-1 ${isSidebarCollapsed ? 'p-3' : 'p-4 xl:p-5'} space-y-1.5`}>
           {!isSidebarCollapsed && (
-            <div className="px-1 pb-2">
+            <div className="sticky top-0 z-20 -mx-2 px-3 py-2 bg-[#1b3175]/95 backdrop-blur-md">
               <div className="relative">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-300 pointer-events-none" />
                 <input
