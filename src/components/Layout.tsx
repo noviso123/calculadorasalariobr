@@ -489,7 +489,7 @@ const Layout: React.FC = () => {
       {/* SIDEBAR RESPONSIVA (DRAWER < 1024px | FIXA RETRÁTIL >= 1024px) */}
       <aside
         aria-label="Navegação principal"
-        className={`fixed inset-y-0 left-0 z-[9999] w-full bg-gradient-to-b from-[#1e3a8a] to-[#172554] text-white transform transition-all duration-300 shadow-2xl overflow-y-auto max-h-[100dvh] overscroll-contain safe-bottom print:hidden
+        className={`fixed inset-y-0 left-0 z-[9999] w-full flex flex-col bg-gradient-to-b from-[#1e3a8a] to-[#172554] text-white transform transition-all duration-300 shadow-2xl overflow-hidden max-h-[100dvh] safe-bottom print:hidden
         ${isDrawerOpen ? 'translate-x-0 touch-pan-y' : '-translate-x-full'}
         lg:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:flex lg:flex-col lg:shadow-none lg:shrink-0 ${
           isSidebarCollapsed ? 'lg:w-20' : 'lg:w-64 xl:w-72'
@@ -528,9 +528,9 @@ const Layout: React.FC = () => {
           </button>
         </div>
 
-        <nav className={`flex-1 ${isSidebarCollapsed ? 'p-3' : 'p-4 xl:p-5'} space-y-1.5`}>
+        <nav className={`flex-1 overflow-y-auto overscroll-contain ${isSidebarCollapsed ? 'p-3' : 'p-4 xl:p-5'} space-y-1.5`} style={{ WebkitOverflowScrolling: 'touch' }}>
           {!isSidebarCollapsed && (
-            <div className="sticky top-[68px] lg:top-[76px] z-20 -mx-2 px-3 py-2 bg-[#1b3175]/95 backdrop-blur-md">
+            <div className="sticky top-0 z-20 -mx-2 px-3 py-2 bg-[#1b3175]/95 backdrop-blur-md">
               <div className="relative">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-300 pointer-events-none" />
                 <input
