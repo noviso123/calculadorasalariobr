@@ -17,31 +17,33 @@ interface InputGroupProps {
 const formatNumberInputPtBr = (val: number): string => {
   if (!Number.isFinite(val) || val === 0) return '';
   return new Intl.NumberFormat('pt-BR', {
-    maximumFractionDigits: 4,
+    maximumFractionDigits: 6,
     useGrouping: true,
   }).format(val);
 };
 
 const parsePtBrNumberString = (raw: string): string => {
+  const isNegative = raw.trim().startsWith('-');
   const cleaned = raw.replace(/[^\d.,]/g, '');
-  if (!cleaned) return '';
+  if (!cleaned) return isNegative ? '-' : '';
+  const sign = isNegative ? '-' : '';
   // Se houver vírgula, pontos são separadores de milhar e vírgula é decimal
   if (cleaned.includes(',')) {
     const [intPart, ...decParts] = cleaned.split(',');
     const normalizedInt = intPart.replace(/\./g, '') || '0';
     const normalizedDec = decParts.join('').replace(/\./g, '');
-    return `${normalizedInt}.${normalizedDec}`;
+    return `${sign}${normalizedInt}.${normalizedDec}`;
   }
   // Se houver múltiplos pontos (ex: 1.000.000), todos são separadores de milhar
   const dotParts = cleaned.split('.');
   if (dotParts.length > 2) {
-    return dotParts.join('');
+    return `${sign}${dotParts.join('')}`;
   }
   // Se houver 1 ponto seguido de exatamente 3 dígitos e parte inteira != '0' (ex: 300.000), trata como milhar
   if (dotParts.length === 2 && dotParts[1].length === 3 && dotParts[0].length >= 1 && dotParts[0] !== '0') {
-    return dotParts.join('');
+    return `${sign}${dotParts.join('')}`;
   }
-  return cleaned;
+  return `${sign}${cleaned}`;
 };
 
 export const InputGroup: React.FC<InputGroupProps> = memo(({
@@ -69,24 +71,26 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
   const displayedValue = isFocused ? draft : formatNumberInputPtBr(value);
 
   const formatWhileTyping = (raw: string): string => {
+    const isNegative = raw.trim().startsWith('-');
     const cleaned = raw.replace(/[^\d.,]/g, '');
-    if (!cleaned) return '';
+    if (!cleaned) return isNegative ? '-' : '';
+    const sign = isNegative ? '-' : '';
     if (cleaned.includes(',')) {
       const [intPart, ...decParts] = cleaned.split(',');
       const intDigits = intPart.replace(/\./g, '');
       const decDigits = decParts.join('').replace(/\./g, '');
       const formattedInt = intDigits ? new Intl.NumberFormat('pt-BR').format(Number(intDigits)) : '0';
-      return `${formattedInt},${decDigits}`;
+      return `${sign}${formattedInt},${decDigits}`;
     }
     const dotParts = cleaned.split('.');
     if (dotParts.length === 2 && (dotParts[0] === '0' || dotParts[1].length !== 3)) {
       const intDigits = dotParts[0];
       const decDigits = dotParts[1];
       const formattedInt = intDigits ? new Intl.NumberFormat('pt-BR').format(Number(intDigits)) : '0';
-      return `${formattedInt},${decDigits}`;
+      return `${sign}${formattedInt},${decDigits}`;
     }
     const digitsOnly = cleaned.replace(/\./g, '');
-    return digitsOnly ? new Intl.NumberFormat('pt-BR').format(Number(digitsOnly)) : '';
+    return digitsOnly ? `${sign}${new Intl.NumberFormat('pt-BR').format(Number(digitsOnly))}` : '';
   };
 
   const handleFocus = () => {
