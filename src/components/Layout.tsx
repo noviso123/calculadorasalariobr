@@ -496,7 +496,7 @@ const Layout: React.FC = () => {
         }`}
         style={{ WebkitOverflowScrolling: 'touch' }}
       >
-        <div className={`p-5 ${isSidebarCollapsed ? 'lg:px-3' : 'lg:p-6'} border-b border-white/10 flex items-center justify-between gap-2`}>
+        <div className={`sticky top-0 z-30 bg-[#1e3a8a]/95 backdrop-blur-md p-5 ${isSidebarCollapsed ? 'lg:px-3' : 'lg:p-6'} border-b border-white/10 flex items-center justify-between gap-2`}>
           <Link to="/" onClick={closeMobileMenu} className="flex items-center gap-3 group min-w-0">
             <div className="bg-white/10 p-2 rounded-xl hidden lg:flex backdrop-blur-xl ring-1 ring-white/20 group-hover:bg-white/20 transition-colors shrink-0">
               <Calculator size={20} />
@@ -530,7 +530,7 @@ const Layout: React.FC = () => {
 
         <nav className={`flex-1 ${isSidebarCollapsed ? 'p-3' : 'p-4 xl:p-5'} space-y-1.5`}>
           {!isSidebarCollapsed && (
-            <div className="sticky top-0 z-20 -mx-2 px-3 py-2 bg-[#1b3175]/95 backdrop-blur-md">
+            <div className="sticky top-[68px] lg:top-[76px] z-20 -mx-2 px-3 py-2 bg-[#1b3175]/95 backdrop-blur-md">
               <div className="relative">
                 <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-300 pointer-events-none" />
                 <input
