@@ -244,7 +244,7 @@ const MinimumWageView: React.FC = () => {
             {formatCurrency(MINIMUM_WAGE * 0.2)} ou {formatCurrency(MINIMUM_WAGE * 0.4)} em {ACTIVE_YEAR}.
           </p>
           <p>
-            <strong>Salário-família:</strong> {formatCurrency(FAMILY_SALARY_VALUE)} por dependente em {ACTIVE_YEAR},
+            <strong>Salário-família:</strong> {formatCurrency(FAMILY_SALARY_VALUE)} por filho elegível em {ACTIVE_YEAR},
             para remuneração de até {formatCurrency(FAMILY_SALARY_THRESHOLD)}.
           </p>
           <p>

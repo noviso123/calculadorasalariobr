@@ -49,6 +49,13 @@ export interface SalaryInput {
   grossSalary: number;
   includeDependents: boolean;
   dependents: number;
+  // Salário-família (Lei nº 8.213/1991, art. 65): contagem SEPARADA dos
+  // dependentes de IRPF. Só filhos/enteados menores de 14 anos (ou inválidos)
+  // geram a cota; um dependente de IRPF de 25 anos não gera. Desligado por
+  // padrão (includeFamilySalary=false, familySalaryDependents=0) — chamadores
+  // que não setarem estes campos não pagam salário-família.
+  includeFamilySalary?: boolean;
+  familySalaryDependents?: number;
   otherDiscounts: number;
   healthInsurance: number;
   transportVoucherPercent: number;
@@ -264,6 +271,11 @@ export interface CalculationResult {
   healthInsurance: number;
   otherDiscounts: number;
   familySalary: number;
+  // Eco da contagem de dependentes elegíveis ao salário-família efetivamente
+  // aplicada (0 quando não aplicável: sem opt-in, sem elegíveis ou acima do
+  // teto). Opcional até o serviço passar a preenchê-lo; a view usa o valor
+  // informado como fallback enquanto o eco não vem no resultado.
+  familySalaryDependents?: number;
   netSalary: number; // Líquido Base (Antes do Consignado)
   totalDiscounts: number;
   effectiveRate: number;

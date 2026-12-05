@@ -2,7 +2,7 @@ import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SalaryInput, ExtrasInput, ConsignedInput, AIContext, InsalubrityGrade } from '../../types';
 import { calculateSalary } from '../../services/taxService';
-import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
+import { ACTIVE_YEAR, FAMILY_SALARY_THRESHOLD, FAMILY_SALARY_VALUE, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, ResultCard, ShareResultActions, DSR_FLAT_RULE_LABEL } from '../Shared';
@@ -51,6 +51,8 @@ const SalaryView: React.FC = () => {
       grossSalary: initialSalary,
     includeDependents: false,
     dependents: 0,
+    includeFamilySalary: false,
+    familySalaryDependents: 0,
     otherDiscounts: 0,
     healthInsurance: 0,
     transportVoucherPercent: 6,
@@ -79,6 +81,11 @@ const SalaryView: React.FC = () => {
         };
     return calculateSalary(effectiveInput);
   }, [data, showHazardAndAlimony]);
+
+  // Contagem de filhos elegíveis ao salário-família exibida no holerite:
+  // prefere o eco do resultado (contagem efetivamente aplicada, já com o
+  // teto); antes de o serviço preencher o eco, usa a contagem informada.
+  const familySalaryCount = result?.familySalaryDependents ?? data.familySalaryDependents ?? 0;
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
@@ -118,6 +125,8 @@ const SalaryView: React.FC = () => {
       grossSalary: 0,
       includeDependents: false,
       dependents: 0,
+      includeFamilySalary: false,
+      familySalaryDependents: 0,
       otherDiscounts: 0,
       healthInsurance: 0,
       transportVoucherPercent: 6,
@@ -241,6 +250,7 @@ const SalaryView: React.FC = () => {
               </div>
             </div>
 
+            {/* Dependentes de IRPF (dedução de R$ 189,59 por dependente — NÃO gera salário-família) */}
             <div className={`p-5 rounded-3xl border-2 transition-all ${data.includeDependents ? 'bg-blue-50/50 border-blue-100' : 'bg-slate-50/50 border-slate-100'}`}>
               <label className="flex items-center gap-4 cursor-pointer select-none">
                 <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center transition-all ${data.includeDependents ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200'}`}>
@@ -252,7 +262,7 @@ const SalaryView: React.FC = () => {
                   checked={data.includeDependents}
                   onChange={(e) => setData({ ...data, includeDependents: e.target.checked })}
                 />
-                <span className="text-sm font-bold text-slate-700">Dependentes para IRPF / Salário-Família</span>
+                <span className="text-sm font-bold text-slate-700">Dependentes para IRPF</span>
               </label>
               {data.includeDependents && (
                 <div className="mt-4 animate-scale-in">
@@ -263,6 +273,38 @@ const SalaryView: React.FC = () => {
                     isSmall
                     placeholder="0"
                   />
+                </div>
+              )}
+            </div>
+
+            {/* Salário-família: contagem PRÓPRIA, separada dos dependentes de IRPF */}
+            <div className={`p-5 rounded-3xl border-2 transition-all ${data.includeFamilySalary ? 'bg-emerald-50/50 border-emerald-100' : 'bg-slate-50/50 border-slate-100'}`}>
+              <label className="flex items-center gap-4 cursor-pointer select-none">
+                <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center transition-all ${data.includeFamilySalary ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-200'}`}>
+                  {data.includeFamilySalary && <Check size={14} strokeWidth={3} />}
+                </div>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={data.includeFamilySalary}
+                  onChange={(e) => setData({ ...data, includeFamilySalary: e.target.checked })}
+                />
+                <span className="text-sm font-bold text-slate-700">Recebe salário-família</span>
+              </label>
+              {data.includeFamilySalary && (
+                <div className="mt-4 animate-scale-in space-y-3">
+                  <InputGroup
+                    label="Filhos elegíveis (quantidade)"
+                    value={data.familySalaryDependents ?? 0}
+                    onChange={(v) => setData({ ...data, familySalaryDependents: Math.max(0, Math.floor(Number(v))) })}
+                    isSmall
+                    placeholder="0"
+                  />
+                  <p className="text-[11px] text-slate-500 font-medium leading-relaxed">
+                    Filhos de até 14 anos, ou de qualquer idade se inválido. Valor de{' '}
+                    {formatCurrency(FAMILY_SALARY_VALUE)} por filho, para remuneração de até{' '}
+                    {formatCurrency(FAMILY_SALARY_THRESHOLD)}.
+                  </p>
                 </div>
               )}
             </div>
@@ -436,7 +478,7 @@ const SalaryView: React.FC = () => {
                     { label: 'Salário Base', value: result.grossSalary, type: 'earning' },
                     ...(result.insalubrityValue > 0 ? [{ label: 'Adicional de Insalubridade', value: result.insalubrityValue, type: 'earning' } as PayslipItem] : []),
                     ...(result.dangerousnessValue > 0 ? [{ label: 'Adicional de Periculosidade (30%)', value: result.dangerousnessValue, type: 'earning' } as PayslipItem] : []),
-                    ...(result.familySalary > 0 ? [{ label: 'Salário-Família', value: result.familySalary, type: 'earning' } as PayslipItem] : []),
+                    ...(result.familySalary > 0 ? [{ label: `Salário-Família (${familySalaryCount} ${familySalaryCount === 1 ? 'filho' : 'filhos'})`, value: result.familySalary, type: 'earning' } as PayslipItem] : []),
                     ...(result.extrasBreakdown.value50 > 0 ? [{ label: 'Hora Extra 50%', value: result.extrasBreakdown.value50, type: 'earning' } as PayslipItem] : []),
                     ...(result.extrasBreakdown.value100 > 0 ? [{ label: 'Hora Extra 100%', value: result.extrasBreakdown.value100, type: 'earning' } as PayslipItem] : []),
                     ...(result.extrasBreakdown.valueNight > 0 ? [{ label: 'Adicional Noturno', value: result.extrasBreakdown.valueNight, type: 'earning' } as PayslipItem] : []),

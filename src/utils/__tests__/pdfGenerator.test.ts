@@ -850,6 +850,7 @@ describe('pdfGenerator — Fase 2: guard contra NaN (A2)', () => {
     healthInsurance: 0,
     otherDiscounts: 0,
     familySalary: 0,
+    familySalaryDependents: 0,
     netSalary: 4498.49,
     totalDiscounts: 801.51,
     effectiveRate: 0,
@@ -1077,6 +1078,7 @@ describe('pdfGenerator — Fase 2: nomes de arquivo centralizados (I9)', () => {
       healthInsurance: 0,
       otherDiscounts: 0,
       familySalary: 0,
+      familySalaryDependents: 0,
       netSalary: 4999,
       totalDiscounts: 501.51,
       effectiveRate: 0,
@@ -1416,6 +1418,7 @@ describe('pdfGenerator — Fase 4: safeSavePdf com retorno e fallback iOS (I3/M8
       healthInsurance: 0,
       otherDiscounts: 0,
       familySalary: 0,
+      familySalaryDependents: 0,
       netSalary: 4498.49,
       totalDiscounts: 501.51,
       effectiveRate: 0,
@@ -1581,6 +1584,7 @@ describe('pdfGenerator — Fase 4: conteúdo dos dedicados restantes (I11)', () 
     healthInsurance: 0,
     otherDiscounts: 0,
     familySalary: 0,
+    familySalaryDependents: 0,
     netSalary: 4498.49,
     totalDiscounts: 801.51,
     effectiveRate: 0,
@@ -2064,6 +2068,7 @@ describe('pdfGenerator — Fase 4: nomes de arquivo dos dedicados (I11)', () => 
     healthInsurance: 0,
     otherDiscounts: 0,
     familySalary: 0,
+    familySalaryDependents: 0,
     netSalary: 4498.49,
     totalDiscounts: 501.51,
     effectiveRate: 0,
@@ -2274,5 +2279,97 @@ describe('pdfGenerator — Fase 4: nomes de arquivo dos dedicados (I11)', () => 
         })
       )
     ).toBe(`Simulacao_Escala_6x1_${ACTIVE_YEAR}.pdf`);
+  });
+});
+
+// Separação salário-família × dependentes de IRPF no holerite: a linha de
+// salário-família mostra a contagem elegível (eco `familySalaryDependents`
+// do resultado) e a dedução de IRPF mostra a sua própria contagem, derivada
+// da dedução aplicada (R$ 189,59 por dependente). Linhas zeradas seguem o
+// padrão do PDF: são omitidas, não impressas com R$ 0,00.
+describe('pdfGenerator — holerite: salário-família × dependentes de IRPF', () => {
+  const extrasZero = {
+    value50: 0,
+    value100: 0,
+    valueNight: 0,
+    valueStandby: 0,
+    valueInterjornada: 0,
+    valueDsr: 0,
+    total: 0,
+  };
+
+  // Salário de R$ 1.900,00 (abaixo do teto de R$ 1.980,38): 2 dependentes de
+  // IRPF (dedução 2 × R$ 189,59 = R$ 379,18) e 1 filho elegível ao
+  // salário-família (1 × R$ 67,54). INSS 7,5% de R$ 1.900,00 = R$ 142,50;
+  // base do IRRF zerada pela dedução, então IRRF R$ 0,00.
+  const calcBase: CalculationResult = {
+    grossSalary: 1900,
+    insalubrityValue: 0,
+    dangerousnessValue: 0,
+    appliedHazardType: 'none',
+    alimonyDiscount: 0,
+    totalExtras: 0,
+    extrasBreakdown: extrasZero,
+    inss: 142.5,
+    irpf: 0,
+    dependentsDeduction: 379.18,
+    transportVoucher: 0,
+    healthInsurance: 0,
+    otherDiscounts: 0,
+    familySalary: 67.54,
+    familySalaryDependents: 1,
+    netSalary: 1825.04,
+    totalDiscounts: 142.5,
+    effectiveRate: 7.5,
+    fgtsMonthly: 152,
+    totalConsignableMargin: 614.13,
+    availableConsignableMargin: 614.13,
+    cardMargin: 87.73,
+    consignedDiscount: 0,
+    finalNetSalary: 1825.04,
+  };
+
+  it('holerite com 2 dependentes de IRPF + 1 filho elegível separa as contagens', () => {
+    const doc = buildPayslipPdf(calcBase);
+    const text = pdfText(doc);
+
+    expect(text).toContain('Salário-Família (1 filho elegível)');
+    expect(text).toContain(brl(67.54));
+    expect(text).toContain('Dedução por dependente (IRPF): R$ 379,18 — 2 dependentes');
+    // O líquido não muda por causa dos rótulos: bruto − INSS + salário-família.
+    expect(text).toContain(brl(1825.04));
+  });
+
+  it('holerite com 2 filhos elegíveis usa o plural', () => {
+    const doc = buildPayslipPdf({ ...calcBase, familySalary: 135.08, familySalaryDependents: 2, finalNetSalary: 1892.58, netSalary: 1892.58 });
+    const text = pdfText(doc);
+
+    expect(text).toContain('Salário-Família (2 filhos elegíveis)');
+    expect(text).toContain(brl(135.08));
+    expect(text).toContain('Dedução por dependente (IRPF): R$ 379,18 — 2 dependentes');
+  });
+
+  it('holerite com 1 dependente de IRPF usa o singular na dedução', () => {
+    const doc = buildPayslipPdf({ ...calcBase, dependentsDeduction: 189.59 });
+    const text = pdfText(doc);
+
+    expect(text).toContain('Dedução por dependente (IRPF): R$ 189,59 — 1 dependente');
+  });
+
+  it('holerite sem salário-família e sem dependentes omite as duas linhas', () => {
+    const doc = buildPayslipPdf({ ...calcBase, familySalary: 0, familySalaryDependents: 0, dependentsDeduction: 0 });
+    const text = pdfText(doc);
+
+    expect(text).not.toContain('Salário-Família');
+    expect(text).not.toContain('Dedução por dependente (IRPF)');
+  });
+
+  it('holerite com valor de salário-família mas eco zerado deriva a contagem da cota', () => {
+    // Dado antigo / fixture manual: o eco ainda não veio, mas o valor é um
+    // múltiplo inteiro da cota (2 × R$ 67,54) — a contagem é recuperada.
+    const doc = buildPayslipPdf({ ...calcBase, familySalary: 135.08, familySalaryDependents: 0 });
+    const text = pdfText(doc);
+
+    expect(text).toContain('Salário-Família (2 filhos elegíveis)');
   });
 });

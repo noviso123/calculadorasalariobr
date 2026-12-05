@@ -115,16 +115,18 @@ describe('IRRF Oficial 2026 (Lei nº 15.270/2025)', () => {
 });
 
 describe('Salário-Família, Adicionais CLT & Pensão Alimentícia Oficial 2026', () => {
-  it('pays official 2026 R$ 67,54 per dependent up to R$ 1.980,38', () => {
+  it('pays official 2026 R$ 67,54 per ELIGIBLE family-salary dependent up to R$ 1.980,38', () => {
     const eligible = calculateSalary(
-      makeSalaryInput({ grossSalary: 1621, includeDependents: true, dependents: 2 })
+      makeSalaryInput({ grossSalary: 1621, includeFamilySalary: true, familySalaryDependents: 2 })
     );
     expect(eligible.familySalary).toBe(135.08);
+    expect(eligible.familySalaryDependents).toBe(2);
 
     const ineligible = calculateSalary(
-      makeSalaryInput({ grossSalary: 2100, includeDependents: true, dependents: 2 })
+      makeSalaryInput({ grossSalary: 2100, includeFamilySalary: true, familySalaryDependents: 2 })
     );
     expect(ineligible.familySalary).toBe(0);
+    expect(ineligible.familySalaryDependents).toBe(0);
   });
 
   it('calculates insalubrity over official 2026 minimum wage (R$ 1.621,00), dangerousness, and enforces Art. 193 §2º non-accumulation', () => {
@@ -177,6 +179,139 @@ describe('Salário-Família, Adicionais CLT & Pensão Alimentícia Oficial 2026'
     expect(res.grossSalary).toBe(0);
     expect(res.netSalary).toBe(0);
     expect(res.inss).toBe(0);
+  });
+});
+
+describe('Separação Salário-Família × Dependentes de IRPF', () => {
+  // (a) Dependentes de IRPF sozinhos NÃO geram salário-família (opt-in desligado por padrão)
+  it('(a) dependents=2 de IRPF sem opt-in de salário-família → familySalary 0 e dedução 2×189,59', () => {
+    const res = calculateSalary(
+      makeSalaryInput({ grossSalary: 1621, includeDependents: true, dependents: 2 })
+    );
+    expect(res.familySalary).toBe(0);
+    expect(res.familySalaryDependents).toBe(0);
+    expect(res.dependentsDeduction).toBe(379.18);
+
+    // Nem com os campos omitidos (padrão false/0) há pagamento
+    const resDefault = calculateSalary(
+      makeSalaryInput({ grossSalary: 1621, includeDependents: true, dependents: 2, includeFamilySalary: false })
+    );
+    expect(resDefault.familySalary).toBe(0);
+    expect(resDefault.familySalaryDependents).toBe(0);
+    expect(resDefault.dependentsDeduction).toBe(379.18);
+  });
+
+  // (b) Contagens independentes: 2 de IRPF, 1 elegível ao salário-família
+  it('(b) dependents=2 + familySalaryDependents=1 → familySalary 1×67,54 e dedução segue 2×189,59', () => {
+    const res = calculateSalary(
+      makeSalaryInput({
+        grossSalary: 1621,
+        includeDependents: true,
+        dependents: 2,
+        includeFamilySalary: true,
+        familySalaryDependents: 1,
+      })
+    );
+    expect(res.familySalary).toBe(67.54);
+    expect(res.familySalaryDependents).toBe(1);
+    expect(res.dependentsDeduction).toBe(379.18);
+  });
+
+  // (c) Portão do teto salarial permanece
+  it('(c) opt-in ligado mas salário acima do teto (R$ 1.980,38) → 0 e eco 0', () => {
+    const res = calculateSalary(
+      makeSalaryInput({
+        grossSalary: 2100,
+        includeDependents: true,
+        dependents: 2,
+        includeFamilySalary: true,
+        familySalaryDependents: 2,
+      })
+    );
+    expect(res.familySalary).toBe(0);
+    expect(res.familySalaryDependents).toBe(0);
+    // A dedução de IRPF não depende do teto do salário-família
+    expect(res.dependentsDeduction).toBe(379.18);
+  });
+
+  // (d) Zero elegíveis → zero
+  it('(d) familySalaryDependents=0 → 0 mesmo com opt-in e dependentes de IRPF', () => {
+    const res = calculateSalary(
+      makeSalaryInput({
+        grossSalary: 1621,
+        includeDependents: true,
+        dependents: 3,
+        includeFamilySalary: true,
+        familySalaryDependents: 0,
+      })
+    );
+    expect(res.familySalary).toBe(0);
+    expect(res.familySalaryDependents).toBe(0);
+    expect(res.dependentsDeduction).toBe(568.77); // 3×189,59
+  });
+
+  // (e) Mudar só a contagem do salário-família não altera IRPF nem a dedução
+  it('(e) variar só familySalaryDependents não altera irpf nem dependentsDeduction', () => {
+    const base = {
+      grossSalary: 1621,
+      includeDependents: true,
+      dependents: 2,
+      includeFamilySalary: true,
+    } as const;
+    const one = calculateSalary(makeSalaryInput({ ...base, familySalaryDependents: 1 }));
+    const two = calculateSalary(makeSalaryInput({ ...base, familySalaryDependents: 2 }));
+    expect(one.familySalary).toBe(67.54);
+    expect(two.familySalary).toBe(135.08);
+    expect(two.irpf).toBe(one.irpf);
+    expect(two.dependentsDeduction).toBe(one.dependentsDeduction);
+    expect(two.dependentsDeduction).toBe(379.18);
+  });
+
+  // (f) Salário-família soma ao líquido e NÃO entra na base do IRRF
+  it('(f) salário-família soma ao líquido e não altera o IRRF', () => {
+    const without = calculateSalary(
+      makeSalaryInput({ grossSalary: 1621, includeDependents: true, dependents: 2 })
+    );
+    const withFs = calculateSalary(
+      makeSalaryInput({
+        grossSalary: 1621,
+        includeDependents: true,
+        dependents: 2,
+        includeFamilySalary: true,
+        familySalaryDependents: 1,
+      })
+    );
+    expect(withFs.irpf).toBe(without.irpf);
+    expect(withFs.netSalary).toBe(without.netSalary + 67.54);
+    expect(withFs.finalNetSalary).toBe(without.finalNetSalary + 67.54);
+    // Checagem numérica direta: 1621 − INSS 121,58 + 67,54 = 1566,96
+    expect(withFs.netSalary).toBe(1566.96);
+  });
+
+  // Agnóstico a ano: o cálculo lê teto/cota de params (getActiveTaxParameters)
+  it('usa teto e cota dos parâmetros ativos (2027: teto R$ 2.087,32, cota R$ 71,19)', () => {
+    const params2027 = buildParametersFromRegistry(REGISTRY_2027);
+    const res = calculateSalary(
+      makeSalaryInput({
+        grossSalary: 2000,
+        includeFamilySalary: true,
+        familySalaryDependents: 2,
+      }),
+      params2027
+    );
+    expect(res.familySalary).toBe(142.38); // 2×71,19
+    expect(res.familySalaryDependents).toBe(2);
+
+    // 2000 estaria abaixo do teto 2027 mas acima do teto 2026: com params 2026 → 0
+    const res2026 = calculateSalary(
+      makeSalaryInput({
+        grossSalary: 2000,
+        includeFamilySalary: true,
+        familySalaryDependents: 2,
+      })
+    );
+    expect(res2026.familySalary).toBe(0);
+    expect(res2026.familySalaryDependents).toBe(0);
   });
 });
 

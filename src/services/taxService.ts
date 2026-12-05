@@ -267,9 +267,14 @@ export const calculateSalary = (
 
   const totalDiscounts = roundHelper(inss + irpf + alimonyDiscount + otherDiscounts + transportVoucher + healthInsurance);
 
+  // Salário-família: contagem PRÓPRIA (familySalaryDependents), separada dos
+  // dependentes de IRPF. O portão do teto salarial permanece.
   let familySalary = 0;
-  if (data.includeDependents && dependents > 0 && totalGrossForTax > 0 && totalGrossForTax <= params.familySalaryThreshold) {
-    familySalary = roundHelper(dependents * params.familySalaryValue);
+  let appliedFamilySalaryDependents = 0;
+  const familySalaryDependents = Math.floor(nonNegative(data.familySalaryDependents ?? 0));
+  if (data.includeFamilySalary && familySalaryDependents > 0 && totalGrossForTax > 0 && totalGrossForTax <= params.familySalaryThreshold) {
+    familySalary = roundHelper(familySalaryDependents * params.familySalaryValue);
+    appliedFamilySalaryDependents = familySalaryDependents;
   }
 
   const netSalaryBase = totalGrossForTax - totalDiscounts + familySalary;
@@ -307,6 +312,7 @@ export const calculateSalary = (
     cardMargin,
     consignedDiscount,
     familySalary,
+    familySalaryDependents: appliedFamilySalaryDependents,
     finalNetSalary,
   };
 };

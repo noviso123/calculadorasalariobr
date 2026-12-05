@@ -13,7 +13,7 @@ import {
   EmployerCostDetailedResult,
 } from '../types';
 import { formatCurrency } from './formatters';
-import { ACTIVE_YEAR } from '../config/taxConstants';
+import { ACTIVE_YEAR, DEDUCTION_PER_DEPENDENT, FAMILY_SALARY_VALUE } from '../config/taxConstants';
 import { getShareUrl } from './siteUrl';
 
 interface JsPDFWithAutoTable extends jsPDF {
@@ -270,6 +270,33 @@ export const safeSavePdf = (doc: jsPDF, filename: string): boolean => {
   }
 };
 
+// ---------------------------------------------------------------------------
+// Separação salário-família × dependentes de IRPF (holerite). A contagem
+// elegível do salário-família vem do eco `familySalaryDependents` do
+// resultado — o serviço só o preenche quando o teto e o
+// `includeFamilySalary` permitem; se o eco vier zerado mas houver valor
+// (fixture manual, dado antigo), ela é derivada da cota, pois o valor é
+// sempre um múltiplo inteiro da cota vigente. A contagem de IRPF é derivada
+// da dedução aplicada (R$ 189,59 por dependente), pois o resultado não
+// carrega a contagem de IRPF. Nenhum valor é recalculado aqui: só rótulos.
+// ---------------------------------------------------------------------------
+const familySalaryEligibleCount = (result: CalculationResult): number => {
+  const echoed = Math.floor(safeNum(result.familySalaryDependents));
+  if (echoed > 0) return echoed;
+  if (safeNum(result.familySalary) > 0 && FAMILY_SALARY_VALUE > 0) {
+    return Math.round(safeNum(result.familySalary) / FAMILY_SALARY_VALUE);
+  }
+  return 0;
+};
+
+const irpfDependentsCount = (result: CalculationResult): number =>
+  safeNum(result.dependentsDeduction) > 0 && DEDUCTION_PER_DEPENDENT > 0
+    ? Math.round(safeNum(result.dependentsDeduction) / DEDUCTION_PER_DEPENDENT)
+    : 0;
+
+const countLabel = (count: number, singular: string, plural: string): string =>
+  `${count} ${count === 1 ? singular : plural}`;
+
 // 1. HOLERITE MENSAL
 // `buildPayslipPdf` existe para os testes inspecionarem o documento;
 // `generatePayslipPdf` é o caminho público (download).
@@ -281,7 +308,15 @@ export const buildPayslipPdf = (result: CalculationResult): jsPDF => {
     ['Salário Base', pdfMoney(result.grossSalary), '-'],
     ...(result.insalubrityValue > 0 ? [['Adicional de Insalubridade', pdfMoney(result.insalubrityValue), '-']] : []),
     ...(result.dangerousnessValue > 0 ? [['Adicional de Periculosidade (30%)', pdfMoney(result.dangerousnessValue), '-']] : []),
-    ...(result.familySalary > 0 ? [['Salário-Família', pdfMoney(result.familySalary), '-']] : []),
+    ...(result.familySalary > 0
+      ? [
+          [
+            `Salário-Família (${countLabel(familySalaryEligibleCount(result), 'filho elegível', 'filhos elegíveis')})`,
+            pdfMoney(result.familySalary),
+            '-',
+          ],
+        ]
+      : []),
     ...(result.totalExtras > 0 ? [['Horas Extras / Adicionais', pdfMoney(result.totalExtras), '-']] : []),
     ['INSS', '-', pdfMoney(result.inss)],
     ['IRRF (Imposto de Renda)', '-', pdfMoney(result.irpf)],
@@ -309,6 +344,19 @@ export const buildPayslipPdf = (result: CalculationResult): jsPDF => {
   doc.text(`Margem Consignável Empréstimo (35%): ${pdfMoney(result.totalConsignableMargin)}`, 14, finalY + 6);
   doc.text(`Margem Disponível p/ Novo Crédito: ${pdfMoney(result.availableConsignableMargin)}`, 14, finalY + 12);
   doc.text(`Margem exclusiva para Cartão (5%): ${pdfMoney(result.cardMargin)}`, 14, finalY + 18);
+
+  // A dedução de IRPF não é desconto do líquido (já está embutida na base
+  // do IRRF), por isso aparece como linha informativa abaixo da tabela, e
+  // não na coluna de Descontos — somá-la ali quebraria o fechamento do
+  // holerite. Só aparece quando houve dedução aplicada.
+  const dependentsCount = irpfDependentsCount(result);
+  if (dependentsCount > 0) {
+    doc.text(
+      `Dedução por dependente (IRPF): ${pdfMoney(result.dependentsDeduction)} — ${countLabel(dependentsCount, 'dependente', 'dependentes')}`,
+      14,
+      finalY + 24
+    );
+  }
 
   doc.setFillColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
   doc.rect(135, finalY - 5, 65, 22, 'F');

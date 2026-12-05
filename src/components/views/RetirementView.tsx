@@ -292,7 +292,7 @@ const RetirementView: React.FC = () => {
         <p className="text-xs text-slate-500 leading-relaxed">
           Valores de referência: salário mínimo {formatCurrency(MINIMUM_WAGE)}; dedução por dependente no IRRF{' '}
           {formatCurrency(DEDUCTION_PER_DEPENDENT)}; salário-família {formatCurrency(FAMILY_SALARY_VALUE)} por
-          dependente para remuneração de até {formatCurrency(FAMILY_SALARY_THRESHOLD)}.
+          filho elegível para remuneração de até {formatCurrency(FAMILY_SALARY_THRESHOLD)}.
         </p>
       </section>
     </div>
