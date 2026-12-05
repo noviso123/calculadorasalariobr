@@ -991,7 +991,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     })),
   });
 
-  const contentMap: Record<ViewType, React.ReactNode> = {
+  const contentMap: Record<ViewType | 'porcentagem' | 'cashback', React.ReactNode> = {
     salary: (
       <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
         <header>
@@ -1136,6 +1136,167 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <h2 className="text-2xl font-black text-slate-800">Tabelas Oficiais de {ACTIVE_YEAR} e Comparativo 2026 × 2027</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Esta página centraliza os parâmetros oficiais vigentes em <strong>{ACTIVE_YEAR}</strong> — faixas do <strong>INSS</strong>, tabela e redutor do <strong>IRRF (Lei nº 15.270/2025)</strong>, <strong>Seguro-Desemprego</strong>, <strong>PIS/PASEP (EC nº 135/2024)</strong> e <strong>DAS-MEI</strong> — além de apresentar separadamente o comparativo completo das mudanças e previsões para {COMPARATIVE_YEAR}.
+        </p>
+      </article>
+    ),
+    porcentagem: (
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">Porcentagem: Como Calcular X% de um Valor, Variação e Valor Original</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            A <strong>porcentagem</strong> é a forma mais usada de comparar valores no dia a dia: descontos,
+            acréscimos, reajustes e variações de preço são todos o mesmo cálculo — uma parte de 100.
+            A fórmula-base é <strong>parte = total × (p ÷ 100)</strong>. Com ela você resolve
+            quanto é X% de um valor, quanto sobe ou cai um preço em % e qual era o valor original
+            antes de um desconto ou aumento.
+          </p>
+        </header>
+
+        <div className="space-y-3">
+          <h3 className="text-base font-black text-slate-800">As 4 fórmulas que resolvem quase tudo</h3>
+          <ul className="space-y-2 text-sm text-slate-600 leading-relaxed list-disc pl-5">
+            <li><strong>X% de um valor:</strong> parte = total × (p ÷ 100). Ex.: 15% de R$ 1.000 = 1.000 × 0,15 = R$ 150,00.</li>
+            <li><strong>Com acréscimo:</strong> total × (1 + p ÷ 100). Ex.: R$ 1.000 com +15% = 1.000 × 1,15 = R$ 1.150,00.</li>
+            <li><strong>Com desconto:</strong> total × (1 − p ÷ 100). Ex.: R$ 1.000 com −15% = 1.000 × 0,85 = R$ 850,00.</li>
+            <li><strong>Variação %:</strong> ((final − inicial) ÷ inicial) × 100. Ex.: R$ 2.500 → R$ 2.950 = (450 ÷ 2.500) × 100 = +18%.</li>
+            <li><strong>Valor original (reverso):</strong> final ÷ (1 ± p ÷ 100). Ex.: pagou R$ 680,00 após 15% de desconto → 680 ÷ 0,85 = R$ 800,00.</li>
+          </ul>
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="text-base font-black text-slate-800">Exemplos resolvidos passo a passo</h3>
+          <div className="responsive-table-wrap rounded-2xl border border-slate-200">
+            <table className="w-full text-xs md:text-sm text-left">
+              <thead className="bg-slate-50 text-slate-500 uppercase text-[11px]">
+                <tr>
+                  <th className="px-4 py-3">Situação</th>
+                  <th className="px-4 py-3">Conta</th>
+                  <th className="px-4 py-3 text-right">Resultado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">15% de R$ 1.000 (com +15% e −15%)</td>
+                  <td className="px-4 py-2">1.000 × 0,15 = 150 · 1.000 × 1,15 = 1.150 · 1.000 × 0,85 = 850</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">R$ 150 · R$ 1.150 · R$ 850</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">Desconto de 20% em R$ 350</td>
+                  <td className="px-4 py-2">350 × 0,20 = 70 de desconto · 350 − 70 = 280</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">R$ 280,00</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">Variação de R$ 2.500 para R$ 2.950</td>
+                  <td className="px-4 py-2">(2.950 − 2.500) ÷ 2.500 × 100 = 450 ÷ 2.500 × 100</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">+18%</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">Preço original após 15% de desconto (pagou R$ 680)</td>
+                  <td className="px-4 py-2">680 ÷ (1 − 0,15) = 680 ÷ 0,85 = 800 · economia: 800 − 680 = 120</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">R$ 800,00</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">Dois aumentos seguidos de 10% sobre R$ 200</td>
+                  <td className="px-4 py-2">200 × 1,10 × 1,10 = 200 × 1,21 = 242 (acumulado de +21%, não +20%)</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">R$ 242,00</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p className="text-sm text-slate-600 leading-relaxed">
+          O erro mais comum é achar que aumentar 10% e depois descontar 10% volta ao valor inicial:
+          R$ 100 com +10% vai a R$ 110, e −10% de R$ 110 é R$ 11 — o resultado final é R$ 99, não R$ 100.
+          Percentuais sucessivos sempre se multiplicam, nunca se somam. Para reverter um aumento, divida
+          por (1 + taxa); para reverter um desconto, divida por (1 − taxa).
+        </p>
+
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Continue calculando: <InternalLink to="/calculadora-desconto" label="Calculadora de Desconto" />,{' '}
+          <InternalLink to="/regra-de-tres" label="Regra de Três Simples" />,{' '}
+          <InternalLink to="/reajuste-salarial" label="Simulador de Aumento Salarial" />,{' '}
+          <InternalLink to="/preco-de-venda" label="Preço de Venda e Margem" /> ou{' '}
+          <InternalLink to="/juros-simples" label="Juros Simples" />.
+        </p>
+      </article>
+    ),
+    cashback: (
+      <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
+        <header>
+          <h2 className="text-2xl font-black text-slate-800">Cashback: Quanto Volta em Dinheiro e Qual o Preço Real da Compra</h2>
+          <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
+            O <strong>cashback</strong> devolve parte do valor gasto em uma compra — em dinheiro na conta,
+            em crédito na loja ou em saldo em carteira digital. A conta é simples:{' '}
+            <strong>retorno (R$) = valor da compra × (cashback% ÷ 100)</strong> e o{' '}
+            <strong>preço efetivo = valor da compra − retorno</strong>. Mas o percentual anunciado
+            nem sempre é o que você recebe de fato: teto por campanha, prazo para o crédito cair,
+            saldo preso na loja e expiração mudam o valor real do retorno.
+          </p>
+        </header>
+
+        <div className="space-y-3">
+          <h3 className="text-base font-black text-slate-800">Antes de comprar, confira 4 coisas no programa</h3>
+          <ul className="space-y-2 text-sm text-slate-600 leading-relaxed list-disc pl-5">
+            <li><strong>Saldo livre ou preso:</strong> dinheiro que pode ser sacado via Pix vale mais do que crédito que só pode ser gasto na mesma loja.</li>
+            <li><strong>Teto por campanha:</strong> muitos programas limitam o retorno em reais por compra ou por mês — acima do teto, o percentual efetivo cai.</li>
+            <li><strong>Prazo de crédito e expiração:</strong> o valor pode levar dias para cair e pode expirar se não for usado dentro do prazo do programa.</li>
+            <li><strong>Desconto à vista × cashback:</strong> compare sempre o preço líquido final. Com percentual igual, o desconto direto quase sempre vence, porque o dinheiro sai menor do bolso na hora e não fica preso. Confira as regras do seu próprio programa ou cartão antes de decidir — percentuais, tetos e prazos variam de um programa para outro.</li>
+          </ul>
+        </div>
+
+        <div className="space-y-3">
+          <h3 className="text-base font-black text-slate-800">Exemplos resolvidos passo a passo</h3>
+          <div className="responsive-table-wrap rounded-2xl border border-slate-200">
+            <table className="w-full text-xs md:text-sm text-left">
+              <thead className="bg-slate-50 text-slate-500 uppercase text-[11px]">
+                <tr>
+                  <th className="px-4 py-3">Situação</th>
+                  <th className="px-4 py-3">Conta</th>
+                  <th className="px-4 py-3 text-right">Resultado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">Compra de R$ 500 com 5% de cashback</td>
+                  <td className="px-4 py-2">500 × 0,05 = 25 · custo efetivo: 500 − 25 = 475</td>
+                  <td className="px-4 py-2 text-right font-black text-emerald-700">R$ 25 de volta · R$ 475</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">Produto de R$ 2.000 com 12% de cashback</td>
+                  <td className="px-4 py-2">2.000 × 0,12 = 240 · custo efetivo: 2.000 − 240 = 1.760</td>
+                  <td className="px-4 py-2 text-right font-black text-emerald-700">R$ 240 de volta · R$ 1.760</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">Compra de R$ 1.500 com 8% e teto de R$ 100</td>
+                  <td className="px-4 py-2">1.500 × 0,08 = 120, mas o teto limita a 100 · 100 ÷ 1.500 = 6,67% real · efetivo: 1.500 − 100 = 1.400</td>
+                  <td className="px-4 py-2 text-right font-black text-emerald-700">R$ 100 de volta · R$ 1.400</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">Pix com 8% de desconto × cashback de 10% preso (R$ 2.000)</td>
+                  <td className="px-4 py-2">Pix: 2.000 × 0,92 = 1.840 líquidos na hora · Cashback: 2.000 − 200 = 1.800, mas preso na loja</td>
+                  <td className="px-4 py-2 text-right font-black text-emerald-700">Pix vence: R$ 1.840 livres</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Cashback não é motivo para gastar mais: o retorno só vale a pena quando a compra já estava
+          planejada e o preço efetivo é menor que o das alternativas. Concentrar gastos em um só cartão
+          para atingir uma meta de cashback só compensa se o retorno superar o que você ganharia com
+          desconto à vista ou com um cartão sem anuidade. Em geral, programas de fidelidade e cashback
+          sobre compras de consumo próprio são tratados como devolução ou desconto comercial, salvo
+          regras específicas de bonificação — em caso de dúvida sobre o seu caso, confirme com o
+          programa ou com um contador.
+        </p>
+
+        <p className="text-sm text-slate-600 leading-relaxed">
+          Continue calculando: <InternalLink to="/melhores-cartoes-credito" label="Melhores Cartões de Crédito" />,{' '}
+          <InternalLink to="/calculadora-desconto" label="Calculadora de Desconto" />,{' '}
+          <InternalLink to="/vista-ou-parcelado" label="Comprar à Vista ou Parcelado" /> ou{' '}
+          <InternalLink to="/porcentagem" label="Calculadora de Porcentagem" />.
         </p>
       </article>
     ),

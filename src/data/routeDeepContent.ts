@@ -614,6 +614,14 @@ export const ROUTE_DEEP_CONTENT: Record<string, RouteDeepContent> = {
         heading: 'Acréscimos e Descontos Sucessivos Não se Somam Diretamente',
         body: 'Aplicar dois aumentos de 10% seguidos gera 21% acumulados (1,10 × 1,10 = 1,21), e não 20%. Já dois descontos de 10% equivalem a 19% de abatimento total sobre o preço inicial (0,90 × 0,90 = 0,81).',
       },
+    {
+      heading: 'Ponto Percentual vs. Variação Percentual: o Erro que Distorce Qualquer Comparação',
+      body: 'Subir de 10% para 12% é um aumento de 2 pontos percentuais, mas de 20% em termos relativos (2 ÷ 10 × 100). A mesma confusão aparece em preços: de R$ 1.200 para R$ 1.500 o aumento é de +25%, mas para voltar de R$ 1.500 a R$ 1.200 a queda precisa ser de apenas −20% — porque a base da conta muda.',
+    },
+    {
+      heading: 'Como Estimar Porcentagem de Cabeça em Segundos',
+      body: 'Ache 10% dividindo por 10 e 1% dividindo por 100, depois combine: 15% de R$ 800 é 10% (R$ 80) + 5% (metade de 10%, R$ 40) = R$ 120. Para 25%, divida por 4; para 50%, divida por 2; para 75%, some 50% + 25%. O método funciona para qualquer valor e evita depender da calculadora em compras e negociações.',
+    },
     ],
     scenarios: [
       {
@@ -624,6 +632,14 @@ export const ROUTE_DEEP_CONTENT: Record<string, RouteDeepContent> = {
         label: 'Dois descontos sucessivos de 15% + 10% sobre R$ 500',
         detail: '500 × 0,85 × 0,90 = R$ 382,50 (desconto efetivo de 23,5%, e não 25%).',
       },
+    {
+      label: 'Reajuste de 7,5% sobre salário de R$ 3.200',
+      detail: '3.200 × 0,075 = R$ 240,00 de aumento → novo salário de R$ 3.440,00 (3.200 × 1,075).',
+    },
+    {
+      label: 'Três descontos sucessivos de 20% + 10% + 5% sobre R$ 1.000',
+      detail: '1.000 × 0,80 × 0,90 × 0,95 = R$ 684,00 (desconto efetivo de 31,6%, e não 35%).',
+    },
     ],
   },
   'juros-simples': {
@@ -683,6 +699,14 @@ export const ROUTE_DEEP_CONTENT: Record<string, RouteDeepContent> = {
         heading: 'Quando o Desconto Direto no Pix Vence o Cashback no Cartão',
         body: 'Sempre compare o preço líquido final após o retorno. Como o dinheiro de um desconto à vista já sai menor do seu bolso no ato da compra — e se parcelado no cartão com cashback você ainda acumula pontos — verifique o teto máximo em reais por campanha antes de comprar.',
       },
+    {
+      heading: 'Teto por Campanha e por Mês: Quando o Percentual Anunciado Não É o Real',
+      body: 'O percentual de cashback anunciado só vale até o teto do programa. Uma oferta de 8% sobre R$ 1.500 renderia R$ 120, mas com teto de R$ 100 por compra o retorno real cai para 6,67% (100 ÷ 1.500 × 100). Antes de concentrar gastos em um cartão ou loja por causa do percentual, confira o teto por compra, por mês e por categoria — ele é o número que decide quanto volta de fato.',
+    },
+    {
+      heading: 'Prazo de Crédito e Expiração: Cashback Só Vale se Você Conseguir Usar',
+      body: 'O retorno pode levar dias para cair (após confirmação do pagamento e, em compras online, do prazo de entrega/troca) e pode expirar se não for resgatado dentro do prazo do programa. Saldo livre que pode ser sacado via Pix vale mais do que crédito preso que obriga uma segunda compra na mesma loja antes de vencer. Leia as regras do programa: prazo de crédito, prazo de validade e valor mínimo de resgate variam de um programa para outro.',
+    },
     ],
     scenarios: [
       {
@@ -693,6 +717,14 @@ export const ROUTE_DEEP_CONTENT: Record<string, RouteDeepContent> = {
         label: '8% de desconto no Pix (R$ 1.840) vs. 10% cashback preso em loja',
         detail: 'O Pix garante R$ 160 líquidos imediatos sem obrigar nova compra futura dentro do prazo de validade.',
       },
+    {
+      label: '1% de cashback sobre R$ 3.000/mês de fatura',
+      detail: 'Gera R$ 30,00/mês = R$ 360,00 livres no ano, desde que não haja teto mensal limitando o retorno.',
+    },
+    {
+      label: 'Compra de R$ 899 com 10% de cashback',
+      detail: 'Volta R$ 89,90 (899 × 0,10) e o custo efetivo cai para R$ 809,10 — equivalente a um desconto direto de 10% se o saldo for livre.',
+    },
     ],
   },
   'calculadora-idade': {

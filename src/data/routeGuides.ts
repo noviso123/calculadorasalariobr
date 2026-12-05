@@ -407,6 +407,38 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'Aumentar 10% e depois descontar 10% volta ao mesmo valor?',
         a: 'Não! Se você tem 100 e soma 10%, vai para 110. Ao tirar 10% de 110 (que é 11), o resultado final será 99.',
       },
+      {
+        q: 'Como calcular X% de um valor de cabeça, sem calculadora?',
+        a: 'Ache 10% dividindo o valor por 10 e 1% dividindo por 100, depois some as partes. Exemplo: 15% de R$ 800 = 10% (R$ 80) + 5% (metade de 10%, R$ 40) = R$ 120.',
+      },
+      {
+        q: 'Como descobrir o valor original de um produto antes do desconto?',
+        a: 'Divida o valor pago por (1 − taxa de desconto). Exemplo: pagou R$ 680 após 15% de desconto → 680 ÷ 0,85 = R$ 800,00 de preço original, com R$ 120,00 de economia.',
+      },
+      {
+        q: 'Por que dois descontos de 10% seguidos não dão 20% de desconto?',
+        a: 'Porque o segundo desconto incide sobre o valor já reduzido. Dois descontos de 10% equivalem a 0,90 × 0,90 = 0,81, ou seja, 19% de desconto total — e não 20%.',
+      },
+      {
+        q: 'Como calcular a variação percentual quando o valor cai?',
+        a: 'Use a mesma fórmula: ((valor final − valor inicial) ÷ valor inicial) × 100. O resultado sai negativo. Exemplo: de R$ 1.500 para R$ 1.200 → (1.200 − 1.500) ÷ 1.500 × 100 = −20%.',
+      },
+      {
+        q: 'Qual a diferença entre ponto percentual e porcentagem?',
+        a: 'Ponto percentual é a diferença simples entre dois percentuais; variação percentual é a mudança relativa. Exemplo: subir de 10% para 12% é +2 pontos percentuais, mas +20% em termos relativos (2 ÷ 10 × 100).',
+      },
+      {
+        q: 'Como calcular quantos por cento um valor representa de outro?',
+        a: 'Divida a parte pelo total e multiplique por 100. Exemplo: R$ 30 em R$ 240 → 30 ÷ 240 × 100 = 12,5%.',
+      },
+      {
+        q: 'A calculadora de porcentagem serve para calcular reajuste salarial?',
+        a: 'Sim. Multiplique o salário atual por (1 + percentual ÷ 100). Exemplo: salário de R$ 3.200 com reajuste de 7,5% → 3.200 × 1,075 = R$ 3.440,00 (aumento de R$ 240,00). Para simular o líquido após o reajuste, use o Simulador de Aumento Salarial.',
+      },
+      {
+        q: 'Como arredondar o resultado de um cálculo de porcentagem?',
+        a: 'Calcule com o valor exato e arredonde só o resultado final para 2 casas decimais (centavos). Exemplo: 12% de R$ 250 = R$ 30,00 exatos; já 10% de R$ 899 = R$ 89,90. Arredondar no meio da conta acumula erro.',
+      },
     ],
     popularSearches: [
       { to: '/calculadora-desconto', label: 'Calculadora de Desconto' },
@@ -540,6 +572,38 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Cashback paga Imposto de Renda?',
         a: 'Em geral, programas de fidelidade e cashback sobre compras de consumo próprio são tratados como devolução/desconto comercial, salvo regras específicas de bonificação.',
+      },
+      {
+        q: 'Cashback é dinheiro de verdade ou só desconto na próxima compra?',
+        a: 'Depende do programa. O cashback em dinheiro livre pode ser sacado via Pix ou usado como você quiser; já o crédito preso só vale dentro da mesma loja ou carteira digital e pode exigir uma segunda compra. Confira as regras do seu programa antes de comparar percentuais.',
+      },
+      {
+        q: 'O que é o teto de cashback e como ele muda o retorno real?',
+        a: 'É o valor máximo em reais que o programa devolve por compra ou por mês. Exemplo: 8% sobre R$ 1.500 daria R$ 120, mas com teto de R$ 100 você recebe só R$ 100 — um retorno real de 6,67%, e não 8%.',
+      },
+      {
+        q: 'O cashback expira se eu não usar?',
+        a: 'Pode expirar, dependendo do programa: alguns saldos valem por 30, 90 ou 180 dias, outros não expiram. O prazo, o valor mínimo para resgate e as condições de uso variam de um programa para outro — confira as regras do seu cartão ou aplicativo.',
+      },
+      {
+        q: 'Vale a pena pagar mais caro em uma loja só porque o cashback é maior?',
+        a: 'Quase nunca. Compare o preço efetivo (preço − cashback) entre as lojas. Exemplo: pagar R$ 2.000 com 10% de cashback preso sai por R$ 1.800 efetivos, mas se outra loja vende o mesmo produto por R$ 1.840 no Pix, o Pix vence — e o dinheiro fica livre.',
+      },
+      {
+        q: 'Cashback em compra parcelada volta sobre o valor total ou por parcela?',
+        a: 'Varia conforme o programa: alguns creditam o cashback sobre o valor total da compra, outros liberam o retorno aos poucos, conforme cada parcela é paga. Confira as regras do seu cartão para saber quando o valor cai e se há teto por fatura.',
+      },
+      {
+        q: 'Quanto rende 1% de cashback por mês no fim de um ano?',
+        a: 'Com R$ 3.000 de gastos por mês no cartão, 1% devolve R$ 30 por mês, ou R$ 360 em 12 meses — desde que não haja teto mensal limitando o retorno. Percentuais pequenos só pesam quando o gasto mensal é alto e constante.',
+      },
+      {
+        q: 'Como saber se o desconto à vista vale mais do que o cashback no cartão?',
+        a: 'Compare o preço líquido final das duas opções. Exemplo: produto de R$ 2.000 com 8% de desconto no Pix sai por R$ 1.840 na hora; com 10% de cashback preso, o custo efetivo é R$ 1.800, mas o dinheiro fica preso. Se o cashback for livre, ele vence; se for preso, o Pix costuma valer mais.',
+      },
+      {
+        q: 'Por que o cashback demora para cair na conta?',
+        a: 'O programa costuma aguardar a confirmação do pagamento e, em compras online, o prazo de entrega ou de troca antes de liberar o retorno — é uma proteção contra cancelamentos e fraudes. O prazo varia por programa e por loja; se passar do prazo informado nas regras, fale com o suporte do programa.',
       },
     ],
     popularSearches: [
