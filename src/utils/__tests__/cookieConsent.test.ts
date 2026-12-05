@@ -69,6 +69,42 @@ describe('cookieConsent utility (LGPD + Google Consent Mode v2)', () => {
     expect(isAnalyticsAllowed()).toBe(false);
   });
 
+  it('treats consent saved under an older policy version as no consent (re-prompt on policy update)', () => {
+    const stale = {
+      version: '2026.3',
+      updatedAt: new Date().toISOString(),
+      necessary: true,
+      analytics: true,
+      advertising: true,
+      personalization: true,
+    };
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(stale));
+
+    expect(readCookieConsent()).toBeNull();
+    expect(isAnalyticsAllowed()).toBe(false);
+    // O registro desatualizado é apagado para que os leitores diretos de
+    // localStorage (Consent Mode e AdSense em index.html) também o ignorem.
+    expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
+  });
+
+  it('keeps consent saved under the current policy version', () => {
+    const current = {
+      version: CONSENT_POLICY_VERSION,
+      updatedAt: new Date().toISOString(),
+      necessary: true,
+      analytics: true,
+      advertising: true,
+      personalization: true,
+    };
+    window.localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(current));
+
+    const saved = readCookieConsent();
+    expect(saved).not.toBeNull();
+    expect(saved?.version).toBe(CONSENT_POLICY_VERSION);
+    expect(isAnalyticsAllowed()).toBe(true);
+    expect(window.localStorage.getItem(CONSENT_STORAGE_KEY)).not.toBeNull();
+  });
+
   it('migrates legacy v2 consent keys to structured v3 state', () => {
     window.localStorage.setItem(LEGACY_CONSENT_KEY, 'denied');
     const migrated = readCookieConsent();

@@ -30,7 +30,11 @@
           var rawV4 = localStorage.getItem('cookie_consent_2026_v4');
           if (rawV4) {
             var parsed = JSON.parse(rawV4);
-            if (parsed && typeof parsed === 'object') {
+            // Só vale o consentimento dado na versão vigente da política
+            // (CONSENT_POLICY_VERSION em src/utils/cookieConsent.ts).
+            // Versão antiga = sem consentimento: tudo fica 'denied' até
+            // o visitante consentir novamente no banner.
+            if (parsed && typeof parsed === 'object' && parsed.version === '2026.4') {
               hasSaved = true;
               adStorage = parsed.advertising ? 'granted' : 'denied';
               adUserData = parsed.advertising ? 'granted' : 'denied';
@@ -87,7 +91,9 @@
             var raw = localStorage.getItem('cookie_consent_2026_v4');
             if (!raw) return false;
             var parsed = JSON.parse(raw);
-            return parsed && parsed.advertising === true;
+            // Só vale o consentimento dado na versão vigente da política
+            // (CONSENT_POLICY_VERSION em src/utils/cookieConsent.ts).
+            return parsed && parsed.version === '2026.4' && parsed.advertising === true;
           } catch (e) {
             return false;
           }

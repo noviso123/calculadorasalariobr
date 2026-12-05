@@ -1,6 +1,14 @@
 export const CONSENT_STORAGE_KEY = 'cookie_consent_2026_v4';
 export const LEGACY_CONSENT_KEY = 'cookie_consent_2026_v2';
-export const CONSENT_POLICY_VERSION = '2026.3';
+// Versão vigente da política de cookies. REGRA: toda alteração material
+// da política (nova categoria, novo fornecedor, mudança de finalidade ou
+// retenção) EXIGE aumentar esta versão. Consentimentos salvos com versão
+// diferente são tratados como inexistentes (readCookieConsent retorna
+// null e o registro é apagado): o banner reaparece e nada não-essencial
+// é ativado até o visitante consentir novamente — inclusive quem já
+// tinha aceitado. O Consent Mode e o carregador do AdSense em index.html
+// espelham esta versão e devem ser atualizados juntos.
+export const CONSENT_POLICY_VERSION = '2026.4';
 export const CONSENT_CHANGE_EVENT = 'cookie-consent-change';
 export const OPEN_COOKIE_MODAL_EVENT = 'open-cookie-preferences';
 
@@ -55,7 +63,17 @@ export function readCookieConsent(): CookieConsentState | null {
   if (typeof window === 'undefined') return null;
   try {
     const current = safeParseConsent(window.localStorage.getItem(CONSENT_STORAGE_KEY));
-    if (current) return current;
+    if (current) {
+      // Consentimento dado sob uma versão antiga da política não vale
+      // mais: o visitante precisa consentir novamente na versão vigente.
+      // O registro é apagado para que os leitores diretos de localStorage
+      // (Consent Mode e AdSense em index.html) também o tratem como ausente.
+      if (current.version !== CONSENT_POLICY_VERSION) {
+        window.localStorage.removeItem(CONSENT_STORAGE_KEY);
+        return null;
+      }
+      return current;
+    }
 
     const legacy = window.localStorage.getItem(LEGACY_CONSENT_KEY);
     if (legacy === 'granted' || legacy === 'denied') {
