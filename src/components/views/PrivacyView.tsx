@@ -86,7 +86,7 @@ const PrivacyView: React.FC = () => {
             1. Identificação do Controlador e Canal do Encarregado (DPO — Art. 41 da LGPD)
           </h2>
           <p>
-            O portal <strong>Calculadora Salário BR</strong> (<code>calculadorasalariobr.com.br</code>) é uma iniciativa editorial privada e independente, sem vínculo governamental, de responsabilidade de <strong>Jhonatan Satiro</strong>, criador e mantenedor do portal, atuante em Vitória/ES. Para fins da Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD), Jhonatan Satiro é o controlador dos dados tratados neste portal e também o Encarregado pelo Tratamento de Dados (DPO). Solicitações de confirmação, acesso, eliminação, revogação de consentimento ou esclarecimentos podem ser encaminhadas diretamente ao Encarregado pelo Tratamento de Dados (DPO) no canal oficial:{' '}
+            O portal <strong>Calculadora Salário BR</strong> (<code>calculadorasalariobr.com.br</code>) é uma iniciativa editorial privada e independente, sem vínculo governamental. Para fins da Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018 — LGPD), o portal é o controlador dos dados tratados neste site. Solicitações de confirmação, acesso, eliminação, revogação de consentimento ou esclarecimentos podem ser encaminhadas diretamente ao Encarregado pelo Tratamento de Dados (DPO) no canal oficial:{' '}
             <a href="mailto:jtsatiro@hotmail.com" className="text-blue-600 font-bold hover:underline">
               jtsatiro@hotmail.com
             </a>
