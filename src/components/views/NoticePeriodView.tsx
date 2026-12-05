@@ -240,7 +240,7 @@ const NoticePeriodView: React.FC = () => {
         <p className="text-sm text-slate-700 leading-relaxed">
           Salário de R$ 3.000,00 com 2 anos completos de serviço: aviso de 30 + 3 × 2 = 36 dias, no valor de
           R$ 3.000,00 ÷ 30 × 36 = R$ 3.600,00. Com 20 anos de casa, o aviso chega ao teto de 90 dias
-          (30 + 3 × 20 = 90). Confira o valor exato no simulador acima e o acerto completo na calculadora de rescisão.
+          (30 + 3 × 20 = 90). Confira a estimativa no simulador acima e o acerto completo na calculadora de rescisão.
         </p>
       </section>
     </div>

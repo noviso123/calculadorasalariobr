@@ -156,10 +156,10 @@ export default function ExtraIncomeView() {
       {/* 3. Serviços Locais e Freelancer */}
       <article id="servicos-locais" className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100 space-y-4">
         <div className="flex items-center gap-2.5 text-indigo-700 font-black text-xl">
-          <Briefcase className="w-6 h-6" /> 3. Serviços nas Horas Vagas (Sem Estoque e Sem Risco)
+          <Briefcase className="w-6 h-6" /> 3. Serviços nas Horas Vagas (Sem Estoque e com Baixo Investimento Inicial)
         </div>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Se você não quer investir em estoque nem rodar no trânsito, vender habilidades nas noites da semana ou sábados garante margem próxima de 100%:
+          Se você não quer investir em estoque nem rodar no trânsito, vender habilidades nas noites da semana ou sábados pode gerar margem próxima de 100% sobre a receita, descontados eventuais custos e impostos — sem garantia de clientes ou de renda.
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600">
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
