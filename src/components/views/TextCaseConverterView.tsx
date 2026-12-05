@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { Type, Copy, Check, Trash2 } from 'lucide-react';
 import { useSimulationShare } from '../../context/SimulationShareContext';
+import { copyTextWithFallback } from '../../utils/copyText';
 
 function toSentenceCase(text: string): string {
   return text
@@ -49,6 +50,7 @@ export default function TextCaseConverterView() {
     'Cole seu texto aqui para converter entre MAIÚSCULAS, minúsculas, Primeira letra maiúscula e muito mais.'
   );
   const [copied, setCopied] = useState<boolean>(false);
+  const [copyError, setCopyError] = useState<boolean>(false);
 
   const stats = useMemo(() => {
     const chars = text.length;
@@ -86,13 +88,17 @@ export default function TextCaseConverterView() {
   }, [stats, text, registerSimulation, clearSimulation]);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // ignore clipboard errors
+    // Fase 3 (H4): mesmo padrão do "Copiar Resumo" — clipboard com
+    // fallback (`execCommand`) e erro visível quando a cópia falha.
+    const outcome = await copyTextWithFallback(text);
+    if (outcome === 'failed') {
+      setCopied(false);
+      setCopyError(true);
+      return;
     }
+    setCopyError(false);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -239,6 +245,11 @@ export default function TextCaseConverterView() {
             </button>
           </div>
         </div>
+        {copyError && (
+          <p role="alert" className="mt-2 text-[11px] font-bold text-red-600">
+            Não foi possível copiar o texto. Selecione-o e copie manualmente.
+          </p>
+        )}
       </div>
     </div>
   );

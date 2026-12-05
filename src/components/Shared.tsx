@@ -1,7 +1,16 @@
-import React, { memo, useId, useState } from 'react';
+import React, { memo, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Copy, Check, Share2 } from 'lucide-react';
 import { ExtrasInput } from '../types';
 import { formatCurrency } from '../utils/formatters';
+import { buildShareMessage } from '../utils/shareMessage';
+import { copyTextWithFallback } from '../utils/copyText';
+import { useSimulationShare } from '../context/SimulationShareContext';
+import { createShareClickGuard } from '../utils/whatsappShare';
+
+// Re-export para os importadores existentes (ex.: os testes do separador
+// da Fase 2): a função vive em utils/shareMessage.ts, onde o builder do
+// WhatsApp genérico também a reutiliza (Fase 3 — H3).
+export { buildShareMessage } from '../utils/shareMessage';
 
 /**
  * Exibição uniforme do DSR em todas as views (mesmo nome, regra explícita).
@@ -352,74 +361,93 @@ interface ShareResultActionsProps {
   shareUrl?: string;
 }
 
-/**
- * Monta a mensagem de "Copiar Resumo" / "Compartilhar no WhatsApp"
- * (in-view) a partir do `summaryText` da view.
- *
- * Fase 2 (H11): o resumo é estruturado por LINHAS (`\n`) — um bullet por
- * linha. O `split(' | ')` antigo quebrava segmentos que contêm `' | '`
- * dentro deles (ex.: "Impressão 3D (85g | 4h30m)"). Fallback de segurança:
- * textos legados sem `\n` continuam sendo quebrados por `' | '`, para
- * nenhuma view ficar sem bullets durante a migração. Linhas vazias são
- * descartadas — um resumo vazio não gera bullets vazios.
- */
-export function buildShareMessage(summaryText: string, shareUrl: string): string {
-  const segments = summaryText.includes('\n') ? summaryText.split('\n') : summaryText.split(' | ');
-  const lines = segments
-    .map((item) => item.trim())
-    .filter((item) => item.length > 0)
-    .map((item) => `• ${item}`)
-    .join('\n');
-  const footer =
-    '_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._';
-  return lines
-    ? `*Calculadora Salário BR*\n${lines}\n\n${footer}\nSimule grátis: ${shareUrl}`
-    : `*Calculadora Salário BR*\n\n${footer}\nSimule grátis: ${shareUrl}`;
-}
-
 export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ summaryText, shareUrl }) => {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const shareGuardRef = useRef(createShareClickGuard());
+  const { registerSummary, clearSummary } = useSimulationShare();
 
-  const getUrl = () => {
+  const getUrl = useCallback(() => {
     if (shareUrl) return shareUrl;
     if (typeof window !== 'undefined') return window.location.href;
     return 'https://calculadorasalariobr.com.br/';
-  };
+  }, [shareUrl]);
+
+  // Fase 3 (H3): registra o resumo in-view no contexto para a barra
+  // genérica enviar a MESMA mensagem. Resumo em branco não registra
+  // (a genérica cai para as rows). Limpa ao desmontar/mudar o resumo.
+  useEffect(() => {
+    if (summaryText.trim().length > 0) {
+      registerSummary(summaryText, getUrl());
+    } else {
+      clearSummary();
+    }
+    return () => clearSummary();
+  }, [summaryText, getUrl, registerSummary, clearSummary]);
+
+  // O timer de "Copiado!" é limpo no unmount (o `setTimeout` sem
+  // limpeza era um item baixo do relatório).
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    },
+    []
+  );
 
   const buildMessage = () => buildShareMessage(summaryText, getUrl());
 
   const handleCopy = async () => {
     const fullText = buildMessage();
-    try {
-      await navigator.clipboard.writeText(fullText);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Fallback ignored on restricted contexts
+    // Fase 3 (H4): clipboard com fallback (`execCommand`) e erro visível
+    // quando nem o fallback funciona — nunca falha em silêncio.
+    const outcome = await copyTextWithFallback(fullText);
+    if (outcome === 'failed') {
+      setCopied(false);
+      setCopyError(true);
+      return;
     }
+    setCopyError(false);
+    setCopied(true);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
   };
 
   const whatsappHref = `https://wa.me/?text=${encodeURIComponent(buildMessage())}`;
 
+  // Fase 3 (M7): trava de duplo clique no WhatsApp in-view — o segundo
+  // clique dentro de 1 s não navega (não abre a segunda aba).
+  const handleWhatsappClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!shareGuardRef.current()) e.preventDefault();
+  };
+
   return (
-    <div className="flex flex-wrap items-center gap-2.5 print:hidden">
-      <button
-        type="button"
-        onClick={handleCopy}
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all active:scale-95 shadow-xs cursor-pointer"
-      >
-        {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} className="text-slate-500" />}
-        {copied ? 'Copiado!' : 'Copiar Resumo'}
-      </button>
-      <a
-        href={whatsappHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 shadow-sm shadow-emerald-600/20"
-      >
-        <Share2 size={14} />
-        Compartilhar no WhatsApp
-      </a>
-    </div>
+    <>
+      <div className="flex flex-wrap items-center gap-2.5 print:hidden">
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all active:scale-95 shadow-xs cursor-pointer"
+        >
+          {copied ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} className="text-slate-500" />}
+          {copied ? 'Copiado!' : 'Copiar Resumo'}
+        </button>
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={handleWhatsappClick}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 shadow-sm shadow-emerald-600/20"
+        >
+          <Share2 size={14} />
+          Compartilhar no WhatsApp
+        </a>
+      </div>
+      {copyError && (
+        <p role="alert" className="mt-2 text-[11px] font-bold text-red-600 print:hidden">
+          Não foi possível copiar o resumo. Selecione o texto na página e copie manualmente.
+        </p>
+      )}
+    </>
   );
 });

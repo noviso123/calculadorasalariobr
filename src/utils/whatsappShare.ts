@@ -1,4 +1,5 @@
 import type { SimulationShareData } from '../context/SimulationShareContext';
+import { buildShareMessage, SHARE_DISCLAIMER } from './shareMessage';
 import { buildGenericPdfRows } from './simulationRows';
 
 /**
@@ -14,11 +15,41 @@ import { buildGenericPdfRows } from './simulationRows';
  */
 export const GENERIC_WHATSAPP_MAX_LINES = 15;
 
+/**
+ * Janela da trava de duplo clique (Fase 3 — M7): cliques repetidos no
+ * WhatsApp dentro de 1 s são ignorados, para um duplo clique não abrir
+ * duas abas. Mesmo padrão de `inFlight` do fluxo de PDF (`usePdfDownload`).
+ */
+export const SHARE_CLICK_DEBOUNCE_MS = 1000;
+
+/**
+ * Trava de duplo clique com estado interno: a primeira chamada dentro
+ * da janela é aceita e as seguintes são negadas até a janela passar.
+ * `now` é injetável para os testes (padrão: `Date.now()`).
+ */
+export function createShareClickGuard(windowMs: number = SHARE_CLICK_DEBOUNCE_MS): (now?: number) => boolean {
+  let lastClickAt = 0;
+  let hasClicked = false;
+  return (now: number = Date.now()) => {
+    if (hasClicked && now - lastClickAt < windowMs) return false;
+    hasClicked = true;
+    lastClickAt = now;
+    return true;
+  };
+}
+
 export interface GenericWhatsappMessageInput {
   /** Simulação registrada pela view ativa; `null` cai no fallback neutro. */
   simulation: SimulationShareData | null;
-  /** Título da página (h1), usado só no fallback sem simulação. */
-  fallbackTitle: string;
+  /**
+   * Resumo in-view registrado pelo `ShareResultActions` (Fase 3 — H3).
+   * Quando existe, a mensagem genérica é IDÊNTICA à in-view
+   * (`buildShareMessage`) — as duas superfícies enviam o mesmo texto.
+   * Resumo em branco é tratado como ausente (cai para as rows).
+   */
+  summaryText?: string | null;
+  /** URL que o resumo in-view usa no "Simule grátis" (já resolvida). */
+  summaryShareUrl?: string | null;
   /** URL da página, para o "Simule grátis" (ou o link do fallback). */
   pageUrl: string;
 }
@@ -28,23 +59,29 @@ export interface GenericWhatsappMessageInput {
  * pura e testável; o `handleShareWhatsapp` em App.tsx só a chama e abre
  * o `wa.me`.
  *
- * Com simulação: título + canônicos (com os rótulos da simulação —
- * `grossLabel`/`netLabel` — ou "Bruto"/"Líquido") + rows, com a mesma
- * dedup do PDF genérico (`buildGenericPdfRows`: a row só é descartada
- * quando rótulo E valor duplicam um canônico — H1). Rows com rótulo
- * "líquido" mas valor diferente do canônico (lucro do motorista, lado
- * PJ do comparador, líquido antes da pensão) são mantidas.
+ * Ordem de resolução (Fase 3 — H3):
+ * 1. Com resumo in-view registrado: a mensagem é a do resumo
+ *    (`buildShareMessage`) — idêntica à do "Copiar Resumo" e à do
+ *    WhatsApp in-view da mesma página.
+ * 2. Sem resumo, com simulação: título + canônicos (com os rótulos da
+ *    simulação — `grossLabel`/`netLabel` — ou "Bruto"/"Líquido") + rows,
+ *    com a mesma dedup do PDF genérico (`buildGenericPdfRows`: a row só
+ *    é descartada quando rótulo E valor duplicam um canônico — H1).
+ * 3. Sem simulação nem resumo: o fallback neutro ("Confira esta
+ *    ferramenta…", sem valores e sem chamar a página de "simulação" —
+ *    M9: gerador de senhas, calendário e conversores não simulam nada).
  *
- * Sem simulação: o fallback neutro de sempre ("Confira esta simulação
- * (h1)…", sem valores).
- *
- * Nos dois casos o aviso legal vai no fim da mensagem.
+ * Nos três casos o aviso legal vai no fim da mensagem.
  */
 export function buildGenericWhatsappMessage({
   simulation,
-  fallbackTitle,
+  summaryText,
+  summaryShareUrl,
   pageUrl,
 }: GenericWhatsappMessageInput): string {
+  if (summaryText && summaryText.trim().length > 0) {
+    return buildShareMessage(summaryText, summaryShareUrl ?? pageUrl);
+  }
   const lines: string[] = [];
   if (simulation) {
     lines.push(`*${simulation.title}*`);
@@ -64,8 +101,8 @@ export function buildGenericWhatsappMessage({
     }
     lines.push('', `Simule grátis: ${pageUrl}`);
   } else {
-    lines.push(`Confira esta simulação (${fallbackTitle}) na Calculadora Salário BR:`, pageUrl);
+    lines.push(`Confira esta ferramenta na Calculadora Salário BR:`, pageUrl);
   }
-  lines.push('', '_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._');
+  lines.push('', SHARE_DISCLAIMER);
   return lines.join('\n');
 }

@@ -1,6 +1,6 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Routes, Route, Link } from 'react-router-dom';
-import { Download, Share2 } from 'lucide-react';
+import { Check, Copy, Download, Share2 } from 'lucide-react';
 
 import Layout from './components/Layout';
 import SEOContent from './components/SEOContent';
@@ -137,7 +137,9 @@ import MaintenanceView from './components/views/MaintenanceView';
 import { TaxRuntimeProvider, useTaxRuntime } from './context/TaxRuntimeContext';
 import { SimulationShareProvider, useSimulationShare } from './context/SimulationShareContext';
 import { usePdfDownload } from './hooks/usePdfDownload';
-import { buildGenericWhatsappMessage } from './utils/whatsappShare';
+import { buildGenericWhatsappMessage, createShareClickGuard } from './utils/whatsappShare';
+import { copyTextWithFallback } from './utils/copyText';
+import { getCanonicalPageUrl } from './utils/siteUrl';
 import { ViewType } from './types';
 
 const CalculatorPage = ({
@@ -149,21 +151,55 @@ const CalculatorPage = ({
 }) => {
   const calcRef = useRef<HTMLDivElement>(null);
   const runtime = useTaxRuntime();
-  const { simulation } = useSimulationShare();
+  const { simulation, summary } = useSimulationShare();
   const { downloadPdf, isDownloading, error: pdfError } = usePdfDownload(calcRef);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+  const shareGuardRef = useRef(createShareClickGuard());
+
+  // O timer de "Copiado!" é limpo no unmount (mesmo cuidado do in-view).
+  useEffect(
+    () => () => {
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    },
+    []
+  );
+
+  // Fase 3 (H3/I10): a mensagem unificada — com resumo in-view
+  // registrado, é IDÊNTICA à do "Copiar Resumo"/WhatsApp in-view; sem
+  // resumo, é a mensagem das rows (views só-genéricas). O mesmo texto
+  // alimenta o WhatsApp genérico e o "Copiar Resumo" da barra.
+  const unifiedMessage = () => {
+    return buildGenericWhatsappMessage({
+      simulation,
+      summaryText: summary?.text,
+      summaryShareUrl: summary?.shareUrl,
+      pageUrl: getCanonicalPageUrl(),
+    });
+  };
 
   const handleShareWhatsapp = () => {
-    const h1 = calcRef.current?.querySelector('h1')?.textContent?.trim() || document.title || 'Simulador';
-    // Fase 2 (H1/M1): o texto é montado pelo builder puro em
-    // utils/whatsappShare.ts — mesma dedup do PDF genérico (a row só é
-    // descartada quando rótulo E valor duplicam um canônico) e corte
-    // indicado ("+ N linhas no site") em vez de silencioso.
-    const message = buildGenericWhatsappMessage({
-      simulation,
-      fallbackTitle: h1,
-      pageUrl: window.location.href,
-    });
+    // Fase 3 (M7): trava de duplo clique — o segundo clique dentro de
+    // 1 s é ignorado e não abre a segunda aba.
+    if (!shareGuardRef.current()) return;
+    const message = unifiedMessage();
     window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleCopySummary = async () => {
+    // Fase 3 (H4/I10): mesmo fallback de clipboard do in-view, com erro
+    // visível quando nem o fallback funciona.
+    const outcome = await copyTextWithFallback(unifiedMessage());
+    if (outcome === 'failed') {
+      setCopied(false);
+      setCopyError(true);
+      return;
+    }
+    setCopyError(false);
+    setCopied(true);
+    if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -175,7 +211,7 @@ const CalculatorPage = ({
       <div className="mt-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 print:hidden">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs sm:text-sm font-bold text-slate-700 text-center sm:text-left">
-            Salve ou envie esta simulação agora mesmo:
+            {simulation ? 'Salve ou envie esta simulação agora mesmo:' : 'Compartilhe esta página:'}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
             {/* I6/M10/M12 — o "Baixar PDF" só existe quando a view ativa
@@ -196,6 +232,20 @@ const CalculatorPage = ({
                 {isDownloading ? 'Gerando PDF...' : 'Baixar PDF'}
               </button>
             )}
+            {/* Fase 3 (I10): "Copiar Resumo" na barra genérica — as 13
+                views só-genéricas (sem botão in-view) ganham como copiar
+                o texto. Copia a mensagem UNIFICADA (a mesma do WhatsApp
+                genérico e, havendo resumo in-view, a mesma do in-view),
+                com o mesmo visual do botão in-view. */}
+            <button
+              type="button"
+              onClick={handleCopySummary}
+              aria-live="polite"
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-black inline-flex items-center justify-center gap-2 transition-all active:scale-95 shadow-xs cursor-pointer"
+            >
+              {copied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} className="text-slate-500" />}
+              {copied ? 'Copiado!' : 'Copiar Resumo'}
+            </button>
             <button
               type="button"
               onClick={handleShareWhatsapp}
@@ -209,6 +259,11 @@ const CalculatorPage = ({
         {pdfError && (
           <p role="alert" className="mt-3 text-[11px] font-bold text-red-600 text-center sm:text-left">
             {pdfError}
+          </p>
+        )}
+        {copyError && (
+          <p role="alert" className="mt-3 text-[11px] font-bold text-red-600 text-center sm:text-left">
+            Não foi possível copiar o resumo. Selecione o texto na página e copie manualmente.
           </p>
         )}
         <p className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center sm:text-left leading-relaxed">

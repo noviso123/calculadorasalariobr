@@ -7,8 +7,8 @@ const URL = 'https://calculadorasalariobr.com.br/comparar';
 const DISCLAIMER =
   '_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._';
 
-function buildMessage(simulation: SimulationShareData | null, fallbackTitle = 'Simulador'): string {
-  return buildGenericWhatsappMessage({ simulation, fallbackTitle, pageUrl: URL });
+function buildMessage(simulation: SimulationShareData | null): string {
+  return buildGenericWhatsappMessage({ simulation, pageUrl: URL });
 }
 
 function countOccurrences(haystack: string, needle: string): number {
@@ -307,12 +307,16 @@ describe('buildGenericWhatsappMessage — Fase 2 (H1/H2/M1)', () => {
     expect(GENERIC_WHATSAPP_MAX_LINES).toBe(15);
   });
 
-  // ----------------------------------------------------- fallback —
+  // ---------------------------------------------------------- M9 —
+  // Fase 3: o fallback sem simulação é neutro — ferramentas que não
+  // simulam nada (gerador de senhas, calendário...) não são chamadas
+  // de "simulação".
   it('(e) sem simulação, o fallback neutro continua funcionando', () => {
-    const message = buildMessage(null, 'Gerador de Senhas');
-    expect(message).toContain('Confira esta simulação (Gerador de Senhas) na Calculadora Salário BR:');
+    const message = buildMessage(null);
+    expect(message).toContain('Confira esta ferramenta na Calculadora Salário BR:');
     expect(message).toContain(URL);
     expect(message).toContain(DISCLAIMER);
+    expect(message).not.toContain('simulação');
     expect(message).not.toContain('• Bruto');
     expect(message).not.toContain('• Líquido');
   });

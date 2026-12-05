@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { KeyRound, RefreshCw, Copy, Check, ShieldCheck } from 'lucide-react';
+import { copyTextWithFallback } from '../../utils/copyText';
 
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const LOWER = 'abcdefghijklmnopqrstuvwxyz';
@@ -18,6 +19,7 @@ export default function PasswordGeneratorView() {
   const [avoidAmbiguous, setAvoidAmbiguous] = useState<boolean>(false);
   const [password, setPassword] = useState<string>('•••••••••••••••');
   const [copied, setCopied] = useState<boolean>(false);
+  const [copyError, setCopyError] = useState<boolean>(false);
 
   const charset = useMemo(() => {
     let pool = '';
@@ -60,13 +62,17 @@ export default function PasswordGeneratorView() {
   }, [entropyBits]);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(password);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // ignore clipboard errors
+    // Fase 3 (H4): mesmo padrão do "Copiar Resumo" — clipboard com
+    // fallback (`execCommand`) e erro visível quando a cópia falha.
+    const outcome = await copyTextWithFallback(password);
+    if (outcome === 'failed') {
+      setCopied(false);
+      setCopyError(true);
+      return;
     }
+    setCopyError(false);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -127,6 +133,11 @@ export default function PasswordGeneratorView() {
             </button>
           </div>
         </div>
+        {copyError && (
+          <p role="alert" className="text-[11px] font-bold text-red-600">
+            Não foi possível copiar a senha. Selecione-a e copie manualmente.
+          </p>
+        )}
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <span className={`px-3 py-1 rounded-full border text-xs font-black ${strength.color}`}>
