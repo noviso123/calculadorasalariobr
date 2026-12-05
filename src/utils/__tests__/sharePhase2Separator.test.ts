@@ -155,7 +155,7 @@ describe('Fase 2 (H11) — builders migrados, ponta a ponta', () => {
     // primeiro segmento e não pode separá-lo.
     expect(summaryText.split('\n')).toHaveLength(3);
     expect(bullets(buildShareMessage(summaryText, URL))).toEqual([
-      `• Impressão 3D (85g | 4h30m): Custo ${BRL(37.32)}`,
+      `• Impressão 3D (2026, 85g | 4h30m): Custo ${BRL(37.32)}`,
       `• Venda Sugerida: ${BRL(82.93)}`,
       `• Lucro Real: ${BRL(29.03)} (35.0%)`,
     ]);
@@ -181,13 +181,14 @@ describe('Fase 2 (H11) — builders migrados, ponta a ponta', () => {
     expect(result.finalNetSalary).toBe(1729.85);
     const summaryText = buildSalarySummaryText(result, result.familySalaryDependents ?? 0);
     expect(summaryText).not.toContain(' | ');
-    expect(summaryText.split('\n')).toHaveLength(5);
+    expect(summaryText.split('\n')).toHaveLength(6);
     expect(bullets(buildShareMessage(summaryText, URL))).toEqual([
       `• Salário Bruto: ${BRL(1867.54)}`,
       `• Salário-Família (1 filho): ${BRL(67.54)}`,
       `• INSS: ${BRL(137.69)}`,
       `• IRPF: ${BRL(0)}`,
       `• Salário Líquido (2026): ${BRL(1729.85)}`,
+      `• Isento de IRPF 2026 pela Lei nº 15.270/2025 (faixa de isenção até R$ 5.000,00)`,
     ]);
   });
 

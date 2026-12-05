@@ -7,6 +7,7 @@ import { ACTIVE_YEAR, MEI_DAS_SERVICES } from '../../config/taxConstants';
 import { calculateSalary, calculatePjTax, calculateEmployerCost } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { SalaryInput, PjInput, PjRegime, ComparisonChartData } from '../../types';
+import { buildCompareSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 
 const CompareChart = React.lazy(() => import('../CompareChart'));
@@ -586,7 +587,13 @@ const CompareView: React.FC = () => {
 
               <div className="flex justify-center">
                 <ShareResultActions
-                  summaryText={`Comparador CLT vs PJ ${ACTIVE_YEAR}: CLT (${formatCurrency(resultClt.grossSalary)}) = ${formatCurrency(resultClt.finalNetSalary)}/mês\nPJ = ${formatCurrency(resultPj.netMonthly)}/mês`}
+                  summaryText={buildCompareSummaryText({
+                    grossClt: resultClt.grossSalary,
+                    netClt: resultClt.finalNetSalary,
+                    netPj: resultPj.netMonthly,
+                    meiLimitExceeded: resultPj.meiLimitExceeded,
+                    lucroPresumido: pjData.regime === 'lucro_presumido',
+                  })}
                   shareUrl="https://calculadorasalariobr.com.br/comparar"
                 />
               </div>

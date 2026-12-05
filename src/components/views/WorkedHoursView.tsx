@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { ShareResultActions } from '../Shared';
+import { buildWorkedHoursSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Clock, Plus, Trash2, AlertTriangle, CheckCircle2, Coins, CalendarClock, TrendingUp } from 'lucide-react';
@@ -734,7 +735,17 @@ const WorkedHoursView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Ponto & Banco de Horas: Trabalhado ${sim.totalFormatted}\nSaldo do dia: ${sim.balanceFormatted}\nSaldo Acumulado: ${bankSummary.accumulatedFormatted} (${formatBRL(bankSummary.estimatedValue)})`}
+        summaryText={buildWorkedHoursSummaryText({
+          todayLabel: new Date().toLocaleDateString('pt-BR'),
+          totalFormatted: sim.totalFormatted,
+          balanceFormatted: sim.balanceFormatted,
+          accumulatedFormatted: bankSummary.accumulatedFormatted,
+          estimatedValue: bankSummary.estimatedValue,
+          shortLunchWarning: sim.shortLunchWarning,
+          lunchFormatted: sim.lunchFormatted,
+          toleranceApplied: sim.toleranceApplied,
+          rawDiffFormatted: formatDuration(sim.rawDiff, true),
+        })}
         shareUrl="https://calculadorasalariobr.com.br/horas-trabalhadas"
       />
     </div>

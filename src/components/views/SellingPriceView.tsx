@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildSellingPriceSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Tag } from 'lucide-react';
@@ -33,7 +34,7 @@ const SellingPriceView: React.FC = () => {
       rows: [
         ['Custo', formatCurrency(cost)],
         ['Preço de venda ideal', formatCurrency(sim.sellingPrice)],
-        ['Lucro líquido', `${formatCurrency(sim.profitValue)} (${desiredMarginPercent}%)`],
+        ['Lucro líquido', `${formatCurrency(sim.profitValue)} (margem desejada ${desiredMarginPercent}%)`],
       ],
     });
     return () => clearSimulation();
@@ -96,7 +97,12 @@ const SellingPriceView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Precificação: Custo ${formatCurrency(cost)}\nPreço de Venda Ideal: ${formatCurrency(sim.sellingPrice)}\nLucro Líquido: ${formatCurrency(sim.profitValue)} (${desiredMarginPercent}%)`}
+            summaryText={buildSellingPriceSummaryText({
+              cost,
+              sellingPrice: sim.sellingPrice,
+              profitValue: sim.profitValue,
+              desiredMarginPercent,
+            })}
             shareUrl="https://calculadorasalariobr.com.br/preco-de-venda"
           />
 

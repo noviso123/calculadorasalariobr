@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildAirConditionerSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Wind } from 'lucide-react';
@@ -170,7 +171,7 @@ const AirConditionerView: React.FC = () => {
       title: `Ar-Condicionado ${ACTIVE_YEAR}`,
       rows: [
         ['Equipamento', equipmentLabel],
-        ['Consumo mensal', `${sim.monthlyKwh.toFixed(1)} kWh/mês`],
+        ['Consumo mensal', `${sim.monthlyKwh.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh/mês`],
         ['Custo por hora', formatCurrency(sim.costPerHour)],
         ['Custo mensal', formatCurrency(sim.monthlyCost)],
         ['Custo anual', formatCurrency(sim.annualCost)],
@@ -325,7 +326,12 @@ const AirConditionerView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Ar-Condicionado ${equipmentLabel}: ${sim.monthlyKwh.toFixed(1)} kWh/mês\nCusto/hora: ${formatCurrency(sim.costPerHour)}\nCusto Mensal: ${formatCurrency(sim.monthlyCost)}`}
+            summaryText={buildAirConditionerSummaryText({
+              equipmentLabel,
+              monthlyKwh: sim.monthlyKwh,
+              costPerHour: sim.costPerHour,
+              monthlyCost: sim.monthlyCost,
+            })}
             shareUrl="https://calculadorasalariobr.com.br/ar-condicionado"
           />
 

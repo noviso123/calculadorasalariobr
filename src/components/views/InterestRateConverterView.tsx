@@ -4,6 +4,7 @@ import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ResultCard, ShareResultActions } from '../Shared';
+import { buildInterestRateConverterSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ArrowLeftRight, Sparkles } from 'lucide-react';
@@ -62,8 +63,8 @@ const InterestRateConverterView: React.FC = () => {
     registerSimulation({
       title: `Conversor de Taxa de Juros ${ACTIVE_YEAR}`,
       rows: [
-        ['Taxa mensal', `${sim.monthlyCompoundPct.toFixed(2)}% a.m.`],
-        ['Taxa anual equivalente', `${sim.annualCompoundPct.toFixed(2)}% a.a.`],
+        ['Taxa mensal', `${sim.monthlyCompoundPct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% a.m.`],
+        ['Taxa anual equivalente', `${sim.annualCompoundPct.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}% a.a.`],
         ['Capital em 12 meses', `${formatCurrency(capital)} → ${formatCurrency(sim.m12)}`],
         // Montantes de 24/36 meses e a "Tabela de Equivalência Completa"
         // da tela: antes só o montante de 12 meses ia para o PDF.
@@ -216,7 +217,12 @@ const InterestRateConverterView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Conversor de Juros: ${sim.monthlyCompoundPct.toFixed(2)}% a.m. equivale a ${sim.annualCompoundPct.toFixed(2)}% a.a. (${formatCurrency(capital)} → ${formatCurrency(sim.m12)} em 12 meses).`}
+        summaryText={buildInterestRateConverterSummaryText({
+          monthlyCompoundPct: sim.monthlyCompoundPct,
+          annualCompoundPct: sim.annualCompoundPct,
+          capital,
+          m12: sim.m12,
+        })}
         shareUrl={getShareUrl('/conversor-juros')}
       />
     </div>

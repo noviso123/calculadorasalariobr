@@ -1,5 +1,6 @@
 import { ACTIVE_YEAR } from '../config/taxConstants';
 import type {
+  FgtsResult,
   OvertimeResult,
   TerminationResult,
   ThirteenthResult,
@@ -36,6 +37,23 @@ export interface ShareTexts {
   summaryText: string;
 }
 
+/**
+ * Converte uma data ISO (`AAAA-MM-DD`, formato do `<input type="date">`)
+ * para pt-BR (`DD/MM/AAAA`). A conversão é por fatiamento da string — nunca
+ * via `Date`, que deslocaria o dia no fuso local. Devolve `''` quando a
+ * entrada não é uma data ISO válida (vazia, fora de formato ou mês/dia
+ * impossível); o chamador omite a linha nesses casos.
+ */
+export function formatIsoDatePtBr(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!match) return '';
+  const [, year, month, day] = match;
+  const monthNumber = Number(month);
+  const dayNumber = Number(day);
+  if (monthNumber < 1 || monthNumber > 12 || dayNumber < 1 || dayNumber > 31) return '';
+  return `${day}/${month}/${year}`;
+}
+
 const nonNegative = (v: number): number => Math.max(0, v);
 
 function condRow(condition: boolean, row: ShareRow): ShareRow[] {
@@ -53,11 +71,21 @@ export function fgtsFineShareLabel(fgtsFineRate: number): string {
  * Rescisão — H6 (rótulo "FGTS + Multa" era só a multa), H7 (líquido TRCT
  * ausente do inline) e M2 (aviso prévio, FGTS a sacar, seguro-desemprego,
  * pensão no inline, consignado + quitação).
+ *
+ * Fase 4 (I12): `endDateIso` é a data de saída informada na view
+ * (`AAAA-MM-DD`); quando presente, o resumo traz a data do desligamento em
+ * pt-BR (`Desligamento: DD/MM/AAAA`) — a data de referência do cálculo.
+ * Sem ela, o texto mantém a forma da Fase 1.
  */
-export function buildTerminationShare(result: TerminationResult, alimony: number): ShareTexts {
+export function buildTerminationShare(
+  result: TerminationResult,
+  alimony: number,
+  endDateIso = '',
+): ShareTexts {
   const effectiveAlimony = nonNegative(alimony);
   const finalNet = Math.max(0, result.finalNetTermination - effectiveAlimony);
   const fineLabel = fgtsFineShareLabel(result.fgtsFineRate);
+  const dismissalDate = formatIsoDatePtBr(endDateIso);
   const unemployment = result.unemploymentEstimate;
   const hasUnemploymentEstimate =
     Boolean(unemployment) && unemployment!.eligible && unemployment!.estimatedParcels > 0;
@@ -66,6 +94,7 @@ export function buildTerminationShare(result: TerminationResult, alimony: number
     : '';
 
   const rows: ShareRow[] = [
+    ...condRow(dismissalDate !== '', ['Data do Desligamento', dismissalDate]),
     ['Saldo de Salário', formatCurrency(result.balanceSalary)],
     ['Férias Proporcionais', formatCurrency(result.vacationProportional)],
     ['13º Proporcional', formatCurrency(result.thirteenthProportional)],
@@ -85,6 +114,7 @@ export function buildTerminationShare(result: TerminationResult, alimony: number
 
   const segments: string[] = [
     `Rescisão CLT ${ACTIVE_YEAR}: Total Líquido (TRCT) ${formatCurrency(finalNet)}`,
+    ...(dismissalDate !== '' ? [`Desligamento: ${dismissalDate}`] : []),
     `Saldo de Salário ${formatCurrency(result.balanceSalary)}`,
     ...(result.noticeWarning > 0
       ? [`Aviso Prévio Indenizado ${formatCurrency(result.noticeWarning)}`]
@@ -115,6 +145,9 @@ export function buildTerminationShare(result: TerminationResult, alimony: number
 /**
  * 13º — H7 (2ª parcela líquida, headline da tela, ausente dos dois textos)
  * e M2 (pensão no inline, consignado ausente dos dois textos).
+ *
+ * Fase 4 (M5): a 1ª parcela é paga sem descontos (INSS/IRRF só incidem na
+ * 2ª) — o rótulo diz isso, para ninguém somar 1ª parcela + líquido total.
  */
 export function buildThirteenthShare(result: ThirteenthResult, alimony: number): ShareTexts {
   const effectiveAlimony = nonNegative(alimony);
@@ -123,7 +156,7 @@ export function buildThirteenthShare(result: ThirteenthResult, alimony: number):
 
   const rows: ShareRow[] = [
     ['13º Bruto', formatCurrency(result.totalGross)],
-    ['1ª Parcela', formatCurrency(result.parcel1.value)],
+    ['1ª Parcela (sem descontos)', formatCurrency(result.parcel1.value)],
     ['2ª Parcela (Dez)', formatCurrency(parcel2Net)],
     ['INSS (2ª parcela)', formatCurrency(result.parcel2.inss)],
     ['IRRF (2ª parcela)', formatCurrency(result.parcel2.irpf)],
@@ -137,7 +170,7 @@ export function buildThirteenthShare(result: ThirteenthResult, alimony: number):
 
   const segments: string[] = [
     `13º Salário ${ACTIVE_YEAR}: Bruto ${formatCurrency(result.totalGross)}`,
-    `1ª Parcela: ${formatCurrency(result.parcel1.value)}`,
+    `1ª Parcela (sem descontos): ${formatCurrency(result.parcel1.value)}`,
     `2ª Parcela Líquida (Dez): ${formatCurrency(parcel2Net)}`,
     ...(effectiveAlimony > 0 ? [`Pensão Alimentícia: ${formatCurrency(effectiveAlimony)}`] : []),
     ...(result.parcel2.consignedDiscount > 0
@@ -191,6 +224,10 @@ export function buildVacationShare(result: VacationResult, alimony: number): Sha
  * Horas extras — M2 (pensão no inline; DSR e reflexos ausentes dos textos).
  * `dsrLabel` é o rótulo da tela (`dsrProportionalLabel`, ex.:
  * "DSR (Descanso Semanal Remunerado) (5/25 dias)").
+ *
+ * Fase 4 (M5): o "Líquido" do resumo inline é só o das extras, não o
+ * salário mensal — o rótulo diz "(horas extras)", alinhado ao canônico
+ * `netLabel` do WhatsApp genérico (Fase 2/H2).
  */
 export function buildOvertimeShare(
   result: OvertimeResult,
@@ -231,7 +268,60 @@ export function buildOvertimeShare(
     ...(result.thirteenthReflection > 0
       ? [`Reflexo 13º: ${formatCurrency(result.thirteenthReflection)}`]
       : []),
-    `Líquido: ${formatCurrency(net)}`,
+    `Líquido (horas extras): ${formatCurrency(net)}`,
+  ];
+
+  return { rows, summaryText: segments.join('\n') };
+}
+
+/**
+ * FGTS — Fase 4 (M5, M6, H7-inline, M3).
+ *
+ * M5: os valores do resumo são calculados sobre saldos diferentes e o
+ * resumo antigo não dizia sobre qual — o saque-aniversário e a multa sobre
+ * o saldo ATUAL levam "(saldo atual)", e o saque-aniversário sobre o saldo
+ * projetado vai numa linha própria "(sobre o saldo projetado)".
+ * H7-inline: o Saldo Projetado (headline da tela) faltava no resumo
+ * in-view (só existia nas rows) — entra nos dois textos, com o prazo.
+ * M6: a ressalva da tela — quem opta pelo Saque-Aniversário perde o saque
+ * integral na demissão sem justa causa e o retorno ao Saque-Rescisão tem
+ * carência de 25 meses (Lei nº 13.932/2019, citada no cabeçalho da tela) —
+ * vai ao resumo e às rows. A view é o simulador do saque-aniversário, por
+ * isso a ressalva vale para todo cenário com resultado.
+ *
+ * `months` é o prazo de projeção informado na view; o saque projetado só
+ * entra quando > 0.
+ */
+export function buildFgtsShare(result: FgtsResult, months: number): ShareTexts {
+  const warning =
+    'Na demissão sem justa causa, saca-se só a multa de 40% (não o saldo integral); ' +
+    'retorno ao Saque-Rescisão após carência de 25 meses (Lei nº 13.932/2019)';
+
+  const rows: ShareRow[] = [
+    ['Depósito Mensal', formatCurrency(result.monthlyDeposit)],
+    [`Saldo Projetado (${months} meses)`, formatCurrency(result.projectedBalance)],
+    ['Saque-Aniversário (saldo atual)', formatCurrency(result.birthdayWithdrawalCurrent)],
+    ...condRow(result.birthdayWithdrawalProjected > 0, [
+      'Saque-Aniversário (saldo projetado)',
+      formatCurrency(result.birthdayWithdrawalProjected),
+    ]),
+    ['Multa Rescisória 40% (saldo atual)', formatCurrency(result.fine40Current)],
+    ['Atenção (Saque-Aniversário)', warning],
+  ];
+
+  const segments: string[] = [
+    `FGTS ${ACTIVE_YEAR}: Depósito Mensal ${formatCurrency(result.monthlyDeposit)}`,
+    `Saldo Projetado (${months} meses): ${formatCurrency(result.projectedBalance)}`,
+    `Saque-Aniversário (saldo atual): ${formatCurrency(result.birthdayWithdrawalCurrent)}`,
+    ...(result.birthdayWithdrawalProjected > 0
+      ? [
+          `Saque-Aniversário (sobre o saldo projetado): ${formatCurrency(
+            result.birthdayWithdrawalProjected,
+          )}`,
+        ]
+      : []),
+    `Multa Rescisória 40% (saldo atual): ${formatCurrency(result.fine40Current)}`,
+    `Atenção — Saque-Aniversário (Lei nº 13.932/2019): ${warning}`,
   ];
 
   return { rows, summaryText: segments.join('\n') };

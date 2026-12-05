@@ -6,6 +6,7 @@ import { ACTIVE_YEAR, INSS_CEILING } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency, formatPercent } from '../../utils/formatters';
 import { ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildNetSalaryBandSummaryText } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
@@ -141,7 +142,7 @@ const NetSalaryBandView: React.FC<Props> = ({ gross }) => {
         </div>
 
         <ShareResultActions
-          summaryText={`Salário bruto de ${formatCurrency(gross)} em ${ACTIVE_YEAR}: INSS ${formatCurrency(sim.inss)}, IRRF ${formatCurrency(sim.irpf)}, líquido ${formatCurrency(sim.finalNetSalary)}.`}
+          summaryText={buildNetSalaryBandSummaryText(gross, sim.inss, sim.irpf, sim.finalNetSalary)}
           shareUrl={canonicalUrl}
         />
       </section>

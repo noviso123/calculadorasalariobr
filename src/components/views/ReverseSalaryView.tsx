@@ -7,6 +7,7 @@ import { calculateSalary } from '../../services/taxService';
 import { formatCurrency, formatPercent } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildReverseSalarySummaryText } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
@@ -193,7 +194,12 @@ const ReverseSalaryView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Para receber ${formatCurrency(desiredNet)} líquidos em ${ACTIVE_YEAR}, o salário bruto necessário é ${formatCurrency(sim.gross)} (INSS ${formatCurrency(sim.result.inss)} + IRRF ${formatCurrency(sim.result.irpf)}).`}
+            summaryText={buildReverseSalarySummaryText(
+              desiredNet,
+              sim.gross,
+              sim.result.inss,
+              sim.result.irpf,
+            )}
             shareUrl={canonicalUrl}
           />
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import Schema from '../Schema';
 import { Calculator, Delete, History, Trash2 } from 'lucide-react';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -27,11 +28,8 @@ export default function StandardCalculatorView() {
     }
     const last = history[0];
     registerSimulation({
-      title: 'Calculadora',
-      rows: [
-        ['Último cálculo', `${last.expression} = ${last.result}`],
-        ['Resultado', last.result],
-      ],
+      title: `Calculadora ${ACTIVE_YEAR}`,
+      rows: [['Último cálculo', `${last.expression} = ${last.result}`]],
     });
     return () => clearSimulation();
   }, [history, registerSimulation, clearSimulation]);

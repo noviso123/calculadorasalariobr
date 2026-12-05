@@ -205,6 +205,17 @@ const Print3DCostView: React.FC = () => {
     [partWeightGrams, printHours, printMinutes]
   );
 
+  // Nome da peça para o resumo compartilhado (Fase 4, M3): o rótulo do
+  // preset escolhido na tela, sem o peso (que já vai nos specs); quando
+  // o usuário ajusta peso/tempo fora de um preset, não há nome — o
+  // builder usa "Impressão 3D" como rótulo.
+  const shareItemName = useMemo(() => {
+    const preset = ITEM_PRESETS.find(
+      (i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes,
+    );
+    return preset ? preset.label.replace(/\s*\(\d+g\)\s*$/, '') : undefined;
+  }, [partWeightGrams, printHours, printMinutes]);
+
   // Payload único do PDF dedicado — os mesmos dados do "Baixar PDF" e do
   // "Imprimir / PDF", para os dois nunca divergirem.
   const pdfInputs = useMemo(
@@ -275,7 +286,8 @@ const Print3DCostView: React.FC = () => {
   // D18 (Fase 1): as rows trazem quantidade e totais (com o unitário
   // entre parênteses) e o desconto, quando houver — antes só iam os
   // valores unitários, enquanto a tela mostra os totais do lote.
-  // O separador ` | ` da row "Peça" NÃO é tocado aqui (H11, Fase 2).
+  // Fase 4 (M3): a row traz o nome da peça (ou "Impressão 3D") e os
+  // minutos do tempo de impressão.
   useEffect(() => {
     registerSimulation({
       title: `Custo de Impressão 3D ${ACTIVE_YEAR}`,
@@ -285,12 +297,13 @@ const Print3DCostView: React.FC = () => {
         printHours,
         printMinutes,
         discountPercent,
+        itemName: shareItemName,
         ...sim,
       }).rows,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generatePrint3DPdf(sim, pdfInputs)),
     });
     return () => clearSimulation();
-  }, [sim, pdfInputs, partWeightGrams, printHours, printMinutes, quantity, discountPercent, registerSimulation, clearSimulation]);
+  }, [sim, pdfInputs, partWeightGrams, printHours, printMinutes, quantity, discountPercent, shareItemName, registerSimulation, clearSimulation]);
 
   const handleExportCsv = () => {
     const fmt = (v: number) => v.toFixed(2).replace('.', ',');
@@ -615,6 +628,7 @@ const Print3DCostView: React.FC = () => {
                   printHours,
                   printMinutes,
                   discountPercent,
+                  itemName: shareItemName,
                   ...sim,
                 }).summaryText
               }

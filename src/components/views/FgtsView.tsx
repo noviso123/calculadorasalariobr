@@ -5,6 +5,7 @@ import { AIContext, FgtsInput } from '../../types';
 import { calculateFgts } from '../../services/taxService';
 import { ACTIVE_YEAR, FGTS_BIRTHDAY_BRACKETS, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { buildFgtsShare } from '../../utils/shareSummaries';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -36,24 +37,28 @@ const FgtsView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  // Textos de compartilhamento (Copiar Resumo / WhatsApp) montados pelo
+  // builder puro — inclui o saldo projetado, o saque-aniversário sobre o
+  // saldo atual e sobre o projetado, a multa sobre o saldo atual e a
+  // ressalva do saque-aniversário (Fase 4/M5, M6, H7-inline).
+  const shareTexts = useMemo(
+    () => (result ? buildFgtsShare(result, data.months) : null),
+    [result, data.months],
+  );
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
-    if (!result) {
+    if (!result || !shareTexts) {
       clearSimulation();
       return;
     }
     registerSimulation({
       title: `FGTS ${ACTIVE_YEAR}`,
-      rows: [
-        ['Depósito Mensal', formatCurrency(result.monthlyDeposit)],
-        ['Saldo Projetado', formatCurrency(result.projectedBalance)],
-        ['Saque-Aniversário Atual', formatCurrency(result.birthdayWithdrawalCurrent)],
-        ['Multa 40%', formatCurrency(result.fine40Current)],
-      ],
+      rows: shareTexts.rows,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateFgtsPdf(result)),
     });
     return () => clearSimulation();
-  }, [result, registerSimulation, clearSimulation]);
+  }, [result, shareTexts, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -233,7 +238,7 @@ const FgtsView: React.FC = () => {
 
                 <div className="flex flex-col items-center gap-3 pt-4">
                   <ShareResultActions
-                    summaryText={`FGTS ${ACTIVE_YEAR}: Depósito Mensal ${formatCurrency(result.monthlyDeposit)}\nSaque-Aniversário: ${formatCurrency(result.birthdayWithdrawalCurrent)}\nMulta 40%: ${formatCurrency(result.fine40Current)}`}
+                    summaryText={shareTexts?.summaryText ?? ''}
                     shareUrl="https://calculadorasalariobr.com.br/fgts"
                   />
                 </div>

@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { buildSimpleInterestSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Coins } from 'lucide-react';
@@ -92,7 +93,13 @@ const SimpleInterestView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Juros Simples: Capital ${formatCurrency(principal)}\nJuros (${monthlyRate}% a.m. em ${months} meses): ${formatCurrency(sim.interest)}\nTotal: ${formatCurrency(sim.total)}`}
+            summaryText={buildSimpleInterestSummaryText({
+              principal,
+              monthlyRate,
+              months,
+              interest: sim.interest,
+              total: sim.total,
+            })}
             shareUrl="https://calculadorasalariobr.com.br/juros-simples"
           />
         </section>

@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildEnergyCostSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Zap } from 'lucide-react';
@@ -48,7 +49,7 @@ const EnergyCostView: React.FC = () => {
     registerSimulation({
       title: `Consumo de Energia ${ACTIVE_YEAR}`,
       rows: [
-        ['Consumo mensal', `${sim.monthlyKwh.toFixed(1)} kWh/mês`],
+        ['Consumo mensal', `${sim.monthlyKwh.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh/mês`],
         ['Bandeira', FLAG_OPTIONS[flag].label],
         ['Custo mensal', formatCurrency(sim.monthlyCost)],
         ['Custo anual', formatCurrency(sim.annualCost)],
@@ -169,7 +170,14 @@ const EnergyCostView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Consumo de Energia (${watts}W, ${hoursPerDay}h/dia, ${FLAG_OPTIONS[flag].label}): ${sim.monthlyKwh.toFixed(1)} kWh/mês\nCusto Mensal: ${formatCurrency(sim.monthlyCost)}\nAnual: ${formatCurrency(sim.annualCost)}`}
+            summaryText={buildEnergyCostSummaryText({
+              watts,
+              hoursPerDay,
+              flagLabel: FLAG_OPTIONS[flag].label,
+              monthlyKwh: sim.monthlyKwh,
+              monthlyCost: sim.monthlyCost,
+              annualCost: sim.annualCost,
+            })}
             shareUrl="https://calculadorasalariobr.com.br/consumo-energia"
           />
 

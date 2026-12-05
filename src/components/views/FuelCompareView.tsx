@@ -4,6 +4,7 @@ import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ResultCard, ShareResultActions } from '../Shared';
+import { buildFuelCompareSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Fuel, Sparkles } from 'lucide-react';
@@ -62,7 +63,7 @@ const FuelCompareView: React.FC = () => {
     registerSimulation({
       title: `Álcool ou Gasolina ${ACTIVE_YEAR}`,
       rows: [
-        ['Relação álcool/gasolina', `${sim.ratioPct.toFixed(1)}%`],
+        ['Relação álcool/gasolina', `${sim.ratioPct.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`],
         ['Melhor opção', sim.best],
         ['Economia anual', `${formatCurrency(sim.annualSavings)} (${monthlyKm} km/mês)`],
       ],
@@ -189,7 +190,14 @@ const FuelCompareView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Álcool (${formatCurrency(alcoholPrice)}) vs Gasolina (${formatCurrency(gasolinePrice)}): Relação ${sim.ratioPct.toFixed(1)}% → Melhor ${sim.best} (economia de ${formatCurrency(sim.annualSavings)}/ano rodando ${monthlyKm} km/mês).`}
+        summaryText={buildFuelCompareSummaryText({
+          alcoholPrice,
+          gasolinePrice,
+          ratioPct: sim.ratioPct,
+          best: sim.best,
+          annualSavings: sim.annualSavings,
+          monthlyKm,
+        })}
         shareUrl={getShareUrl('/alcool-ou-gasolina')}
       />
     </div>

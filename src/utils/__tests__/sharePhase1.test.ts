@@ -226,7 +226,7 @@ describe('Fase 1 share — 13º Salário (H7, M2)', () => {
     expect(texts.summaryText).toContain(`Empréstimo Consignado: ${BRL(400)}`);
     expect(rowValue(texts, 'Empréstimo Consignado')).toBe(BRL(400));
     // Valores que já estavam certos continuam presentes.
-    expect(texts.summaryText).toContain(`1ª Parcela: ${BRL(2704.55)}`);
+    expect(texts.summaryText).toContain(`1ª Parcela (sem descontos): ${BRL(2704.55)}`);
     expect(texts.summaryText).toContain(`Total Líquido: ${BRL(3996.94)}`);
     expect(texts.summaryText).not.toMatch(/undefined|NaN/);
   });
@@ -366,7 +366,7 @@ describe('Fase 1 share — Horas Extras (M2)', () => {
     expect(rowValue(texts, 'Reflexo FGTS (8%)')).toBe(BRL(59.53));
     expect(rowValue(texts, 'Reflexo Férias + 1/3')).toBe(BRL(82.68));
     expect(rowValue(texts, 'Reflexo 13º')).toBe(BRL(62.01));
-    expect(texts.summaryText).toContain(`Líquido: ${BRL(201.57)}`);
+    expect(texts.summaryText).toContain(`Líquido (horas extras): ${BRL(201.57)}`);
     expect(texts.summaryText).not.toMatch(/undefined|NaN/);
   });
 

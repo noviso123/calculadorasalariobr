@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { InputGroup, ShareResultActions } from '../Shared';
+import { buildCreditCardsSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CreditCard } from 'lucide-react';
@@ -172,7 +173,11 @@ const CreditCardsView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Cartões ${ACTIVE_YEAR}: Vencimento dia ${dueDay} -> Melhor dia de compra: dia ${bestBuyDay}. Compare perfis sem anuidade, cashback e milhas!`}
+        summaryText={buildCreditCardsSummaryText({
+          dueDay,
+          bestBuyDay,
+          cards: filtered.map((card) => ({ name: card.name, reward: card.reward })),
+        })}
         shareUrl="https://calculadorasalariobr.com.br/melhores-cartoes-credito"
       />
     </div>

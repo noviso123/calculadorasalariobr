@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { BRAZIL_STATES_HOLIDAYS } from '../../data/brazilHolidays';
+import { buildHolidayShareRows } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { usePrintPdf } from '../../hooks/usePrintPdf';
 import type { HolidayPdfItem } from '../../utils/pdfGenerator';
@@ -521,17 +522,14 @@ const NationalHolidaysView: React.FC = () => {
   useEffect(() => {
     registerSimulation({
       title: `Feriados ${ACTIVE_YEAR}`,
-      rows: [
-        ['Escopo', scopeLabel],
-        ['Feriados listados', `${holidaysPayload.length}`],
-      ],
+      rows: buildHolidayShareRows(filteredHolidays, scopeLabel),
       downloadPdf: () =>
         import('../../utils/pdfGenerator').then((mod) =>
           mod.generateHolidaysPdf(holidaysPayload, scopeLabel, filenameSuffix)
         ),
     });
     return () => clearSimulation();
-  }, [holidaysPayload, scopeLabel, filenameSuffix, registerSimulation, clearSimulation]);
+  }, [filteredHolidays, holidaysPayload, scopeLabel, filenameSuffix, registerSimulation, clearSimulation]);
 
   const handleAddCustomHoliday = (e: React.FormEvent) => {
     e.preventDefault();

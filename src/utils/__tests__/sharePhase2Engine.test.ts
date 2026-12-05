@@ -333,4 +333,21 @@ describe('buildGenericWhatsappMessage — Fase 2 (H1/H2/M1)', () => {
     expect(message).toContain(`Simule grátis: ${URL}`);
     expect(message.endsWith(DISCLAIMER)).toBe(true);
   });
+
+  it('(b) INSS autônomo: row "INSS" com o mesmo valor do canônico some — sem duplicar a guia', () => {
+    const simulation: SimulationShareData = {
+      title: 'INSS Autônomo e MEI 2026',
+      inss: 81.05,
+      rows: [
+        ['Plano', 'MEI'],
+        ['Base de contribuição', formatCurrency(1621)],
+        ['INSS', formatCurrency(81.05)],
+        ['Contribuição anual', formatCurrency(972.6)],
+      ],
+    };
+    const message = buildMessage(simulation);
+    expect(countOccurrences(message, formatCurrency(81.05))).toBe(1);
+    expect(message).toContain(`• INSS: ${formatCurrency(81.05)}`);
+    expect(message).not.toContain('Guia mensal');
+  });
 });

@@ -8,6 +8,7 @@ import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { buildTerminationShare } from '../../utils/shareSummaries';
 import { getSavedSalary } from '../../utils/localSalary';
+import { getSalaryShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import ConsignedSection from '../ConsignedSection';
@@ -131,10 +132,11 @@ const TerminationView: React.FC = () => {
 
   // Textos de compartilhamento (Copiar Resumo / WhatsApp): rows + summaryText
   // montados pelo builder puro — inclui líquido TRCT, aviso prévio, FGTS a
-  // sacar, seguro-desemprego, pensão e consignado/quitação (H6, H7, M2).
+  // sacar, seguro-desemprego, pensão e consignado/quitação (H6, H7, M2) e a
+  // data do desligamento em pt-BR (Fase 4/I12).
   const shareTexts = useMemo(
-    () => (result ? buildTerminationShare(result, effectiveAlimony) : null),
-    [result, effectiveAlimony],
+    () => (result ? buildTerminationShare(result, effectiveAlimony, data.endDate) : null),
+    [result, effectiveAlimony, data.endDate],
   );
 
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
@@ -667,7 +669,7 @@ const TerminationView: React.FC = () => {
                 <div className="flex flex-col items-center gap-3 mt-8">
                   <ShareResultActions
                     summaryText={shareTexts?.summaryText ?? ''}
-                    shareUrl={`https://calculadorasalariobr.com.br/rescisao?salario=${data.grossSalary}`}
+                    shareUrl={getSalaryShareUrl('/rescisao', data.grossSalary)}
                   />
                 </div>
               </div>

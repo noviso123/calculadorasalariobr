@@ -4,6 +4,7 @@ import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstan
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
+import { getSalaryShareUrl } from '../../utils/siteUrl';
 import Schema from '../Schema';
 import { ShieldCheck } from 'lucide-react';
 
@@ -57,7 +58,7 @@ const InssAutonomousView: React.FC = () => {
       rows: [
         ['Plano', result.rateLabel],
         ['Base de contribuição', formatCurrency(result.base)],
-        ['Guia mensal', formatCurrency(result.inss)],
+        ['INSS', formatCurrency(result.inss)],
         ['Contribuição anual', formatCurrency(result.annual)],
         // Linhas de referência exibidas na tela: antes só o resultado da
         // guia ia para o PDF.
@@ -159,7 +160,7 @@ const InssAutonomousView: React.FC = () => {
 
           <ShareResultActions
             summaryText={`INSS ${ACTIVE_YEAR} (${result.rateLabel}): Base ${formatCurrency(result.base)}\nGuia Mensal: ${formatCurrency(result.inss)}`}
-            shareUrl={`https://calculadorasalariobr.com.br/inss-autonomo-mei?salario=${income}`}
+            shareUrl={getSalaryShareUrl('/inss-autonomo-mei', income)}
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

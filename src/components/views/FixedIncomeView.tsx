@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildFixedIncomeSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { TrendingUp } from 'lucide-react';
@@ -112,7 +113,14 @@ const FixedIncomeView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`CDB vs LCI (${formatCurrency(amount)} em ${months} meses): CDB ${cdbPctCdi}% CDI = ${formatCurrency(sim.cdbNetFinal)}\nLCI ${lciPctCdi}% CDI = ${formatCurrency(sim.lciNetFinal)}`}
+            summaryText={buildFixedIncomeSummaryText({
+              amount,
+              months,
+              cdbPctCdi,
+              cdbNetFinal: sim.cdbNetFinal,
+              lciPctCdi,
+              lciNetFinal: sim.lciNetFinal,
+            })}
             shareUrl="https://calculadorasalariobr.com.br/simulador-cdb-lci"
           />
 

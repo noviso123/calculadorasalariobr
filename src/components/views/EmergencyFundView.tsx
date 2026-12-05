@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { buildEmergencyFundSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ShieldCheck } from 'lucide-react';
@@ -96,7 +97,12 @@ const EmergencyFundView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Reserva de Emergência (${targetMonths} meses): Meta ${formatCurrency(sim.targetAmount)}\nGuardando ${formatCurrency(monthlySavings)}/mês -> ${sim.monthsToGoal} meses`}
+            summaryText={buildEmergencyFundSummaryText({
+          targetMonths,
+          targetAmount: sim.targetAmount,
+          monthlySavings,
+          monthsToGoal: sim.monthsToGoal,
+        })}
             shareUrl="https://calculadorasalariobr.com.br/reserva-emergencia"
           />
         </section>

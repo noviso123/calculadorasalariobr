@@ -4,6 +4,7 @@ import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ResultCard, ShareResultActions } from '../Shared';
+import { buildPercentageSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Percent, Sparkles } from 'lucide-react';
@@ -53,16 +54,21 @@ const PercentageView: React.FC = () => {
   }, [percent, baseValue, valueA, valueB, reverseType, finalValue]);
 
   const summaryText = useMemo(() => {
-    if (mode === 'of_value') {
-      return `Porcentagem: ${percent}% de ${formatCurrency(baseValue)} = ${formatCurrency(sim.part)} (+${percent}%: ${formatCurrency(sim.increased)}; -${percent}%: ${formatCurrency(sim.decreased)})`;
-    }
-    if (mode === 'variation') {
-      return `Variação %: de ${formatCurrency(valueA)} para ${formatCurrency(valueB)} = ${sim.variationPct >= 0 ? '+' : ''}${sim.variationPct.toFixed(2)}%`;
-    }
-    if (mode === 'proportion') {
-      return `Proporção: ${valueA} em ${valueB} representa ${sim.proportionPct.toFixed(2)}%`;
-    }
-    return `Valor Original: preço final ${formatCurrency(finalValue)} com ${reverseType === 'discount' ? 'desconto' : 'aumento'} de ${percent}% → original era ${formatCurrency(sim.originalPrice)}`;
+    return buildPercentageSummaryText({
+      mode,
+      percent,
+      baseValue,
+      part: sim.part,
+      increased: sim.increased,
+      decreased: sim.decreased,
+      valueA,
+      valueB,
+      variationPct: sim.variationPct,
+      proportionPct: sim.proportionPct,
+      finalValue,
+      reverseType,
+      originalPrice: sim.originalPrice,
+    });
   }, [mode, percent, baseValue, valueA, valueB, finalValue, reverseType, sim]);
 
   const { registerSimulation, clearSimulation } = useSimulationShare();

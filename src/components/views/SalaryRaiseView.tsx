@@ -6,6 +6,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
+import { getSalaryShareUrl } from '../../utils/siteUrl';
 import Schema from '../Schema';
 import { TrendingUp } from 'lucide-react';
 
@@ -190,7 +191,7 @@ const SalaryRaiseView: React.FC = () => {
 
           <ShareResultActions
             summaryText={`Reajuste Salarial ${ACTIVE_YEAR}: de ${formatCurrency(currentSalary)} para ${formatCurrency(comparison.newGross)} (+${comparison.effectivePercent.toFixed(1)}%)\nNovo Líquido: ${formatCurrency(comparison.after.finalNetSalary)} (+${formatCurrency(comparison.netDiff)}/mês)`}
-            shareUrl={`https://calculadorasalariobr.com.br/reajuste-salarial?salario=${currentSalary}`}
+            shareUrl={getSalaryShareUrl('/reajuste-salarial', currentSalary)}
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

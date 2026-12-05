@@ -5,6 +5,7 @@ import { calculateEmployerCostDetailed } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildWorkSchedule6x1SummaryText } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CalendarClock } from 'lucide-react';
@@ -389,9 +390,15 @@ const WorkSchedule6x1View: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Simulação Escala 6x1 -> ${sim.scale.label}: ${employees} func. (média ${formatCurrency(avgSalary)})
-Déficit: ${sim.weeklyGapHours}h/sem
-Reforço: +${sim.extraEmployeesNeeded} vaga(s) (+${formatCurrency(sim.extraHiringMonthlyCost)}/mês) ou Horas Extras (+${formatCurrency(sim.monthlyOvertimeCost)}/mês)`}
+            summaryText={buildWorkSchedule6x1SummaryText(
+              sim.scale.label,
+              employees,
+              avgSalary,
+              sim.weeklyGapHours,
+              sim.extraEmployeesNeeded,
+              sim.extraHiringMonthlyCost,
+              sim.monthlyOvertimeCost,
+            )}
             shareUrl="https://calculadorasalariobr.com.br/escala-6x1"
           />
 

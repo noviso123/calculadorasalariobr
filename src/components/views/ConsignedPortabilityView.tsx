@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { buildConsignedWhatsappText } from '../../utils/sharePhase4C';
 import { InputGroup } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 
@@ -417,11 +418,13 @@ const ConsignedPortabilityView: React.FC = () => {
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/70">
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(
-                  `Portabilidade de Consignado (${MODALITY_INFO[modality].label}): Parcela cai de ${formatCurrency(
-                    currentInstallment
-                  )} para ${formatCurrency(analysis.newInstallment)} (economia total de ${formatCurrency(
-                    analysis.totalSavings
-                  )}). Simule em https://calculadorasalariobr.com.br/portabilidade-consignado`
+                  buildConsignedWhatsappText({
+                    modalityLabel: MODALITY_INFO[modality].label,
+                    currentInstallment,
+                    newInstallment: analysis.newInstallment,
+                    totalSavings: analysis.totalSavings,
+                    pageUrl: 'https://calculadorasalariobr.com.br/portabilidade-consignado',
+                  })
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"

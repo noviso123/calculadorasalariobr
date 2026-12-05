@@ -5,6 +5,7 @@ import { getActiveTaxParameters } from '../../config/yearTransitionEngine';
 import { calculateIrpfOnly } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
+import { buildCreatorSummaryText, creatorRegimeLabel } from '../../utils/sharePhase4C';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -94,7 +95,7 @@ const CreatorIncomeView: React.FC = () => {
         ['Plataforma', PLATFORM_META[platform].label],
         ['Views mensais', monthlyViews.toLocaleString('pt-BR')],
         ['Bruto total', `${formatCurrency(sim.totalGrossBrl)}/mês`],
-        ['Líquido', `${formatCurrency(sim.meiEligible ? sim.netMei : sim.netPj)}/mês`],
+        [`Líquido (${creatorRegimeLabel(sim.meiEligible)})`, `${formatCurrency(sim.meiEligible ? sim.netMei : sim.netPj)}/mês`],
         ['Líquido anual', formatCurrency(sim.annualNetBest)],
       ],
     });
@@ -205,7 +206,15 @@ const CreatorIncomeView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Criador ${PLATFORM_META[platform].label} ${ACTIVE_YEAR}: ${monthlyViews.toLocaleString('pt-BR')} views\nBruto Total: ${formatCurrency(sim.totalGrossBrl)}/mês\nLíquido: ${formatCurrency(sim.meiEligible ? sim.netMei : sim.netPj)}/mês (${formatCurrency(sim.annualNetBest)}/ano).`}
+            summaryText={buildCreatorSummaryText({
+              platformLabel: PLATFORM_META[platform].label,
+              monthlyViews,
+              totalGrossBrl: sim.totalGrossBrl,
+              meiEligible: sim.meiEligible,
+              netMei: sim.netMei,
+              netPj: sim.netPj,
+              annualNetBest: sim.annualNetBest,
+            })}
             shareUrl={getShareUrl('/ganhos-youtube-tiktok')}
           />
 

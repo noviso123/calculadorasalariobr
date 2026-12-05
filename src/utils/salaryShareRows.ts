@@ -26,31 +26,60 @@ export const buildSalaryShareGross = (result: CalculationResult): number =>
 export const familySalaryShareLabel = (count: number): string =>
   `Salário-Família (${count} ${count === 1 ? 'filho' : 'filhos'})`;
 
+/**
+ * Aviso de IRPF da tela (Fase 4/M6) — mesma condição dos banners da
+ * SalaryView, com a fonte legal que a tela já cita (Lei nº 15.270/2025).
+ * Devolve o texto do resumo e a linha das rows, ou null quando o cenário
+ * não tem aviso: isento quando o IRPF é R$ 0,00 com bruto até R$ 5.000
+ * (não basta o "IRPF: R$ 0,00" sozinho); redutor gradual na faixa de
+ * transição de R$ 5.000 a R$ 7.350.
+ */
+function irpfNotice(result: CalculationResult): { text: string; row: [string, string] } | null {
+  if (result.irpf === 0 && result.grossSalary <= 5000) {
+    return {
+      text: `Isento de IRPF ${ACTIVE_YEAR} pela Lei nº 15.270/2025 (faixa de isenção até R$ 5.000,00)`,
+      row: ['Isento de IRPF', `Lei nº 15.270/2025 (faixa até R$ 5.000,00)`],
+    };
+  }
+  if (result.grossSalary > 5000 && result.grossSalary <= 7350) {
+    return {
+      text: `Redutor Gradual IRPF ${ACTIVE_YEAR} aplicado (Lei nº 15.270/2025 — transição de R$ 5.000 a R$ 7.350)`,
+      row: ['Redutor Gradual IRPF', `Lei nº 15.270/2025 (transição de R$ 5.000 a R$ 7.350)`],
+    };
+  }
+  return null;
+}
+
 export const buildSalaryShareRows = (
   result: CalculationResult,
   familySalaryCount: number,
-): [string, string][] => [
-  ['Salário Bruto', formatCurrency(buildSalaryShareGross(result))],
-  ...(result.familySalary > 0
-    ? [[familySalaryShareLabel(familySalaryCount), formatCurrency(result.familySalary)] as [string, string]]
-    : []),
-  ['INSS', formatCurrency(result.inss)],
-  ['IRRF', formatCurrency(result.irpf)],
-  ...(result.alimonyDiscount > 0
-    ? [['Pensão Alimentícia', formatCurrency(result.alimonyDiscount)] as [string, string]]
-    : []),
-  ...(result.consignedDiscount > 0
-    ? [['Empréstimo Consignado', formatCurrency(result.consignedDiscount)] as [string, string]]
-    : []),
-  ['Salário Líquido', formatCurrency(result.finalNetSalary)],
-  ['FGTS Mensal (8%)', formatCurrency(result.fgtsMonthly)],
-];
+): [string, string][] => {
+  const notice = irpfNotice(result);
+  return [
+    ['Salário Bruto', formatCurrency(buildSalaryShareGross(result))],
+    ...(result.familySalary > 0
+      ? [[familySalaryShareLabel(familySalaryCount), formatCurrency(result.familySalary)] as [string, string]]
+      : []),
+    ['INSS', formatCurrency(result.inss)],
+    ['IRRF', formatCurrency(result.irpf)],
+    ...(result.alimonyDiscount > 0
+      ? [['Pensão Alimentícia', formatCurrency(result.alimonyDiscount)] as [string, string]]
+      : []),
+    ...(result.consignedDiscount > 0
+      ? [['Empréstimo Consignado', formatCurrency(result.consignedDiscount)] as [string, string]]
+      : []),
+    ['Salário Líquido', formatCurrency(result.finalNetSalary)],
+    ['FGTS Mensal (8%)', formatCurrency(result.fgtsMonthly)],
+    ...(notice ? [notice.row] : []),
+  ];
+};
 
 export const buildSalarySummaryText = (
   result: CalculationResult,
   familySalaryCount: number,
-): string =>
-  [
+): string => {
+  const notice = irpfNotice(result);
+  return [
     `Salário Bruto: ${formatCurrency(buildSalaryShareGross(result))}`,
     ...(result.familySalary > 0
       ? [`${familySalaryShareLabel(familySalaryCount)}: ${formatCurrency(result.familySalary)}`]
@@ -64,4 +93,6 @@ export const buildSalarySummaryText = (
       ? [`Empréstimo Consignado: ${formatCurrency(result.consignedDiscount)}`]
       : []),
     `Salário Líquido (${ACTIVE_YEAR}): ${formatCurrency(result.finalNetSalary)}`,
+    ...(notice ? [notice.text] : []),
   ].join('\n');
+};

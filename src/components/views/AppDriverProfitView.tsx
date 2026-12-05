@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MEI_DAS_SERVICES } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { buildAppDriverWhatsappText } from '../../utils/sharePhase4C';
 import { InputGroup, ResultCard, Row } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -87,6 +88,11 @@ const AppDriverProfitView: React.FC = () => {
         ['Lucro líquido / hora', formatCurrency(sim.perHour)],
         ['Lucro líquido / km', formatCurrency(sim.perKm)],
         ['Projeção mensal líquida', formatCurrency(sim.monthlyProjected)],
+        // Ponto de equilíbrio (M6): a tela só o exibe quando o lucro do
+        // dia é ≤ 0; o resumo omitia.
+        ...(sim.netProfit <= 0
+          ? [['Ponto de equilíbrio / dia', formatCurrency(sim.breakEvenDaily)] as [string, string]]
+          : []),
         ['Custo total diário', formatCurrency(sim.totalDailyCost)],
         // Composição de custos do "Detalhamento Diário Item a Item" da
         // tela: antes só os totais iam para o PDF.
@@ -304,7 +310,13 @@ const AppDriverProfitView: React.FC = () => {
         <div className="pt-2">
           <a
             href={`https://wa.me/?text=${encodeURIComponent(
-              `Meu lucro real como motorista de app (${vehicleMode === 'rented' ? 'Carro Alugado' : 'Carro Próprio'}): ${formatCurrency(sim.netProfit)}/dia (${formatCurrency(sim.monthlyProjected)}/mês). Simule em https://calculadorasalariobr.com.br/lucro-motorista-app`
+              buildAppDriverWhatsappText({
+                vehicleMode,
+                netProfit: sim.netProfit,
+                monthlyProjected: sim.monthlyProjected,
+                breakEvenDaily: sim.breakEvenDaily,
+                pageUrl: 'https://calculadorasalariobr.com.br/lucro-motorista-app',
+              })
             )}`}
             target="_blank"
             rel="noopener noreferrer"

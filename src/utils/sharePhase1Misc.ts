@@ -22,7 +22,13 @@ export const buildMinimumWageShare = (
   grossSalary: number,
   result: CalculationResult,
 ): { summaryText: string; simulation: SimulationShareData } => ({
-  summaryText: `Salário mínimo ${ACTIVE_YEAR}: bruto ${formatCurrency(grossSalary)}, INSS ${formatCurrency(result.inss)}, líquido ${formatCurrency(result.finalNetSalary)}.`,
+  // Fase 4 (M3): uma informação por linha — antes era frase corrida
+  // num bullet único. O ano continua na primeira linha.
+  summaryText: [
+    `Salário mínimo ${ACTIVE_YEAR}: bruto ${formatCurrency(grossSalary)}`,
+    `INSS: ${formatCurrency(result.inss)}`,
+    `Líquido: ${formatCurrency(result.finalNetSalary)}`,
+  ].join('\n'),
   simulation: {
     title: `Salário Mínimo ${ACTIVE_YEAR}`,
     gross: grossSalary,
@@ -87,8 +93,25 @@ export const buildIrpfShare = (
     ['Alíquota Efetiva', `${result.effectiveRate.toFixed(2)}%`],
   ];
 
+  // Fase 4 (M6): o redutor gradual da Lei 15.270 já ia para as rows
+  // (Fase 1); agora vai também para o resumo inline, quando aplicado —
+  // sem ele, o imposto final parece sair só de base × alíquota. O
+  // alerta de IRPF mínimo de alta renda (aviso da tela) vai junto,
+  // quando o cenário se aplica.
   return {
-    summaryText: `Simulador IRPF ${ACTIVE_YEAR}: Imposto Devido Mensal: ${formatCurrency(result.taxValue)}\nAlíquota Efetiva: ${result.effectiveRate.toFixed(2)}%\nRegime: ${regimeLabel}`,
+    summaryText: [
+      `Simulador IRPF ${ACTIVE_YEAR}: Imposto Devido Mensal: ${formatCurrency(result.taxValue)}`,
+      `Alíquota Efetiva: ${result.effectiveRate.toFixed(2)}%`,
+      `Regime: ${regimeLabel}`,
+      ...(result.redutor2026 > 0
+        ? [`Redutor (Lei 15.270): ${formatCurrency(result.redutor2026)}`]
+        : []),
+      ...((result.highIncomeMinimumTaxAnnual ?? 0) > 0
+        ? [
+            `IRPF Mínimo Alta Renda (Lei 15.270): ${formatCurrency(result.highIncomeMinimumTaxAnnual ?? 0)}/ano (alíquota mínima ${result.highIncomeEffectiveRate ?? 0}%)`,
+          ]
+        : []),
+    ].join('\n'),
     simulation: {
       title: `Simulador IRPF ${ACTIVE_YEAR}`,
       gross: result.baseSalary,
@@ -189,7 +212,9 @@ export const buildMcmvShare = (
 
   const summaryText = [
     `MCMV ${ACTIVE_YEAR} (${input.faixaLabel}, ${input.n}x): Imóvel ${formatCurrency(input.propertyValue)}`,
-    `Subsídio Est.: ${formatCurrency(input.estimatedSubsidy)}`,
+    // Fase 4 (M5): "Subsídio Est." era ambíguo (estimado? estadual?) —
+    // a tela e as rows já dizem "Subsídio Estimado".
+    `Subsídio Estimado: ${formatCurrency(input.estimatedSubsidy)}`,
     `Taxa: ${input.annualRate.toFixed(2)}% a.a.`,
     `Parcela (${input.amortSystem.toUpperCase()}): ${formatCurrency(input.selectedFirstInstallment)}`,
     `Economia no SAC: ${formatCurrency(economySac)}`,
@@ -206,9 +231,12 @@ export const buildMcmvShare = (
 // Com 1 un. e sem desconto os segmentos são os mesmos do antigo; só o
 // separador mudou (`' | '` → `'\n'`, Fase 2/H11).
 // H11 (Fase 2): o resumo agora é estruturado por linhas (`'\n'`), então o
-// ` | ` dentro de "(85g | 4h30m)" não quebra o bullet. A row 'Peça'
-// (`85g | 4h`, sem minutos) alimenta o WhatsApp genérico/PDF e não foi
-// tocada aqui.
+// ` | ` dentro de "(85g | 4h30m)" não quebra o bullet.
+// Fase 4 (M3): o resumo e a row diziam só "Peça" (vago) e não traziam
+// o ano-base. O nome vem do preset escolhido na tela (a view passa o
+// rótulo do preset, sem o peso); sem nome, o rótulo é "Impressão 3D".
+// A row passa a trazer os minutos também (antes "85g | 4h" perdia os
+// 30 min de "4h30m").
 
 export interface Print3DShareInput {
   quantity: number;
@@ -221,6 +249,8 @@ export interface Print3DShareInput {
   originalSuggestedPrice: number;
   netProfitValue: number;
   realNetMarginPct: number;
+  /** Nome da peça/objeto (rótulo do preset da tela); sem ele, "Impressão 3D". */
+  itemName?: string;
 }
 
 const totalWithUnit = (unitValue: number, quantity: number): string =>
@@ -232,8 +262,10 @@ export const buildPrint3DShare = (
   input: Print3DShareInput,
 ): { summaryText: string; rows: [string, string][] } => {
   const { quantity, discountPercent } = input;
+  const displayName = input.itemName?.trim() ? input.itemName.trim() : 'Impressão 3D';
+  const specs = `${input.partWeightGrams}g | ${input.printHours}h${input.printMinutes}m`;
   const rows: [string, string][] = [
-    ['Peça', `${input.partWeightGrams}g | ${input.printHours}h`],
+    [displayName, specs],
     ...(quantity > 1 ? [['Quantidade', `${quantity} un.`] as [string, string]] : []),
     ['Custo de produção', totalWithUnit(input.totalProductionCost, quantity)],
     ['Preço de venda sugerido', totalWithUnit(input.suggestedPrice, quantity)],
@@ -253,7 +285,7 @@ export const buildPrint3DShare = (
 
   const quantitySuffix = quantity > 1 ? ` — ${quantity} un.` : '';
   const summaryText = [
-    `Impressão 3D (${input.partWeightGrams}g | ${input.printHours}h${input.printMinutes}m)${quantitySuffix}: Custo ${quantity > 1 ? 'Total ' : ''}${totalWithUnit(input.totalProductionCost, quantity)}`,
+    `${displayName} (${ACTIVE_YEAR}, ${specs})${quantitySuffix}: Custo ${quantity > 1 ? 'Total ' : ''}${totalWithUnit(input.totalProductionCost, quantity)}`,
     `Venda Sugerida${quantity > 1 ? ' Total' : ''}: ${totalWithUnit(input.suggestedPrice, quantity)}`,
     `Lucro Real${quantity > 1 ? ' Total' : ''}: ${totalWithUnit(input.netProfitValue, quantity)} (${input.realNetMarginPct.toFixed(1)}%)`,
     ...(discountPercent > 0
@@ -286,7 +318,8 @@ export const buildFinancingShare = (
   sim: FinancingShareSim,
 ): { summaryText: string; rows: [string, string][] } => ({
   summaryText: [
-    `Financiamento ${formatCurrency(amount)} em ${months}x (${annualRate}% a.a.): Price = ${formatCurrency(sim.priceInstallment)}/mês (Total ${formatCurrency(sim.priceTotal)})`,
+    // Fase 4 (M3): o resumo não trazia o ano-base.
+    `Financiamento ${ACTIVE_YEAR}: ${formatCurrency(amount)} em ${months}x (${annualRate}% a.a.): Price = ${formatCurrency(sim.priceInstallment)}/mês (Total ${formatCurrency(sim.priceTotal)})`,
     `SAC = 1ª de ${formatCurrency(sim.sacFirst)} (Total ${formatCurrency(sim.sacTotal)})`,
     `Juros Totais Price: ${formatCurrency(sim.priceInterest)}`,
     `Juros Totais SAC: ${formatCurrency(sim.sacInterest)}`,
@@ -323,7 +356,8 @@ export const buildHomeFinancingShare = (
   const economySac = sim.priceTotal - sim.sacTotal;
   return {
     summaryText: [
-      `Financiamento Imobiliário (${sim.n} meses): Imóvel ${formatCurrency(propertyValue)}`,
+      // Fase 4 (M3): o resumo não trazia o ano-base.
+      `Financiamento Imobiliário ${ACTIVE_YEAR} (${sim.n} meses): Imóvel ${formatCurrency(propertyValue)}`,
       `Entrada ${formatCurrency(downPayment)}`,
       `SAC 1ª: ${formatCurrency(sim.sacFirst)}`,
       `Price: ${formatCurrency(sim.priceInstallment)}`,
@@ -356,7 +390,86 @@ export const buildCarFinancingSummaryText = (
   totalInterest: number,
 ): string =>
   [
-    `Financiamento Veículo ${formatCurrency(vehiclePrice)} (Entrada ${formatCurrency(downPayment)}): ${months}x de ${formatCurrency(installment)}`,
-    `Total Financiado: ${formatCurrency(totalPaid)}`,
+    // Fase 4 (M3): o resumo não trazia o ano-base.
+    `Financiamento Veículo ${ACTIVE_YEAR}: ${formatCurrency(vehiclePrice)} (Entrada ${formatCurrency(downPayment)}): ${months}x de ${formatCurrency(installment)}`,
+    // Fase 4 (M5): "Total Financiado" era ambíguo — o valor é o total
+    // das parcelas (a tela usa "Total das Parcelas"), não o valor
+    // financiado (que é veículo − entrada).
+    `Total das Parcelas: ${formatCurrency(totalPaid)}`,
     `Juros Totais: ${formatCurrency(totalInterest)}`,
+  ].join('\n');
+
+// ------------------------------------------------------- Fase 4 (M3) —
+// Resumos de frase corrida viram uma informação por linha: as 5 views
+// de bullet único (MinimumWage já estava neste arquivo; as demais
+// tinham o `summaryText` inline na view) + a 6x1 (que também não
+// trazia o ano e usava `->`). As views chamam estes builders e os
+// testes cobrem os builders, sem montar componentes.
+
+export const buildNetSalaryBandSummaryText = (
+  gross: number,
+  inss: number,
+  irrf: number,
+  net: number,
+): string =>
+  [
+    `Salário bruto de ${formatCurrency(gross)} em ${ACTIVE_YEAR}`,
+    `INSS: ${formatCurrency(inss)}`,
+    `IRRF: ${formatCurrency(irrf)}`,
+    `Líquido: ${formatCurrency(net)}`,
+  ].join('\n');
+
+export const buildNoticePeriodSummaryText = (
+  days: number,
+  safeYears: number,
+  safeGross: number,
+  value: number,
+  noticeType: 'indenizado' | 'trabalhado',
+): string =>
+  [
+    // A base legal da regra 30 + 3 dias por ano (tela) vai na primeira
+    // linha — é ela que produz o número de dias.
+    `Aviso prévio ${ACTIVE_YEAR} (Lei nº 12.506/2011): ${days} dias (${safeYears} ${safeYears === 1 ? 'ano' : 'anos'} de casa)`,
+    `Salário: ${formatCurrency(safeGross)}`,
+    `Valor do aviso: ${formatCurrency(value)} (${noticeType})`,
+  ].join('\n');
+
+export const buildRetirementSummaryText = (safeGross: number, inss: number): string =>
+  [
+    `Contribuição mensal ao INSS em ${ACTIVE_YEAR}: ${formatCurrency(inss)}`,
+    `Salário bruto: ${formatCurrency(safeGross)}`,
+    `Contribuição em 12 meses: ${formatCurrency(inss * 12)}`,
+  ].join('\n');
+
+export const buildReverseSalarySummaryText = (
+  desiredNet: number,
+  gross: number,
+  inss: number,
+  irrf: number,
+): string =>
+  [
+    `Salário bruto necessário em ${ACTIVE_YEAR}: ${formatCurrency(gross)}`,
+    `Líquido desejado: ${formatCurrency(desiredNet)}`,
+    `INSS: ${formatCurrency(inss)}`,
+    `IRRF: ${formatCurrency(irrf)}`,
+  ].join('\n');
+
+export const buildWorkSchedule6x1SummaryText = (
+  scaleLabel: string,
+  employees: number,
+  avgSalary: number,
+  weeklyGapHours: number,
+  extraEmployeesNeeded: number,
+  extraHiringMonthlyCost: number,
+  monthlyOvertimeCost: number,
+): string =>
+  [
+    // Fase 4 (M3 + baixo): o resumo não trazia o ano-base e usava `->`
+    // ("Simulação Escala 6x1 -> 5x2...").
+    `Simulação Escala 6x1 → ${scaleLabel} em ${ACTIVE_YEAR}: ${employees} func. (média ${formatCurrency(avgSalary)})`,
+    `Déficit: ${weeklyGapHours}h/sem`,
+    `Reforço: +${extraEmployeesNeeded} vaga(s) (+${formatCurrency(extraHiringMonthlyCost)}/mês) ou Horas Extras (+${formatCurrency(monthlyOvertimeCost)}/mês)`,
+    // Fase 4 (M6): a ressalva jurídica da tela (fonte legal citada) vai
+    // para o resumo — sem ela, os custos parecem uma decisão fechada.
+    `Ressalva: validade da escala depende da CLT e de convenção/acordo coletivo (CF/88, art. 7º, VI e XIII).`,
   ].join('\n');

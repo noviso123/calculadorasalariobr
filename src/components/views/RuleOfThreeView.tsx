@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ShareResultActions } from '../Shared';
+import { buildRuleOfThreeSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ArrowRightLeft, Calculator, Sparkles } from 'lucide-react';
@@ -198,7 +199,7 @@ const RuleOfThreeView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Regra de Três (${mode === 'direct' ? 'Direta' : 'Inversa'}): ${a} → ${b}\n${c} → X = ${sim.x.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}`}
+        summaryText={buildRuleOfThreeSummaryText({ mode, a, b, c, x: sim.x })}
         shareUrl={getShareUrl('/regra-de-tres')}
       />
     </div>

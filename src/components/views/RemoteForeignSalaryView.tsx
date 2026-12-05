@@ -4,6 +4,7 @@ import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstan
 import { calculateIrpfOnly } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
+import { buildRemoteSummaryText } from '../../utils/sharePhase4C';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -205,7 +206,15 @@ const RemoteForeignSalaryView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Home Office Exterior ${ACTIVE_YEAR}: ${curMeta.symbol} ${foreignAmount.toLocaleString('pt-BR')} (${formatCurrency(sim.netReceivedBrl)} pós-câmbio)\nLíquido PJ: ${formatCurrency(sim.netPj)}/mês (${formatCurrency(sim.annualBrl)}/ano) vs PF: ${formatCurrency(sim.netPf)}/mês.`}
+            summaryText={buildRemoteSummaryText({
+              currencySymbol: curMeta.symbol,
+              foreignAmount,
+              netReceivedBrl: sim.netReceivedBrl,
+              netPj: sim.netPj,
+              annualBrl: sim.annualBrl,
+              netPf: sim.netPf,
+              meiEligible: sim.meiEligible,
+            })}
             shareUrl={getShareUrl('/salario-exterior-home-office')}
           />
 

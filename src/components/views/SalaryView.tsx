@@ -6,6 +6,7 @@ import { ACTIVE_YEAR, FAMILY_SALARY_THRESHOLD, FAMILY_SALARY_VALUE, INSS_CEILING
 import { formatCurrency } from '../../utils/formatters';
 import { buildSalaryShareGross, buildSalaryShareRows, buildSalarySummaryText } from '../../utils/salaryShareRows';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
+import { getSalaryShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ExtrasSection, ResultCard, ShareResultActions, DSR_FLAT_RULE_LABEL } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { Check, Calculator } from 'lucide-react';
@@ -463,7 +464,7 @@ const SalaryView: React.FC = () => {
 
               <ShareResultActions
                 summaryText={buildSalarySummaryText(result, familySalaryCount)}
-                shareUrl={`https://calculadorasalariobr.com.br/?salario=${data.grossSalary}`}
+                shareUrl={getSalaryShareUrl('/', data.grossSalary)}
               />
 
               <div className="mt-4">

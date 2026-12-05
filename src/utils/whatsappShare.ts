@@ -1,6 +1,7 @@
+import { ACTIVE_YEAR } from '../config/taxConstants';
 import type { SimulationShareData } from '../context/SimulationShareContext';
 import { buildShareMessage, SHARE_DISCLAIMER } from './shareMessage';
-import { buildGenericPdfRows } from './simulationRows';
+import { buildGenericPdfRows, normalizeShareLabel } from './simulationRows';
 
 /**
  * Limite de linhas de conteúdo (título + bullets) da mensagem do
@@ -14,6 +15,63 @@ import { buildGenericPdfRows } from './simulationRows';
  * rows) — o corte atinge as últimas rows, nunca os canônicos.
  */
 export const GENERIC_WHATSAPP_MAX_LINES = 15;
+
+/**
+ * Teto explícito de tamanho da mensagem do WhatsApp genérico (Fase 4 —
+ * baixo/I16). Os textos medidos na auditoria têm 271–676 caracteres,
+ * muito abaixo do limite do WhatsApp (65.536), mas não havia nenhuma
+ * guarda: uma view com rows longas (ex.: feriados, PIS/PASEP) poderia
+ * estourar a URL `wa.me` em silêncio. Acima de 3.000 caracteres a
+ * mensagem é cortada no meio do conteúdo, com indicador
+ * ("… (+ N caracteres no site)"), preservando o rodapé (aviso legal +
+ * link) intacto — ver `truncateWhatsappMessage`.
+ */
+export const GENERIC_WHATSAPP_MAX_CHARS = 3000;
+
+/**
+ * Tamanho do trecho final preservado pelo corte de tamanho: aviso legal
+ * (~105 caracteres) + "Simule grátis:" + URL canônica cabem com folga.
+ */
+const TRUNCATED_MESSAGE_TAIL_CHARS = 400;
+
+/** Linha de ano-base da simulação (Fase 4 — I12). */
+const YEAR_BASE_LINE = `Ano-base: ${ACTIVE_YEAR}`;
+
+/** Um ano com 4 dígitos (`2026`, `2027`) no título ou no texto. */
+const YEAR_PATTERN = /\b20\d\d\b/;
+
+/**
+ * A simulação já informa o ano-base — pelo título (`… 2026`, `… 2027
+ * (Projeção)`) ou por uma row `Ano-base` (Seasonal2027). Nesses casos a
+ * linha "Ano-base:" não é adicionada, para não duplicar (e para não
+ * afirmar 2026 numa página cujo ano-base selecionado é 2027).
+ */
+function simulationStatesBaseYear(simulation: SimulationShareData): boolean {
+  if (YEAR_PATTERN.test(simulation.title)) return true;
+  return simulation.rows.some(([label]) => normalizeShareLabel(label) === 'ano-base');
+}
+
+/**
+ * Corta a mensagem no teto de tamanho, com indicador de quantos
+ * caracteres ficaram de fora. O corte é no meio do conteúdo (de
+ * preferência numa quebra de linha) e o trecho final — aviso legal e
+ * link "Simule grátis" — é preservado integralmente. Mensagens dentro
+ * do limite voltam intactas.
+ */
+export function truncateWhatsappMessage(
+  message: string,
+  maxChars: number = GENERIC_WHATSAPP_MAX_CHARS,
+): string {
+  if (message.length <= maxChars) return message;
+  const excess = message.length - maxChars;
+  const indicator = `… (+ ${excess} caracteres no site)`;
+  const tail = message.slice(-TRUNCATED_MESSAGE_TAIL_CHARS);
+  let headEnd = maxChars - tail.length - indicator.length - 1;
+  const lastBreak = message.lastIndexOf('\n', headEnd);
+  if (lastBreak > 0) headEnd = lastBreak;
+  const head = message.slice(0, Math.max(0, headEnd));
+  return `${head}\n${indicator}\n${tail}`;
+}
 
 /**
  * Janela da trava de duplo clique (Fase 3 — M7): cliques repetidos no
@@ -72,6 +130,17 @@ export interface GenericWhatsappMessageInput {
  *    M9: gerador de senhas, calendário e conversores não simulam nada).
  *
  * Nos três casos o aviso legal vai no fim da mensagem.
+ *
+ * Fase 4 (I12): no caminho das rows e no fallback, a mensagem traz a
+ * linha "Ano-base: 2026" junto ao rodapé — salvo quando a simulação já
+ * informa o ano (título com ano ou row `Ano-base`), para não duplicar.
+ * No caminho do resumo in-view a linha NÃO é adicionada: o ano vive no
+ * `summaryText` da view (M3) e a mensagem genérica precisa continuar
+ * idêntica à in-view (Fase 3 — H3).
+ *
+ * Fase 4 (I16): a mensagem final passa pelo teto explícito de tamanho
+ * (`truncateWhatsappMessage`): acima de 3.000 caracteres ela é cortada
+ * com indicador, preservando aviso legal e link.
  */
 export function buildGenericWhatsappMessage({
   simulation,
@@ -80,7 +149,7 @@ export function buildGenericWhatsappMessage({
   pageUrl,
 }: GenericWhatsappMessageInput): string {
   if (summaryText && summaryText.trim().length > 0) {
-    return buildShareMessage(summaryText, summaryShareUrl ?? pageUrl);
+    return truncateWhatsappMessage(buildShareMessage(summaryText, summaryShareUrl ?? pageUrl));
   }
   const lines: string[] = [];
   if (simulation) {
@@ -99,10 +168,13 @@ export function buildGenericWhatsappMessage({
     } else {
       lines.push(...bullets);
     }
+    if (!simulationStatesBaseYear(simulation)) {
+      lines.push(YEAR_BASE_LINE);
+    }
     lines.push('', `Simule grátis: ${pageUrl}`);
   } else {
-    lines.push(`Confira esta ferramenta na Calculadora Salário BR:`, pageUrl);
+    lines.push(`Confira esta ferramenta na Calculadora Salário BR:`, pageUrl, YEAR_BASE_LINE);
   }
   lines.push('', SHARE_DISCLAIMER);
-  return lines.join('\n');
+  return truncateWhatsappMessage(lines.join('\n'));
 }

@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { buildCashVsInstallmentsSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ShoppingBag } from 'lucide-react';
@@ -108,7 +109,13 @@ const CashVsInstallmentsView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`À Vista (${formatCurrency(cashPrice)}) vs ${installmentsCount}x de ${formatCurrency(installmentPrice)} (${formatCurrency(sim.totalInstallments)}): Melhor opção -> ${sim.bestLabel}`}
+        summaryText={buildCashVsInstallmentsSummaryText({
+          cashPrice,
+          installmentsCount,
+          installmentPrice,
+          totalInstallments: sim.totalInstallments,
+          bestLabel: sim.bestLabel,
+        })}
         shareUrl="https://calculadorasalariobr.com.br/vista-ou-parcelado"
       />
     </div>

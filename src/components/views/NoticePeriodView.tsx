@@ -6,6 +6,7 @@ import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildNoticePeriodSummaryText } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
@@ -197,7 +198,13 @@ const NoticePeriodView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Aviso prévio ${ACTIVE_YEAR}: ${sim.days} dias (${sim.safeYears} anos de casa) sobre salário de ${formatCurrency(sim.safeGross)} = ${formatCurrency(sim.value)} (${noticeType}).`}
+            summaryText={buildNoticePeriodSummaryText(
+              sim.days,
+              sim.safeYears,
+              sim.safeGross,
+              sim.value,
+              noticeType,
+            )}
             shareUrl={canonicalUrl}
           />
         </section>

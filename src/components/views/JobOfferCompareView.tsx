@@ -5,6 +5,7 @@ import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { InputGroup, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildJobOfferSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ArrowLeftRight } from 'lucide-react';
@@ -147,7 +148,13 @@ const JobOfferCompareView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Comparador de Empregos ${ACTIVE_YEAR}: Salário Líquido Atual ${formatCurrency(comp.resA.finalNetSalary)} vs Novo Líquido ${formatCurrency(comp.resB.finalNetSalary)}\nBenefícios: ${formatCurrency(benefitsA)} -> ${formatCurrency(benefitsB)}\nDiferença Total: ${formatCurrency(comp.diffMonthly)}/mês`}
+        summaryText={buildJobOfferSummaryText({
+          netCurrent: comp.resA.finalNetSalary,
+          netNew: comp.resB.finalNetSalary,
+          benefitsCurrent: benefitsA,
+          benefitsNew: benefitsB,
+          diffMonthlyTotal: comp.diffMonthly,
+        })}
         shareUrl="https://calculadorasalariobr.com.br/trocar-emprego"
       />
 

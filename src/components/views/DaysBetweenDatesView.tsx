@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { ShareResultActions } from '../Shared';
+import { buildDaysBetweenSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Calendar } from 'lucide-react';
@@ -31,21 +32,28 @@ const DaysBetweenDatesView: React.FC = () => {
     return { totalDays, businessDays, weekends };
   }, [startDate, endDate]);
 
+  const daysShare = useMemo(
+    () =>
+      buildDaysBetweenSummaryText({
+        startDateIso: startDate,
+        endDateIso: endDate,
+        totalDays: sim.totalDays,
+        businessDays: sim.businessDays,
+        weekends: sim.weekends,
+      }),
+    [startDate, endDate, sim],
+  );
+
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
     registerSimulation({
       title: `Dias Entre Datas ${ACTIVE_YEAR}`,
-      rows: [
-        ['Período', `${startDate} a ${endDate}`],
-        ['Dias corridos', `${sim.totalDays} dias`],
-        ['Dias úteis', `${sim.businessDays} dias`],
-        ['Sábados e domingos', `${sim.weekends} dias`],
-      ],
+      rows: daysShare.rows,
     });
     return () => clearSimulation();
-  }, [sim, startDate, endDate, registerSimulation, clearSimulation]);
+  }, [daysShare, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Dias Entre Datas e Dias Úteis ${ACTIVE_YEAR}`;
   const pageDesc = `Calcule quantos dias corridos, dias úteis (segunda a sexta) e fins de semana existem entre duas datas em ${ACTIVE_YEAR}.`;
@@ -120,7 +128,7 @@ const DaysBetweenDatesView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Dias entre ${startDate} e ${endDate}: ${sim.totalDays} dias corridos\n${sim.businessDays} dias úteis\n${sim.weekends} sábados/domingos`}
+        summaryText={daysShare.summaryText}
         shareUrl="https://calculadorasalariobr.com.br/dias-entre-datas"
       />
     </div>

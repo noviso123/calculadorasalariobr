@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { buildIpcaSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { TrendingUp } from 'lucide-react';
@@ -27,7 +28,7 @@ const IpcaCorrectionView: React.FC = () => {
       title: `Correção IPCA / IGP-M ${ACTIVE_YEAR}`,
       rows: [
         ['Valor original', formatCurrency(amount)],
-        ['Índice acumulado', `${accumulatedIndex}%`],
+        ['Índice acumulado (informado)', `${accumulatedIndex.toLocaleString('pt-BR')}%`],
         ['Valor corrigido', formatCurrency(sim.corrected)],
         ['Reajuste', formatCurrency(sim.adjustment)],
       ],
@@ -90,7 +91,12 @@ const IpcaCorrectionView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Correção IPCA/IGP-M (${accumulatedIndex}%): ${formatCurrency(amount)} -> ${formatCurrency(sim.corrected)} (+${formatCurrency(sim.adjustment)})`}
+        summaryText={buildIpcaSummaryText({
+          amount,
+          accumulatedIndex,
+          corrected: sim.corrected,
+          adjustment: sim.adjustment,
+        })}
         shareUrl="https://calculadorasalariobr.com.br/correcao-ipca"
       />
     </div>

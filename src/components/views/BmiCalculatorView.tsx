@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ShareResultActions } from '../Shared';
+import { buildBmiSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { HeartPulse, Info } from 'lucide-react';
@@ -96,20 +97,30 @@ const BmiCalculatorView: React.FC = () => {
     };
   }, [weight, heightCm, age, sex, activity]);
 
+  const bmiShare = useMemo(
+    () =>
+      buildBmiSummaryText({
+        weight,
+        heightCm,
+        bmi: sim.bmi,
+        classification: sim.classification,
+        minHealthyWeight: sim.minHealthyWeight,
+        maxHealthyWeight: sim.maxHealthyWeight,
+        tdee: sim.tdee,
+      }),
+    [weight, heightCm, sim],
+  );
+
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
     registerSimulation({
       title: `IMC e Calorias ${ACTIVE_YEAR}`,
-      rows: [
-        ['IMC', `${sim.bmi.toFixed(1)} kg/m² (${sim.classification})`],
-        ['Faixa de peso saudável', `${sim.minHealthyWeight.toFixed(1)}–${sim.maxHealthyWeight.toFixed(1)} kg`],
-        ['Gasto diário estimado', `${Math.round(sim.tdee)} kcal`],
-      ],
+      rows: bmiShare.rows,
     });
     return () => clearSimulation();
-  }, [sim, registerSimulation, clearSimulation]);
+  }, [bmiShare, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de IMC ${ACTIVE_YEAR} | Índice de Massa Corporal`;
   const pageDesc = `Calcule seu IMC em ${ACTIVE_YEAR}, veja sua faixa de peso de referência OMS e estime sua Taxa Metabólica Basal (TMB) e gasto calórico diário.`;
@@ -244,7 +255,7 @@ const BmiCalculatorView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Meu IMC: ${sim.bmi.toFixed(1)} kg/m² (${sim.classification})\nFaixa ref.: ${sim.minHealthyWeight.toFixed(1)}–${sim.maxHealthyWeight.toFixed(1)} kg\nGasto diário estimado: ${Math.round(sim.tdee)} kcal.`}
+        summaryText={bmiShare.summaryText}
         shareUrl={getShareUrl('/calculadora-imc')}
       />
     </div>

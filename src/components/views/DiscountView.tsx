@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { buildDiscountSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Tag } from 'lucide-react';
@@ -90,7 +91,12 @@ const DiscountView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Desconto de ${discountPercent}% sobre ${formatCurrency(originalPrice)}: Preço Final ${formatCurrency(sim.finalPrice)} (Economia de ${formatCurrency(sim.saved)})`}
+        summaryText={buildDiscountSummaryText({
+          discountPercent,
+          originalPrice,
+          finalPrice: sim.finalPrice,
+          saved: sim.saved,
+        })}
         shareUrl="https://calculadorasalariobr.com.br/calculadora-desconto"
       />
     </div>

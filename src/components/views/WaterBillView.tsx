@@ -4,6 +4,8 @@ import Schema from '../Schema';
 import { Droplets, Gauge, Home, AlertTriangle, TrendingDown } from 'lucide-react';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { formatCurrency } from '../../utils/formatters';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { buildWaterBandValue, buildWaterLeakRow } from '../../utils/sharePhase4C';
 
 type CalcMode = 'habits' | 'meter';
 type TariffPresetKey = 'sabesp_normal' | 'sabesp_social' | 'copasa_mg' | 'sanepar_pr' | 'custom';
@@ -206,14 +208,23 @@ export default function WaterBillView() {
 
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
+    const leakRow = buildWaterLeakRow(
+      LEAK_LITERS_PER_DAY[leakType].label,
+      LEAK_LITERS_PER_DAY[leakType].litersPerDay,
+    );
     registerSimulation({
-      title: `Conta de Água`,
+      title: `Conta de Água ${ACTIVE_YEAR}`,
       rows: [
-        ['Consumo', `${sim.totalM3.toFixed(2)} m³ (${sim.totalLiters.toLocaleString('pt-BR')} litros)`],
+        ['Consumo', `${sim.totalM3.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m³ (${sim.totalLiters.toLocaleString('pt-BR')} litros)`],
         ['Conta mensal', formatCurrency(sim.billing.totalBill)],
+        ['Tarifa', tariff.label],
         ['Água', formatCurrency(sim.billing.waterCost)],
         ['Esgoto', formatCurrency(sim.billing.sewageCost)],
         ['Economia possível por mês', formatCurrency(sim.monthlySavings)],
+        // Média por morador/dia (com a meta da ONU que a tela exibe) e o
+        // alerta de vazamento: antes só os totais iam para o PDF.
+        ['Média por morador/dia', `${Math.round(sim.litersPerPersonDay)} L/pessoa/dia (meta ONU: até 110 L)`],
+        ...(leakRow ? [leakRow] : []),
         // "Distribuição do Consumo por Uso" (só no modo hábitos, onde a
         // tela a exibe) e o "Detalhamento Progressivo da Fatura": antes
         // só os totais iam para o PDF.
@@ -222,21 +233,18 @@ export default function WaterBillView() {
               (b) =>
                 [
                   `Consumo — ${b.label}`,
-                  `${Math.round(b.liters).toLocaleString('pt-BR')} L (${b.percent.toFixed(1)}%)`,
+                  `${Math.round(b.liters).toLocaleString('pt-BR')} L (${b.percent.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%)`,
                 ] as [string, string],
             )
           : []),
         ...sim.billing.bands.map(
           (band, idx) =>
-            [
-              `Tarifa — ${band.name}`,
-              `${band.m3InBand.toFixed(1)} m³ · ${idx === 0 ? `fixa R$ ${band.unitRate.toFixed(2)}` : `R$ ${band.unitRate.toFixed(2)}/m³`} = R$ ${band.subtotal.toFixed(2)}`,
-            ] as [string, string],
+            [`Tarifa — ${band.name}`, buildWaterBandValue(band, idx === 0)] as [string, string],
         ),
       ],
     });
     return () => clearSimulation();
-  }, [sim, mode, registerSimulation, clearSimulation]);
+  }, [sim, mode, tariff, leakType, registerSimulation, clearSimulation]);
 
   const unTargetBadge =
     sim.litersPerPersonDay <= 110
@@ -576,7 +584,7 @@ export default function WaterBillView() {
           <div className="p-5 rounded-2xl bg-sky-50 border border-sky-200">
             <p className="text-xs font-bold uppercase tracking-wider text-sky-700">Consumo Mensal</p>
             <p className="text-3xl font-black text-sky-950 mt-1">
-              {sim.totalM3.toFixed(1)} m³
+              {sim.totalM3.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³
             </p>
             <p className="text-xs text-sky-700 mt-1">
               {Math.round(sim.totalLiters).toLocaleString('pt-BR')} litros/mês
@@ -589,7 +597,7 @@ export default function WaterBillView() {
               R$ {sim.billing.totalBill.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
             <p className="text-xs text-emerald-700 mt-1">
-              Água R$ {sim.billing.waterCost.toFixed(2)} + Esgoto R$ {sim.billing.sewageCost.toFixed(2)} (R${' '}
+              Água {formatCurrency(sim.billing.waterCost)} + Esgoto {formatCurrency(sim.billing.sewageCost)} (R${' '}
               {(sim.billing.totalBill * 12).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}/ano)
             </p>
           </div>
@@ -617,7 +625,7 @@ export default function WaterBillView() {
                   <div className="flex justify-between text-xs font-bold text-slate-700 mb-1">
                     <span>{b.label}</span>
                     <span>
-                      {Math.round(b.liters).toLocaleString('pt-BR')} L ({b.percent.toFixed(1)}%)
+                      {Math.round(b.liters).toLocaleString('pt-BR')} L ({b.percent.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%)
                     </span>
                   </div>
                   <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
@@ -636,14 +644,14 @@ export default function WaterBillView() {
               <p className="text-sm text-slate-600 mt-2 leading-relaxed">
                 Ao reduzir o banho para <strong>{sim.reducedMinutes} minutos</strong>
                 {leakType !== 'none' ? ' e consertar o vazamento' : ''}, sua casa economiza{' '}
-                <strong>{sim.savedM3.toFixed(1)} m³/mês</strong>:
+                <strong>{sim.savedM3.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/mês</strong>:
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
               <div className="text-xs font-bold uppercase text-emerald-700">Economia Estimada</div>
               <div className="text-2xl font-black text-emerald-950 mt-1">
-                R$ {sim.monthlySavings.toFixed(2)}/mês • R$ {sim.annualSavings.toFixed(2)}/ano
+                {formatCurrency(sim.monthlySavings)}/mês • {formatCurrency(sim.annualSavings)}/ano
               </div>
             </div>
 
@@ -652,7 +660,7 @@ export default function WaterBillView() {
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
                   O vazamento selecionado desperdiça{' '}
-                  <strong>{(LEAK_LITERS_PER_DAY[leakType].litersPerDay * 0.03).toFixed(1)} m³/mês</strong> e pode jogar sua conta para faixas tarifárias bem mais caras!
+                  <strong>{(LEAK_LITERS_PER_DAY[leakType].litersPerDay * 0.03).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/mês</strong> e pode jogar sua conta para faixas tarifárias bem mais caras!
                 </span>
               </div>
             )}
@@ -679,16 +687,16 @@ export default function WaterBillView() {
               {sim.billing.bands.map((band, idx) => (
                 <tr key={band.name}>
                   <td className="py-2.5 pr-4 font-semibold">{band.name}</td>
-                  <td className="py-2.5 pr-4">{band.m3InBand.toFixed(1)} m³</td>
+                  <td className="py-2.5 pr-4">{band.m3InBand.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³</td>
                   <td className="py-2.5 pr-4">
-                    {idx === 0 ? `Fixa R$ ${band.unitRate.toFixed(2)}` : `R$ ${band.unitRate.toFixed(2)}/m³`}
+                    {idx === 0 ? `Fixa ${formatCurrency(band.unitRate)}` : `${formatCurrency(band.unitRate)}/m³`}
                   </td>
-                  <td className="py-2.5 font-bold text-right">R$ {band.subtotal.toFixed(2)}</td>
+                  <td className="py-2.5 font-bold text-right">{formatCurrency(band.subtotal)}</td>
                 </tr>
               ))}
               <tr className="bg-slate-50 font-black text-slate-900">
                 <td className="py-2.5 pr-4" colSpan={3}>Esgoto ({sewagePercent}% sobre Água)</td>
-                <td className="py-2.5 text-right">R$ {sim.billing.sewageCost.toFixed(2)}</td>
+                <td className="py-2.5 text-right">{formatCurrency(sim.billing.sewageCost)}</td>
               </tr>
             </tbody>
           </table>

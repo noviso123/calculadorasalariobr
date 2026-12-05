@@ -4,6 +4,7 @@ import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
+import { getSalaryShareUrl } from '../../utils/siteUrl';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -153,7 +154,7 @@ const AlimonyView: React.FC = () => {
 
           <ShareResultActions
             summaryText={`Pensão Alimentícia ${ACTIVE_YEAR}: Bruto ${formatCurrency(grossSalary)}\nLíquido Base ${formatCurrency(sim.netBeforeAlimony)}\nPensão (${alimonyPercent}%): ${formatCurrency(sim.alimonyValue)}\nRestante: ${formatCurrency(sim.remainingNet)}`}
-            shareUrl={`https://calculadorasalariobr.com.br/pensao-alimenticia?salario=${grossSalary}`}
+            shareUrl={getSalaryShareUrl('/pensao-alimenticia', grossSalary)}
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

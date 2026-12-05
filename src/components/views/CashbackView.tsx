@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { buildCashbackSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Coins } from 'lucide-react';
@@ -89,7 +90,12 @@ const CashbackView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Cashback de ${cashbackPercent}% em compra de ${formatCurrency(purchaseValue)}: Volta ${formatCurrency(sim.cashbackAmount)}\nCusto Final: ${formatCurrency(sim.effectiveCost)}`}
+        summaryText={buildCashbackSummaryText({
+          cashbackPercent,
+          purchaseValue,
+          cashbackAmount: sim.cashbackAmount,
+          effectiveCost: sim.effectiveCost,
+        })}
         shareUrl="https://calculadorasalariobr.com.br/cashback"
       />
     </div>

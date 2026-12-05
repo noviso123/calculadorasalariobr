@@ -5,6 +5,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
+import { getSalaryShareUrl } from '../../utils/siteUrl';
 import Schema from '../Schema';
 import { Moon } from 'lucide-react';
 
@@ -165,7 +166,7 @@ const NightHazardView: React.FC = () => {
 
           <ShareResultActions
             summaryText={`Adicionais CLT ${ACTIVE_YEAR}: Base ${formatCurrency(baseSalary)} + Adicionais ${formatCurrency(calc.totalAdditions)} = Bruto ${formatCurrency(calc.totalGross)}`}
-            shareUrl={`https://calculadorasalariobr.com.br/adicional-noturno-insalubridade?salario=${baseSalary}`}
+            shareUrl={getSalaryShareUrl('/adicional-noturno-insalubridade', baseSalary)}
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

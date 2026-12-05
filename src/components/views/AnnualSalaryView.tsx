@@ -6,6 +6,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
+import { getSalaryShareUrl } from '../../utils/siteUrl';
 import Schema from '../Schema';
 import { Coins } from 'lucide-react';
 
@@ -143,7 +144,7 @@ const AnnualSalaryView: React.FC = () => {
 Bruto Anual: ${formatCurrency(sim.annualGross)}
 Líquido Anual: ${formatCurrency(sim.annualNet)}
 FGTS Anual: ${formatCurrency(sim.annualFgts)}`}
-            shareUrl={`https://calculadorasalariobr.com.br/salario-anual?salario=${monthlyGross}`}
+            shareUrl={getSalaryShareUrl('/salario-anual', monthlyGross)}
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

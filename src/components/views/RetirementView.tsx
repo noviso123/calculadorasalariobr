@@ -16,6 +16,7 @@ import { calculateInssOnly, calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildRetirementSummaryText } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
@@ -184,7 +185,7 @@ const RetirementView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Com salário bruto de ${formatCurrency(sim.safeGross)}, minha contribuição mensal ao INSS em ${ACTIVE_YEAR} é ${formatCurrency(sim.result.inss)} (${formatCurrency(sim.result.inss * 12)} em 12 meses).`}
+            summaryText={buildRetirementSummaryText(sim.safeGross, sim.result.inss)}
             shareUrl={canonicalUrl}
           />
         </section>

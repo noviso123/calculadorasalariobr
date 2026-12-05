@@ -4,6 +4,8 @@ import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { buildHourlyRateSummaryText } from '../../utils/sharePhase4C';
+import { getSalaryShareUrl } from '../../utils/siteUrl';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Coins } from 'lucide-react';
@@ -107,8 +109,15 @@ const HourlyRateView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Salário ${formatCurrency(monthlySalary)} (${monthlyHours}h): Hora Normal ${formatCurrency(sim.hourly)}\nDiária ${formatCurrency(sim.daily)}\nExtra 50% ${formatCurrency(sim.extra50)}\nExtra 100% ${formatCurrency(sim.extra100)}`}
-            shareUrl={`https://calculadorasalariobr.com.br/salario-por-hora?salario=${monthlySalary}`}
+            summaryText={buildHourlyRateSummaryText({
+              monthlySalary,
+              monthlyHours,
+              hourly: sim.hourly,
+              daily: sim.daily,
+              extra50: sim.extra50,
+              extra100: sim.extra100,
+            })}
+            shareUrl={getSalaryShareUrl('/salario-por-hora', monthlySalary)}
           />
         </section>
       </div>
