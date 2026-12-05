@@ -177,7 +177,8 @@ const CalculatorPage = ({
           <Link to="/tabela-inss-irrf#comparativo-2026-2027" className="text-blue-600 font-semibold hover:underline">
             Fontes oficiais e comparativo 2026 × 2027
           </Link>
-          . Aviso legal: simulação informativa; consulte os{' '}
+          . Aviso legal: estimativa informativa, sem valor oficial. Confirme com RH, contador ou instituição
+          responsável. Consulte os{' '}
           <Link to="/termos" className="text-blue-600 font-semibold hover:underline">
             Termos de Uso
           </Link>

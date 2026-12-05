@@ -1,0 +1,1 @@
+Imagens próprias do Calculadora Salário BR, criadas para o portal. Nenhuma imagem deste diretório foi obtida de banco de imagens de terceiros (Unsplash, Pexels, Freepik ou similares) e nenhuma exige crédito ou atribuição.
