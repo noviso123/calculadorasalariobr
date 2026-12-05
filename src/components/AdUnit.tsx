@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useSyncExternalStore } from 'react';
+import { ADSENSE_SLOTS_VERSION } from '../config/adSlots';
 
 interface AdUnitProps {
   slotId: string;
@@ -125,6 +126,7 @@ const AdUnit: React.FC<AdUnitProps> = ({
           style={{ display: 'block', width: '100%', minHeight }}
           data-ad-client="ca-pub-9013233807727287"
           data-ad-slot={slotId}
+          data-slots-version={ADSENSE_SLOTS_VERSION}
           data-ad-format={format}
           data-full-width-responsive="true"
         />

@@ -19,6 +19,9 @@
  * Confira no site publicado se cada posição exibe um `data-ad-slot`
  * diferente (inspecionar o elemento `<ins class="adsbygoogle">`).
  */
+/** Versão da configuração de slots — mude ao alterar os blocos, para forçar novo hash do bundle. */
+export const ADSENSE_SLOTS_VERSION = '2026-12-04-v2';
+
 const DEFAULT_AD_SLOTS = {
   inContent: '7977197949',
   inArticle: '6915836988',
