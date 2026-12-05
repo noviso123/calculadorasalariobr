@@ -38,6 +38,71 @@ const TEXT_SLATE: [number, number, number] = [71, 85, 105];
 const LOGO_DATA_URL =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACn0lEQVR42u3asQkFIRBAQSuxkKvGeuzDJi/RCowURXYOXrzgOsn/pvzVLkUtOQQBIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEwyffeBwAAAAAAAAAAAAAAAAAAAAAAAACwD4Cf8uwGANkNALIbAGQ3AMhuAJDdRAZQ2q/NAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACC7AUB2A4DsBgDZDQCyGwBkNwDIbgCQ3QAguwFAdgOAAHDIAsAhCwCHLAACHPLKZx4AAJgHAADmAQCAeQAAYB4AAJgHAADmAQCAeQAAYB4AAAAAAAAAAAAAAAAAAAAAXoN6DQoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHYDgKcQnkIAAAAAALiQAADgQgIAgAsJAAAuJAAAuJAAAOBCAgCACwkAAC4kAAC4kAAA4EICAIALCQAAshsAZDcAyG4AkN0AILsBQHYDgABwyALAIQsAhywAPIXwFAIAAMwDAADzAADAPAAAMA8AAMwDAADzAADAPAAAMA8AAMwDAADzAADAPAAAMA8ALw69BgXAIQMAgEMGAACHDAAAAAAAAAAAAAAAAAAAAAAAAAAAwIl/N313PgAAAAAAAAAAAAAAAAAAAAAAAAAACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkAAeAQFLkBquj3pNCauDwAAAAASUVORK5CYII=';
 
+// ---------------------------------------------------------------------------
+// Guard central contra NaN/undefined (A2) — LOCAL ao PDF. `formatCurrency`
+// é usado pelo site inteiro (62 views) e o `Intl.NumberFormat` formata NaN
+// como "R$ NaN"; por isso o guard vive aqui, não em `formatters.ts`.
+// Todo valor monetário do documento passa por `pdfMoney`: não-finito vira
+// "R$ 0,00", nunca "NaN". `pdfDecimal` faz o mesmo para os decimais
+// exibidos com `toFixed` (alíquota, horas, gramas etc.), no padrão pt-BR.
+// ---------------------------------------------------------------------------
+const safeNum = (v: number | undefined | null, fallback = 0): number =>
+  typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+
+const pdfMoney = (v: number | undefined | null): string => formatCurrency(safeNum(v));
+
+// Decimal no padrão pt-BR ("93,5"); não-finito vira zero formatado.
+const pdfDecimal = (v: number | undefined | null, digits = 2): string =>
+  safeNum(v).toFixed(digits).replace('.', ',');
+
+// ---------------------------------------------------------------------------
+// Nomes de arquivo centralizados (I9). Um único ponto que aplica
+// ACTIVE_YEAR uma única vez (como segmento — se já estiver presente, não
+// duplica), arredonda valores numéricos (nunca "5500.5" ou "NaN" no nome) e
+// colapsa `_` repetidos / de borda. Quem precisa do ano no MEIO do nome
+// (ex.: `Holerite_2026_Simulado`) passa ACTIVE_YEAR como parte; quem quer o
+// ano no FIM pode omiti-lo — o helper acrescenta.
+// ---------------------------------------------------------------------------
+const slugify = (text: string, maxLength = 32): string =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/gi, '_')
+    .slice(0, maxLength)
+    .replace(/^_+|_+$/g, '');
+
+export const pdfFilename = (...parts: (string | number | undefined | null)[]): string => {
+  const year = String(ACTIVE_YEAR);
+  const joined = parts
+    .map((part) => {
+      if (part === undefined || part === null) return '';
+      if (typeof part === 'number') return Number.isFinite(part) ? String(Math.round(part)) : '';
+      return part;
+    })
+    .join('_')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  const base = joined || 'Simulacao';
+  // O ano entra uma única vez: se já aparece como segmento, não acrescenta.
+  const hasYear = new RegExp(`(^|_)${year}(_|$)`).test(base);
+  return `${base}${hasYear ? '' : `_${year}`}.pdf`;
+};
+
+// ---------------------------------------------------------------------------
+// Guarda de rodapé para TODAS as tabelas (A1/M4). A margem inferior (~25 mm)
+// impede que a última linha da tabela invada a zona do rodapé (y=277–290);
+// `rowPageBreak: 'avoid'` impede que uma linha seja cortada ao meio na
+// quebra de página. É o equivalente, na jspdf-autotable v5 instalada, do
+// antigo `rowSplit: false` — a v5 não tem mais essa opção (o valor passado
+// seria ignorado em silêncio). Espalhar em todo `autoTable` do arquivo —
+// não há `autoTable` fora dele.
+// ---------------------------------------------------------------------------
+const TABLE_PAGE_GUARD = {
+  margin: { bottom: 25 },
+  rowPageBreak: 'avoid',
+} as const;
+
 const drawHeader = (doc: jsPDF, title: string) => {
   doc.setFillColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
   doc.rect(0, 0, 210, 35, 'F');
@@ -50,17 +115,34 @@ const drawHeader = (doc: jsPDF, title: string) => {
     // Sem a logo o cabeçalho continua válido — nunca quebrar o PDF por ela.
   }
 
-  // Título com tamanho dinâmico: reduz a fonte até caber (máx. 148 mm, para
-  // não colidir com a logo), em vez de cortar o texto.
+  // Título com tamanho dinâmico: reduz a fonte até caber em até 2 linhas
+  // dentro da largura útil. A largura útil é 138 mm — o título é centralizado
+  // em x=105 e precisa começar no mínimo em x=36, para não invadir a logo
+  // (x=10..32). Só reduzir a fonte (como antes, até 10 pt) não bastava: um
+  // título de 76 caracteres ainda media ~174 mm a 10 pt e começava por trás
+  // da logo. Se nem a 10 pt couber em 2 linhas, o texto é cortado com "…".
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(255, 255, 255);
+  const TITLE_MAX_WIDTH = 138;
+  const TITLE_MAX_LINES = 2;
   let titleFontSize = 22;
   doc.setFontSize(titleFontSize);
-  while (titleFontSize > 10 && doc.getTextWidth(title) > 148) {
+  let titleLines = doc.splitTextToSize(title, TITLE_MAX_WIDTH);
+  while (titleFontSize > 10 && titleLines.length > TITLE_MAX_LINES) {
     titleFontSize -= 1;
     doc.setFontSize(titleFontSize);
+    titleLines = doc.splitTextToSize(title, TITLE_MAX_WIDTH);
   }
-  doc.text(title, 105, 18, { align: 'center' });
+  if (titleLines.length > TITLE_MAX_LINES) {
+    let cut = title;
+    while (cut.length > 1) {
+      cut = cut.slice(0, -1);
+      titleLines = doc.splitTextToSize(`${cut}…`, TITLE_MAX_WIDTH);
+      if (titleLines.length <= TITLE_MAX_LINES) break;
+    }
+    titleLines = doc.splitTextToSize(`${cut}…`, TITLE_MAX_WIDTH).slice(0, TITLE_MAX_LINES);
+  }
+  doc.text(titleLines, 105, titleLines.length > 1 ? 14 : 18, { align: 'center' });
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
@@ -114,7 +196,7 @@ const ensureSpace = (doc: jsPDF, y: number, needed: number): number => {
 };
 
 const formatPrintTime = (hours: number, minutes: number): string =>
-  `${hours}h${String(minutes).padStart(2, '0')}m`;
+  `${safeNum(hours)}h${String(safeNum(minutes)).padStart(2, '0')}m`;
 
 const safeSavePdf = (doc: jsPDF, filename: string) => {
   try {
@@ -133,26 +215,29 @@ const safeSavePdf = (doc: jsPDF, filename: string) => {
 };
 
 // 1. HOLERITE MENSAL
-export const generatePayslipPdf = (result: CalculationResult) => {
+// `buildPayslipPdf` existe para os testes inspecionarem o documento;
+// `generatePayslipPdf` é o caminho público (download).
+export const buildPayslipPdf = (result: CalculationResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `HOLERITE SIMULADO ${ACTIVE_YEAR}`);
 
   const tableBody = [
-    ['Salário Base', formatCurrency(result.grossSalary), '-'],
-    ...(result.insalubrityValue > 0 ? [['Adicional de Insalubridade', formatCurrency(result.insalubrityValue), '-']] : []),
-    ...(result.dangerousnessValue > 0 ? [['Adicional de Periculosidade (30%)', formatCurrency(result.dangerousnessValue), '-']] : []),
-    ...(result.familySalary > 0 ? [['Salário-Família', formatCurrency(result.familySalary), '-']] : []),
-    ...(result.totalExtras > 0 ? [['Horas Extras / Adicionais', formatCurrency(result.totalExtras), '-']] : []),
-    ['INSS', '-', formatCurrency(result.inss)],
-    ['IRRF (Imposto de Renda)', '-', formatCurrency(result.irpf)],
-    ...(result.alimonyDiscount > 0 ? [['Pensão Alimentícia', '-', formatCurrency(result.alimonyDiscount)]] : []),
-    ...(result.transportVoucher > 0 ? [['Vale-Transporte', '-', formatCurrency(result.transportVoucher)]] : []),
-    ...(result.healthInsurance > 0 ? [['Plano de Saúde', '-', formatCurrency(result.healthInsurance)]] : []),
-    ...(result.otherDiscounts > 0 ? [['Outros Descontos', '-', formatCurrency(result.otherDiscounts)]] : []),
-    ...(result.consignedDiscount > 0 ? [['Empréstimo Consignado', '-', formatCurrency(result.consignedDiscount)]] : []),
+    ['Salário Base', pdfMoney(result.grossSalary), '-'],
+    ...(result.insalubrityValue > 0 ? [['Adicional de Insalubridade', pdfMoney(result.insalubrityValue), '-']] : []),
+    ...(result.dangerousnessValue > 0 ? [['Adicional de Periculosidade (30%)', pdfMoney(result.dangerousnessValue), '-']] : []),
+    ...(result.familySalary > 0 ? [['Salário-Família', pdfMoney(result.familySalary), '-']] : []),
+    ...(result.totalExtras > 0 ? [['Horas Extras / Adicionais', pdfMoney(result.totalExtras), '-']] : []),
+    ['INSS', '-', pdfMoney(result.inss)],
+    ['IRRF (Imposto de Renda)', '-', pdfMoney(result.irpf)],
+    ...(result.alimonyDiscount > 0 ? [['Pensão Alimentícia', '-', pdfMoney(result.alimonyDiscount)]] : []),
+    ...(result.transportVoucher > 0 ? [['Vale-Transporte', '-', pdfMoney(result.transportVoucher)]] : []),
+    ...(result.healthInsurance > 0 ? [['Plano de Saúde', '-', pdfMoney(result.healthInsurance)]] : []),
+    ...(result.otherDiscounts > 0 ? [['Outros Descontos', '-', pdfMoney(result.otherDiscounts)]] : []),
+    ...(result.consignedDiscount > 0 ? [['Empréstimo Consignado', '-', pdfMoney(result.consignedDiscount)]] : []),
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Descrição', 'Proventos', 'Descontos']],
     body: tableBody,
@@ -164,10 +249,10 @@ export const generatePayslipPdf = (result: CalculationResult) => {
   const finalY = getFinalY(doc) + 15;
   doc.setFontSize(10);
   doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
-  doc.text(`FGTS Mensal (8%): ${formatCurrency(result.fgtsMonthly)}`, 14, finalY);
-  doc.text(`Margem Consignável Empréstimo (35%): ${formatCurrency(result.totalConsignableMargin)}`, 14, finalY + 6);
-  doc.text(`Margem Disponível p/ Novo Crédito: ${formatCurrency(result.availableConsignableMargin)}`, 14, finalY + 12);
-  doc.text(`Margem exclusiva para Cartão (5%): ${formatCurrency(result.cardMargin)}`, 14, finalY + 18);
+  doc.text(`FGTS Mensal (8%): ${pdfMoney(result.fgtsMonthly)}`, 14, finalY);
+  doc.text(`Margem Consignável Empréstimo (35%): ${pdfMoney(result.totalConsignableMargin)}`, 14, finalY + 6);
+  doc.text(`Margem Disponível p/ Novo Crédito: ${pdfMoney(result.availableConsignableMargin)}`, 14, finalY + 12);
+  doc.text(`Margem exclusiva para Cartão (5%): ${pdfMoney(result.cardMargin)}`, 14, finalY + 18);
 
   doc.setFillColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
   doc.rect(135, finalY - 5, 65, 22, 'F');
@@ -175,10 +260,15 @@ export const generatePayslipPdf = (result: CalculationResult) => {
   doc.setFontSize(9);
   doc.text('LÍQUIDO:', 140, finalY + 4);
   doc.setFontSize(14);
-  doc.text(formatCurrency(result.finalNetSalary), 196, finalY + 11, { align: 'right' });
+  doc.text(pdfMoney(result.finalNetSalary), 196, finalY + 11, { align: 'right' });
 
   drawFooter(doc);
-  safeSavePdf(doc, `Holerite_${ACTIVE_YEAR}_Simulado.pdf`);
+  return doc;
+};
+
+export const generatePayslipPdf = (result: CalculationResult) => {
+  const doc = buildPayslipPdf(result);
+  safeSavePdf(doc, pdfFilename('Holerite', ACTIVE_YEAR, 'Simulado'));
 };
 
 // 2. DÉCIMO TERCEIRO (13º)
@@ -190,21 +280,22 @@ export const buildThirteenthPdf = (result: ThirteenthResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `DÉCIMO TERCEIRO ${ACTIVE_YEAR}`);
 
-  const alimony = Math.max(0, result.alimonyDiscount ?? 0);
-  const totalNetWithAlimony = Math.max(0, result.finalTotalNet - alimony);
+  const alimony = Math.max(0, safeNum(result.alimonyDiscount));
+  const totalNetWithAlimony = Math.max(0, safeNum(result.finalTotalNet) - alimony);
 
   const tableBody = [
-    ['13º Salário Bruto Total', formatCurrency(result.totalGross), '-'],
-    ...(result.totalExtrasAverage > 0 ? [['Médias (HE/Adicionais inclusas na base)', formatCurrency(result.totalExtrasAverage), '-']] : []),
-    ['1ª Parcela (Adiantamento sem descontos)', formatCurrency(result.parcel1.value), '-'],
-    ['Desconto INSS (na 2ª Parcela)', '-', formatCurrency(result.parcel2.inss)],
-    ['Desconto IRRF (na 2ª Parcela)', '-', formatCurrency(result.parcel2.irpf)],
-    ['2ª Parcela (Líquida antes do consignado)', formatCurrency(result.parcel2.value), '-'],
-    ...(result.parcel2.consignedDiscount > 0 ? [['Empréstimo Consignado', '-', formatCurrency(result.parcel2.consignedDiscount)]] : []),
-    ...(alimony > 0 ? [['Pensão Alimentícia', '-', formatCurrency(alimony)]] : []),
+    ['13º Salário Bruto Total', pdfMoney(result.totalGross), '-'],
+    ...(result.totalExtrasAverage > 0 ? [['Médias (HE/Adicionais inclusas na base)', pdfMoney(result.totalExtrasAverage), '-']] : []),
+    ['1ª Parcela (Adiantamento sem descontos)', pdfMoney(result.parcel1.value), '-'],
+    ['Desconto INSS (na 2ª Parcela)', '-', pdfMoney(result.parcel2.inss)],
+    ['Desconto IRRF (na 2ª Parcela)', '-', pdfMoney(result.parcel2.irpf)],
+    ['2ª Parcela (Líquida antes do consignado)', pdfMoney(result.parcel2.value), '-'],
+    ...(result.parcel2.consignedDiscount > 0 ? [['Empréstimo Consignado', '-', pdfMoney(result.parcel2.consignedDiscount)]] : []),
+    ...(alimony > 0 ? [['Pensão Alimentícia', '-', pdfMoney(alimony)]] : []),
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Detalhamento 13º', 'Valores', 'Descontos']],
     body: tableBody,
@@ -216,7 +307,7 @@ export const buildThirteenthPdf = (result: ThirteenthResult): jsPDF => {
   const finalY = getFinalY(doc) + 20;
   doc.setFontSize(14);
   doc.setTextColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
-  doc.text(`VALOR TOTAL LÍQUIDO (1ª + 2ª PARCELA): ${formatCurrency(totalNetWithAlimony)}`, 105, finalY, { align: 'center' });
+  doc.text(`VALOR TOTAL LÍQUIDO (1ª + 2ª PARCELA): ${pdfMoney(totalNetWithAlimony)}`, 105, finalY, { align: 'center' });
 
   drawFooter(doc);
   return doc;
@@ -224,7 +315,7 @@ export const buildThirteenthPdf = (result: ThirteenthResult): jsPDF => {
 
 export const generateThirteenthPdf = (result: ThirteenthResult) => {
   const doc = buildThirteenthPdf(result);
-  safeSavePdf(doc, `Decimo_Terceiro_${ACTIVE_YEAR}.pdf`);
+  safeSavePdf(doc, pdfFilename('Decimo_Terceiro', ACTIVE_YEAR));
 };
 
 // 3. FÉRIAS
@@ -235,22 +326,23 @@ export const buildVacationPdf = (result: VacationResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `RECIBO DE FÉRIAS ${ACTIVE_YEAR}`);
 
-  const alimony = Math.max(0, result.alimonyDiscount ?? 0);
-  const finalNetWithAlimony = Math.max(0, result.finalNetVacation - alimony);
+  const alimony = Math.max(0, safeNum(result.alimonyDiscount));
+  const finalNetWithAlimony = Math.max(0, safeNum(result.finalNetVacation) - alimony);
 
   const tableBody = [
-    [`Férias Brutas (${result.effectiveDaysTaken} dias)`, formatCurrency(result.vacationGross), '-'],
-    ['1/3 Constitucional', formatCurrency(result.vacationThird), '-'],
-    ...(result.allowanceGross > 0 ? [[`Abono Pecuniário (${result.effectiveDaysSold} dias)`, formatCurrency(result.allowanceGross), '-']] : []),
-    ...(result.allowanceThird > 0 ? [['1/3 Abono Pecuniário', formatCurrency(result.allowanceThird), '-']] : []),
-    ...(result.advanceThirteenth > 0 ? [['Adiantamento 13º', formatCurrency(result.advanceThirteenth), '-']] : []),
-    ['Desconto INSS', '-', formatCurrency(result.discountInss)],
-    ['Desconto IRPF', '-', formatCurrency(result.discountIr)],
-    ...(result.consignedDiscount > 0 ? [['Empréstimo Consignado', '-', formatCurrency(result.consignedDiscount)]] : []),
-    ...(alimony > 0 ? [['Pensão Alimentícia', '-', formatCurrency(alimony)]] : []),
+    [`Férias Brutas (${safeNum(result.effectiveDaysTaken)} dias)`, pdfMoney(result.vacationGross), '-'],
+    ['1/3 Constitucional', pdfMoney(result.vacationThird), '-'],
+    ...(result.allowanceGross > 0 ? [[`Abono Pecuniário (${safeNum(result.effectiveDaysSold)} dias)`, pdfMoney(result.allowanceGross), '-']] : []),
+    ...(result.allowanceThird > 0 ? [['1/3 Abono Pecuniário', pdfMoney(result.allowanceThird), '-']] : []),
+    ...(result.advanceThirteenth > 0 ? [['Adiantamento 13º', pdfMoney(result.advanceThirteenth), '-']] : []),
+    ['Desconto INSS', '-', pdfMoney(result.discountInss)],
+    ['Desconto IRPF', '-', pdfMoney(result.discountIr)],
+    ...(result.consignedDiscount > 0 ? [['Empréstimo Consignado', '-', pdfMoney(result.consignedDiscount)]] : []),
+    ...(alimony > 0 ? [['Pensão Alimentícia', '-', pdfMoney(alimony)]] : []),
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Proventos de Férias', 'Créditos', 'Débitos']],
     body: tableBody,
@@ -262,7 +354,7 @@ export const buildVacationPdf = (result: VacationResult): jsPDF => {
   const finalY = getFinalY(doc) + 15;
   doc.setFontSize(14);
   doc.setTextColor(22, 101, 52);
-  doc.text(`LÍQUIDO DE FÉRIAS: ${formatCurrency(finalNetWithAlimony)}`, 195, finalY, { align: 'right' });
+  doc.text(`LÍQUIDO DE FÉRIAS: ${pdfMoney(finalNetWithAlimony)}`, 195, finalY, { align: 'right' });
 
   drawFooter(doc);
   return doc;
@@ -270,7 +362,7 @@ export const buildVacationPdf = (result: VacationResult): jsPDF => {
 
 export const generateVacationPdf = (result: VacationResult) => {
   const doc = buildVacationPdf(result);
-  safeSavePdf(doc, `Ferias_${ACTIVE_YEAR}_Simulado.pdf`);
+  safeSavePdf(doc, pdfFilename('Ferias', ACTIVE_YEAR, 'Simulado'));
 };
 
 // 4. RESCISÃO (TRCT SIMULADO)
@@ -285,27 +377,28 @@ export const buildTerminationPdf = (result: TerminationResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `SIMULAÇÃO DE RESCISÃO ${ACTIVE_YEAR}`);
 
-  const alimony = Math.max(0, result.alimonyDiscount ?? 0);
-  const finalNetWithAlimony = Math.max(0, result.finalNetTermination - alimony);
-  const finePercent = Math.round(result.fgtsFineRate * 100);
+  const alimony = Math.max(0, safeNum(result.alimonyDiscount));
+  const finalNetWithAlimony = Math.max(0, safeNum(result.finalNetTermination) - alimony);
+  const finePercent = Math.round(safeNum(result.fgtsFineRate) * 100);
 
   const tableBody = [
-    ['Saldo de Salário', formatCurrency(result.balanceSalary), '-'],
+    ['Saldo de Salário', pdfMoney(result.balanceSalary), '-'],
     ...(result.noticeWarning > 0 || result.noticeDeduction > 0
-      ? [['Aviso Prévio', result.noticeWarning > 0 ? formatCurrency(result.noticeWarning) : '-', result.noticeDeduction > 0 ? formatCurrency(result.noticeDeduction) : '-']]
+      ? [['Aviso Prévio', result.noticeWarning > 0 ? pdfMoney(result.noticeWarning) : '-', result.noticeDeduction > 0 ? pdfMoney(result.noticeDeduction) : '-']]
       : []),
-    ['13º Salário Proporcional', formatCurrency(result.thirteenthProportional), '-'],
-    ['Férias Proporcionais', formatCurrency(result.vacationProportional), '-'],
-    ...(result.vacationExpired > 0 ? [['Férias Vencidas', formatCurrency(result.vacationExpired), '-']] : []),
-    ['1/3 Constitucional (Prop. + Vencidas)', formatCurrency(result.vacationThird), '-'],
-    ['Desconto INSS (Saldo + 13º)', '-', formatCurrency(result.discountInss)],
-    ['Desconto IRRF (Saldo + 13º)', '-', formatCurrency(result.discountIr)],
-    ...(result.thirteenthAdvanceDeduction > 0 ? [['Desconto 1ª Parcela 13º', '-', formatCurrency(result.thirteenthAdvanceDeduction)]] : []),
-    ...(alimony > 0 ? [['Pensão Alimentícia', '-', formatCurrency(alimony)]] : []),
-    ...(result.consignedDiscount > 0 ? [['Quitação Empréstimo Consignado', '-', formatCurrency(result.consignedDiscount)]] : []),
+    ['13º Salário Proporcional', pdfMoney(result.thirteenthProportional), '-'],
+    ['Férias Proporcionais', pdfMoney(result.vacationProportional), '-'],
+    ...(result.vacationExpired > 0 ? [['Férias Vencidas', pdfMoney(result.vacationExpired), '-']] : []),
+    ['1/3 Constitucional (Prop. + Vencidas)', pdfMoney(result.vacationThird), '-'],
+    ['Desconto INSS (Saldo + 13º)', '-', pdfMoney(result.discountInss)],
+    ['Desconto IRRF (Saldo + 13º)', '-', pdfMoney(result.discountIr)],
+    ...(result.thirteenthAdvanceDeduction > 0 ? [['Desconto 1ª Parcela 13º', '-', pdfMoney(result.thirteenthAdvanceDeduction)]] : []),
+    ...(alimony > 0 ? [['Pensão Alimentícia', '-', pdfMoney(alimony)]] : []),
+    ...(result.consignedDiscount > 0 ? [['Quitação Empréstimo Consignado', '-', pdfMoney(result.consignedDiscount)]] : []),
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Verba Rescisória', 'Créditos', 'Débitos']],
     body: tableBody,
@@ -326,23 +419,23 @@ export const buildTerminationPdf = (result: TerminationResult): jsPDF => {
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
-  doc.text(`Saldo de Depósitos: ${formatCurrency(result.estimatedFgtsBalance)}`, 14, y);
+  doc.text(`Saldo de Depósitos: ${pdfMoney(result.estimatedFgtsBalance)}`, 14, y);
   y += 6;
   if (result.fgtsFine > 0) {
-    doc.text(`Multa FGTS (${finePercent}%): ${formatCurrency(result.fgtsFine)}`, 14, y);
+    doc.text(`Multa FGTS (${finePercent}%): ${pdfMoney(result.fgtsFine)}`, 14, y);
     y += 6;
   }
   doc.setFont('helvetica', 'bold');
-  doc.text(`Total em Conta FGTS: ${formatCurrency(result.totalFgts)}`, 14, y);
+  doc.text(`Total em Conta FGTS: ${pdfMoney(result.totalFgts)}`, 14, y);
   doc.setFont('helvetica', 'normal');
   y += 6;
   if (result.totalFgtsDeduction > 0) {
-    doc.text(`(-) Amortização Empréstimo: - ${formatCurrency(result.totalFgtsDeduction)}`, 14, y);
+    doc.text(`(-) Amortização Empréstimo: - ${pdfMoney(result.totalFgtsDeduction)}`, 14, y);
     y += 6;
   }
   if (result.canWithdrawFgts) {
     doc.text(
-      `Total FGTS Disponível para Saque (${Math.round(result.fgtsWithdrawRate * 100)}%): ${formatCurrency(result.finalFgtsToWithdraw)}`,
+      `Total FGTS Disponível para Saque (${Math.round(safeNum(result.fgtsWithdrawRate) * 100)}%): ${pdfMoney(result.finalFgtsToWithdraw)}`,
       14,
       y
     );
@@ -353,7 +446,7 @@ export const buildTerminationPdf = (result: TerminationResult): jsPDF => {
   doc.setFontSize(14);
   doc.setFont('helvetica', 'bold');
   doc.setTextColor(153, 27, 27);
-  doc.text(`TOTAL LÍQUIDO RESCISÃO (TRCT): ${formatCurrency(finalNetWithAlimony)}`, 14, y);
+  doc.text(`TOTAL LÍQUIDO RESCISÃO (TRCT): ${pdfMoney(finalNetWithAlimony)}`, 14, y);
 
   drawFooter(doc);
   return doc;
@@ -361,27 +454,30 @@ export const buildTerminationPdf = (result: TerminationResult): jsPDF => {
 
 export const generateTerminationPdf = (result: TerminationResult) => {
   const doc = buildTerminationPdf(result);
-  safeSavePdf(doc, `Rescisao_${ACTIVE_YEAR}_Simulada.pdf`);
+  safeSavePdf(doc, pdfFilename('Rescisao', ACTIVE_YEAR, 'Simulada'));
 };
 
 // 5. SIMULADOR IRPF
-export const generateIrpfPdf = (result: IrpfResult) => {
+// `buildIrpfPdf` existe para os testes inspecionarem o documento;
+// `generateIrpfPdf` é o caminho público (download).
+export const buildIrpfPdf = (result: IrpfResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `SIMULADOR IRPF ${ACTIVE_YEAR}`);
 
   const tableBody = [
-    ['Rendimento Tributável Bruto', formatCurrency(result.baseSalary)],
-    ['Dedução INSS', formatCurrency(result.inssDeduction)],
-    ['Dedução Dependentes', formatCurrency(result.dependentsDeduction)],
-    ['Outras Deduções (Pensão/Previdência)', formatCurrency(result.otherDeductionsTotal)],
-    ['Base Legal (Com Deduções)', formatCurrency(result.legalBase)],
-    ['Base Simplificada (Desc. R$ 607,20)', formatCurrency(result.simplifiedBase)],
-    ['Base Aplicada (Mais Vantajosa)', formatCurrency(result.appliedBase)],
-    ['Imposto Preliminar (Tabela Progressiva)', formatCurrency(result.preliminaryTax)],
-    [`Redutor Oficial ${ACTIVE_YEAR} (Lei nº 15.270/2025)`, `- ${formatCurrency(result.redutor2026)}`],
+    ['Rendimento Tributável Bruto', pdfMoney(result.baseSalary)],
+    ['Dedução INSS', pdfMoney(result.inssDeduction)],
+    ['Dedução Dependentes', pdfMoney(result.dependentsDeduction)],
+    ['Outras Deduções (Pensão/Previdência)', pdfMoney(result.otherDeductionsTotal)],
+    ['Base Legal (Com Deduções)', pdfMoney(result.legalBase)],
+    ['Base Simplificada (Desc. R$ 607,20)', pdfMoney(result.simplifiedBase)],
+    ['Base Aplicada (Mais Vantajosa)', pdfMoney(result.appliedBase)],
+    ['Imposto Preliminar (Tabela Progressiva)', pdfMoney(result.preliminaryTax)],
+    [`Redutor Oficial ${ACTIVE_YEAR} (Lei nº 15.270/2025)`, `- ${pdfMoney(result.redutor2026)}`],
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Descrição do Cálculo', 'Valores']],
     body: tableBody,
@@ -397,13 +493,18 @@ export const generateIrpfPdf = (result: IrpfResult) => {
 
   doc.setFontSize(11);
   doc.setTextColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
-  doc.text(`ALÍQUOTA EFETIVA: ${result.effectiveRate.toFixed(2)}%`, 20, finalY + 10);
+  doc.text(`ALÍQUOTA EFETIVA: ${pdfDecimal(result.effectiveRate, 2)}%`, 20, finalY + 10);
   doc.setFontSize(16);
   doc.setFont('helvetica', 'bold');
-  doc.text(`IMPOSTO DE RENDA FINAL: ${formatCurrency(result.taxValue)}`, 20, finalY + 22);
+  doc.text(`IMPOSTO DE RENDA FINAL: ${pdfMoney(result.taxValue)}`, 20, finalY + 22);
 
   drawFooter(doc);
-  safeSavePdf(doc, `Simulacao_IRPF_${ACTIVE_YEAR}.pdf`);
+  return doc;
+};
+
+export const generateIrpfPdf = (result: IrpfResult) => {
+  const doc = buildIrpfPdf(result);
+  safeSavePdf(doc, pdfFilename('Simulacao_IRPF', ACTIVE_YEAR));
 };
 
 // 6. COMPARATIVO CLT vs PJ
@@ -420,18 +521,19 @@ export const generateComparePdf = (params: {
   drawHeader(doc, `COMPARATIVO CLT vs PJ ${ACTIVE_YEAR}`);
 
   const tableBody = [
-    ['Bruto Mensal', formatCurrency(grossClt), formatCurrency(grossPj)],
-    ['Impostos Mensais', formatCurrency(resultClt.inss + resultClt.irpf), formatCurrency(resultPj.taxValue)],
+    ['Bruto Mensal', pdfMoney(grossClt), pdfMoney(grossPj)],
+    ['Impostos Mensais', pdfMoney(resultClt.inss + resultClt.irpf), pdfMoney(resultPj.taxValue)],
     ...(resultPj.proLaboreGross > 0
-      ? [['Pró-Labore (28% Fator R)', '-', `${formatCurrency(resultPj.proLaboreGross)} (INSS ${formatCurrency(resultPj.proLaboreInss)})`]]
+      ? [['Pró-Labore (28% Fator R)', '-', `${pdfMoney(resultPj.proLaboreGross)} (INSS ${pdfMoney(resultPj.proLaboreInss)})`]]
       : []),
-    ['Líquido Mensal Base', formatCurrency(resultClt.finalNetSalary), formatCurrency(resultPj.netMonthly)],
-    ['Benefícios + FGTS (Mensal)', formatCurrency(resultClt.fgtsMonthly + cltBenefits), formatCurrency(0)],
-    ['Média Líquida Mensal Real (c/ 13º e férias)', formatCurrency(cltAnnualTotal / 12), formatCurrency(resultPj.monthlyAverageReal)],
-    ['Total Acumulado Anual', formatCurrency(cltAnnualTotal), formatCurrency(resultPj.annualNet)],
+    ['Líquido Mensal Base', pdfMoney(resultClt.finalNetSalary), pdfMoney(resultPj.netMonthly)],
+    ['Benefícios + FGTS (Mensal)', pdfMoney(resultClt.fgtsMonthly + cltBenefits), pdfMoney(0)],
+    ['Média Líquida Mensal Real (c/ 13º e férias)', pdfMoney(cltAnnualTotal / 12), pdfMoney(resultPj.monthlyAverageReal)],
+    ['Total Acumulado Anual', pdfMoney(cltAnnualTotal), pdfMoney(resultPj.annualNet)],
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Rubrica', 'CLT', `PJ (${resultPj.regimeLabel})`]],
     body: tableBody,
@@ -448,14 +550,14 @@ export const generateComparePdf = (params: {
   doc.setTextColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
   doc.setFont('helvetica', 'bold');
   doc.text(
-    `VEREDITO ANUAL: ${pjWins ? 'PJ' : 'CLT'} gera vantagem de ${formatCurrency(diffAnnual)}/ano`,
+    `VEREDITO ANUAL: ${pjWins ? 'PJ' : 'CLT'} gera vantagem de ${pdfMoney(diffAnnual)}/ano`,
     105,
     finalY,
     { align: 'center' }
   );
 
   drawFooter(doc);
-  safeSavePdf(doc, `Comparativo_CLT_PJ_${ACTIVE_YEAR}_${grossClt}.pdf`);
+  safeSavePdf(doc, pdfFilename('Comparativo_CLT_PJ', ACTIVE_YEAR, grossClt));
 };
 
 // 7. SEGURO-DESEMPREGO
@@ -464,14 +566,15 @@ export const generateUnemploymentPdf = (result: UnemploymentResult) => {
   drawHeader(doc, `SEGURO-DESEMPREGO ${ACTIVE_YEAR}`);
 
   const tableBody = [
-    ['Média dos Últimos Salários', formatCurrency(result.averageSalary)],
+    ['Média dos Últimos Salários', pdfMoney(result.averageSalary)],
     ['Situação de Elegibilidade', result.eligible ? 'Elegível' : 'Não Elegível'],
-    ['Quantidade de Parcelas', `${result.parcelsCount} parcelas`],
-    [`Valor de Cada Parcela (Tabela ${ACTIVE_YEAR})`, formatCurrency(result.installmentValue)],
-    ['Total Estimado do Benefício', formatCurrency(result.totalBenefit)],
+    ['Quantidade de Parcelas', `${safeNum(result.parcelsCount)} parcelas`],
+    [`Valor de Cada Parcela (Tabela ${ACTIVE_YEAR})`, pdfMoney(result.installmentValue)],
+    ['Total Estimado do Benefício', pdfMoney(result.totalBenefit)],
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Descrição', 'Resultado']],
     body: tableBody,
@@ -486,7 +589,7 @@ export const generateUnemploymentPdf = (result: UnemploymentResult) => {
   doc.text(result.reasonMessage, 14, finalY, { maxWidth: 182 });
 
   drawFooter(doc);
-  safeSavePdf(doc, `Seguro_Desemprego_${ACTIVE_YEAR}.pdf`);
+  safeSavePdf(doc, pdfFilename('Seguro_Desemprego', ACTIVE_YEAR));
 };
 
 // 8. HORAS EXTRAS & DSR
@@ -497,26 +600,27 @@ export const buildOvertimePdf = (result: OvertimeResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `HORAS EXTRAS E DSR ${ACTIVE_YEAR}`);
 
-  const alimony = Math.max(0, result.alimonyDiscount ?? 0);
-  const netExtrasWithAlimony = Math.max(0, result.netExtras - alimony);
+  const alimony = Math.max(0, safeNum(result.alimonyDiscount));
+  const netExtrasWithAlimony = Math.max(0, safeNum(result.netExtras) - alimony);
 
   const tableBody = [
-    ['Salário-Hora Normal', formatCurrency(result.hourlyRate)],
-    ['Horas Extras 50%', formatCurrency(result.value50)],
-    ['Horas Extras 100%', formatCurrency(result.value100)],
-    [`Adicional Noturno (${result.effectiveNightHours.toFixed(2)}h)`, formatCurrency(result.valueNight)],
-    ['Sobreaviso (1/3)', formatCurrency(result.valueStandby)],
-    ['Intervalo Interjornada (50%)', formatCurrency(result.valueInterjornada)],
-    ['DSR sobre Extras/Adicionais', formatCurrency(result.dsrValue)],
-    ['Total Bruto das Extras', formatCurrency(result.totalGrossExtras)],
-    ['Desconto Marginal INSS', `- ${formatCurrency(result.additionalInss)}`],
-    ['Desconto Marginal IRRF', `- ${formatCurrency(result.additionalIrpf)}`],
-    ...(alimony > 0 ? [['Pensão Alimentícia sobre Extras', `- ${formatCurrency(alimony)}`]] : []),
-    ['Líquido Extra no Bolso', formatCurrency(netExtrasWithAlimony)],
-    ['Reflexo em Férias + 1/3 + 13º + FGTS', formatCurrency(result.fgtsReflection + result.vacationThirdReflection + result.thirteenthReflection)],
+    ['Salário-Hora Normal', pdfMoney(result.hourlyRate)],
+    ['Horas Extras 50%', pdfMoney(result.value50)],
+    ['Horas Extras 100%', pdfMoney(result.value100)],
+    [`Adicional Noturno (${pdfDecimal(result.effectiveNightHours, 2)}h)`, pdfMoney(result.valueNight)],
+    ['Sobreaviso (1/3)', pdfMoney(result.valueStandby)],
+    ['Intervalo Interjornada (50%)', pdfMoney(result.valueInterjornada)],
+    ['DSR sobre Extras/Adicionais', pdfMoney(result.dsrValue)],
+    ['Total Bruto das Extras', pdfMoney(result.totalGrossExtras)],
+    ['Desconto Marginal INSS', `- ${pdfMoney(result.additionalInss)}`],
+    ['Desconto Marginal IRRF', `- ${pdfMoney(result.additionalIrpf)}`],
+    ...(alimony > 0 ? [['Pensão Alimentícia sobre Extras', `- ${pdfMoney(alimony)}`]] : []),
+    ['Líquido Extra no Bolso', pdfMoney(netExtrasWithAlimony)],
+    ['Reflexo em Férias + 1/3 + 13º + FGTS', pdfMoney(result.fgtsReflection + result.vacationThirdReflection + result.thirteenthReflection)],
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Discriminação', 'Valor']],
     body: tableBody,
@@ -531,7 +635,7 @@ export const buildOvertimePdf = (result: OvertimeResult): jsPDF => {
 
 export const generateOvertimePdf = (result: OvertimeResult) => {
   const doc = buildOvertimePdf(result);
-  safeSavePdf(doc, `Horas_Extras_${ACTIVE_YEAR}.pdf`);
+  safeSavePdf(doc, pdfFilename('Horas_Extras', ACTIVE_YEAR));
 };
 
 // 9. FGTS & SAQUE-ANIVERSÁRIO
@@ -547,17 +651,18 @@ export const buildFgtsPdf = (result: FgtsResult): jsPDF => {
   drawHeader(doc, `SIMULADOR FGTS ${ACTIVE_YEAR}`);
 
   const tableBody = [
-    ['Depósito Mensal', formatCurrency(result.monthlyDeposit)],
-    ['Total Acumulado de Depósitos', formatCurrency(result.totalDeposited)],
-    ['Rendimentos Projetados (TR + Juros)', formatCurrency(result.totalInterestEarned)],
-    ['Saldo Projetado Final', formatCurrency(result.projectedBalance)],
-    ['Saque-Aniversário Atual', formatCurrency(result.birthdayWithdrawalCurrent)],
-    ['Saque-Aniversário sobre Saldo Projetado', formatCurrency(result.birthdayWithdrawalProjected)],
-    ['Multa 40% (Demissão sem Justa Causa)', formatCurrency(result.fine40Current)],
-    ['Total Saque na Rescisão (Saldo + 40%)', formatCurrency(result.terminationTotalWithdraw40)],
+    ['Depósito Mensal', pdfMoney(result.monthlyDeposit)],
+    ['Total Acumulado de Depósitos', pdfMoney(result.totalDeposited)],
+    ['Rendimentos Projetados (TR + Juros)', pdfMoney(result.totalInterestEarned)],
+    ['Saldo Projetado Final', pdfMoney(result.projectedBalance)],
+    ['Saque-Aniversário Atual', pdfMoney(result.birthdayWithdrawalCurrent)],
+    ['Saque-Aniversário sobre Saldo Projetado', pdfMoney(result.birthdayWithdrawalProjected)],
+    ['Multa 40% (Demissão sem Justa Causa)', pdfMoney(result.fine40Current)],
+    ['Total Saque na Rescisão (Saldo + 40%)', pdfMoney(result.terminationTotalWithdraw40)],
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Indicador FGTS', 'Valor']],
     body: tableBody,
@@ -572,7 +677,7 @@ export const buildFgtsPdf = (result: FgtsResult): jsPDF => {
 
 export const generateFgtsPdf = (result: FgtsResult) => {
   const doc = buildFgtsPdf(result);
-  safeSavePdf(doc, `Simulacao_FGTS_${ACTIVE_YEAR}.pdf`);
+  safeSavePdf(doc, pdfFilename('Simulacao_FGTS', ACTIVE_YEAR));
 };
 
 // 10. CUSTO DO FUNCIONÁRIO
@@ -581,21 +686,22 @@ export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
   drawHeader(doc, `CUSTO DO FUNCIONÁRIO CLT ${ACTIVE_YEAR}`);
 
   const tableBody = [
-    ['Salário Bruto Mensal', formatCurrency(result.grossSalary)],
-    ['INSS Patronal', formatCurrency(result.inssPatronal)],
-    ['RAT / SAT', formatCurrency(result.ratValue)],
-    ['Outras Entidades (Terceiros / Sistema S)', formatCurrency(result.terceirosValue)],
-    ['FGTS Mensal (8%)', formatCurrency(result.fgtsMonthly)],
-    ['Provisão Mensal de 13º Salário', formatCurrency(result.provision13th)],
-    ['Provisão Mensal de Férias + 1/3', formatCurrency(result.provisionVacationThird)],
-    ['Encargos sobre Provisões (13º/Férias)', formatCurrency(result.chargesOnProvisions)],
-    ['Reserva Multa 40% FGTS', formatCurrency(result.fgtsFineReserve)],
-    ['Benefícios (VT / VR / Saúde)', formatCurrency(result.benefitsTotal)],
-    ['Custo Mensal Total da Empresa', formatCurrency(result.totalMonthlyCost)],
-    ['Custo Anual Total (12 meses)', formatCurrency(result.totalAnnualCost)],
+    ['Salário Bruto Mensal', pdfMoney(result.grossSalary)],
+    ['INSS Patronal', pdfMoney(result.inssPatronal)],
+    ['RAT / SAT', pdfMoney(result.ratValue)],
+    ['Outras Entidades (Terceiros / Sistema S)', pdfMoney(result.terceirosValue)],
+    ['FGTS Mensal (8%)', pdfMoney(result.fgtsMonthly)],
+    ['Provisão Mensal de 13º Salário', pdfMoney(result.provision13th)],
+    ['Provisão Mensal de Férias + 1/3', pdfMoney(result.provisionVacationThird)],
+    ['Encargos sobre Provisões (13º/Férias)', pdfMoney(result.chargesOnProvisions)],
+    ['Reserva Multa 40% FGTS', pdfMoney(result.fgtsFineReserve)],
+    ['Benefícios (VT / VR / Saúde)', pdfMoney(result.benefitsTotal)],
+    ['Custo Mensal Total da Empresa', pdfMoney(result.totalMonthlyCost)],
+    ['Custo Anual Total (12 meses)', pdfMoney(result.totalAnnualCost)],
   ];
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Componente do Custo', 'Valor']],
     body: tableBody,
@@ -605,7 +711,7 @@ export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
   });
 
   drawFooter(doc);
-  safeSavePdf(doc, `Custo_Funcionario_CLT_${ACTIVE_YEAR}.pdf`);
+  safeSavePdf(doc, pdfFilename('Custo_Funcionario_CLT', ACTIVE_YEAR));
 };
 
 export interface WorkSchedule6x1PdfPayload {
@@ -631,22 +737,23 @@ export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
   drawHeader(doc, `SIMULADOR ESCALA 6x1 (${ACTIVE_YEAR})`);
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Indicador da Simulação', 'Valor / Resultado']],
     body: [
-      ['Funcionários na Escala', `${data.employees} colaboradores`],
-      ['Salário Médio Bruto', formatCurrency(data.avgSalary)],
+      ['Funcionários na Escala', `${safeNum(data.employees)} colaboradores`],
+      ['Salário Médio Bruto', pdfMoney(data.avgSalary)],
       ['Nova Escala Simulada', data.scaleLabel],
-      ['Jornada Diária Sugerida', `${data.suggestedShift} (Almoço: ${data.lunchMinutes} min)`],
-      ['Abertura da Empresa', `${data.companyOpenDays} dias/semana`],
-      ['Demanda Semanal Atual (6x1)', `${data.totalWeeklyDemand}h/semana`],
-      ['Capacidade na Nova Escala', `${data.newWeeklyCapacity}h/semana`],
-      ['Déficit Semanal de Horas', `${data.weeklyGapHours}h/semana`],
-      ['Reforço Necessário (Contratação)', `${data.extraEmployeesNeeded} vaga(s) (+${formatCurrency(data.extraHiringMonthlyCost)}/mês)`],
-      ['Alternativa: Hora Extra 50%', `+${formatCurrency(data.monthlyOvertimeCost)}/mês`],
-      ['Custo Unitário com Encargos', formatCurrency(data.unitMonthlyCost)],
-      ['Custo Atual da Equipe / Mês', formatCurrency(data.currentTeamMonthlyCost)],
-      ['Novo Custo Total com Reforço / Mês', formatCurrency(data.currentTeamMonthlyCost + data.extraHiringMonthlyCost)],
+      ['Jornada Diária Sugerida', `${data.suggestedShift} (Almoço: ${safeNum(data.lunchMinutes)} min)`],
+      ['Abertura da Empresa', `${safeNum(data.companyOpenDays)} dias/semana`],
+      ['Demanda Semanal Atual (6x1)', `${safeNum(data.totalWeeklyDemand)}h/semana`],
+      ['Capacidade na Nova Escala', `${safeNum(data.newWeeklyCapacity)}h/semana`],
+      ['Déficit Semanal de Horas', `${safeNum(data.weeklyGapHours)}h/semana`],
+      ['Reforço Necessário (Contratação)', `${safeNum(data.extraEmployeesNeeded)} vaga(s) (+${pdfMoney(data.extraHiringMonthlyCost)}/mês)`],
+      ['Alternativa: Hora Extra 50%', `+${pdfMoney(data.monthlyOvertimeCost)}/mês`],
+      ['Custo Unitário com Encargos', pdfMoney(data.unitMonthlyCost)],
+      ['Custo Atual da Equipe / Mês', pdfMoney(data.currentTeamMonthlyCost)],
+      ['Novo Custo Total com Reforço / Mês', pdfMoney(data.currentTeamMonthlyCost + data.extraHiringMonthlyCost)],
     ],
     theme: 'grid',
     headStyles: { fillColor: BRAND_PRIMARY },
@@ -660,6 +767,7 @@ export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
   doc.text('Calendário Semanal Sugerido por Turmas (Seg a Dom)', 14, nextY);
 
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: nextY + 4,
     head: [['Turma', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']],
     body: data.weeklyRows.map((r) => [r.group, ...r.days]),
@@ -669,7 +777,7 @@ export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
   });
 
   drawFooter(doc);
-  safeSavePdf(doc, `Simulacao_Escala_6x1_${ACTIVE_YEAR}.pdf`);
+  safeSavePdf(doc, pdfFilename('Simulacao_Escala_6x1', ACTIVE_YEAR));
 };
 
 // 11. CUSTO DE IMPRESSÃO 3D (ORÇAMENTO)
@@ -729,7 +837,7 @@ export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInput
   const qty = Math.max(1, Math.floor(inputs.quantity) || 1);
   const hasLot = qty > 1;
   const lot = (v: number) => v * qty;
-  const money = (v: number) => formatCurrency(v);
+  const money = (v: number) => pdfMoney(v);
 
   drawHeader(doc, `CUSTO DE IMPRESSÃO 3D ${ACTIVE_YEAR}`);
 
@@ -752,16 +860,17 @@ export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInput
   const costRow = (label: string, value: number): string[] =>
     hasLot ? [label, money(value), money(lot(value))] : [label, money(value)];
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 53,
     head: costHead,
     body: [
-      costRow(`Material (Filamento/Resina) — ${sim.effectiveGrams.toFixed(1)}g c/ perdas`, sim.materialCost),
-      costRow(`Energia elétrica — ${sim.kwhUsed.toFixed(2).replace('.', ',')} kWh`, sim.energyCost),
+      costRow(`Material (Filamento/Resina) — ${pdfDecimal(sim.effectiveGrams, 1)}g c/ perdas`, sim.materialCost),
+      costRow(`Energia elétrica — ${pdfDecimal(sim.kwhUsed, 2)} kWh`, sim.energyCost),
       costRow('Depreciação da impressora', sim.depreciationCost),
       costRow('Manutenção e insumos', sim.maintenanceCost),
-      costRow(`Mão de obra / pós-processamento (${inputs.laborMinutes} min)`, sim.laborCost),
+      costRow(`Mão de obra / pós-processamento (${safeNum(inputs.laborMinutes)} min)`, sim.laborCost),
       costRow('Embalagem / etiqueta', inputs.packagingCost),
-      costRow(`Reserva para falhas (${inputs.failureRatePercent}%)`, sim.failureReserve),
+      costRow(`Reserva para falhas (${safeNum(inputs.failureRatePercent)}%)`, sim.failureReserve),
     ],
     foot: [
       hasLot
@@ -777,13 +886,13 @@ export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInput
   // (f) Gráfico de barras da composição do custo (retângulos nativos).
   let y = getFinalY(doc) + 8;
   const chartItems: [string, number][] = [
-    ['Material', sim.materialCost],
-    ['Energia', sim.energyCost],
-    ['Depreciação', sim.depreciationCost],
-    ['Manutenção', sim.maintenanceCost],
-    ['Mão de obra', sim.laborCost],
-    ['Embalagem', inputs.packagingCost],
-    ['Reserva p/ falhas', sim.failureReserve],
+    ['Material', safeNum(sim.materialCost)],
+    ['Energia', safeNum(sim.energyCost)],
+    ['Depreciação', safeNum(sim.depreciationCost)],
+    ['Manutenção', safeNum(sim.maintenanceCost)],
+    ['Mão de obra', safeNum(sim.laborCost)],
+    ['Embalagem', safeNum(inputs.packagingCost)],
+    ['Reserva p/ falhas', safeNum(sim.failureReserve)],
   ];
   const maxCost = Math.max(...chartItems.map(([, v]) => v), 0);
   if (maxCost > 0) {
@@ -820,18 +929,18 @@ export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInput
   const priceBody: string[][] = [
     priceRow('Custo total de produção', money(sim.totalProductionCost), money(lot(sim.totalProductionCost))),
     priceRow(
-      `Taxa do marketplace / cartão (${inputs.marketplaceFeePercent}%)`,
+      `Taxa do marketplace / cartão (${safeNum(inputs.marketplaceFeePercent)}%)`,
       money(sim.marketplaceFeeValue),
       money(lot(sim.marketplaceFeeValue))
     ),
-    priceRow(`Impostos (${inputs.taxPercent}%)`, money(sim.taxValue), money(lot(sim.taxValue))),
+    priceRow(`Impostos (${safeNum(inputs.taxPercent)}%)`, money(sim.taxValue), money(lot(sim.taxValue))),
     priceRow(
-      `Lucro líquido (${sim.realNetMarginPct.toFixed(1).replace('.', ',')}%)`,
+      `Lucro líquido (${pdfDecimal(sim.realNetMarginPct, 1)}%)`,
       money(sim.netProfitValue),
       money(lot(sim.netProfitValue))
     ),
     priceRow('Preço de equilíbrio (lucro zero)', money(sim.breakEvenPrice), money(lot(sim.breakEvenPrice))),
-    priceRow('Markup sobre o custo', `${sim.markupMultiplier.toFixed(2).replace('.', ',')}x`, '—'),
+    priceRow('Markup sobre o custo', `${pdfDecimal(sim.markupMultiplier, 2)}x`, '—'),
   ];
   if (inputs.discountPercent > 0) {
     priceBody.push(
@@ -839,6 +948,7 @@ export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInput
     );
   }
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: y,
     head: priceHead,
     body: priceBody,
@@ -869,7 +979,7 @@ export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInput
   doc.setTextColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
   doc.setFont('helvetica', 'bold');
   doc.text(
-    `LUCRO LÍQUIDO POR PEÇA: ${money(sim.netProfitValue)}  (margem real ${sim.realNetMarginPct.toFixed(1).replace('.', ',')}%)`,
+    `LUCRO LÍQUIDO POR PEÇA: ${money(sim.netProfitValue)}  (margem real ${pdfDecimal(sim.realNetMarginPct, 1)}%)`,
     20,
     boxY + 11
   );
@@ -889,33 +999,36 @@ export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInput
   doc.setTextColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
   doc.text('Parâmetros da simulação', 14, paramsY);
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: paramsY + 4,
     head: [['Parâmetro', 'Valor informado']],
     body: [
-      ['Impressora', inputs.printerName],
-      ['Peça', inputs.itemName],
+      // M7 — nomes longos iam inteiros para a tabela e esticavam o documento
+      // para 3 páginas; truncados como já é feito no cabeçalho do documento.
+      ['Impressora', truncateText(inputs.printerName, 60)],
+      ['Peça', truncateText(inputs.itemName, 95)],
       ['Quantidade', `${qty} un.`],
       ['Preço do filamento/resina', `${money(inputs.filamentPricePerKg)}/kg`],
-      ['Peso da peça', `${inputs.partWeightGrams} g`],
-      ['Perda / suportes', `${inputs.wastePercent}%`],
-      ['Peso efetivo (c/ perdas)', `${sim.effectiveGrams.toFixed(1).replace('.', ',')} g`],
+      ['Peso da peça', `${safeNum(inputs.partWeightGrams)} g`],
+      ['Perda / suportes', `${safeNum(inputs.wastePercent)}%`],
+      ['Peso efetivo (c/ perdas)', `${pdfDecimal(sim.effectiveGrams, 1)} g`],
       [
         'Tempo de impressão',
-        `${formatPrintTime(inputs.printHours, inputs.printMinutes)} (${sim.totalPrintHours.toFixed(2).replace('.', ',')} h)`,
+        `${formatPrintTime(inputs.printHours, inputs.printMinutes)} (${pdfDecimal(sim.totalPrintHours, 2)} h)`,
       ],
-      ['Potência da impressora', `${inputs.printerWatts} W`],
-      ['Consumo de energia', `${sim.kwhUsed.toFixed(2).replace('.', ',')} kWh`],
+      ['Potência da impressora', `${safeNum(inputs.printerWatts)} W`],
+      ['Consumo de energia', `${pdfDecimal(sim.kwhUsed, 2)} kWh`],
       ['Tarifa de energia', `${money(inputs.kwhPrice)}/kWh`],
       ['Preço da impressora', money(inputs.printerPrice)],
-      ['Vida útil da impressora', `${inputs.printerLifespanHours} h`],
+      ['Vida útil da impressora', `${safeNum(inputs.printerLifespanHours)} h`],
       ['Manutenção', `${money(inputs.maintenancePerHour)}/h`],
-      ['Taxa de falha', `${inputs.failureRatePercent}%`],
-      ['Mão de obra', `${inputs.laborMinutes} min a ${money(inputs.laborHourlyRate)}/h`],
+      ['Taxa de falha', `${safeNum(inputs.failureRatePercent)}%`],
+      ['Mão de obra', `${safeNum(inputs.laborMinutes)} min a ${money(inputs.laborHourlyRate)}/h`],
       ['Embalagem / etiqueta', money(inputs.packagingCost)],
-      ['Taxa do marketplace / cartão', `${inputs.marketplaceFeePercent}%`],
-      ['Impostos', `${inputs.taxPercent}%`],
-      ['Margem de lucro desejada', `${inputs.desiredProfitPercent}%`],
-      ['Desconto aplicado', `${inputs.discountPercent}%`],
+      ['Taxa do marketplace / cartão', `${safeNum(inputs.marketplaceFeePercent)}%`],
+      ['Impostos', `${safeNum(inputs.taxPercent)}%`],
+      ['Margem de lucro desejada', `${safeNum(inputs.desiredProfitPercent)}%`],
+      ['Desconto aplicado', `${safeNum(inputs.discountPercent)}%`],
     ],
     theme: 'striped',
     headStyles: { fillColor: BRAND_PRIMARY },
@@ -929,7 +1042,7 @@ export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInput
 
 export const generatePrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInputsData) => {
   const doc = buildPrint3DPdf(sim, inputs);
-  safeSavePdf(doc, `Custo_Impressao_3D_${ACTIVE_YEAR}.pdf`);
+  safeSavePdf(doc, pdfFilename('Custo_Impressao_3D', ACTIVE_YEAR));
 };
 
 // 11. FERIADOS NACIONAIS, ESTADUAIS E MUNICIPAIS
@@ -964,6 +1077,7 @@ export const buildHolidaysPdf = (holidays: HolidayPdfItem[], scopeLabel: string)
     doc.text('Nenhum feriado encontrado para esse filtro.', 14, countY + 12);
   } else {
     autoTable(doc, {
+      ...TABLE_PAGE_GUARD,
       startY: countY + 6,
       head: [['Data', 'Dia', 'Feriado', 'Tipo', 'Regra CLT']],
       body: holidays.map((h) => [h.date, h.weekday, h.name, h.type, h.cltRule]),
@@ -993,14 +1107,8 @@ export const generateHolidaysPdf = (
   filenameSuffix = 'nacional'
 ) => {
   const doc = buildHolidaysPdf(holidays, scopeLabel);
-  const slug = (filenameSuffix || 'nacional')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/gi, '_')
-    .replace(/^_|_$/g, '')
-    .slice(0, 32);
-  safeSavePdf(doc, `Feriados_${slug || 'nacional'}_${ACTIVE_YEAR}.pdf`);
+  const slug = slugify(filenameSuffix || 'nacional');
+  safeSavePdf(doc, pdfFilename('Feriados', slug || 'nacional'));
 };
 
 // 12. EXPORTAÇÃO GENÉRICA PARA QUALQUER SIMULADOR
@@ -1013,21 +1121,40 @@ export const buildGenericSimulationPdf = (
   const cleanTitle = (title || `Simulação ${ACTIVE_YEAR}`).trim();
   drawHeader(doc, cleanTitle.toUpperCase());
 
+  // Q-12: as linhas chegam prontas (strings das views / scrape do DOM); um
+  // valor literal "NaN"/"undefined"/"null" vazaria para o documento.
+  const cleanCell = (cell: string): string =>
+    cell.replace(/\bNaN\b/g, '—').replace(/\bundefined\b/g, '—').replace(/\bnull\b/g, '—');
+  const cleanRows: [string, string][] = rows.map(([label, value]) => [cleanCell(label), cleanCell(value)]);
+
   autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
     startY: 45,
     head: [['Item / Campo', 'Valor / Resultado']],
-    body: rows.length > 0 ? rows : [['Simulador', cleanTitle], ['Link', pageUrl]],
+    body: cleanRows.length > 0 ? cleanRows : [['Simulador', cleanTitle], ['Link', pageUrl]],
     theme: 'striped',
     headStyles: { fillColor: BRAND_PRIMARY },
     columnStyles: { 1: { halign: 'right', fontStyle: 'bold' } },
     styles: { fontSize: 9, cellPadding: 3 },
   });
 
-  const finalY = getFinalY(doc, 120) + 10;
+  // M5 — "Link direto:" com URL longa saía pela margem direita. A URL é
+  // quebrada em linhas de 182 mm (e truncada com "…" acima de ~400 caracteres
+  // para não virar um bloco infinito); se o bloco não couber antes do rodapé,
+  // abre uma nova página em vez de escrever por cima dele.
+  const displayUrl = pageUrl.length > 400 ? `${pageUrl.slice(0, 400)}…` : pageUrl;
+  const simLines = doc.splitTextToSize(`Simulador: ${cleanTitle}`, 182);
+  const linkLines = doc.splitTextToSize(`Link direto: ${displayUrl}`, 182);
+  const blockHeight = simLines.length * 4 + 1 + linkLines.length * 4;
+  let infoY = getFinalY(doc, 120) + 10;
+  if (infoY + blockHeight > 272) {
+    doc.addPage();
+    infoY = 45;
+  }
   doc.setFontSize(8.5);
   doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
-  doc.text(`Simulador: ${cleanTitle}`, 14, Math.min(finalY, 268));
-  doc.text(`Link direto: ${pageUrl}`, 14, Math.min(finalY + 5, 273));
+  doc.text(simLines, 14, infoY);
+  doc.text(linkLines, 14, infoY + simLines.length * 4 + 1);
 
   drawFooter(doc);
   return doc;
@@ -1040,12 +1167,6 @@ export const generateGenericSimulationPdf = (
 ) => {
   const doc = buildGenericSimulationPdf(title, pageUrl, rows);
   const cleanTitle = (title || `Simulação ${ACTIVE_YEAR}`).trim();
-  const slug = cleanTitle
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/gi, '_')
-    .replace(/^_|_$/g, '')
-    .slice(0, 32);
-  safeSavePdf(doc, `Simulacao_${slug || 'Resultado'}_${ACTIVE_YEAR}.pdf`);
+  const slug = slugify(cleanTitle);
+  safeSavePdf(doc, pdfFilename('Simulacao', slug || 'Resultado'));
 };

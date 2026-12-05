@@ -3,25 +3,34 @@ import {
   buildFgtsPdf,
   buildGenericSimulationPdf,
   buildHolidaysPdf,
+  buildIrpfPdf,
   buildOvertimePdf,
+  buildPayslipPdf,
   buildPrint3DPdf,
   buildTerminationPdf,
   buildThirteenthPdf,
   buildVacationPdf,
+  generateComparePdf,
   generateGenericSimulationPdf,
   generateHolidaysPdf,
+  generateIrpfPdf,
   generatePrint3DPdf,
+  pdfFilename,
   type HolidayPdfItem,
   type Print3DInputsData,
   type Print3DSimulationData,
 } from '../pdfGenerator';
 import type {
+  CalculationResult,
   FgtsResult,
+  IrpfResult,
   OvertimeResult,
+  PjResult,
   TerminationResult,
   ThirteenthResult,
   VacationResult,
 } from '../../types';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../formatters';
 
 // Extrai o texto bruto do PDF gerado (jsPDF grava o texto como literais
@@ -44,6 +53,32 @@ const brl = (v: number): string => formatCurrency(v).replace(/\u00A0/g, ' ');
 // jsPDF expõe getNumberOfPages em runtime, mas o tipo não o declara.
 const pageCount = (doc: { output: (type: 'arraybuffer') => ArrayBuffer }): number =>
   (doc as unknown as { getNumberOfPages: () => number }).getNumberOfPages();
+
+// Texto de UMA página: `doc.internal.pages[1..N]` são os streams de conteúdo
+// de cada página, em ordem — permite afirmar que uma linha está inteira numa
+// página e que o rodapé não colide com a tabela (o texto do documento todo
+// não mostraria em que página cada trecho está).
+const pageText = (doc: { output: (type: 'arraybuffer') => ArrayBuffer }, n: number): string => {
+  const pages = (doc as unknown as { internal: { pages: string[] } }).internal.pages;
+  return String(pages[n] ?? '')
+    .replace(/\u00A0/g, ' ')
+    .replace(/\\\(/g, '(')
+    .replace(/\\\)/g, ')');
+};
+
+// Captura o nome do arquivo de um caminho público `generate*` (o stub de
+// `document`/`URL` é o mesmo dos testes ponta-a-ponta existentes).
+const captureDownloadName = (fn: () => void): string => {
+  const anchor = { click: vi.fn(), href: '', download: '' };
+  vi.stubGlobal('document', {
+    createElement: () => anchor,
+    body: { appendChild: vi.fn(), removeChild: vi.fn() },
+  });
+  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fake');
+  vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  fn();
+  return anchor.download;
+};
 
 const simFixture: Print3DSimulationData = {
   totalPrintHours: 4.5,
@@ -765,5 +800,322 @@ describe('pdfGenerator — PDF dedicado de feriados (M3)', () => {
 
     generateHolidaysPdf(filteredHolidays, scopeLabel, 'brasil-completo');
     expect(anchor.download).toBe('Feriados_brasil_completo_2026.pdf');
+  });
+});
+
+describe('pdfGenerator — Fase 2: guard contra NaN (A2)', () => {
+  // Fixtures espelham as amostras da auditoria (qualidade.md Q-02).
+  const calcBase: CalculationResult = {
+    grossSalary: 5000,
+    insalubrityValue: 0,
+    dangerousnessValue: 0,
+    appliedHazardType: 'none',
+    alimonyDiscount: 0,
+    totalExtras: 0,
+    extrasBreakdown: { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 },
+    inss: 501.51,
+    irpf: 0,
+    dependentsDeduction: 0,
+    transportVoucher: 300,
+    healthInsurance: 0,
+    otherDiscounts: 0,
+    familySalary: 0,
+    netSalary: 4498.49,
+    totalDiscounts: 801.51,
+    effectiveRate: 0,
+    fgtsMonthly: 400,
+    totalConsignableMargin: 1750,
+    availableConsignableMargin: 1750,
+    cardMargin: 250,
+    consignedDiscount: 0,
+    finalNetSalary: 4498.49,
+  };
+
+  const irpfFixture: IrpfResult = {
+    baseSalary: 10000,
+    inssDeduction: 951.62,
+    dependentsDeduction: 379.18,
+    otherDeductionsTotal: 0,
+    standardDeduction: 607.2,
+    legalBase: 8669.2,
+    simplifiedBase: 9392.8,
+    appliedBase: 8669.2,
+    isSimplifiedBest: false,
+    deductibleAmount: 1330.8,
+    preliminaryTax: 1300,
+    redutor2026: 0,
+    taxValue: 1300,
+    nominalRate: 27.5,
+    effectiveRate: 13.5,
+    brackets: [],
+  };
+
+  it('holerite com NaN/undefined imprime "R$ 0,00", nunca "R$ NaN"', () => {
+    // Amostra 05 da auditoria: "Salário Base — R$ NaN" e a caixa de LÍQUIDO "R$ NaN".
+    // O `inss: undefined` é um valor inválido em runtime (o tipo diz `number`):
+    // o cast documenta que o gerador tem que aguentar o dado quebrado sem vazar "NaN".
+    const doc = buildPayslipPdf({
+      ...calcBase,
+      grossSalary: NaN,
+      inss: undefined as unknown as number,
+      finalNetSalary: NaN,
+    });
+    const text = pdfText(doc);
+
+    expect(text).not.toContain('NaN');
+    expect(text).not.toContain('undefined');
+    expect(text).toContain('Salário Base');
+    expect(text).toContain(brl(0));
+    // Os valores válidos do mesmo documento não são afetados.
+    expect(text).toContain(brl(300));
+  });
+
+  it('3D com NaN não imprime "R$ NaN" em nenhum lugar', () => {
+    // Amostra 36 da auditoria: "R$ NaN" em 4 lugares.
+    const doc = buildPrint3DPdf(
+      { ...simFixture, materialCost: NaN, totalProductionCost: NaN, suggestedPrice: NaN },
+      { ...inputsFixture, itemName: '', printerName: '' }
+    );
+    const text = pdfText(doc);
+
+    expect(text).not.toContain('NaN');
+    expect(text).not.toContain('undefined');
+    expect(text).toContain(brl(0));
+  });
+
+  it('IRPF com NaN zera a alíquota e o imposto final, sem "NaN"', () => {
+    const doc = buildIrpfPdf({ ...irpfFixture, baseSalary: NaN, taxValue: NaN, effectiveRate: NaN });
+    const text = pdfText(doc);
+
+    expect(text).not.toContain('NaN');
+    expect(text).toContain('ALÍQUOTA EFETIVA: 0,00%');
+    expect(text).toContain(`IMPOSTO DE RENDA FINAL: ${brl(0)}`);
+  });
+
+  it('genérico com "NaN"/"undefined" nas linhas mostra "—" no lugar (Q-12)', () => {
+    // Amostra 43 da auditoria: "Salário — NaN", "Outro — undefined".
+    const doc = buildGenericSimulationPdf('Simulação', 'https://calculadorasalariobr.com.br/teste', [
+      ['Salário', String(NaN)],
+      ['Outro', String(undefined)],
+    ]);
+    const text = pdfText(doc);
+
+    expect(text).toContain('Salário');
+    expect(text).toContain('Outro');
+    expect(text).not.toContain('NaN');
+    expect(text).not.toContain('undefined');
+  });
+});
+
+describe('pdfGenerator — Fase 2: rodapé e quebra de página (A1/M4/M7)', () => {
+  // Nomes da amostra 31 da auditoria (~140 e ~120 caracteres).
+  const longItemName =
+    'Peça decorativa articulada de dragão chinês com suporte removível e acabamento premium dourado metálico (edição limitada colecionável 2026)';
+  const longPrinterName =
+    'Impressora 3D Creality K1 Max com extrusora direta e mesa aquecida de 300x300mm (versão com upgrade de bico endurecido)';
+
+  it('3D com nomes longos volta a 2 páginas e a linha "Margem de lucro desejada" fica inteira', () => {
+    // Antes: 3 páginas, com "Margem de lucro desejada / 35%" dividida entre as
+    // págs. 2 e 3 e "Página 35% de 3" na pág. 2 (colisão com o rodapé).
+    const doc = buildPrint3DPdf(simFixture, {
+      ...inputsFixture,
+      itemName: longItemName,
+      printerName: longPrinterName,
+    });
+
+    expect(pageCount(doc)).toBe(2);
+    const text = pdfText(doc);
+    expect(text).not.toContain('Página 35%');
+    // A linha inteira está na pág. 2, acima do rodapé — não partida no meio.
+    const p2 = pageText(doc, 2);
+    expect(p2).toContain('Margem de lucro desejada');
+    expect(p2).toContain('35%');
+    expect(p2).toContain('Página 2 de 2');
+    // Os nomes vão truncados com "…" na tabela de parâmetros, como no cabeçalho:
+    // o começo aparece, a cauda do nome inteiro não.
+    expect(p2).toContain('mesa a');
+    expect(text).not.toContain('bico endurecido');
+    expect(text).not.toContain('colecionável 2026');
+  });
+
+  it('genérico de 200 linhas pagina corretamente com o rodapé intacto', () => {
+    // A margem inferior de 25 mm reserva a zona do rodapé: o documento passa
+    // de 8 (baseline da auditoria) para 9 páginas, com paginação correta.
+    const rows: [string, string][] = Array.from({ length: 200 }, (_, i) => [
+      `Item ${String(i + 1).padStart(3, '0')}`,
+      `R$ ${(i + 1) * 100},00`,
+    ]);
+    const doc = buildGenericSimulationPdf('Simulação gigante', 'https://calculadorasalariobr.com.br/teste', rows);
+    const pages = pageCount(doc);
+
+    expect(pages).toBe(9);
+    expect(pdfText(doc)).toContain('Item 200');
+    expect(pageText(doc, pages)).toContain(`Página ${pages} de ${pages}`);
+  });
+});
+
+describe('pdfGenerator — Fase 2: título longo do genérico (A3)', () => {
+  const pageUrl = 'https://calculadorasalariobr.com.br/teste';
+
+  it('título de 73 caracteres (o do teste antigo) quebra em 2 linhas sem cortar nem sobrepor a logo', () => {
+    // Antes: a 10 pt o título media ~174 mm e começava por trás da logo
+    // ("SI" escondido atrás do ícone). Agora quebra em 2 linhas de no máximo
+    // 138 mm, centralizadas — a linha inteira nunca aparece num único Tj.
+    // (A auditoria cita "76 caracteres"; a contagem real do título do teste
+    // do repo é 73 — o título testado aqui é o exato título do teste antigo.)
+    const longTitle = 'Simulação com um título bem longo para testar o corte do cabeçalho do PDF';
+    expect(longTitle.length).toBe(73);
+    const doc = buildGenericSimulationPdf(longTitle, pageUrl, [['Campo', 'Valor']]);
+    const text = pdfText(doc);
+
+    expect(pageCount(doc)).toBe(1);
+    expect(text).toContain('SIMULAÇÃO COM UM TÍTULO BEM LONGO PARA');
+    expect(text).toContain('TESTAR O CORTE DO CABEÇALHO DO PDF');
+    expect(text).not.toContain(longTitle.toUpperCase());
+  });
+
+  it('título de 117 caracteres quebra em 2 linhas sem cortar', () => {
+    // O título da amostra 39 da auditoria ("~110 caracteres"; contagem real 117).
+    const title110 =
+      'Simulação com um título bem longo para testar o corte do cabeçalho do PDF e ver até onde ele vai sem quebrar o layout';
+    expect(title110.length).toBe(117);
+    const doc = buildGenericSimulationPdf(title110, pageUrl, [['Campo', 'Valor']]);
+    const text = pdfText(doc);
+
+    expect(pageCount(doc)).toBe(1);
+    expect(text).toContain('SIMULAÇÃO COM UM TÍTULO BEM LONGO PARA TESTAR O CORTE DO');
+    expect(text).toContain('CABEÇALHO DO PDF E VER ATÉ ONDE ELE VAI SEM QUEBRAR O LAYOUT');
+    expect(text).not.toContain(title110.toUpperCase());
+  });
+});
+
+describe('pdfGenerator — Fase 2: URL longa no genérico (M5)', () => {
+  it('URL de ~250 caracteres é quebrada em linhas e aparece inteira', () => {
+    // Amostra 45 da auditoria: a URL continuava além da borda direita e era cortada.
+    const longUrl = 'https://calculadorasalariobr.com.br/salario-liquido?s=' + 'x'.repeat(200);
+    const doc = buildGenericSimulationPdf('Simulação', longUrl, [['Salário bruto', 'R$ 5.000,00']]);
+    const text = pdfText(doc);
+
+    expect(pageCount(doc)).toBe(1);
+    expect(text).toContain('Link direto:');
+    // A cauda da URL está no documento — antes ela saía pela margem direita.
+    expect(text).toContain('x'.repeat(30));
+  });
+});
+
+describe('pdfGenerator — Fase 2: nomes de arquivo centralizados (I9)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('pdfFilename: ano no meio do nome, sem duplicar', () => {
+    expect(pdfFilename('Holerite', ACTIVE_YEAR, 'Simulado')).toBe(`Holerite_${ACTIVE_YEAR}_Simulado.pdf`);
+    expect(pdfFilename('Decimo_Terceiro', ACTIVE_YEAR)).toBe(`Decimo_Terceiro_${ACTIVE_YEAR}.pdf`);
+  });
+
+  it('pdfFilename: arredonda valores e descarta NaN', () => {
+    expect(pdfFilename('Comparativo_CLT_PJ', ACTIVE_YEAR, 5500.5)).toBe(
+      `Comparativo_CLT_PJ_${ACTIVE_YEAR}_5501.pdf`
+    );
+    expect(pdfFilename('Comparativo_CLT_PJ', ACTIVE_YEAR, NaN)).toBe(`Comparativo_CLT_PJ_${ACTIVE_YEAR}.pdf`);
+  });
+
+  it('pdfFilename: não duplica o ano quando ele já está no nome', () => {
+    expect(pdfFilename('Simulacao', `simulacao_${ACTIVE_YEAR}`)).toBe(`Simulacao_simulacao_${ACTIVE_YEAR}.pdf`);
+  });
+
+  it('título vazio não duplica o ano (M6)', () => {
+    // Antes: `Simulacao_simulacao_2026_2026.pdf`.
+    const name = captureDownloadName(() => generateGenericSimulationPdf('', '', []));
+    expect(name).toBe(`Simulacao_simulacao_${ACTIVE_YEAR}.pdf`);
+  });
+
+  it('comparativo com bruto 5500.5 gera nome arredondado (Q-13)', () => {
+    const calcBase: CalculationResult = {
+      grossSalary: 5500.5,
+      insalubrityValue: 0,
+      dangerousnessValue: 0,
+      appliedHazardType: 'none',
+      alimonyDiscount: 0,
+      totalExtras: 0,
+      extrasBreakdown: { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 },
+      inss: 501.51,
+      irpf: 0,
+      dependentsDeduction: 0,
+      transportVoucher: 0,
+      healthInsurance: 0,
+      otherDiscounts: 0,
+      familySalary: 0,
+      netSalary: 4999,
+      totalDiscounts: 501.51,
+      effectiveRate: 0,
+      fgtsMonthly: 440,
+      totalConsignableMargin: 0,
+      availableConsignableMargin: 0,
+      cardMargin: 0,
+      consignedDiscount: 0,
+      finalNetSalary: 4999,
+    };
+    const pjFixture: PjResult = {
+      netMonthly: 8500,
+      taxValue: 1200,
+      taxRate: 12,
+      regimeLabel: 'Simples Nacional Anexo III',
+      totalMonthlyExpenses: 300,
+      annualNet: 102000,
+      annualTax: 14400,
+      annualExpenses: 3600,
+      monthlyAverageReal: 8500,
+      meiLimitExceeded: false,
+      proLaboreGross: 2800,
+      proLaboreInss: 308,
+      proLaboreIrpf: 0,
+    };
+    const name = captureDownloadName(() =>
+      generateComparePdf({
+        grossClt: 5500.5,
+        cltBenefits: 800,
+        resultClt: calcBase,
+        grossPj: 10000,
+        resultPj: pjFixture,
+        cltAnnualTotal: 65000,
+      })
+    );
+    expect(name).toBe(`Comparativo_CLT_PJ_${ACTIVE_YEAR}_5501.pdf`);
+  });
+
+  it('slug sem `_` duplo no fim quando o corte de 32 caracteres cai num separador (B6)', () => {
+    // Antes: `Simulacao_simulacao_de_teste_longo__2026.pdf` (trim antes do corte).
+    const name = captureDownloadName(() =>
+      generateGenericSimulationPdf('Simulação de teste longo demais para caber', 'https://calculadorasalariobr.com.br/teste', [
+        ['Campo', 'Valor'],
+      ])
+    );
+    expect(name).toBe(`Simulacao_simulacao_de_teste_longo_demais_${ACTIVE_YEAR}.pdf`);
+  });
+
+  it('o caminho público generateIrpfPdf mantém o nome esperado', () => {
+    const name = captureDownloadName(() =>
+      generateIrpfPdf({
+        baseSalary: 10000,
+        inssDeduction: 951.62,
+        dependentsDeduction: 379.18,
+        otherDeductionsTotal: 0,
+        standardDeduction: 607.2,
+        legalBase: 8669.2,
+        simplifiedBase: 9392.8,
+        appliedBase: 8669.2,
+        isSimplifiedBest: false,
+        deductibleAmount: 1330.8,
+        preliminaryTax: 1300,
+        redutor2026: 0,
+        taxValue: 1300,
+        nominalRate: 27.5,
+        effectiveRate: 13.5,
+        brackets: [],
+      })
+    );
+    expect(name).toBe(`Simulacao_IRPF_${ACTIVE_YEAR}.pdf`);
   });
 });
