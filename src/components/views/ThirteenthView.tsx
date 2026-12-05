@@ -5,6 +5,7 @@ import { ThirteenthInput, ExtrasInput, ConsignedInput, AIContext } from '../../t
 import { calculateThirteenth } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { buildThirteenthShare } from '../../utils/shareSummaries';
 import { getSavedSalary } from '../../utils/localSalary';
 import { getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
@@ -79,9 +80,17 @@ const ThirteenthView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  // Textos de compartilhamento (Copiar Resumo / WhatsApp): inclui a 2ª
+  // parcela líquida (headline da tela), a pensão no inline e o consignado
+  // da 2ª parcela (H7, M2).
+  const shareTexts = useMemo(
+    () => (result ? buildThirteenthShare(result, effectiveAlimony) : null),
+    [result, effectiveAlimony],
+  );
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
-    if (!result) {
+    if (!result || !shareTexts) {
       clearSimulation();
       return;
     }
@@ -91,18 +100,11 @@ const ThirteenthView: React.FC = () => {
       inss: result.parcel2.inss,
       irrf: result.parcel2.irpf,
       net: totalNetWithAlimony,
-      rows: [
-        ['13º Bruto', formatCurrency(result.totalGross)],
-        ['1ª Parcela', formatCurrency(result.parcel1.value)],
-        ['INSS (2ª parcela)', formatCurrency(result.parcel2.inss)],
-        ['IRRF (2ª parcela)', formatCurrency(result.parcel2.irpf)],
-        ...(effectiveAlimony > 0 ? [['Pensão Alimentícia', formatCurrency(effectiveAlimony)] as [string, string]] : []),
-        ['Total Líquido', formatCurrency(totalNetWithAlimony)],
-      ],
+      rows: shareTexts.rows,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateThirteenthPdf({ ...result, alimonyDiscount: effectiveAlimony })),
     });
     return () => clearSimulation();
-  }, [result, totalNetWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
+  }, [result, shareTexts, totalNetWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -316,7 +318,7 @@ const ThirteenthView: React.FC = () => {
 
               <div className="flex flex-col items-center gap-3 mt-6">
                 <ShareResultActions
-                  summaryText={`13º Salário ${ACTIVE_YEAR}: Bruto ${formatCurrency(result.totalGross)} | 1ª Parcela: ${formatCurrency(result.parcel1.value)} | Total Líquido: ${formatCurrency(totalNetWithAlimony)}`}
+                  summaryText={shareTexts?.summaryText ?? ''}
                   shareUrl={getShareUrl(`/decimo-terceiro?salario=${data.grossSalary}`)}
                 />
               </div>

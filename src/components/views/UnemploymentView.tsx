@@ -11,6 +11,7 @@ import {
 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
+import { buildUnemploymentShare } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 
@@ -54,21 +55,24 @@ const UnemploymentView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
-  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  // H9 (Fase 1): quando inelegível, NÃO registra a simulação — a barra
+  // genérica cai no fallback neutro ("Confira esta simulação…", sem
+  // valores), em vez de enviar "0 parcelas de R$ 0,00" / "Líquido:
+  // R$ 0,00" sem o motivo. O motivo continua na tela
+  // (result.reasonMessage) e o botão "Baixar PDF" some junto, como nas
+  // demais rotas sem simulação registrada.
   useEffect(() => {
     if (!result) {
       clearSimulation();
       return;
     }
+    const share = buildUnemploymentShare(result);
+    if (!share) {
+      clearSimulation();
+      return;
+    }
     registerSimulation({
-      title: `Seguro-Desemprego ${ACTIVE_YEAR}`,
-      gross: result.averageSalary,
-      net: result.totalBenefit,
-      rows: [
-        ['Média dos Últimos Salários', formatCurrency(result.averageSalary)],
-        ['Parcelas', `${result.parcelsCount} parcelas de ${formatCurrency(result.installmentValue)}`],
-        ['Total Estimado', formatCurrency(result.totalBenefit)],
-      ],
+      ...share,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateUnemploymentPdf(result)),
     });
     return () => clearSimulation();

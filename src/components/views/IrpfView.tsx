@@ -5,6 +5,7 @@ import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { IrpfInput } from '../../types';
 import { calculateIrpfSimulated } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
+import { buildIrpfShare } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 
@@ -28,28 +29,27 @@ const IrpfView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  // H10 (Fase 1): as rows trazem o regime e o desconto efetivamente
+  // aplicado; no modo simplificado o canônico `inss` é omitido (o INSS
+  // não foi deduzido da base — venceu o desconto padrão) e a row
+  // "Imposto de Renda Final" sai (duplicava o canônico IRRF).
+  const irpfShare = useMemo(
+    () => (result ? buildIrpfShare(result) : null),
+    [result]
+  );
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
-    if (!result) {
+    if (!result || !irpfShare) {
       clearSimulation();
       return;
     }
     registerSimulation({
-      title: `Simulador IRPF ${ACTIVE_YEAR}`,
-      gross: result.baseSalary,
-      inss: result.inssDeduction,
-      irrf: result.taxValue,
-      rows: [
-        ['Rendimento Tributável Bruto', formatCurrency(result.baseSalary)],
-        ['Dedução INSS', formatCurrency(result.inssDeduction)],
-        ['Base Aplicada', formatCurrency(result.appliedBase)],
-        ['Imposto de Renda Final', formatCurrency(result.taxValue)],
-        ['Alíquota Efetiva', `${result.effectiveRate.toFixed(2)}%`],
-      ],
+      ...irpfShare.simulation,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateIrpfPdf(result)),
     });
     return () => clearSimulation();
-  }, [result, registerSimulation, clearSimulation]);
+  }, [result, irpfShare, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -310,7 +310,7 @@ const IrpfView: React.FC = () => {
 
               <div className="flex flex-col items-center gap-3 mt-6">
                 <ShareResultActions
-                  summaryText={`Simulador IRPF ${ACTIVE_YEAR}: Imposto Devido Mensal: ${formatCurrency(result.taxValue)} | Alíquota Efetiva: ${result.effectiveRate.toFixed(2)}%`}
+                  summaryText={irpfShare ? irpfShare.summaryText : ''}
                   shareUrl="https://calculadorasalariobr.com.br/irpf-simulador"
                 />
               </div>

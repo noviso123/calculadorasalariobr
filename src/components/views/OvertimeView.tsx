@@ -5,6 +5,7 @@ import { AIContext, OvertimeInput } from '../../types';
 import { calculateOvertime } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { buildOvertimeShare } from '../../utils/shareSummaries';
 import { getSavedSalary } from '../../utils/localSalary';
 import { getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, PresetChips, Row, ShareResultActions, dsrProportionalLabel } from '../Shared';
@@ -51,9 +52,23 @@ const OvertimeView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  // Textos de compartilhamento (Copiar Resumo / WhatsApp): inclui o DSR, a
+  // pensão no inline e os reflexos (FGTS, férias + 1/3, 13º) — M2.
+  const shareTexts = useMemo(
+    () =>
+      result
+        ? buildOvertimeShare(
+            result,
+            effectiveAlimony,
+            dsrProportionalLabel(data.restDays, data.businessDays),
+          )
+        : null,
+    [result, effectiveAlimony, data.restDays, data.businessDays],
+  );
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
-    if (!result) {
+    if (!result || !shareTexts) {
       clearSimulation();
       return;
     }
@@ -63,18 +78,11 @@ const OvertimeView: React.FC = () => {
       inss: result.additionalInss,
       irrf: result.additionalIrpf,
       net: netExtrasWithAlimony,
-      rows: [
-        ['Valor Hora', formatCurrency(result.hourlyRate)],
-        ['Total Bruto Extras', formatCurrency(result.totalGrossExtras)],
-        ['INSS Marginal', formatCurrency(result.additionalInss)],
-        ['IRRF Marginal', formatCurrency(result.additionalIrpf)],
-        ...(effectiveAlimony > 0 ? [['Pensão Alimentícia', formatCurrency(effectiveAlimony)] as [string, string]] : []),
-        ['Líquido Extra', formatCurrency(netExtrasWithAlimony)],
-      ],
+      rows: shareTexts.rows,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateOvertimePdf({ ...result, alimonyDiscount: effectiveAlimony })),
     });
     return () => clearSimulation();
-  }, [result, netExtrasWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
+  }, [result, shareTexts, netExtrasWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -353,7 +361,7 @@ const OvertimeView: React.FC = () => {
 
                 <div className="flex flex-col items-center gap-3 pt-5">
                   <ShareResultActions
-                    summaryText={`Horas Extras ${ACTIVE_YEAR}: Valor Hora ${formatCurrency(result.hourlyRate)} | Total Bruto Extras: ${formatCurrency(result.totalGrossExtras)} | Líquido: ${formatCurrency(netExtrasWithAlimony)}`}
+                    summaryText={shareTexts?.summaryText ?? ''}
                     shareUrl={getShareUrl(`/horas-extras?salario=${data.grossSalary}`)}
                   />
                 </div>

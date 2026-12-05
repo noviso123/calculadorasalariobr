@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildPrint3DShare } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { usePrintPdf } from '../../hooks/usePrintPdf';
 import Schema from '../Schema';
@@ -271,20 +272,25 @@ const Print3DCostView: React.FC = () => {
     });
   }, [printPdf, sim, pdfInputs]);
 
-  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  // D18 (Fase 1): as rows trazem quantidade e totais (com o unitário
+  // entre parênteses) e o desconto, quando houver — antes só iam os
+  // valores unitários, enquanto a tela mostra os totais do lote.
+  // O separador ` | ` da row "Peça" NÃO é tocado aqui (H11, Fase 2).
   useEffect(() => {
     registerSimulation({
       title: `Custo de Impressão 3D ${ACTIVE_YEAR}`,
-      rows: [
-        ['Peça', `${partWeightGrams}g | ${printHours}h`],
-        ['Custo de produção', formatCurrency(sim.totalProductionCost)],
-        ['Preço de venda sugerido', formatCurrency(sim.suggestedPrice)],
-        ['Lucro real', `${formatCurrency(sim.netProfitValue)} (${sim.realNetMarginPct.toFixed(1)}%)`],
-      ],
+      rows: buildPrint3DShare({
+        quantity,
+        partWeightGrams,
+        printHours,
+        printMinutes,
+        discountPercent,
+        ...sim,
+      }).rows,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generatePrint3DPdf(sim, pdfInputs)),
     });
     return () => clearSimulation();
-  }, [sim, pdfInputs, partWeightGrams, printHours, registerSimulation, clearSimulation]);
+  }, [sim, pdfInputs, partWeightGrams, printHours, printMinutes, quantity, discountPercent, registerSimulation, clearSimulation]);
 
   const handleExportCsv = () => {
     const fmt = (v: number) => v.toFixed(2).replace('.', ',');
@@ -602,7 +608,16 @@ const Print3DCostView: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2.5 print:hidden">
             <ShareResultActions
-              summaryText={`Impressão 3D (${partWeightGrams}g | ${printHours}h${printMinutes}m): Custo ${formatCurrency(sim.totalProductionCost)} | Venda Sugerida: ${formatCurrency(sim.suggestedPrice)} | Lucro Real: ${formatCurrency(sim.netProfitValue)} (${sim.realNetMarginPct.toFixed(1)}%)`}
+              summaryText={
+                buildPrint3DShare({
+                  quantity,
+                  partWeightGrams,
+                  printHours,
+                  printMinutes,
+                  discountPercent,
+                  ...sim,
+                }).summaryText
+              }
               shareUrl="https://calculadorasalariobr.com.br/custo-impressao-3d"
             />
             <button

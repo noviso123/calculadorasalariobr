@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildCarFinancingSummaryText } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Car } from 'lucide-react';
@@ -102,7 +103,14 @@ const CarFinancingView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Financiamento Veículo ${formatCurrency(vehiclePrice)} (Entrada ${formatCurrency(downPayment)}): ${months}x de ${formatCurrency(sim.installment)} | Total Financiado: ${formatCurrency(sim.totalPaid)}`}
+            summaryText={buildCarFinancingSummaryText(
+              vehiclePrice,
+              downPayment,
+              months,
+              sim.installment,
+              sim.totalPaid,
+              sim.totalInterest
+            )}
             shareUrl="https://calculadorasalariobr.com.br/financiamento-veiculo"
           />
 

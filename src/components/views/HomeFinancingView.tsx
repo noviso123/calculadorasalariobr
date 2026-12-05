@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
-import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildHomeFinancingShare } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { usePrintPdf } from '../../hooks/usePrintPdf';
 import Schema from '../Schema';
@@ -42,22 +42,14 @@ const HomeFinancingView: React.FC = () => {
 
   // Linhas do PDF — as mesmas do "Baixar PDF" genérico e do "Imprimir / PDF",
   // para os dois nunca divergirem.
-  const simulationRows = useMemo<[string, string][]>(
-    () => [
-      ['Valor do imóvel', formatCurrency(propertyValue)],
-      ['Entrada', formatCurrency(downPayment)],
-      ['Prazo', `${sim.n} meses`],
-      ['SAC (1ª parcela)', formatCurrency(sim.sacFirst)],
-      ['Price (parcela)', formatCurrency(sim.priceInstallment)],
-      // Totais e economia exibidos na tela: antes só as parcelas iam
-      // para o PDF (e para o "Imprimir / PDF", que usa estas rows).
-      ['Última parcela (SAC)', formatCurrency(sim.sacLast)],
-      ['Total pago (SAC)', formatCurrency(sim.sacTotal)],
-      ['Total pago (Price)', formatCurrency(sim.priceTotal)],
-      ['Economia no SAC', formatCurrency(sim.priceTotal - sim.sacTotal)],
-    ],
-    [sim, propertyValue, downPayment]
+  // M2 (Fase 1): entram juros totais (SAC e Price) antes da economia —
+  // antes só as parcelas e os totais iam para o PDF/genérico, e o resumo
+  // inline não trazia nem juros nem economia.
+  const homeFinancingShare = useMemo(
+    () => buildHomeFinancingShare(propertyValue, downPayment, sim),
+    [propertyValue, downPayment, sim]
   );
+  const simulationRows = homeFinancingShare.rows;
 
   // "Imprimir / PDF" abre o MESMO PDF genérico numa nova aba, para imprimir
   // de lá; se o navegador bloquear a aba, baixa o arquivo como fallback.
@@ -188,7 +180,7 @@ const HomeFinancingView: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2.5 print:hidden">
             <ShareResultActions
-              summaryText={`Financiamento Imobiliário (${sim.n} meses): Imóvel ${formatCurrency(propertyValue)} | Entrada ${formatCurrency(downPayment)} | SAC 1ª: ${formatCurrency(sim.sacFirst)} | Price: ${formatCurrency(sim.priceInstallment)}`}
+              summaryText={homeFinancingShare.summaryText}
               shareUrl="https://calculadorasalariobr.com.br/financiamento-imobiliario"
             />
             <button

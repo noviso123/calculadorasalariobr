@@ -4,6 +4,7 @@ import { SalaryInput, ExtrasInput, ConsignedInput, AIContext, InsalubrityGrade }
 import { calculateSalary } from '../../services/taxService';
 import { ACTIVE_YEAR, FAMILY_SALARY_THRESHOLD, FAMILY_SALARY_VALUE, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { buildSalaryShareGross, buildSalaryShareRows, buildSalarySummaryText } from '../../utils/salaryShareRows';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, ResultCard, ShareResultActions, DSR_FLAT_RULE_LABEL } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -95,25 +96,18 @@ const SalaryView: React.FC = () => {
       clearSimulation();
       return;
     }
-    const gross =
-      result.grossSalary + result.insalubrityValue + result.dangerousnessValue + result.totalExtras;
+    const gross = buildSalaryShareGross(result);
     registerSimulation({
       title: `Salário Líquido ${ACTIVE_YEAR}`,
       gross,
       inss: result.inss,
       irrf: result.irpf,
       net: result.finalNetSalary,
-      rows: [
-        ['Salário Bruto', formatCurrency(gross)],
-        ['INSS', formatCurrency(result.inss)],
-        ['IRRF', formatCurrency(result.irpf)],
-        ['Salário Líquido', formatCurrency(result.finalNetSalary)],
-        ['FGTS Mensal (8%)', formatCurrency(result.fgtsMonthly)],
-      ],
+      rows: buildSalaryShareRows(result, familySalaryCount),
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generatePayslipPdf(result)),
     });
     return () => clearSimulation();
-  }, [result, registerSimulation, clearSimulation]);
+  }, [result, familySalaryCount, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -437,7 +431,7 @@ const SalaryView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <ResultCard
                   label="Salário Bruto Total"
-                  value={result.grossSalary + result.insalubrityValue + result.dangerousnessValue + result.totalExtras}
+                  value={buildSalaryShareGross(result)}
                 />
                 <ResultCard label="Salário Líquido" value={result.finalNetSalary} isMain />
 
@@ -468,7 +462,7 @@ const SalaryView: React.FC = () => {
               )}
 
               <ShareResultActions
-                summaryText={`Salário Bruto: ${formatCurrency(result.grossSalary)} | INSS: ${formatCurrency(result.inss)} | IRPF: ${formatCurrency(result.irpf)} | Salário Líquido (${ACTIVE_YEAR}): ${formatCurrency(result.finalNetSalary)}`}
+                summaryText={buildSalarySummaryText(result, familySalaryCount)}
                 shareUrl={`https://calculadorasalariobr.com.br/?salario=${data.grossSalary}`}
               />
 

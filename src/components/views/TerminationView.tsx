@@ -6,6 +6,7 @@ import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus 
 import { calculateTermination } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { buildTerminationShare } from '../../utils/shareSummaries';
 import { getSavedSalary } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -128,9 +129,17 @@ const TerminationView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  // Textos de compartilhamento (Copiar Resumo / WhatsApp): rows + summaryText
+  // montados pelo builder puro — inclui líquido TRCT, aviso prévio, FGTS a
+  // sacar, seguro-desemprego, pensão e consignado/quitação (H6, H7, M2).
+  const shareTexts = useMemo(
+    () => (result ? buildTerminationShare(result, effectiveAlimony) : null),
+    [result, effectiveAlimony],
+  );
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
-    if (!result) {
+    if (!result || !shareTexts) {
       clearSimulation();
       return;
     }
@@ -140,19 +149,11 @@ const TerminationView: React.FC = () => {
       inss: result.discountInss,
       irrf: result.discountIr,
       net: finalNetWithAlimony,
-      rows: [
-        ['Saldo de Salário', formatCurrency(result.balanceSalary)],
-        ['Férias Proporcionais', formatCurrency(result.vacationProportional)],
-        ['13º Proporcional', formatCurrency(result.thirteenthProportional)],
-        ['INSS', formatCurrency(result.discountInss)],
-        ['IRRF', formatCurrency(result.discountIr)],
-        ...(effectiveAlimony > 0 ? [['Pensão Alimentícia', formatCurrency(effectiveAlimony)] as [string, string]] : []),
-        ['Total Líquido (TRCT)', formatCurrency(finalNetWithAlimony)],
-      ],
+      rows: shareTexts.rows,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateTerminationPdf({ ...result, alimonyDiscount: effectiveAlimony })),
     });
     return () => clearSimulation();
-  }, [result, finalNetWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
+  }, [result, shareTexts, finalNetWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
 
   const fgtsCardSubtitle = !result
     ? ''
@@ -665,7 +666,7 @@ const TerminationView: React.FC = () => {
 
                 <div className="flex flex-col items-center gap-3 mt-8">
                   <ShareResultActions
-                    summaryText={`Rescisão CLT ${ACTIVE_YEAR}: Saldo de Salário ${formatCurrency(result.balanceSalary)} | Férias Prop. ${formatCurrency(result.vacationProportional)} | 13º Prop. ${formatCurrency(result.thirteenthProportional)} | FGTS + Multa: ${formatCurrency(result.fgtsFine)}`}
+                    summaryText={shareTexts?.summaryText ?? ''}
                     shareUrl={`https://calculadorasalariobr.com.br/rescisao?salario=${data.grossSalary}`}
                   />
                 </div>

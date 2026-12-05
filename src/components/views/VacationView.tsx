@@ -5,6 +5,7 @@ import { VacationInput, ExtrasInput, ConsignedInput, AIContext } from '../../typ
 import { calculateVacation, getVacationEntitledDays } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { buildVacationShare } from '../../utils/shareSummaries';
 import { getSavedSalary } from '../../utils/localSalary';
 import { getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
@@ -81,9 +82,17 @@ const VacationView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  // Textos de compartilhamento (Copiar Resumo / WhatsApp): inclui abono +
+  // 1/3 do abono + adiantamento do 13º (os componentes somavam R$ 4.444,44
+  // vs Total Bruto R$ 9.166,67), a pensão no inline e o consignado (M2).
+  const shareTexts = useMemo(
+    () => (result ? buildVacationShare(result, effectiveAlimony) : null),
+    [result, effectiveAlimony],
+  );
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
-    if (!result) {
+    if (!result || !shareTexts) {
       clearSimulation();
       return;
     }
@@ -93,18 +102,11 @@ const VacationView: React.FC = () => {
       inss: result.discountInss,
       irrf: result.discountIr,
       net: finalNetWithAlimony,
-      rows: [
-        ['Férias Brutas', formatCurrency(result.vacationGross)],
-        ['1/3 Constitucional', formatCurrency(result.vacationThird)],
-        ['INSS', formatCurrency(result.discountInss)],
-        ['IRRF', formatCurrency(result.discountIr)],
-        ...(effectiveAlimony > 0 ? [['Pensão Alimentícia', formatCurrency(effectiveAlimony)] as [string, string]] : []),
-        ['Líquido de Férias', formatCurrency(finalNetWithAlimony)],
-      ],
+      rows: shareTexts.rows,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateVacationPdf({ ...result, alimonyDiscount: effectiveAlimony })),
     });
     return () => clearSimulation();
-  }, [result, finalNetWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
+  }, [result, shareTexts, finalNetWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -455,7 +457,7 @@ const VacationView: React.FC = () => {
 
                 <div className="flex flex-col items-center gap-3 mt-6">
                   <ShareResultActions
-                    summaryText={`Férias ${ACTIVE_YEAR}: Salário Férias ${formatCurrency(result.vacationGross)} + 1/3 Constitucional ${formatCurrency(result.vacationThird)} | Líquido: ${formatCurrency(finalNetWithAlimony)}`}
+                    summaryText={shareTexts?.summaryText ?? ''}
                     shareUrl={getShareUrl(`/ferias?salario=${data.grossSalary}`)}
                   />
                 </div>

@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { buildMcmvShare } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { usePrintPdf } from '../../hooks/usePrintPdf';
 import Schema from '../Schema';
@@ -156,16 +157,15 @@ const McmvSimulatorView: React.FC = () => {
 
   // Linhas do PDF — as mesmas do "Baixar PDF" genérico e do "Imprimir / PDF",
   // para os dois nunca divergirem.
-  const simulationRows = useMemo<[string, string][]>(
-    () => [
-      ['Faixa', sim.faixaLabel],
-      ['Valor do imóvel', formatCurrency(propertyValue)],
-      ['Subsídio estimado', formatCurrency(sim.estimatedSubsidy)],
-      ['Taxa', `${sim.annualRate.toFixed(2)}% a.a.`],
-      ['Parcela', `${formatCurrency(sim.selectedFirstInstallment)} (${amortSystem.toUpperCase()}, ${sim.n}x)`],
-    ],
+  // H12 (Fase 1): entram os alertas de enquadramento (mesmas condições e
+  // mensagens da tela) quando o cenário está desenquadrado, para o
+  // subsídio zerado / parcela alta não parecerem uma simulação normal.
+  // M2 (Fase 1): entram juros totais (Price e SAC) e a economia no SAC.
+  const mcmvShare = useMemo(
+    () => buildMcmvShare({ ...sim, propertyValue, amortSystem }),
     [sim, propertyValue, amortSystem]
   );
+  const simulationRows = mcmvShare.rows;
 
   // "Imprimir / PDF" abre o MESMO PDF genérico numa nova aba, para imprimir
   // de lá; se o navegador bloquear a aba, baixa o arquivo como fallback.
@@ -478,7 +478,7 @@ const McmvSimulatorView: React.FC = () => {
 
           <div className="flex flex-wrap items-center gap-2.5 print:hidden">
             <ShareResultActions
-              summaryText={`MCMV ${ACTIVE_YEAR} (${sim.faixaLabel}, ${sim.n}x): Imóvel ${formatCurrency(propertyValue)} | Subsídio Est.: ${formatCurrency(sim.estimatedSubsidy)} | Taxa: ${sim.annualRate.toFixed(2)}% a.a. | Parcela (${amortSystem.toUpperCase()}): ${formatCurrency(sim.selectedFirstInstallment)}`}
+              summaryText={mcmvShare.summaryText}
               shareUrl="https://calculadorasalariobr.com.br/minha-casa-minha-vida"
             />
             <button

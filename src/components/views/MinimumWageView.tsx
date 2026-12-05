@@ -16,6 +16,7 @@ import {
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
+import { buildMinimumWageShare } from '../../utils/sharePhase1Misc';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -83,20 +84,20 @@ const MinimumWageView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  // H8 (Fase 1): o texto e o registro refletem o salário DIGITADO (sim),
+  // não o mínimo fixo — os ResultCards já usam `sim`; o compartilhado
+  // usava só o mínimo (minWageSim), que continua servindo só à seção
+  // "Quanto sobra do salário mínimo" na tela.
+  const minimumWageShare = useMemo(
+    () => buildMinimumWageShare(sim.safeGross, sim.result),
+    [sim]
+  );
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
-    registerSimulation({
-      title: `Salário Mínimo ${ACTIVE_YEAR}`,
-      gross: MINIMUM_WAGE,
-      inss: minWageSim.inss,
-      irrf: minWageSim.irpf,
-      net: minWageSim.finalNetSalary,
-      rows: [
-        ['FGTS mensal (8%)', formatCurrency(minWageSim.fgtsMonthly)],
-      ],
-    });
+    registerSimulation(minimumWageShare.simulation);
     return () => clearSimulation();
-  }, [minWageSim, registerSimulation, clearSimulation]);
+  }, [minimumWageShare, registerSimulation, clearSimulation]);
 
   const canonicalUrl = `${CANONICAL_ORIGIN}/salario-minimo`;
 
@@ -184,7 +185,7 @@ const MinimumWageView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Salário mínimo ${ACTIVE_YEAR}: bruto ${formatCurrency(MINIMUM_WAGE)}, INSS ${formatCurrency(minWageSim.inss)}, líquido ${formatCurrency(minWageSim.finalNetSalary)}.`}
+            summaryText={minimumWageShare.summaryText}
             shareUrl={canonicalUrl}
           />
         </section>
