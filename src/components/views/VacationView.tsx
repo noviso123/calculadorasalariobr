@@ -98,12 +98,13 @@ const VacationView: React.FC = () => {
         ['1/3 Constitucional', formatCurrency(result.vacationThird)],
         ['INSS', formatCurrency(result.discountInss)],
         ['IRRF', formatCurrency(result.discountIr)],
+        ...(effectiveAlimony > 0 ? [['Pensão Alimentícia', formatCurrency(effectiveAlimony)] as [string, string]] : []),
         ['Líquido de Férias', formatCurrency(finalNetWithAlimony)],
       ],
-      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateVacationPdf(result)),
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateVacationPdf({ ...result, alimonyDiscount: effectiveAlimony })),
     });
     return () => clearSimulation();
-  }, [result, finalNetWithAlimony, registerSimulation, clearSimulation]);
+  }, [result, finalNetWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();

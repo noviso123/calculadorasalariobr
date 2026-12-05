@@ -99,6 +99,11 @@ const TerminationView: React.FC = () => {
     [data, hasInvertedDates]
   );
 
+  // Pensão descontada do líquido exibido (e do PDF / WhatsApp) — mesmo
+  // padrão das views de 13º, férias e horas extras.
+  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
+  const finalNetWithAlimony = result ? Math.max(0, result.finalNetTermination - effectiveAlimony) : 0;
+
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -134,19 +139,20 @@ const TerminationView: React.FC = () => {
       gross: result.totalGross,
       inss: result.discountInss,
       irrf: result.discountIr,
-      net: result.finalNetTermination,
+      net: finalNetWithAlimony,
       rows: [
         ['Saldo de Salário', formatCurrency(result.balanceSalary)],
         ['Férias Proporcionais', formatCurrency(result.vacationProportional)],
         ['13º Proporcional', formatCurrency(result.thirteenthProportional)],
         ['INSS', formatCurrency(result.discountInss)],
         ['IRRF', formatCurrency(result.discountIr)],
-        ['Total Líquido (TRCT)', formatCurrency(result.finalNetTermination)],
+        ...(effectiveAlimony > 0 ? [['Pensão Alimentícia', formatCurrency(effectiveAlimony)] as [string, string]] : []),
+        ['Total Líquido (TRCT)', formatCurrency(finalNetWithAlimony)],
       ],
-      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateTerminationPdf(result)),
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateTerminationPdf({ ...result, alimonyDiscount: effectiveAlimony })),
     });
     return () => clearSimulation();
-  }, [result, registerSimulation, clearSimulation]);
+  }, [result, finalNetWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
 
   const fgtsCardSubtitle = !result
     ? ''
@@ -505,15 +511,15 @@ const TerminationView: React.FC = () => {
           {result && (
             <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6" aria-live="polite">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
-                <div className={`p-5 sm:p-7 rounded-[2rem] border shadow-2xl backdrop-blur-xl flex flex-col justify-between transition-all animate-scale-in duration-500 min-w-0 overflow-hidden ${Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)) === 0 ? 'bg-slate-900 text-white' : 'bg-gradient-to-br from-slate-800 to-slate-950 text-white'}`}>
-                  <p className={`${Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)) === 0 ? 'text-slate-400' : 'text-blue-100/70'} text-[10px] font-black uppercase tracking-[0.2em] mb-3`}>
+                <div className={`p-5 sm:p-7 rounded-[2rem] border shadow-2xl backdrop-blur-xl flex flex-col justify-between transition-all animate-scale-in duration-500 min-w-0 overflow-hidden ${finalNetWithAlimony === 0 ? 'bg-slate-900 text-white' : 'bg-gradient-to-br from-slate-800 to-slate-950 text-white'}`}>
+                  <p className={`${finalNetWithAlimony === 0 ? 'text-slate-400' : 'text-blue-100/70'} text-[10px] font-black uppercase tracking-[0.2em] mb-3`}>
                     Líquido Rescisório (TRCT)
                   </p>
                   <p className="fluid-metric font-black tracking-tight tabular-nums break-words">
-                    {formatCurrency(Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)))}
+                    {formatCurrency(finalNetWithAlimony)}
                   </p>
                   <p className="text-[10px] text-slate-400 mt-4 leading-relaxed">
-                    {Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)) === 0 ? 'Deduções superiores aos ganhos (Zerado)' : 'Valor aproximado a ser creditado em conta.'}
+                    {finalNetWithAlimony === 0 ? 'Deduções superiores aos ganhos (Zerado)' : 'Valor aproximado a ser creditado em conta.'}
                   </p>
                 </div>
 
@@ -571,7 +577,7 @@ const TerminationView: React.FC = () => {
 
                 {result.noticeDeduction > 0 && <Row label="Desconto Aviso Prévio" value={-result.noticeDeduction} />}
                 {result.thirteenthAdvanceDeduction > 0 && <Row label="Adiantamento 13º" value={-result.thirteenthAdvanceDeduction} />}
-                {includeAlimony && alimonyAmount > 0 && <Row label="Pensão Alimentícia" value={-alimonyAmount} isNegative />}
+                {effectiveAlimony > 0 && <Row label="Pensão Alimentícia" value={-effectiveAlimony} isNegative />}
                 {result.consignedDiscount > 0 && <Row label="Empréstimo Consignado" value={-result.consignedDiscount} highlight />}
 
                 <div className="border-t border-slate-100 my-3"></div>
@@ -581,7 +587,7 @@ const TerminationView: React.FC = () => {
                 </div>
                 <div className="flex justify-between font-bold text-lg text-slate-700">
                   <span>Total Descontos</span>
-                  <span className="text-red-600">{formatCurrency(result.totalDiscounts + result.consignedDiscount + (includeAlimony ? Math.max(0, alimonyAmount) : 0))}</span>
+                  <span className="text-red-600">{formatCurrency(result.totalDiscounts + result.consignedDiscount + effectiveAlimony)}</span>
                 </div>
               </div>
 

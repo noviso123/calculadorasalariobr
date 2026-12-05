@@ -182,9 +182,16 @@ export const generatePayslipPdf = (result: CalculationResult) => {
 };
 
 // 2. DÉCIMO TERCEIRO (13º)
-export const generateThirteenthPdf = (result: ThirteenthResult) => {
+// A pensão (`result.alimonyDiscount`, informada pela view) é descontada do
+// total líquido, como na tela — sem ela o PDF imprimia um total maior que o
+// exibido. `buildThirteenthPdf` existe para os testes inspecionarem o
+// documento; `generateThirteenthPdf` é o caminho público (download).
+export const buildThirteenthPdf = (result: ThirteenthResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `DÉCIMO TERCEIRO ${ACTIVE_YEAR}`);
+
+  const alimony = Math.max(0, result.alimonyDiscount ?? 0);
+  const totalNetWithAlimony = Math.max(0, result.finalTotalNet - alimony);
 
   const tableBody = [
     ['13º Salário Bruto Total', formatCurrency(result.totalGross), '-'],
@@ -194,6 +201,7 @@ export const generateThirteenthPdf = (result: ThirteenthResult) => {
     ['Desconto IRRF (na 2ª Parcela)', '-', formatCurrency(result.parcel2.irpf)],
     ['2ª Parcela (Líquida antes do consignado)', formatCurrency(result.parcel2.value), '-'],
     ...(result.parcel2.consignedDiscount > 0 ? [['Empréstimo Consignado', '-', formatCurrency(result.parcel2.consignedDiscount)]] : []),
+    ...(alimony > 0 ? [['Pensão Alimentícia', '-', formatCurrency(alimony)]] : []),
   ];
 
   autoTable(doc, {
@@ -208,16 +216,27 @@ export const generateThirteenthPdf = (result: ThirteenthResult) => {
   const finalY = getFinalY(doc) + 20;
   doc.setFontSize(14);
   doc.setTextColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
-  doc.text(`VALOR TOTAL LÍQUIDO (1ª + 2ª PARCELA): ${formatCurrency(result.finalTotalNet)}`, 105, finalY, { align: 'center' });
+  doc.text(`VALOR TOTAL LÍQUIDO (1ª + 2ª PARCELA): ${formatCurrency(totalNetWithAlimony)}`, 105, finalY, { align: 'center' });
 
   drawFooter(doc);
+  return doc;
+};
+
+export const generateThirteenthPdf = (result: ThirteenthResult) => {
+  const doc = buildThirteenthPdf(result);
   safeSavePdf(doc, `Decimo_Terceiro_${ACTIVE_YEAR}.pdf`);
 };
 
 // 3. FÉRIAS
-export const generateVacationPdf = (result: VacationResult) => {
+// A pensão (`result.alimonyDiscount`, informada pela view) é descontada do
+// líquido, como na tela. `buildVacationPdf` existe para os testes
+// inspecionarem o documento; `generateVacationPdf` é o caminho público.
+export const buildVacationPdf = (result: VacationResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `RECIBO DE FÉRIAS ${ACTIVE_YEAR}`);
+
+  const alimony = Math.max(0, result.alimonyDiscount ?? 0);
+  const finalNetWithAlimony = Math.max(0, result.finalNetVacation - alimony);
 
   const tableBody = [
     [`Férias Brutas (${result.effectiveDaysTaken} dias)`, formatCurrency(result.vacationGross), '-'],
@@ -228,6 +247,7 @@ export const generateVacationPdf = (result: VacationResult) => {
     ['Desconto INSS', '-', formatCurrency(result.discountInss)],
     ['Desconto IRPF', '-', formatCurrency(result.discountIr)],
     ...(result.consignedDiscount > 0 ? [['Empréstimo Consignado', '-', formatCurrency(result.consignedDiscount)]] : []),
+    ...(alimony > 0 ? [['Pensão Alimentícia', '-', formatCurrency(alimony)]] : []),
   ];
 
   autoTable(doc, {
@@ -242,18 +262,33 @@ export const generateVacationPdf = (result: VacationResult) => {
   const finalY = getFinalY(doc) + 15;
   doc.setFontSize(14);
   doc.setTextColor(22, 101, 52);
-  doc.text(`LÍQUIDO DE FÉRIAS: ${formatCurrency(result.finalNetVacation)}`, 195, finalY, { align: 'right' });
+  doc.text(`LÍQUIDO DE FÉRIAS: ${formatCurrency(finalNetWithAlimony)}`, 195, finalY, { align: 'right' });
 
   drawFooter(doc);
+  return doc;
+};
+
+export const generateVacationPdf = (result: VacationResult) => {
+  const doc = buildVacationPdf(result);
   safeSavePdf(doc, `Ferias_${ACTIVE_YEAR}_Simulado.pdf`);
 };
 
 // 4. RESCISÃO (TRCT SIMULADO)
-export const generateTerminationPdf = (result: TerminationResult) => {
+// A multa do FGTS NÃO entra na tabela do TRCT: ela é depositada na conta
+// FGTS, não compõe o líquido rescisório (antes ela ficava na coluna de
+// Créditos e a soma da tabela não fechava com o total declarado). Ela aparece
+// no bloco separado "Detalhamento FGTS", como na tela. A pensão
+// (`result.alimonyDiscount`, informada pela view) é descontada do total
+// líquido, como na tela. `buildTerminationPdf` existe para os testes
+// inspecionarem o documento; `generateTerminationPdf` é o caminho público.
+export const buildTerminationPdf = (result: TerminationResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `SIMULAÇÃO DE RESCISÃO ${ACTIVE_YEAR}`);
 
+  const alimony = Math.max(0, result.alimonyDiscount ?? 0);
+  const finalNetWithAlimony = Math.max(0, result.finalNetTermination - alimony);
   const finePercent = Math.round(result.fgtsFineRate * 100);
+
   const tableBody = [
     ['Saldo de Salário', formatCurrency(result.balanceSalary), '-'],
     ...(result.noticeWarning > 0 || result.noticeDeduction > 0
@@ -263,10 +298,10 @@ export const generateTerminationPdf = (result: TerminationResult) => {
     ['Férias Proporcionais', formatCurrency(result.vacationProportional), '-'],
     ...(result.vacationExpired > 0 ? [['Férias Vencidas', formatCurrency(result.vacationExpired), '-']] : []),
     ['1/3 Constitucional (Prop. + Vencidas)', formatCurrency(result.vacationThird), '-'],
-    ...(result.fgtsFine > 0 ? [[`Multa FGTS (${finePercent}% - informativo)`, formatCurrency(result.fgtsFine), '-']] : []),
     ['Desconto INSS (Saldo + 13º)', '-', formatCurrency(result.discountInss)],
     ['Desconto IRRF (Saldo + 13º)', '-', formatCurrency(result.discountIr)],
     ...(result.thirteenthAdvanceDeduction > 0 ? [['Desconto 1ª Parcela 13º', '-', formatCurrency(result.thirteenthAdvanceDeduction)]] : []),
+    ...(alimony > 0 ? [['Pensão Alimentícia', '-', formatCurrency(alimony)]] : []),
     ...(result.consignedDiscount > 0 ? [['Quitação Empréstimo Consignado', '-', formatCurrency(result.consignedDiscount)]] : []),
   ];
 
@@ -279,19 +314,53 @@ export const generateTerminationPdf = (result: TerminationResult) => {
     columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' } },
   });
 
-  const finalY = getFinalY(doc) + 12;
-  doc.setFontSize(10);
-  doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
-  const fgtsLabel = result.canWithdrawFgts
-    ? `Total FGTS Disponível para Saque (${Math.round(result.fgtsWithdrawRate * 100)}%): ${formatCurrency(result.finalFgtsToWithdraw)}`
-    : `Saldo FGTS Estimado (sem direito a saque na modalidade): ${formatCurrency(result.estimatedFgtsBalance)}`;
-  doc.text(fgtsLabel, 14, finalY);
-
-  doc.setFontSize(14);
+  // Detalhamento FGTS (fora do TRCT): saldo, multa e total em conta — o
+  // mesmo bloco da tela. A linha de saque só aparece quando há direito a
+  // saque; sem ele, o saldo já está no bloco acima.
+  let y = ensureSpace(doc, getFinalY(doc) + 12, 55);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
   doc.setTextColor(153, 27, 27);
-  doc.text(`TOTAL LÍQUIDO RESCISÃO (TRCT): ${formatCurrency(result.finalNetTermination)}`, 14, finalY + 14);
+  doc.text('Detalhamento FGTS', 14, y);
+  y += 7;
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
+  doc.text(`Saldo de Depósitos: ${formatCurrency(result.estimatedFgtsBalance)}`, 14, y);
+  y += 6;
+  if (result.fgtsFine > 0) {
+    doc.text(`Multa FGTS (${finePercent}%): ${formatCurrency(result.fgtsFine)}`, 14, y);
+    y += 6;
+  }
+  doc.setFont('helvetica', 'bold');
+  doc.text(`Total em Conta FGTS: ${formatCurrency(result.totalFgts)}`, 14, y);
+  doc.setFont('helvetica', 'normal');
+  y += 6;
+  if (result.totalFgtsDeduction > 0) {
+    doc.text(`(-) Amortização Empréstimo: - ${formatCurrency(result.totalFgtsDeduction)}`, 14, y);
+    y += 6;
+  }
+  if (result.canWithdrawFgts) {
+    doc.text(
+      `Total FGTS Disponível para Saque (${Math.round(result.fgtsWithdrawRate * 100)}%): ${formatCurrency(result.finalFgtsToWithdraw)}`,
+      14,
+      y
+    );
+    y += 6;
+  }
+
+  y += 8;
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(153, 27, 27);
+  doc.text(`TOTAL LÍQUIDO RESCISÃO (TRCT): ${formatCurrency(finalNetWithAlimony)}`, 14, y);
 
   drawFooter(doc);
+  return doc;
+};
+
+export const generateTerminationPdf = (result: TerminationResult) => {
+  const doc = buildTerminationPdf(result);
   safeSavePdf(doc, `Rescisao_${ACTIVE_YEAR}_Simulada.pdf`);
 };
 
@@ -421,9 +490,15 @@ export const generateUnemploymentPdf = (result: UnemploymentResult) => {
 };
 
 // 8. HORAS EXTRAS & DSR
-export const generateOvertimePdf = (result: OvertimeResult) => {
+// A pensão (`result.alimonyDiscount`, informada pela view) é descontada do
+// líquido de extras, como na tela. `buildOvertimePdf` existe para os testes
+// inspecionarem o documento; `generateOvertimePdf` é o caminho público.
+export const buildOvertimePdf = (result: OvertimeResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `HORAS EXTRAS E DSR ${ACTIVE_YEAR}`);
+
+  const alimony = Math.max(0, result.alimonyDiscount ?? 0);
+  const netExtrasWithAlimony = Math.max(0, result.netExtras - alimony);
 
   const tableBody = [
     ['Salário-Hora Normal', formatCurrency(result.hourlyRate)],
@@ -436,7 +511,8 @@ export const generateOvertimePdf = (result: OvertimeResult) => {
     ['Total Bruto das Extras', formatCurrency(result.totalGrossExtras)],
     ['Desconto Marginal INSS', `- ${formatCurrency(result.additionalInss)}`],
     ['Desconto Marginal IRRF', `- ${formatCurrency(result.additionalIrpf)}`],
-    ['Líquido Extra no Bolso', formatCurrency(result.netExtras)],
+    ...(alimony > 0 ? [['Pensão Alimentícia sobre Extras', `- ${formatCurrency(alimony)}`]] : []),
+    ['Líquido Extra no Bolso', formatCurrency(netExtrasWithAlimony)],
     ['Reflexo em Férias + 1/3 + 13º + FGTS', formatCurrency(result.fgtsReflection + result.vacationThirdReflection + result.thirteenthReflection)],
   ];
 
@@ -450,11 +526,23 @@ export const generateOvertimePdf = (result: OvertimeResult) => {
   });
 
   drawFooter(doc);
+  return doc;
+};
+
+export const generateOvertimePdf = (result: OvertimeResult) => {
+  const doc = buildOvertimePdf(result);
   safeSavePdf(doc, `Horas_Extras_${ACTIVE_YEAR}.pdf`);
 };
 
 // 9. FGTS & SAQUE-ANIVERSÁRIO
-export const generateFgtsPdf = (result: FgtsResult) => {
+// O rótulo do saque-aniversário atual NÃO traz alíquota: `birthdayRatePercent`
+// é a alíquota da faixa do saldo projetado, enquanto o valor ao lado
+// (`birthdayWithdrawalCurrent`) foi calculado na faixa do saldo atual —
+// quando os saldos caem em faixas diferentes o rótulo mentia (ex.: "(15%)"
+// ao lado de um valor calculado a 30%). A tela mostra o valor sem %; o PDF
+// faz o mesmo. `buildFgtsPdf` existe para os testes inspecionarem o
+// documento; `generateFgtsPdf` é o caminho público.
+export const buildFgtsPdf = (result: FgtsResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `SIMULADOR FGTS ${ACTIVE_YEAR}`);
 
@@ -463,7 +551,7 @@ export const generateFgtsPdf = (result: FgtsResult) => {
     ['Total Acumulado de Depósitos', formatCurrency(result.totalDeposited)],
     ['Rendimentos Projetados (TR + Juros)', formatCurrency(result.totalInterestEarned)],
     ['Saldo Projetado Final', formatCurrency(result.projectedBalance)],
-    [`Saque-Aniversário Atual (${result.birthdayRatePercent}%)`, formatCurrency(result.birthdayWithdrawalCurrent)],
+    ['Saque-Aniversário Atual', formatCurrency(result.birthdayWithdrawalCurrent)],
     ['Saque-Aniversário sobre Saldo Projetado', formatCurrency(result.birthdayWithdrawalProjected)],
     ['Multa 40% (Demissão sem Justa Causa)', formatCurrency(result.fine40Current)],
     ['Total Saque na Rescisão (Saldo + 40%)', formatCurrency(result.terminationTotalWithdraw40)],
@@ -479,6 +567,11 @@ export const generateFgtsPdf = (result: FgtsResult) => {
   });
 
   drawFooter(doc);
+  return doc;
+};
+
+export const generateFgtsPdf = (result: FgtsResult) => {
+  const doc = buildFgtsPdf(result);
   safeSavePdf(doc, `Simulacao_FGTS_${ACTIVE_YEAR}.pdf`);
 };
 

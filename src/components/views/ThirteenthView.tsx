@@ -96,12 +96,13 @@ const ThirteenthView: React.FC = () => {
         ['1ª Parcela', formatCurrency(result.parcel1.value)],
         ['INSS (2ª parcela)', formatCurrency(result.parcel2.inss)],
         ['IRRF (2ª parcela)', formatCurrency(result.parcel2.irpf)],
+        ...(effectiveAlimony > 0 ? [['Pensão Alimentícia', formatCurrency(effectiveAlimony)] as [string, string]] : []),
         ['Total Líquido', formatCurrency(totalNetWithAlimony)],
       ],
-      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateThirteenthPdf(result)),
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateThirteenthPdf({ ...result, alimonyDiscount: effectiveAlimony })),
     });
     return () => clearSimulation();
-  }, [result, totalNetWithAlimony, registerSimulation, clearSimulation]);
+  }, [result, totalNetWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();

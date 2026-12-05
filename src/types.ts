@@ -160,6 +160,10 @@ export interface OvertimeResult {
   vacationThirdReflection: number;
   thirteenthReflection: number;
   totalLaborImpact: number;
+  // Pensão alimentícia descontada na tela (view), fora do cálculo do
+  // taxService — mesmo modelo do holerite (`alimonyDiscount` em
+  // CalculationResult). O gerador de PDF a subtrai do líquido de extras.
+  alimonyDiscount?: number;
 }
 
 export interface FgtsInput {
@@ -276,6 +280,10 @@ export interface ThirteenthResult {
   totalExtrasAverage: number;
   extrasBreakdown: ExtrasBreakdown;
   totalNet: number;
+  // Pensão alimentícia descontada na tela (view), fora do cálculo do
+  // taxService — mesmo modelo do holerite (`alimonyDiscount` em
+  // CalculationResult). O gerador de PDF a subtrai do total líquido.
+  alimonyDiscount?: number;
   parcel1: {
     value: number;
   };
@@ -331,6 +339,10 @@ export interface TerminationResult {
   totalFgtsDeduction: number;
   finalFgtsToWithdraw: number;
   finalNetTermination: number;
+  // Pensão alimentícia descontada na tela (view), fora do cálculo do
+  // taxService — mesmo modelo do holerite (`alimonyDiscount` em
+  // CalculationResult). O gerador de PDF a subtrai do total líquido.
+  alimonyDiscount?: number;
   unemploymentEstimate?: {
     eligible: boolean;
     estimatedInstallment: number;
@@ -362,6 +374,10 @@ export interface VacationResult {
   cardMargin: number;
   consignedDiscount: number;
   finalNetVacation: number;
+  // Pensão alimentícia descontada na tela (view), fora do cálculo do
+  // taxService — mesmo modelo do holerite (`alimonyDiscount` em
+  // CalculationResult). O gerador de PDF a subtrai do total líquido.
+  alimonyDiscount?: number;
 }
 
 export enum CalculationStatus {

@@ -1,12 +1,24 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  buildFgtsPdf,
   buildGenericSimulationPdf,
+  buildOvertimePdf,
   buildPrint3DPdf,
+  buildTerminationPdf,
+  buildThirteenthPdf,
+  buildVacationPdf,
   generateGenericSimulationPdf,
   generatePrint3DPdf,
   type Print3DInputsData,
   type Print3DSimulationData,
 } from '../pdfGenerator';
+import type {
+  FgtsResult,
+  OvertimeResult,
+  TerminationResult,
+  ThirteenthResult,
+  VacationResult,
+} from '../../types';
 import { formatCurrency } from '../formatters';
 
 // Extrai o texto bruto do PDF gerado (jsPDF grava o texto como literais
@@ -201,6 +213,300 @@ describe('pdfGenerator — PDF de impressão 3D', () => {
 
     expect(pageCount(downloaded)).toBe(pageCount(printed));
     expect(normalizePdfBytes(pdfText(downloaded))).toBe(normalizePdfBytes(pdfText(printed)));
+  });
+});
+
+describe('pdfGenerator — pensão alimentícia nos PDFs dedicados (A6)', () => {
+  // Fixtures espelham as amostras da auditoria (valores.md): os totais sem
+  // pensão são os da tela; com pensão, o PDF tem que mostrar a linha e o
+  // total líquido igual ao da tela (líquido − pensão, zerado no mínimo).
+  const extrasZero = {
+    value50: 0,
+    value100: 0,
+    valueNight: 0,
+    valueStandby: 0,
+    valueInterjornada: 0,
+    valueDsr: 0,
+    total: 0,
+  };
+
+  const thirteenthFixture: ThirteenthResult = {
+    totalGross: 5409.09,
+    totalExtrasAverage: 409.09,
+    extrasBreakdown: { ...extrasZero, total: 409.09 },
+    totalNet: 4435.56,
+    parcel1: { value: 2704.55 },
+    parcel2: {
+      grossReference: 5409.09,
+      inss: 558.79,
+      irpf: 114.74,
+      discountAdvance: 2704.55,
+      value: 2031.01,
+      totalConsignableMargin: 0,
+      availableConsignableMargin: 0,
+      cardMargin: 0,
+      consignedDiscount: 300,
+      finalValue: 1731.01,
+    },
+    finalTotalNet: 4435.56,
+  };
+
+  const vacationFixture: VacationResult = {
+    baseSalary: 3000,
+    entitledDays: 30,
+    maxDaysSold: 10,
+    effectiveDaysTaken: 20,
+    effectiveDaysSold: 10,
+    vacationGross: 2000,
+    vacationThird: 666.67,
+    allowanceGross: 1000,
+    allowanceThird: 333.33,
+    advanceThirteenth: 1500,
+    totalGross: 5500,
+    extrasBreakdown: extrasZero,
+    discountInss: 215.69,
+    discountIr: 0,
+    totalDiscounts: 215.69,
+    totalNet: 4984.31,
+    totalConsignableMargin: 0,
+    availableConsignableMargin: 0,
+    cardMargin: 0,
+    consignedDiscount: 300,
+    finalNetVacation: 4984.31,
+  };
+
+  const terminationFixture: TerminationResult = {
+    balanceSalary: 5000,
+    noticeWarning: 6500,
+    noticeDeduction: 0,
+    vacationProportional: 5000,
+    vacationMonths: 12,
+    vacationPeriodLabel: '12/12',
+    vacationExpired: 10000,
+    vacationThird: 5000,
+    thirteenthProportional: 5000,
+    thirteenthMonths: 12,
+    thirteenthPeriodLabel: '12/12',
+    thirteenthAdvanceDeduction: 2500,
+    fgtsFine: 7520,
+    fgtsFineRate: 0.4,
+    canWithdrawFgts: true,
+    fgtsWithdrawRate: 1,
+    estimatedFgtsBalance: 18800,
+    totalFgts: 26320,
+    totalGross: 36500,
+    totalExtrasAverage: 0,
+    extrasBreakdown: extrasZero,
+    discountInss: 1003.02,
+    discountIr: 0,
+    irBreakdown: { salary: 0, thirteenth: 0, vacation: 0, total: 0 },
+    totalDiscounts: 3503.02,
+    totalNet: 32996.98,
+    totalConsignableMargin: 0,
+    availableConsignableMargin: 0,
+    cardMargin: 0,
+    consignedDiscount: 5000,
+    remainingLoanBalance: 0,
+    warrantyUsed: 0,
+    fineUsed: 0,
+    totalFgtsDeduction: 0,
+    finalFgtsToWithdraw: 26320,
+    finalNetTermination: 27996.98,
+  };
+
+  const overtimeFixture: OvertimeResult = {
+    hourlyRate: 22.73,
+    value50: 340.91,
+    value100: 363.64,
+    valueNight: 207.77,
+    effectiveNightHours: 45.71,
+    valueStandby: 75.76,
+    valueInterjornada: 170.45,
+    subtotalExtras: 1158.53,
+    dsrValue: 231.71,
+    totalGrossExtras: 1390.24,
+    additionalInss: 194.64,
+    additionalIrpf: 477.22,
+    netExtras: 718.38,
+    fgtsReflection: 111.22,
+    vacationThirdReflection: 154.47,
+    thirteenthReflection: 115.85,
+    totalLaborImpact: 0,
+  };
+
+  it('13º com pensão traz a linha e o total líquido igual ao da tela', () => {
+    const doc = buildThirteenthPdf({ ...thirteenthFixture, alimonyDiscount: 500 });
+    const text = pdfText(doc);
+
+    expect(text).toContain('Pensão Alimentícia');
+    expect(text).toContain(brl(500));
+    // Tela: 4.435,56 − 500 = 3.935,56 (o valor antigo, sem pensão, some).
+    expect(text).toContain(brl(3935.56));
+    expect(text).not.toContain(brl(4435.56));
+  });
+
+  it('13º sem pensão não traz a linha e mantém o total', () => {
+    const doc = buildThirteenthPdf(thirteenthFixture);
+    const text = pdfText(doc);
+
+    expect(text).not.toContain('Pensão Alimentícia');
+    expect(text).toContain(brl(4435.56));
+  });
+
+  it('13º com pensão maior que o líquido zera o total (como a tela)', () => {
+    const doc = buildThirteenthPdf({ ...thirteenthFixture, alimonyDiscount: 5000 });
+    const text = pdfText(doc);
+
+    expect(text).toContain('Pensão Alimentícia');
+    expect(text).toContain(brl(0));
+    expect(text).not.toContain(brl(4435.56));
+  });
+
+  it('férias com pensão traz a linha e o total líquido igual ao da tela', () => {
+    const doc = buildVacationPdf({ ...vacationFixture, alimonyDiscount: 400 });
+    const text = pdfText(doc);
+
+    expect(text).toContain('Pensão Alimentícia');
+    expect(text).toContain(brl(400));
+    // Tela: 4.984,31 − 400 = 4.584,31.
+    expect(text).toContain(brl(4584.31));
+    expect(text).not.toContain(brl(4984.31));
+  });
+
+  it('rescisão com pensão traz a linha e o total líquido igual ao da tela', () => {
+    const doc = buildTerminationPdf({ ...terminationFixture, alimonyDiscount: 1000 });
+    const text = pdfText(doc);
+
+    expect(text).toContain('Pensão Alimentícia');
+    expect(text).toContain(brl(1000));
+    // Tela: 27.996,98 − 1.000 = 26.996,98.
+    expect(text).toContain(brl(26996.98));
+    expect(text).not.toContain(brl(27996.98));
+  });
+
+  it('horas extras com pensão traz a linha e o líquido igual ao da tela', () => {
+    const doc = buildOvertimePdf({ ...overtimeFixture, alimonyDiscount: 200 });
+    const text = pdfText(doc);
+
+    expect(text).toContain('Pensão Alimentícia sobre Extras');
+    expect(text).toContain(brl(200));
+    // Tela: 718,38 − 200 = 518,38.
+    expect(text).toContain(brl(518.38));
+    expect(text).not.toContain(brl(718.38));
+  });
+});
+
+describe('pdfGenerator — rescisão: multa do FGTS fora do TRCT (M1)', () => {
+  const base: TerminationResult = {
+    balanceSalary: 5000,
+    noticeWarning: 6500,
+    noticeDeduction: 0,
+    vacationProportional: 5000,
+    vacationMonths: 12,
+    vacationPeriodLabel: '12/12',
+    vacationExpired: 10000,
+    vacationThird: 5000,
+    thirteenthProportional: 5000,
+    thirteenthMonths: 12,
+    thirteenthPeriodLabel: '12/12',
+    thirteenthAdvanceDeduction: 2500,
+    fgtsFine: 7520,
+    fgtsFineRate: 0.4,
+    canWithdrawFgts: true,
+    fgtsWithdrawRate: 1,
+    estimatedFgtsBalance: 18800,
+    totalFgts: 26320,
+    totalGross: 36500,
+    totalExtrasAverage: 0,
+    extrasBreakdown: { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 },
+    discountInss: 1003.02,
+    discountIr: 0,
+    irBreakdown: { salary: 0, thirteenth: 0, vacation: 0, total: 0 },
+    totalDiscounts: 3503.02,
+    totalNet: 32996.98,
+    totalConsignableMargin: 0,
+    availableConsignableMargin: 0,
+    cardMargin: 0,
+    consignedDiscount: 5000,
+    remainingLoanBalance: 0,
+    warrantyUsed: 0,
+    fineUsed: 0,
+    totalFgtsDeduction: 0,
+    finalFgtsToWithdraw: 26320,
+    finalNetTermination: 27996.98,
+  };
+
+  it('a tabela do TRCT fecha: créditos − débitos = total declarado', () => {
+    // Créditos 36.500,00 (sem a multa) − débitos 8.503,02 = 27.996,98.
+    const doc = buildTerminationPdf(base);
+    const text = pdfText(doc);
+
+    expect(text).toContain(brl(27996.98));
+    // O total errado da soma antiga (com a multa nos créditos) some.
+    expect(text).not.toContain(brl(35516.98));
+    expect(text).not.toContain('Multa FGTS (40% - informativo)');
+  });
+
+  it('a multa aparece no bloco separado "Detalhamento FGTS", como na tela', () => {
+    const doc = buildTerminationPdf(base);
+    const text = pdfText(doc);
+
+    expect(text).toContain('Detalhamento FGTS');
+    expect(text).toContain('Saldo de Depósitos');
+    expect(text).toContain(brl(18800));
+    expect(text).toContain('Multa FGTS (40%)');
+    expect(text).toContain(brl(7520));
+    expect(text).toContain('Total em Conta FGTS');
+    expect(text).toContain(brl(26320));
+    expect(text).toContain('Total FGTS Disponível para Saque (100%)');
+  });
+
+  it('sem multa (pedido de demissão) o bloco não traz linha de multa e a tabela fecha', () => {
+    const doc = buildTerminationPdf({
+      ...base,
+      fgtsFine: 0,
+      fgtsFineRate: 0,
+      canWithdrawFgts: false,
+      totalFgts: 18800,
+      finalFgtsToWithdraw: 0,
+    });
+    const text = pdfText(doc);
+
+    expect(text).toContain('Detalhamento FGTS');
+    expect(text).not.toContain('Multa FGTS');
+    expect(text).not.toContain('Total FGTS Disponível para Saque');
+    expect(text).toContain(brl(27996.98));
+  });
+});
+
+describe('pdfGenerator — FGTS: rótulo do saque-aniversário atual (M2)', () => {
+  it('não usa a alíquota do saldo projetado no valor do saldo atual', () => {
+    // Saldo atual R$ 5.000 (faixa 30% + R$ 150 → R$ 1.650,00) e saldo
+    // projetado R$ 12.302,73 (faixa 15%): o rótulo antigo dizia "(15%)" ao
+    // lado de um valor calculado a 30%. A tela mostra o valor sem %.
+    const result: FgtsResult = {
+      monthlyDeposit: 280,
+      projectedBalance: 12302.73,
+      totalDeposited: 11720,
+      totalInterestEarned: 582.73,
+      birthdayBracketLabel: 'De R$ 10.000,01 a R$ 15.000,00',
+      birthdayRatePercent: 15,
+      birthdayAdditionalParcel: 1150,
+      birthdayWithdrawalCurrent: 1650,
+      birthdayWithdrawalProjected: 2995.41,
+      fine40Current: 2000,
+      fine20Current: 1000,
+      terminationTotalWithdraw40: 7000,
+      terminationTotalWithdraw20: 5000,
+    };
+    const doc = buildFgtsPdf(result);
+    const text = pdfText(doc);
+
+    expect(text).toContain('Saque-Aniversário Atual');
+    expect(text).toContain(brl(1650));
+    expect(text).toContain(brl(2995.41));
+    expect(text).not.toContain('Saque-Aniversário Atual (15%)');
+    expect(text).not.toContain('Saque-Aniversário Atual (30%)');
   });
 });
 

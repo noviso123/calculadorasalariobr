@@ -68,12 +68,13 @@ const OvertimeView: React.FC = () => {
         ['Total Bruto Extras', formatCurrency(result.totalGrossExtras)],
         ['INSS Marginal', formatCurrency(result.additionalInss)],
         ['IRRF Marginal', formatCurrency(result.additionalIrpf)],
+        ...(effectiveAlimony > 0 ? [['Pensão Alimentícia', formatCurrency(effectiveAlimony)] as [string, string]] : []),
         ['Líquido Extra', formatCurrency(netExtrasWithAlimony)],
       ],
-      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateOvertimePdf(result)),
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateOvertimePdf({ ...result, alimonyDiscount: effectiveAlimony })),
     });
     return () => clearSimulation();
-  }, [result, netExtrasWithAlimony, registerSimulation, clearSimulation]);
+  }, [result, netExtrasWithAlimony, effectiveAlimony, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
