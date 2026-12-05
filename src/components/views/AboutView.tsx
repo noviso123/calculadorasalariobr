@@ -133,10 +133,33 @@ const AboutView: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <p className="font-black text-slate-800 text-lg leading-tight">Jhonatan Satiro</p>
+                  <p className="text-sm font-semibold text-blue-600 mt-1">
+                    Consultor Credenciado Senior Sistemas — Gestão de Acesso e Segurança, HCM e Desenvolvimento LSP
+                  </p>
                   <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-                    Criador e responsável pela Calculadora Salário BR, portal de simuladores trabalhistas e tributários com cálculos baseados nas tabelas oficiais vigentes.
+                    Criador e responsável pela Calculadora Salário BR, portal de simuladores trabalhistas e tributários com cálculos baseados nas tabelas oficiais vigentes. Especialista em Senior Sistemas (HCM, GRS e Gestão de Acesso), com experiência em implantação, customizações, desenvolvimento, integrações e sustentação de ambientes corporativos, atuando com gestão de ponto, controle de acesso, LSP, Java, JavaScript e PL/SQL Oracle.
                   </p>
                   <ul className="mt-3 space-y-1 text-sm text-slate-500">
+                    <li>
+                      <strong className="text-slate-700">Atualmente:</strong> Consultor de Implementação na Service Core (desde maio de 2026), em Vitória, Espírito Santo.
+                    </li>
+                    <li>
+                      <strong className="text-slate-700">Formação:</strong> Bacharelado em Sistemas de Informação pela UBM — Centro Universitário de Barra Mansa (2017–2020).
+                    </li>
+                    <li>
+                      <strong className="text-slate-700">Certificações:</strong> Senior Certified Talent Operation Ponto e Senior Certified Gestão de Riscos e Segurança X, ambas pela Senior Sistemas (2026).
+                    </li>
+                    <li>
+                      <strong className="text-slate-700">LinkedIn:</strong>{' '}
+                      <a
+                        href="https://www.linkedin.com/in/jhonatan-satiro-008379148"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 font-semibold hover:underline"
+                      >
+                        linkedin.com/in/jhonatan-satiro-008379148
+                      </a>
+                    </li>
                     <li>
                       <strong className="text-slate-700">Contato:</strong>{' '}
                       <a href="mailto:jtsatiro@hotmail.com" className="text-blue-600 font-semibold hover:underline">

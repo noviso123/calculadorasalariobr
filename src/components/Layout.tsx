@@ -277,10 +277,13 @@ const GLOBAL_ORG_SCHEMA = {
       '@id': 'https://calculadorasalariobr.com.br/sobre#autor',
       name: 'Jhonatan Satiro',
       url: 'https://calculadorasalariobr.com.br/sobre',
-      jobTitle: 'Criador da Calculadora Salário BR',
+      jobTitle:
+        'Consultor Credenciado Senior Sistemas | Gestão de Acesso e Segurança, HCM e Desenvolvimento LSP, Java e Javascript',
       description:
-        'Criador e responsável pela Calculadora Salário BR, portal de simuladores trabalhistas e tributários com cálculos baseados nas tabelas oficiais vigentes.',
-      sameAs: [],
+        'Criador e responsável pela Calculadora Salário BR. Especialista em Senior Sistemas (HCM, GRS e Gestão de Acesso), consultor de implementação na Service Core, bacharel em Sistemas de Informação pela UBM — Centro Universitário de Barra Mansa.',
+      worksFor: { '@type': 'Organization', name: 'Service Core' },
+      alumniOf: { '@type': 'EducationalOrganization', name: 'UBM — Centro Universitário de Barra Mansa' },
+      sameAs: ['https://www.linkedin.com/in/jhonatan-satiro-008379148'],
     },
   ],
 };
