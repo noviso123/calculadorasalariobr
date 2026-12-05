@@ -765,7 +765,7 @@ export const ROUTE_DEEP_CONTENT: Record<string, RouteDeepContent> = {
     scenarios: [
       {
         label: 'Fatura de R$ 3.000/mês com 1% Cashback (Sem Anuidade)',
-        detail: 'Gera R$ 30/mês = R$ 360,00 livres garantidos no ano sem risco de expiração de pontos.',
+        detail: 'Pode gerar R$ 30/mês = até R$ 360,00 no ano, se mantida a fatura de R$ 3.000/mês e as regras do programa — valores estimados, sem garantia.',
       },
       {
         label: 'Fatura de R$ 8.000/mês (2,2 pts/US$ — isento de anuidade)',
