@@ -14,6 +14,13 @@ import { ADSENSE_SLOTS } from './config/adSlots';
 // completo, e (b) pré-carregar a view da rota atual antes da hidratação no
 // cliente (entry-client), para não exibir o fallback no primeiro acesso.
 // NotFoundView e MaintenanceView continuam estáticas (pequenas e críticas).
+// SalaryView (home, "/") TAMBÉM é estática: é a rota mais visitada e o
+// ponto de retorno de toda navegação (breadcrumb "Início"); deixá-la lazy
+// fazia a navegação client-side para a home exibir o esqueleto do Suspense
+// até o chunk baixar (até ~8 s na rede lenta do sandbox). Custo medido:
+// +~12 KiB gzip no JS inicial (chunk da view + Shared/localSalary/
+// ConsignedSection), que passam a vir no carregamento inicial de todas as
+// páginas — o ganho da otimização (792 KiB → ~240 KiB) fica preservado.
 const viewLoaders: Array<() => Promise<unknown>> = [];
 const viewLoaderByPath = new Map<string, () => Promise<unknown>>();
 
@@ -44,7 +51,6 @@ const RouteFallback: React.FC = () => (
   </div>
 );
 
-const SalaryView = lazyRouteView(['/'], () => import('./components/views/SalaryView'));
 const VacationView = lazyRouteView(['/ferias'], () => import('./components/views/VacationView'));
 const ThirteenthView = lazyRouteView(['/decimo-terceiro'], () => import('./components/views/ThirteenthView'));
 const TerminationView = lazyRouteView(['/rescisao'], () => import('./components/views/TerminationView'));
@@ -125,6 +131,7 @@ const CookiesPolicyView = lazyRouteView(['/politica-de-cookies'], () => import('
 const TermsView = lazyRouteView(['/termos'], () => import('./components/views/TermsView'));
 const AboutView = lazyRouteView(['/sobre'], () => import('./components/views/AboutView'));
 const ContactView = lazyRouteView(['/contato'], () => import('./components/views/ContactView'));
+import SalaryView from './components/views/SalaryView';
 import NotFoundView from './components/views/NotFoundView';
 import MaintenanceView from './components/views/MaintenanceView';
 import { TaxRuntimeProvider, useTaxRuntime } from './context/TaxRuntimeContext';
