@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { BRAZIL_STATES_HOLIDAYS } from '../../data/brazilHolidays';
+import { useSimulationShare } from '../../context/SimulationShareContext';
+import type { HolidayPdfItem } from '../../utils/pdfGenerator';
 import Schema from '../Schema';
 import { Calendar, Download, Printer, Info, CheckCircle2, Clock, MapPin, Plus, Search, Trash2 } from 'lucide-react';
 
@@ -442,6 +444,96 @@ const NationalHolidaysView: React.FC = () => {
     selectedCity !== 'ONLY_STATE' &&
     !curatedCityMap.has(selectedCity);
 
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Escopo exato do que a tela mostra (UF/cidade + categoria + busca), para o
+  // PDF dedicado descrever a mesma lista filtrada.
+  const scopeLabel = useMemo(() => {
+    let base: string;
+    if (selectedUf === 'ALL') {
+      base = 'Somente Nacionais e Facultativos';
+    } else if (selectedUf === 'ALL_STATES') {
+      base = 'Brasil Completo (27 estados + cidades)';
+    } else if (selectedCity === 'ALL_CITIES') {
+      base = `${BRAZIL_STATES_HOLIDAYS[selectedUf]?.name ?? selectedUf} (${selectedUf}) — Todos os municípios`;
+    } else if (selectedCity === 'ONLY_STATE') {
+      base = `${BRAZIL_STATES_HOLIDAYS[selectedUf]?.name ?? selectedUf} (${selectedUf}) — Somente estaduais`;
+    } else {
+      base = `${selectedCity}/${selectedUf}`;
+    }
+    const filterLabels: Record<HolidayFilter, string> = {
+      all: 'Todos',
+      national: 'Nacionais',
+      state: 'Estaduais',
+      municipal: 'Municipais',
+      optional: 'Facultativos',
+    };
+    const parts = [base, `Categoria: ${filterLabels[filter]}`];
+    const q = searchQuery.trim();
+    if (q) parts.push(`Busca: "${q}"`);
+    return parts.join(' · ');
+  }, [selectedUf, selectedCity, filter, searchQuery]);
+
+  const filenameSuffix = useMemo(
+    () =>
+      selectedUf === 'ALL'
+        ? 'nacional'
+        : selectedUf === 'ALL_STATES'
+          ? 'brasil-completo'
+          : selectedUf.toLowerCase(),
+    [selectedUf]
+  );
+
+  // Payload do PDF dedicado — os feriados JÁ FILTRADOS que a tela mostra,
+  // sem recalcular nada.
+  const holidaysPayload = useMemo<HolidayPdfItem[]>(
+    () =>
+      filteredHolidays.map((h) => ({
+        date: h.dateLabel,
+        weekday: h.weekday,
+        name: h.name,
+        type: h.typeLabel,
+        cltRule: h.cltRule,
+      })),
+    [filteredHolidays]
+  );
+
+  // "Gerar PDF / Imprimir" abre o PDF dedicado numa nova aba, para imprimir
+  // de lá; se o navegador bloquear a aba, baixa o arquivo como fallback.
+  // O window.print() antigo imprimia a lista sem controle de paginação e sem
+  // o escopo do filtro (UF/cidade), e os itens podiam partir no meio da página.
+  const handlePrintPdf = useCallback(() => {
+    import('../../utils/pdfGenerator').then((mod) => {
+      const doc = mod.buildHolidaysPdf(holidaysPayload, scopeLabel);
+      const url = URL.createObjectURL(doc.output('blob'));
+      const opened = window.open(url, '_blank', 'noopener');
+      if (opened) {
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } else {
+        URL.revokeObjectURL(url);
+        mod.generateHolidaysPdf(holidaysPayload, scopeLabel, filenameSuffix);
+      }
+    });
+  }, [holidaysPayload, scopeLabel, filenameSuffix]);
+
+  // Expõe a lista para o "Baixar PDF" da barra genérica: com downloadPdf
+  // registrado, ele usa o gerador dedicado em vez da raspagem do DOM (que
+  // gerava lixo — "ALL"/"ALL_CITIES" — nesta view).
+  useEffect(() => {
+    registerSimulation({
+      title: `Feriados ${ACTIVE_YEAR}`,
+      rows: [
+        ['Escopo', scopeLabel],
+        ['Feriados listados', `${holidaysPayload.length}`],
+      ],
+      downloadPdf: () =>
+        import('../../utils/pdfGenerator').then((mod) =>
+          mod.generateHolidaysPdf(holidaysPayload, scopeLabel, filenameSuffix)
+        ),
+    });
+    return () => clearSimulation();
+  }, [holidaysPayload, scopeLabel, filenameSuffix, registerSimulation, clearSimulation]);
+
   const handleAddCustomHoliday = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customHolidayName.trim() || !customDate) return;
@@ -547,7 +639,7 @@ const NationalHolidaysView: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handlePrintPdf}
               className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-black flex items-center gap-2 transition-colors cursor-pointer"
             >
               <Printer size={15} />

@@ -2,13 +2,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   buildFgtsPdf,
   buildGenericSimulationPdf,
+  buildHolidaysPdf,
   buildOvertimePdf,
   buildPrint3DPdf,
   buildTerminationPdf,
   buildThirteenthPdf,
   buildVacationPdf,
   generateGenericSimulationPdf,
+  generateHolidaysPdf,
   generatePrint3DPdf,
+  type HolidayPdfItem,
   type Print3DInputsData,
   type Print3DSimulationData,
 } from '../pdfGenerator';
@@ -580,5 +583,187 @@ describe('pdfGenerator — genérico e cabeçalho/rodapé compartilhados', () =>
     ).not.toThrow();
     expect(anchor.click).toHaveBeenCalled();
     expect(anchor.download).toBe('Simulacao_simulacao_curta_2026.pdf');
+  });
+});
+
+describe('pdfGenerator — "Imprimir / PDF" do financiamento e do MCMV (A4/A5)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  // As linhas são as mesmas que as views registram no contexto (e que o
+  // "Baixar PDF" genérico usa): o botão de impressão só muda o caminho de
+  // saída, nunca o conteúdo.
+  const financingRows: [string, string][] = [
+    ['Valor do imóvel', brl(350000)],
+    ['Entrada', brl(70000)],
+    ['Prazo', '360 meses'],
+    ['SAC (1ª parcela)', brl(2887.5)],
+    ['Price (parcela)', brl(3012.34)],
+  ];
+  const mcmvRows: [string, string][] = [
+    ['Faixa', 'Faixa 2 (R$ 2.850,01 a R$ 4.700)'],
+    ['Valor do imóvel', brl(220000)],
+    ['Subsídio estimado', brl(28000)],
+    ['Taxa', '5,50% a.a.'],
+    ['Parcela', `${brl(1234.56)} (PRICE, 360x)`],
+  ];
+  const pageUrl = 'https://calculadorasalariobr.com.br/financiamento-imobiliario';
+
+  it('genérico com as linhas do financiamento traz os valores da simulação', () => {
+    const doc = buildGenericSimulationPdf('Financiamento Imobiliário 2026', pageUrl, financingRows);
+    const text = pdfText(doc);
+
+    expect(text).toContain('FINANCIAMENTO IMOBILIÁRIO 2026');
+    expect(text).toContain(brl(350000));
+    expect(text).toContain(brl(70000));
+    expect(text).toContain('360 meses');
+    expect(text).toContain(brl(2887.5));
+    expect(text).toContain(brl(3012.34));
+  });
+
+  it('genérico com as linhas do MCMV traz faixa, subsídio, taxa e parcela', () => {
+    const doc = buildGenericSimulationPdf(
+      'Minha Casa, Minha Vida 2026',
+      'https://calculadorasalariobr.com.br/minha-casa-minha-vida',
+      mcmvRows
+    );
+    const text = pdfText(doc);
+
+    expect(text).toContain('MINHA CASA, MINHA VIDA 2026');
+    expect(text).toContain('Faixa 2 (R$ 2.850,01 a R$ 4.700)');
+    expect(text).toContain(brl(220000));
+    expect(text).toContain(brl(28000));
+    expect(text).toContain('5,50% a.a.');
+    expect(text).toContain(brl(1234.56));
+  });
+
+  it('"Imprimir / PDF" gera o mesmo documento que o "Baixar PDF" (genérico)', () => {
+    // O botão de impressão das duas views usa buildGenericSimulationPdf e o
+    // de download usa generateGenericSimulationPdf (que chama o mesmo build);
+    // os dois têm que produzir o mesmo conteúdo. A linha "Gerado em ..." e
+    // os metadados /ID e /CreationDate mudam entre construções, por isso
+    // são removidos da comparação (mesma normalização do teste da 3D).
+    const normalizePdfBytes = (text: string): string =>
+      text
+        .replace(/Gerado em [^|]+\|/g, 'Gerado em |')
+        .replace(/\/ID \[ <[0-9A-F]+> <[0-9A-F]+> \]/g, '/ID []')
+        .replace(/\/CreationDate \(D:[^)]+\)/g, '/CreationDate ()');
+    const printed = buildGenericSimulationPdf('Financiamento Imobiliário 2026', pageUrl, financingRows);
+    const downloaded = buildGenericSimulationPdf('Financiamento Imobiliário 2026', pageUrl, financingRows);
+
+    expect(pageCount(downloaded)).toBe(pageCount(printed));
+    expect(normalizePdfBytes(pdfText(downloaded))).toBe(normalizePdfBytes(pdfText(printed)));
+  });
+});
+
+describe('pdfGenerator — PDF dedicado de feriados (M3)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  // O texto do PDF sai quebrado em linhas (operadores Tj/T* entre elas);
+  // junta as linhas de cada bloco para asserções sobre o texto corrido
+  // (ex.: um nome longo que embrulhou em duas linhas continua legível).
+  const flatText = (doc: { output: (type: 'arraybuffer') => ArrayBuffer }): string =>
+    pdfText(doc).replace(/\)\s*Tj\s*T\*\s*\(/g, ' ');
+
+  // Lista já filtrada, como a view entrega ao gerador (os feriados que a
+  // tela mostra, sem recalcular nada).
+  const filteredHolidays: HolidayPdfItem[] = [
+    {
+      date: '01/01/2026',
+      weekday: 'Quinta-feira',
+      name: 'Confraternização Universal (Ano Novo)',
+      type: 'Feriado Nacional',
+      cltRule: 'Folga obrigatória ou hora extra 100% (em dobro).',
+    },
+    {
+      date: '21/04/2026',
+      weekday: 'Terça-feira',
+      name: 'Tiradentes',
+      type: 'Feriado Nacional',
+      cltRule: 'Folga obrigatória ou hora extra 100% (em dobro).',
+    },
+    {
+      date: '25/12/2026',
+      weekday: 'Sexta-feira',
+      name: 'Natal',
+      type: 'Feriado Nacional',
+      cltRule: 'Folga obrigatória ou hora extra 100% (em dobro).',
+    },
+  ];
+  const scopeLabel = 'Somente Nacionais e Facultativos · Categoria: Todos';
+
+  it('traz a tabela com os feriados filtrados, o escopo e a regra CLT', () => {
+    const doc = buildHolidaysPdf(filteredHolidays, scopeLabel);
+    const text = flatText(doc);
+
+    expect(pageCount(doc)).toBe(1);
+    expect(text).toContain('FERIADOS 2026');
+    expect(text).toContain('Somente Nacionais e Facultativos');
+    expect(text).toContain('3 feriados listados');
+    expect(text).toContain('01/01/2026');
+    expect(text).toContain('Quinta-feira');
+    expect(text).toContain('Confraternização Universal (Ano Novo)');
+    expect(text).toContain('21/04/2026');
+    expect(text).toContain('Tiradentes');
+    expect(text).toContain('25/12/2026');
+    expect(text).toContain('Natal');
+    expect(text).toContain('Feriado Nacional');
+    expect(text).toContain('Folga obrigatória');
+    expect(text).toContain('100% (em dobro)');
+    expect(text).toContain('Página 1 de 1');
+  });
+
+  it('só imprime os feriados recebidos — respeita o filtro da tela', () => {
+    // A view filtrou só os nacionais de janeiro: um feriado estadual que
+    // não está na lista não pode aparecer no documento.
+    const doc = buildHolidaysPdf([filteredHolidays[0]], scopeLabel);
+    const text = flatText(doc);
+
+    expect(text).toContain('Confraternização Universal (Ano Novo)');
+    expect(text).toContain('1 feriado listado');
+    expect(text).not.toContain('Tiradentes');
+    expect(text).not.toContain('Natal');
+    expect(text).not.toContain('Independência');
+  });
+
+  it('lista vazia gera o documento sem erro, com aviso no lugar da tabela', () => {
+    const doc = buildHolidaysPdf([], scopeLabel);
+    const text = pdfText(doc);
+
+    expect(pageCount(doc)).toBe(1);
+    expect(text).toContain('0 feriados listados');
+    expect(text).toContain('Nenhum feriado encontrado para esse filtro.');
+  });
+
+  it('o caminho público generateHolidaysPdf funciona de ponta a ponta', () => {
+    const anchor = { click: vi.fn(), href: '', download: '' };
+    vi.stubGlobal('document', {
+      createElement: () => anchor,
+      body: { appendChild: vi.fn(), removeChild: vi.fn() },
+    });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fake');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+    expect(() => generateHolidaysPdf(filteredHolidays, scopeLabel)).not.toThrow();
+    expect(anchor.click).toHaveBeenCalled();
+    expect(anchor.download).toBe('Feriados_nacional_2026.pdf');
+  });
+
+  it('o sufixo do nome do arquivo segue a UF selecionada', () => {
+    const anchor = { click: vi.fn(), href: '', download: '' };
+    vi.stubGlobal('document', {
+      createElement: () => anchor,
+      body: { appendChild: vi.fn(), removeChild: vi.fn() },
+    });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fake');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+
+    generateHolidaysPdf(filteredHolidays, scopeLabel, 'brasil-completo');
+    expect(anchor.download).toBe('Feriados_brasil_completo_2026.pdf');
   });
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
@@ -37,20 +37,47 @@ const HomeFinancingView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  const simulationTitle = `Financiamento Imobiliário ${ACTIVE_YEAR}`;
+
+  // Linhas do PDF — as mesmas do "Baixar PDF" genérico e do "Imprimir / PDF",
+  // para os dois nunca divergirem.
+  const simulationRows = useMemo<[string, string][]>(
+    () => [
+      ['Valor do imóvel', formatCurrency(propertyValue)],
+      ['Entrada', formatCurrency(downPayment)],
+      ['Prazo', `${sim.n} meses`],
+      ['SAC (1ª parcela)', formatCurrency(sim.sacFirst)],
+      ['Price (parcela)', formatCurrency(sim.priceInstallment)],
+    ],
+    [sim, propertyValue, downPayment]
+  );
+
+  // "Imprimir / PDF" abre o MESMO PDF genérico numa nova aba, para imprimir
+  // de lá; se o navegador bloquear a aba, baixa o arquivo como fallback.
+  // O window.print() antigo imprimia a página inteira (formulário + resultados),
+  // um documento sem sentido comparado ao PDF da simulação.
+  const handlePrintPdf = useCallback(() => {
+    import('../../utils/pdfGenerator').then((mod) => {
+      const doc = mod.buildGenericSimulationPdf(simulationTitle, window.location.href, simulationRows);
+      const url = URL.createObjectURL(doc.output('blob'));
+      const opened = window.open(url, '_blank', 'noopener');
+      if (opened) {
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } else {
+        URL.revokeObjectURL(url);
+        mod.generateGenericSimulationPdf(simulationTitle, window.location.href, simulationRows);
+      }
+    });
+  }, [simulationTitle, simulationRows]);
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
     registerSimulation({
-      title: `Financiamento Imobiliário ${ACTIVE_YEAR}`,
-      rows: [
-        ['Valor do imóvel', formatCurrency(propertyValue)],
-        ['Entrada', formatCurrency(downPayment)],
-        ['Prazo', `${sim.n} meses`],
-        ['SAC (1ª parcela)', formatCurrency(sim.sacFirst)],
-        ['Price (parcela)', formatCurrency(sim.priceInstallment)],
-      ],
+      title: simulationTitle,
+      rows: simulationRows,
     });
     return () => clearSimulation();
-  }, [sim, propertyValue, downPayment, registerSimulation, clearSimulation]);
+  }, [simulationTitle, simulationRows, registerSimulation, clearSimulation]);
 
   const handleExportCsv = () => {
     const n = sim.n;
@@ -168,7 +195,7 @@ const HomeFinancingView: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handlePrintPdf}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-black shadow-sm transition-colors cursor-pointer"
             >
               <Printer size={14} />

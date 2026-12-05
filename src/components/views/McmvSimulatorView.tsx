@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
@@ -151,20 +151,47 @@ const McmvSimulatorView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  const simulationTitle = `Minha Casa, Minha Vida ${ACTIVE_YEAR}`;
+
+  // Linhas do PDF — as mesmas do "Baixar PDF" genérico e do "Imprimir / PDF",
+  // para os dois nunca divergirem.
+  const simulationRows = useMemo<[string, string][]>(
+    () => [
+      ['Faixa', sim.faixaLabel],
+      ['Valor do imóvel', formatCurrency(propertyValue)],
+      ['Subsídio estimado', formatCurrency(sim.estimatedSubsidy)],
+      ['Taxa', `${sim.annualRate.toFixed(2)}% a.a.`],
+      ['Parcela', `${formatCurrency(sim.selectedFirstInstallment)} (${amortSystem.toUpperCase()}, ${sim.n}x)`],
+    ],
+    [sim, propertyValue, amortSystem]
+  );
+
+  // "Imprimir / PDF" abre o MESMO PDF genérico numa nova aba, para imprimir
+  // de lá; se o navegador bloquear a aba, baixa o arquivo como fallback.
+  // O window.print() antigo imprimia a página inteira (formulário + alertas
+  // de enquadramento), um documento sem sentido comparado ao PDF da simulação.
+  const handlePrintPdf = useCallback(() => {
+    import('../../utils/pdfGenerator').then((mod) => {
+      const doc = mod.buildGenericSimulationPdf(simulationTitle, window.location.href, simulationRows);
+      const url = URL.createObjectURL(doc.output('blob'));
+      const opened = window.open(url, '_blank', 'noopener');
+      if (opened) {
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } else {
+        URL.revokeObjectURL(url);
+        mod.generateGenericSimulationPdf(simulationTitle, window.location.href, simulationRows);
+      }
+    });
+  }, [simulationTitle, simulationRows]);
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
     registerSimulation({
-      title: `Minha Casa, Minha Vida ${ACTIVE_YEAR}`,
-      rows: [
-        ['Faixa', sim.faixaLabel],
-        ['Valor do imóvel', formatCurrency(propertyValue)],
-        ['Subsídio estimado', formatCurrency(sim.estimatedSubsidy)],
-        ['Taxa', `${sim.annualRate.toFixed(2)}% a.a.`],
-        ['Parcela', `${formatCurrency(sim.selectedFirstInstallment)} (${amortSystem.toUpperCase()}, ${sim.n}x)`],
-      ],
+      title: simulationTitle,
+      rows: simulationRows,
     });
     return () => clearSimulation();
-  }, [sim, propertyValue, amortSystem, registerSimulation, clearSimulation]);
+  }, [simulationTitle, simulationRows, registerSimulation, clearSimulation]);
 
   const handleExportCsv = () => {
     const n = sim.n;
@@ -464,7 +491,7 @@ const McmvSimulatorView: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handlePrintPdf}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-black shadow-sm transition-colors cursor-pointer"
             >
               <Printer size={14} />

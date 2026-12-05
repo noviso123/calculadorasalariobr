@@ -932,6 +932,77 @@ export const generatePrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DIn
   safeSavePdf(doc, `Custo_Impressao_3D_${ACTIVE_YEAR}.pdf`);
 };
 
+// 11. FERIADOS NACIONAIS, ESTADUAIS E MUNICIPAIS
+export interface HolidayPdfItem {
+  date: string;
+  weekday: string;
+  name: string;
+  type: string;
+  cltRule: string;
+}
+
+export const buildHolidaysPdf = (holidays: HolidayPdfItem[], scopeLabel: string): jsPDF => {
+  const doc = new jsPDF();
+  drawHeader(doc, `FERIADOS ${ACTIVE_YEAR}`);
+
+  // Escopo exato da lista (UF/cidade + categoria + busca), para o documento
+  // dizer o que a tela mostrava — o escopo sumia na impressão antiga.
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
+  const scopeLines = doc.splitTextToSize(`Escopo: ${scopeLabel}`, 182);
+  doc.text(scopeLines, 14, 42);
+  const countY = 42 + scopeLines.length * 5 + 2;
+  doc.text(
+    holidays.length === 1 ? '1 feriado listado' : `${holidays.length} feriados listados`,
+    14,
+    countY
+  );
+
+  if (holidays.length === 0) {
+    doc.setFontSize(10);
+    doc.text('Nenhum feriado encontrado para esse filtro.', 14, countY + 12);
+  } else {
+    autoTable(doc, {
+      startY: countY + 6,
+      head: [['Data', 'Dia', 'Feriado', 'Tipo', 'Regra CLT']],
+      body: holidays.map((h) => [h.date, h.weekday, h.name, h.type, h.cltRule]),
+      theme: 'striped',
+      headStyles: { fillColor: BRAND_PRIMARY },
+      styles: { fontSize: 8.5, cellPadding: 3 },
+      columnStyles: {
+        // Data e Dia com largura fixa para a data nunca partir no meio
+        // ("01/01/202" + "6" em duas linhas); Feriado e Regra CLT dividem
+        // o restante — nomes e regras longas quebram entre palavras, o que
+        // é legível numa célula de tabela.
+        0: { cellWidth: 24 },
+        1: { cellWidth: 26 },
+        2: { cellWidth: 52 },
+        3: { cellWidth: 30 },
+      },
+    });
+  }
+
+  drawFooter(doc);
+  return doc;
+};
+
+export const generateHolidaysPdf = (
+  holidays: HolidayPdfItem[],
+  scopeLabel: string,
+  filenameSuffix = 'nacional'
+) => {
+  const doc = buildHolidaysPdf(holidays, scopeLabel);
+  const slug = (filenameSuffix || 'nacional')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/gi, '_')
+    .replace(/^_|_$/g, '')
+    .slice(0, 32);
+  safeSavePdf(doc, `Feriados_${slug || 'nacional'}_${ACTIVE_YEAR}.pdf`);
+};
+
 // 12. EXPORTAÇÃO GENÉRICA PARA QUALQUER SIMULADOR
 export const buildGenericSimulationPdf = (
   title: string,
