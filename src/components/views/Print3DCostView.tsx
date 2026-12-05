@@ -194,6 +194,10 @@ const Print3DCostView: React.FC = () => {
 
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
+    const printerName = PRINTER_CATALOG.find((p) => p.id === selectedPrinterId)?.name || 'Impressora 3D';
+    const itemName =
+      ITEM_PRESETS.find((i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes)?.label ||
+      `Peca Personalizada (${partWeightGrams}g)`;
     registerSimulation({
       title: `Custo de Impressão 3D ${ACTIVE_YEAR}`,
       rows: [
@@ -202,9 +206,59 @@ const Print3DCostView: React.FC = () => {
         ['Preço de venda sugerido', formatCurrency(sim.suggestedPrice)],
         ['Lucro real', `${formatCurrency(sim.netProfitValue)} (${sim.realNetMarginPct.toFixed(1)}%)`],
       ],
+      downloadPdf: () =>
+        import('../../utils/pdfGenerator').then((mod) =>
+          mod.generatePrint3DPdf(sim, {
+            printerName,
+            itemName,
+            quantity,
+            filamentPricePerKg,
+            partWeightGrams,
+            wastePercent,
+            printHours,
+            printMinutes,
+            printerWatts,
+            kwhPrice,
+            printerPrice,
+            printerLifespanHours,
+            maintenancePerHour,
+            failureRatePercent,
+            laborMinutes,
+            laborHourlyRate,
+            packagingCost,
+            marketplaceFeePercent,
+            taxPercent,
+            desiredProfitPercent,
+            discountPercent,
+          })
+        ),
     });
     return () => clearSimulation();
-  }, [sim, partWeightGrams, printHours, registerSimulation, clearSimulation]);
+  }, [
+    sim,
+    partWeightGrams,
+    printHours,
+    printMinutes,
+    quantity,
+    selectedPrinterId,
+    filamentPricePerKg,
+    wastePercent,
+    printerWatts,
+    kwhPrice,
+    printerPrice,
+    printerLifespanHours,
+    maintenancePerHour,
+    failureRatePercent,
+    laborMinutes,
+    laborHourlyRate,
+    packagingCost,
+    marketplaceFeePercent,
+    taxPercent,
+    desiredProfitPercent,
+    discountPercent,
+    registerSimulation,
+    clearSimulation,
+  ]);
 
   const handleExportCsv = () => {
     const fmt = (v: number) => v.toFixed(2).replace('.', ',');

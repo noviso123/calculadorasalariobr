@@ -30,13 +30,36 @@ const BRAND_PRIMARY: [number, number, number] = [30, 58, 138];
 const BRAND_ACCENT: [number, number, number] = [30, 64, 175];
 const TEXT_SLATE: [number, number, number] = [71, 85, 105];
 
+// Logo do site (public/icon-192.png, 192x192, 728 bytes) embutida como base64.
+// O PNG tem fundo sólido #1e3a8a — exatamente BRAND_PRIMARY — por isso é
+// desenhado direto sobre a faixa do cabeçalho: o quadrado azul some na faixa
+// e só aparece o glifo branco da calculadora. Não usar chip branco aqui:
+// o glifo branco sumiria no fundo branco.
+const LOGO_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAACn0lEQVR42u3asQkFIRBAQSuxkKvGeuzDJi/RCowURXYOXrzgOsn/pvzVLkUtOQQBIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEgASABIAEwyffeBwAAAAAAAAAAAAAAAAAAAAAAAACwD4Cf8uwGANkNALIbAGQ3AMhuAJDdRAZQ2q/NAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACC7AUB2A4DsBgDZDQCyGwBkNwDIbgCQ3QAguwFAdgOAAHDIAsAhCwCHLAACHPLKZx4AAJgHAADmAQCAeQAAYB4AAJgHAADmAQCAeQAAYB4AAAAAAAAAAAAAAAAAAAAAXoN6DQoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHYDgKcQnkIAAAAAALiQAADgQgIAgAsJAAAuJAAAuJAAAOBCAgCACwkAAC4kAAC4kAAA4EICAIALCQAAshsAZDcAyG4AkN0AILsBQHYDgABwyALAIQsAhywAPIXwFAIAAMwDAADzAADAPAAAMA8AAMwDAADzAADAPAAAMA8AAMwDAADzAADAPAAAMA8ALw69BgXAIQMAgEMGAACHDAAAAAAAAAAAAAAAAAAAAAAAAAAAwIl/N313PgAAAAAAAAAAAAAAAAAAAAAAAAAACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkACQAJAAkAAeAQFLkBquj3pNCauDwAAAAASUVORK5CYII=';
+
 const drawHeader = (doc: jsPDF, title: string) => {
   doc.setFillColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
   doc.rect(0, 0, 210, 35, 'F');
 
-  doc.setFontSize(22);
-  doc.setTextColor(255, 255, 255);
+  // Logo à esquerda (22x22 mm, centralizada na faixa de 35 mm). O fundo do
+  // ícone é o mesmo azul da faixa, então só o glifo branco aparece.
+  try {
+    doc.addImage(LOGO_DATA_URL, 'PNG', 10, 6.5, 22, 22);
+  } catch {
+    // Sem a logo o cabeçalho continua válido — nunca quebrar o PDF por ela.
+  }
+
+  // Título com tamanho dinâmico: reduz a fonte até caber (máx. 148 mm, para
+  // não colidir com a logo), em vez de cortar o texto.
   doc.setFont('helvetica', 'bold');
+  doc.setTextColor(255, 255, 255);
+  let titleFontSize = 22;
+  doc.setFontSize(titleFontSize);
+  while (titleFontSize > 10 && doc.getTextWidth(title) > 148) {
+    titleFontSize -= 1;
+    doc.setFontSize(titleFontSize);
+  }
   doc.text(title, 105, 18, { align: 'center' });
 
   doc.setFontSize(10);
@@ -56,6 +79,7 @@ const drawFooter = (doc: jsPDF) => {
     doc.setPage(i);
     doc.setFontSize(7.5);
     doc.setTextColor(120);
+    doc.text(`Página ${i} de ${pageCount}`, 196, 277, { align: 'right' });
     doc.text(
       `Gerado em ${new Date().toLocaleString('pt-BR')} | Base ${ACTIVE_YEAR} vigente (sem valor fiscal ou jurídico oficial).`,
       105,
@@ -78,6 +102,19 @@ const drawFooter = (doc: jsPDF) => {
 const getFinalY = (doc: jsPDF, fallback = 120): number => {
   return (doc as JsPDFWithAutoTable).lastAutoTable?.finalY ?? fallback;
 };
+
+// Garante espaço vertical para um bloco: se não couber na página atual,
+// abre uma nova página e retorna o Y inicial dela (abaixo do cabeçalho).
+const ensureSpace = (doc: jsPDF, y: number, needed: number): number => {
+  if (y + needed > 272) {
+    doc.addPage();
+    return 45;
+  }
+  return y;
+};
+
+const formatPrintTime = (hours: number, minutes: number): string =>
+  `${hours}h${String(minutes).padStart(2, '0')}m`;
 
 const safeSavePdf = (doc: jsPDF, filename: string) => {
   try {
@@ -542,15 +579,275 @@ export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
   safeSavePdf(doc, `Simulacao_Escala_6x1_${ACTIVE_YEAR}.pdf`);
 };
 
+// 11. CUSTO DE IMPRESSÃO 3D (ORÇAMENTO)
+// Os números vêm prontos do `sim` da view — nada é recalculado aqui.
+// `suggestedPrice` já é o preço final (com desconto aplicado, se houver);
+// `originalSuggestedPrice` é o preço sugerido antes do desconto.
+export interface Print3DSimulationData {
+  totalPrintHours: number;
+  effectiveGrams: number;
+  materialCost: number;
+  kwhUsed: number;
+  energyCost: number;
+  depreciationCost: number;
+  maintenanceCost: number;
+  laborCost: number;
+  failureReserve: number;
+  totalProductionCost: number;
+  suggestedPrice: number;
+  originalSuggestedPrice: number;
+  marketplaceFeeValue: number;
+  taxValue: number;
+  netProfitValue: number;
+  realNetMarginPct: number;
+  markupMultiplier: number;
+  breakEvenPrice: number;
+}
+
+export interface Print3DInputsData {
+  printerName: string;
+  itemName: string;
+  quantity: number;
+  filamentPricePerKg: number;
+  partWeightGrams: number;
+  wastePercent: number;
+  printHours: number;
+  printMinutes: number;
+  printerWatts: number;
+  kwhPrice: number;
+  printerPrice: number;
+  printerLifespanHours: number;
+  maintenancePerHour: number;
+  failureRatePercent: number;
+  laborMinutes: number;
+  laborHourlyRate: number;
+  packagingCost: number;
+  marketplaceFeePercent: number;
+  taxPercent: number;
+  desiredProfitPercent: number;
+  discountPercent: number;
+}
+
+const truncateText = (text: string, maxLength: number): string =>
+  text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
+
+export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInputsData): jsPDF => {
+  const doc = new jsPDF();
+  const qty = Math.max(1, Math.floor(inputs.quantity) || 1);
+  const hasLot = qty > 1;
+  const lot = (v: number) => v * qty;
+  const money = (v: number) => formatCurrency(v);
+
+  drawHeader(doc, `CUSTO DE IMPRESSÃO 3D ${ACTIVE_YEAR}`);
+
+  // Identificação da peça / impressora / quantidade / tempo.
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
+  doc.text(`Peça: ${truncateText(inputs.itemName, 95)}`, 14, 42, { maxWidth: 182 });
+  doc.text(
+    `Impressora: ${truncateText(inputs.printerName, 60)}  ·  Quantidade: ${qty} un.  ·  Tempo estimado: ${formatPrintTime(inputs.printHours, inputs.printMinutes)} por unidade`,
+    14,
+    47,
+    { maxWidth: 182 }
+  );
+
+  // (a) Composição do custo — unitário e, quando há lote, total do lote.
+  const costHead = hasLot
+    ? [['Composição do custo', 'Unitário', `Total do lote (${qty} un.)`]]
+    : [['Composição do custo', 'Valor']];
+  const costRow = (label: string, value: number): string[] =>
+    hasLot ? [label, money(value), money(lot(value))] : [label, money(value)];
+  autoTable(doc, {
+    startY: 53,
+    head: costHead,
+    body: [
+      costRow(`Material (Filamento/Resina) — ${sim.effectiveGrams.toFixed(1)}g c/ perdas`, sim.materialCost),
+      costRow(`Energia elétrica — ${sim.kwhUsed.toFixed(2).replace('.', ',')} kWh`, sim.energyCost),
+      costRow('Depreciação da impressora', sim.depreciationCost),
+      costRow('Manutenção e insumos', sim.maintenanceCost),
+      costRow(`Mão de obra / pós-processamento (${inputs.laborMinutes} min)`, sim.laborCost),
+      costRow('Embalagem / etiqueta', inputs.packagingCost),
+      costRow(`Reserva para falhas (${inputs.failureRatePercent}%)`, sim.failureReserve),
+    ],
+    foot: [
+      hasLot
+        ? ['Custo total de produção', money(sim.totalProductionCost), money(lot(sim.totalProductionCost))]
+        : ['Custo total de produção', money(sim.totalProductionCost)],
+    ],
+    theme: 'grid',
+    headStyles: { fillColor: BRAND_PRIMARY },
+    footStyles: { fillColor: BRAND_PRIMARY, textColor: 255, fontStyle: 'bold' },
+    columnStyles: hasLot ? { 1: { halign: 'right' }, 2: { halign: 'right' } } : { 1: { halign: 'right' } },
+  });
+
+  // (f) Gráfico de barras da composição do custo (retângulos nativos).
+  let y = getFinalY(doc) + 8;
+  const chartItems: [string, number][] = [
+    ['Material', sim.materialCost],
+    ['Energia', sim.energyCost],
+    ['Depreciação', sim.depreciationCost],
+    ['Manutenção', sim.maintenanceCost],
+    ['Mão de obra', sim.laborCost],
+    ['Embalagem', inputs.packagingCost],
+    ['Reserva p/ falhas', sim.failureReserve],
+  ];
+  const maxCost = Math.max(...chartItems.map(([, v]) => v), 0);
+  if (maxCost > 0) {
+    y = ensureSpace(doc, y, 14 + chartItems.length * 7.5);
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
+    doc.text('Composição do custo por peça', 14, y);
+    y += 7;
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'normal');
+    for (const [label, value] of chartItems) {
+      doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
+      doc.text(label, 14, y + 3.5);
+      const barWidth = (value / maxCost) * 100;
+      if (barWidth > 0) {
+        doc.setFillColor(BRAND_ACCENT[0], BRAND_ACCENT[1], BRAND_ACCENT[2]);
+        doc.rect(72, y, Math.max(barWidth, 0.8), 5, 'F');
+      }
+      doc.setTextColor(15, 23, 42);
+      doc.text(money(value), 196, y + 3.5, { align: 'right' });
+      y += 7.5;
+    }
+    y += 2;
+  }
+
+  // (b) Formação do preço de venda.
+  y = ensureSpace(doc, y, 30);
+  const priceHead = hasLot
+    ? [['Formação do preço de venda', 'Unitário', `Total do lote (${qty} un.)`]]
+    : [['Formação do preço de venda', 'Valor']];
+  const priceRow = (label: string, value: string, lotValue?: string): string[] =>
+    hasLot ? [label, value, lotValue ?? value] : [label, value];
+  const priceBody: string[][] = [
+    priceRow('Custo total de produção', money(sim.totalProductionCost), money(lot(sim.totalProductionCost))),
+    priceRow(
+      `Taxa do marketplace / cartão (${inputs.marketplaceFeePercent}%)`,
+      money(sim.marketplaceFeeValue),
+      money(lot(sim.marketplaceFeeValue))
+    ),
+    priceRow(`Impostos (${inputs.taxPercent}%)`, money(sim.taxValue), money(lot(sim.taxValue))),
+    priceRow(
+      `Lucro líquido (${sim.realNetMarginPct.toFixed(1).replace('.', ',')}%)`,
+      money(sim.netProfitValue),
+      money(lot(sim.netProfitValue))
+    ),
+    priceRow('Preço de equilíbrio (lucro zero)', money(sim.breakEvenPrice), money(lot(sim.breakEvenPrice))),
+    priceRow('Markup sobre o custo', `${sim.markupMultiplier.toFixed(2).replace('.', ',')}x`, '—'),
+  ];
+  if (inputs.discountPercent > 0) {
+    priceBody.push(
+      priceRow('Preço sugerido (sem desconto)', money(sim.originalSuggestedPrice), money(lot(sim.originalSuggestedPrice)))
+    );
+  }
+  autoTable(doc, {
+    startY: y,
+    head: priceHead,
+    body: priceBody,
+    foot: [
+      hasLot
+        ? [
+            inputs.discountPercent > 0 ? `Preço final sugerido (com ${inputs.discountPercent}% OFF)` : 'Preço de venda sugerido',
+            money(sim.suggestedPrice),
+            money(lot(sim.suggestedPrice)),
+          ]
+        : [
+            inputs.discountPercent > 0 ? `Preço final sugerido (com ${inputs.discountPercent}% OFF)` : 'Preço de venda sugerido',
+            money(sim.suggestedPrice),
+          ],
+    ],
+    theme: 'grid',
+    headStyles: { fillColor: BRAND_PRIMARY },
+    footStyles: { fillColor: BRAND_PRIMARY, textColor: 255, fontStyle: 'bold' },
+    columnStyles: hasLot ? { 1: { halign: 'right' }, 2: { halign: 'right' } } : { 1: { halign: 'right' } },
+  });
+
+  // (c) Caixa de destaque — lucro líquido e margem real.
+  let boxY = getFinalY(doc) + 12;
+  boxY = ensureSpace(doc, boxY, 32);
+  doc.setFillColor(248, 250, 252);
+  doc.roundedRect(14, boxY, 182, 30, 3, 3, 'F');
+  doc.setFontSize(11);
+  doc.setTextColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
+  doc.setFont('helvetica', 'bold');
+  doc.text(
+    `LUCRO LÍQUIDO POR PEÇA: ${money(sim.netProfitValue)}  (margem real ${sim.realNetMarginPct.toFixed(1).replace('.', ',')}%)`,
+    20,
+    boxY + 11
+  );
+  doc.setFontSize(13);
+  if (hasLot) {
+    doc.text(`LUCRO LÍQUIDO DO LOTE (${qty} un.): ${money(lot(sim.netProfitValue))}`, 20, boxY + 22);
+  } else {
+    doc.text(`PREÇO DE VENDA SUGERIDO: ${money(sim.suggestedPrice)}`, 20, boxY + 22);
+  }
+
+  // (d) Parâmetros da simulação — os dados digitados, para o PDF ser
+  // reproduzível como orçamento.
+  let paramsY = boxY + 30 + 10;
+  paramsY = ensureSpace(doc, paramsY, 20);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(BRAND_PRIMARY[0], BRAND_PRIMARY[1], BRAND_PRIMARY[2]);
+  doc.text('Parâmetros da simulação', 14, paramsY);
+  autoTable(doc, {
+    startY: paramsY + 4,
+    head: [['Parâmetro', 'Valor informado']],
+    body: [
+      ['Impressora', inputs.printerName],
+      ['Peça', inputs.itemName],
+      ['Quantidade', `${qty} un.`],
+      ['Preço do filamento/resina', `${money(inputs.filamentPricePerKg)}/kg`],
+      ['Peso da peça', `${inputs.partWeightGrams} g`],
+      ['Perda / suportes', `${inputs.wastePercent}%`],
+      ['Peso efetivo (c/ perdas)', `${sim.effectiveGrams.toFixed(1).replace('.', ',')} g`],
+      [
+        'Tempo de impressão',
+        `${formatPrintTime(inputs.printHours, inputs.printMinutes)} (${sim.totalPrintHours.toFixed(2).replace('.', ',')} h)`,
+      ],
+      ['Potência da impressora', `${inputs.printerWatts} W`],
+      ['Consumo de energia', `${sim.kwhUsed.toFixed(2).replace('.', ',')} kWh`],
+      ['Tarifa de energia', `${money(inputs.kwhPrice)}/kWh`],
+      ['Preço da impressora', money(inputs.printerPrice)],
+      ['Vida útil da impressora', `${inputs.printerLifespanHours} h`],
+      ['Manutenção', `${money(inputs.maintenancePerHour)}/h`],
+      ['Taxa de falha', `${inputs.failureRatePercent}%`],
+      ['Mão de obra', `${inputs.laborMinutes} min a ${money(inputs.laborHourlyRate)}/h`],
+      ['Embalagem / etiqueta', money(inputs.packagingCost)],
+      ['Taxa do marketplace / cartão', `${inputs.marketplaceFeePercent}%`],
+      ['Impostos', `${inputs.taxPercent}%`],
+      ['Margem de lucro desejada', `${inputs.desiredProfitPercent}%`],
+      ['Desconto aplicado', `${inputs.discountPercent}%`],
+    ],
+    theme: 'striped',
+    headStyles: { fillColor: BRAND_PRIMARY },
+    columnStyles: { 1: { halign: 'right' } },
+    styles: { fontSize: 9 },
+  });
+
+  drawFooter(doc);
+  return doc;
+};
+
+export const generatePrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInputsData) => {
+  const doc = buildPrint3DPdf(sim, inputs);
+  safeSavePdf(doc, `Custo_Impressao_3D_${ACTIVE_YEAR}.pdf`);
+};
+
 // 12. EXPORTAÇÃO GENÉRICA PARA QUALQUER SIMULADOR
-export const generateGenericSimulationPdf = (
+export const buildGenericSimulationPdf = (
   title: string,
   pageUrl: string,
   rows: [string, string][]
-) => {
+): jsPDF => {
   const doc = new jsPDF();
   const cleanTitle = (title || `Simulação ${ACTIVE_YEAR}`).trim();
-  drawHeader(doc, cleanTitle.slice(0, 42).toUpperCase());
+  drawHeader(doc, cleanTitle.toUpperCase());
 
   autoTable(doc, {
     startY: 45,
@@ -569,10 +866,20 @@ export const generateGenericSimulationPdf = (
   doc.text(`Link direto: ${pageUrl}`, 14, Math.min(finalY + 5, 273));
 
   drawFooter(doc);
+  return doc;
+};
+
+export const generateGenericSimulationPdf = (
+  title: string,
+  pageUrl: string,
+  rows: [string, string][]
+) => {
+  const doc = buildGenericSimulationPdf(title, pageUrl, rows);
+  const cleanTitle = (title || `Simulação ${ACTIVE_YEAR}`).trim();
   const slug = cleanTitle
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[̀-ͯ]/g, '')
     .replace(/[^a-z0-9]+/gi, '_')
     .replace(/^_|_$/g, '')
     .slice(0, 32);

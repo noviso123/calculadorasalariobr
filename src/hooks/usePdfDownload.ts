@@ -37,7 +37,7 @@ export function usePdfDownload(rootRef?: RefObject<HTMLDivElement | null>) {
       const title = simulation?.title ?? document.title ?? 'Simulação';
       const rows: [string, string][] =
         simulation && simulation.rows.length > 0 ? simulation.rows : scrapeDomRows(rootRef?.current ?? null);
-      mod.generateGenericSimulationPdf(title, window.location.href, rows.slice(0, 30));
+      mod.generateGenericSimulationPdf(title, window.location.href, rows);
     } catch (err) {
       console.error('[PDF] Falha ao gerar o PDF da simulação', err);
       setError('Não foi possível gerar o PDF. Tente novamente em instantes.');
@@ -60,7 +60,7 @@ function scrapeDomRows(root: HTMLDivElement | null): [string, string][] {
     const container = lbl.parentElement;
     const input = container?.querySelector('input, select') as HTMLInputElement | HTMLSelectElement | null;
     if (labelText && input && input.value !== undefined && input.value !== '') {
-      rows.push([labelText.slice(0, 65), String(input.value).slice(0, 45)]);
+      rows.push([labelText.slice(0, 100), String(input.value).slice(0, 80)]);
     }
   });
 
@@ -71,8 +71,8 @@ function scrapeDomRows(root: HTMLDivElement | null): [string, string][] {
     if (bigVal && bigVal !== heading && bigVal.textContent) {
       const k = heading.textContent?.trim();
       const v = bigVal.textContent?.trim();
-      if (k && v && rows.length < 30) {
-        rows.push([k.slice(0, 65), v.slice(0, 45)]);
+      if (k && v) {
+        rows.push([k.slice(0, 100), v.slice(0, 80)]);
       }
     }
   });
