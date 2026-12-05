@@ -5,8 +5,6 @@ import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
-import AdUnit from '../AdUnit';
-import { ADSENSE_SLOTS } from '../../config/adSlots';
 import { PRINT3D_ITEM_PRESETS as ITEM_PRESETS, Print3DItemPreset as ItemPreset } from '../../data/print3dCatalog';
 import { Box, Download, Printer } from 'lucide-react';
 
@@ -560,8 +558,6 @@ const Print3DCostView: React.FC = () => {
             <Row label={`Impostos (${taxPercent}%)`} value={-sim.taxValue} isNegative />
             <Row label={`Lucro Líquido Real (${sim.realNetMarginPct.toFixed(1)}%)`} value={sim.netProfitValue} isPositive />
           </div>
-
-          <AdUnit slotId={ADSENSE_SLOTS.inArticle} format="auto" />
         </section>
       </div>
 
