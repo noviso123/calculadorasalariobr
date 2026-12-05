@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Coins } from 'lucide-react';
@@ -17,6 +17,7 @@ import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 
@@ -79,6 +80,23 @@ const MinimumWageView: React.FC = () => {
       }),
     []
   );
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Salário Mínimo ${ACTIVE_YEAR}`,
+      gross: MINIMUM_WAGE,
+      inss: minWageSim.inss,
+      irrf: minWageSim.irpf,
+      net: minWageSim.finalNetSalary,
+      rows: [
+        ['FGTS mensal (8%)', formatCurrency(minWageSim.fgtsMonthly)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [minWageSim, registerSimulation, clearSimulation]);
 
   const canonicalUrl = `${CANONICAL_ORIGIN}/salario-minimo`;
 

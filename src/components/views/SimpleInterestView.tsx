@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Coins } from 'lucide-react';
 
@@ -18,6 +19,21 @@ const SimpleInterestView: React.FC = () => {
       total: principal + interest,
     };
   }, [principal, monthlyRate, months]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Juros Simples ${ACTIVE_YEAR}`,
+      rows: [
+        ['Capital', formatCurrency(principal)],
+        ['Juros', `${formatCurrency(sim.interest)} (${monthlyRate}% a.m. em ${months} meses)`],
+        ['Total', formatCurrency(sim.total)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, principal, monthlyRate, months, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Juros Simples ${ACTIVE_YEAR} | Simulador Online`;
   const pageDesc = `Calcule juros simples (J = C × i × t) e montante final em ${ACTIVE_YEAR} de forma rápida e gratuita.`;

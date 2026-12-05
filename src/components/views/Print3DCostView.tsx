@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import AdUnit from '../AdUnit';
 import { ADSENSE_SLOTS } from '../../config/adSlots';
@@ -190,6 +191,22 @@ const Print3DCostView: React.FC = () => {
     desiredProfitPercent,
     discountPercent,
   ]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Custo de Impressão 3D ${ACTIVE_YEAR}`,
+      rows: [
+        ['Peça', `${partWeightGrams}g | ${printHours}h`],
+        ['Custo de produção', formatCurrency(sim.totalProductionCost)],
+        ['Preço de venda sugerido', formatCurrency(sim.suggestedPrice)],
+        ['Lucro real', `${formatCurrency(sim.netProfitValue)} (${sim.realNetMarginPct.toFixed(1)}%)`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, partWeightGrams, printHours, registerSimulation, clearSimulation]);
 
   const handleExportCsv = () => {
     const fmt = (v: number) => v.toFixed(2).replace('.', ',');

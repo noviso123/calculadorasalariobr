@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Droplets, Sun, Activity } from 'lucide-react';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 
 type ActivityOption = 'sedentary' | 'light' | 'moderate' | 'intense';
 
@@ -38,6 +39,22 @@ export default function WaterIntakeView() {
       nightMl: Math.round(totalMl * 0.2),
     };
   }, [weight, age, activity, hotClimate]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Água Diária (Hidratação)`,
+      rows: [
+        ['Peso', `${weight} kg`],
+        ['Ingestão ideal', `${result.totalMl.toLocaleString('pt-BR')} ml (${result.totalLiters.toFixed(1)} L)`],
+        ['Copos de 250 ml', `${result.cups250} copos`],
+        ['Garrafas de 500 ml', `${result.bottles500} garrafas`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [result, weight, registerSimulation, clearSimulation]);
 
   return (
     <div className="space-y-6">

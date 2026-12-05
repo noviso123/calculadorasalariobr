@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Calculator, Delete, History, Trash2 } from 'lucide-react';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 
 interface HistoryItem {
   expression: string;
@@ -14,6 +15,25 @@ export default function StandardCalculatorView() {
   const [memory, setMemory] = useState<number>(0);
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [justEvaluated, setJustEvaluated] = useState<boolean>(false);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (history.length === 0) {
+      clearSimulation();
+      return;
+    }
+    const last = history[0];
+    registerSimulation({
+      title: 'Calculadora',
+      rows: [
+        ['Último cálculo', `${last.expression} = ${last.result}`],
+        ['Resultado', last.result],
+      ],
+    });
+    return () => clearSimulation();
+  }, [history, registerSimulation, clearSimulation]);
 
   const appendValue = useCallback(
     (val: string) => {

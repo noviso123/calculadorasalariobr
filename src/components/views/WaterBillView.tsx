@@ -1,6 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Droplets, Gauge, Home, AlertTriangle, TrendingDown } from 'lucide-react';
+import { useSimulationShare } from '../../context/SimulationShareContext';
+import { formatCurrency } from '../../utils/formatters';
 
 type CalcMode = 'habits' | 'meter';
 type TariffPresetKey = 'sabesp_normal' | 'sabesp_social' | 'copasa_mg' | 'sanepar_pr' | 'custom';
@@ -198,6 +200,23 @@ export default function WaterBillView() {
     tariff,
     sewagePercent,
   ]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Conta de Água`,
+      rows: [
+        ['Consumo', `${sim.totalM3.toFixed(2)} m³ (${sim.totalLiters.toLocaleString('pt-BR')} litros)`],
+        ['Conta mensal', formatCurrency(sim.billing.totalBill)],
+        ['Água', formatCurrency(sim.billing.waterCost)],
+        ['Esgoto', formatCurrency(sim.billing.sewageCost)],
+        ['Economia possível por mês', formatCurrency(sim.monthlySavings)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, registerSimulation, clearSimulation]);
 
   const unTargetBadge =
     sim.litersPerPersonDay <= 110

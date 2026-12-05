@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Cake } from 'lucide-react';
 
@@ -28,6 +29,20 @@ const AgeCalculatorView: React.FC = () => {
     const totalDays = Math.floor((now.getTime() - b.getTime()) / (1000 * 60 * 60 * 24));
     return { years, months, days, totalDays };
   }, [birthDate]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Idade Exata ${ACTIVE_YEAR}`,
+      rows: [
+        ['Idade', `${sim.years} anos, ${sim.months} meses e ${sim.days} dias`],
+        ['Dias vividos', `${sim.totalDays.toLocaleString('pt-BR')} dias`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Idade Exata ${ACTIVE_YEAR} | Anos, Meses e Dias`;
   const pageDesc = `Descubra sua idade exata hoje em anos, meses, dias e total de dias vividos.`;

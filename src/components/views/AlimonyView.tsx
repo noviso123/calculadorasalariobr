@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Scale } from 'lucide-react';
 
@@ -52,6 +53,25 @@ const AlimonyView: React.FC = () => {
 
     return { base, netBeforeAlimony, alimonyValue, remainingNet };
   }, [grossSalary, alimonyPercent]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Pensão Alimentícia ${ACTIVE_YEAR}`,
+      gross: grossSalary,
+      inss: sim.base.inss,
+      irrf: sim.base.irpf,
+      net: sim.remainingNet,
+      rows: [
+        ['Líquido antes da pensão', formatCurrency(sim.netBeforeAlimony)],
+        ['Pensão', `${formatCurrency(sim.alimonyValue)} (${alimonyPercent}%)`],
+        ['Restante', formatCurrency(sim.remainingNet)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, grossSalary, alimonyPercent, registerSimulation, clearSimulation]);
 
   const pageTitle = `Pensão Alimentícia ${ACTIVE_YEAR} | % sobre Salário Líquido`;
   const pageDesc = `Calcule o valor da pensão alimentícia em ${ACTIVE_YEAR} sobre o salário líquido após INSS e IRRF.`;

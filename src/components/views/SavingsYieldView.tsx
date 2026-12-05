@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { PiggyBank } from 'lucide-react';
 
@@ -31,6 +32,22 @@ const SavingsYieldView: React.FC = () => {
       totalYield,
     };
   }, [initialDeposit, monthlyDeposit, months, selicRate]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Rendimento da Poupança ${ACTIVE_YEAR}`,
+      rows: [
+        ['Prazo', `${months} meses`],
+        ['Total depositado', formatCurrency(sim.totalInvested)],
+        ['Rendimento', formatCurrency(sim.totalYield)],
+        ['Saldo final', formatCurrency(sim.finalBalance)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, months, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Rendimento da Poupança ${ACTIVE_YEAR} | Simulador`;
   const pageDesc = `Calcule quanto rende a poupança hoje em ${ACTIVE_YEAR} por mês e por ano com base na taxa Selic vigente.`;

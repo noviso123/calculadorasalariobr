@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { Table2, ArrowRight } from 'lucide-react';
@@ -31,6 +31,7 @@ import {
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import Comparative2026x2027Section from '../Comparative2026x2027Section';
 
@@ -54,6 +55,23 @@ const TaxTablesView: React.FC = () => {
       }),
     [quickGross]
   );
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Tabela INSS e IRRF ${ACTIVE_YEAR}`,
+      gross: quickGross,
+      inss: quickResult.inss,
+      irrf: quickResult.irpf,
+      net: quickResult.finalNetSalary,
+      rows: [
+        ['FGTS mensal', formatCurrency(quickResult.fgtsMonthly)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [quickGross, quickResult, registerSimulation, clearSimulation]);
 
   const tablesSchema = {
     '@context': 'https://schema.org',

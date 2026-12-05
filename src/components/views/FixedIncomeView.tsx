@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { TrendingUp } from 'lucide-react';
 
@@ -33,6 +34,21 @@ const FixedIncomeView: React.FC = () => {
       lciNetProfit: lciNetFinal - amount,
     };
   }, [amount, months, cdiAnnual, cdbPctCdi, lciPctCdi]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `CDB vs LCI ${ACTIVE_YEAR}`,
+      rows: [
+        ['Valor aplicado', `${formatCurrency(amount)} em ${months} meses`],
+        ['CDB', `${cdbPctCdi}% CDI = ${formatCurrency(sim.cdbNetFinal)}`],
+        ['LCI', `${lciPctCdi}% CDI = ${formatCurrency(sim.lciNetFinal)}`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, amount, months, cdbPctCdi, lciPctCdi, registerSimulation, clearSimulation]);
 
   const pageTitle = `Simulador CDB, LCI e LCA ${ACTIVE_YEAR} | Renda Fixa Líquida`;
   const pageDesc = `Compare CDB (com IR regressivo) vs LCI/LCA (isento de IR) em ${ACTIVE_YEAR} pelo % do CDI e prazo.`;

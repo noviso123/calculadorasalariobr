@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator } from 'lucide-react';
@@ -6,6 +6,7 @@ import { ACTIVE_YEAR, INSS_CEILING } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency, formatPercent } from '../../utils/formatters';
 import { ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 
@@ -51,6 +52,23 @@ const NetSalaryBandView: React.FC<Props> = ({ gross }) => {
       }),
     [gross]
   );
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Salário Líquido ${ACTIVE_YEAR}`,
+      gross: sim.grossSalary,
+      inss: sim.inss,
+      irrf: sim.irpf,
+      net: sim.finalNetSalary,
+      rows: [
+        ['FGTS mensal', formatCurrency(sim.fgtsMonthly)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, gross, registerSimulation, clearSimulation]);
 
   const pageTitle = `Salário Líquido de ${formatCurrency(gross)} em ${ACTIVE_YEAR} — Quanto Sobra?`;
   const pageDesc = `Salário bruto de ${formatCurrency(gross)}: INSS ${formatCurrency(sim.inss)}, IRRF ${formatCurrency(sim.irpf)} e líquido de ${formatCurrency(sim.finalNetSalary)} em ${ACTIVE_YEAR}. Simulação sem dependentes e sem descontos opcionais.`;

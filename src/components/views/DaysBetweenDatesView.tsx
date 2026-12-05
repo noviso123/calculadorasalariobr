@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Calendar } from 'lucide-react';
 
@@ -29,6 +30,22 @@ const DaysBetweenDatesView: React.FC = () => {
     }
     return { totalDays, businessDays, weekends };
   }, [startDate, endDate]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Dias Entre Datas ${ACTIVE_YEAR}`,
+      rows: [
+        ['Período', `${startDate} a ${endDate}`],
+        ['Dias corridos', `${sim.totalDays} dias`],
+        ['Dias úteis', `${sim.businessDays} dias`],
+        ['Sábados e domingos', `${sim.weekends} dias`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, startDate, endDate, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Dias Entre Datas e Dias Úteis ${ACTIVE_YEAR}`;
   const pageDesc = `Calcule quantos dias corridos, dias úteis (segunda a sexta) e fins de semana existem entre duas datas em ${ACTIVE_YEAR}.`;

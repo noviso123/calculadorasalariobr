@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
 import { calculateIrpfOnly } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Globe2 } from 'lucide-react';
 
@@ -81,6 +82,23 @@ const RemoteForeignSalaryView: React.FC = () => {
   }, [foreignAmount, exchangeRate, platformFeePct, accountingFee, exportTaxExemption, useFatorR]);
 
   const curMeta = CURRENCY_DEFAULTS[currency];
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Salário no Exterior ${ACTIVE_YEAR}`,
+      rows: [
+        ['Salário no exterior', `${curMeta.symbol} ${foreignAmount.toLocaleString('pt-BR')}`],
+        ['Recebido pós-câmbio', formatCurrency(sim.netReceivedBrl)],
+        ['Líquido PJ', `${formatCurrency(sim.netPj)}/mês`],
+        ['Líquido PF', `${formatCurrency(sim.netPf)}/mês`],
+        ['Líquido PJ anual', formatCurrency(sim.annualBrl)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, curMeta, foreignAmount, registerSimulation, clearSimulation]);
   const pageTitle = `Salário no Exterior ${ACTIVE_YEAR} | Dólar, Euro e Impostos`;
   const pageDesc = `Simule salário em dólar, euro ou libra trabalhando home office para o exterior em ${ACTIVE_YEAR}. Compare PJ Simples Nacional (isenção exportação) vs Carnê-Leão PF.`;
 

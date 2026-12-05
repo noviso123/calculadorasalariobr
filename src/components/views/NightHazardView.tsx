@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Moon } from 'lucide-react';
 
@@ -32,6 +33,22 @@ const NightHazardView: React.FC = () => {
       totalGross: baseSalary + totalAdditions,
     };
   }, [baseSalary, nightHours, insalubrity, dangerousness]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Adicional Noturno, Insalubridade e Periculosidade ${ACTIVE_YEAR}`,
+      gross: calc.totalGross,
+      rows: [
+        ['Salário-base', formatCurrency(baseSalary)],
+        ['Adicionais', formatCurrency(calc.totalAdditions)],
+        ['Bruto com adicionais', formatCurrency(calc.totalGross)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [calc, baseSalary, registerSimulation, clearSimulation]);
 
   const pageTitle = `Adicional Noturno, Insalubridade e Periculosidade ${ACTIVE_YEAR}`;
   const pageDesc = `Calcule adicional noturno (20% com hora reduzida de 52m30s), insalubridade (10%, 20%, 40%) e periculosidade (30%) atualizados em ${ACTIVE_YEAR}.`;

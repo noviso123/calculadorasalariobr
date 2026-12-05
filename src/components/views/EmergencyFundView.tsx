@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ShieldCheck } from 'lucide-react';
 
@@ -16,6 +17,21 @@ const EmergencyFundView: React.FC = () => {
     const monthsToGoal = monthlySavings > 0 ? Math.ceil(targetAmount / monthlySavings) : 0;
     return { targetAmount, monthsToGoal };
   }, [monthlyExpenses, targetMonths, monthlySavings]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Reserva de Emergência ${ACTIVE_YEAR}`,
+      rows: [
+        ['Meta', `${formatCurrency(sim.targetAmount)} (${targetMonths} meses)`],
+        ['Guardando por mês', formatCurrency(monthlySavings)],
+        ['Tempo até a meta', `${sim.monthsToGoal} meses`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, targetMonths, monthlySavings, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Reserva de Emergência ${ACTIVE_YEAR} | Quanto Guardar`;
   const pageDesc = `Calcule o valor ideal da sua reserva de emergência em ${ACTIVE_YEAR} e em quantos meses você atinge a meta.`;

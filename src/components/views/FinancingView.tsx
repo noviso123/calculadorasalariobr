@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Landmark } from 'lucide-react';
 
@@ -39,6 +40,22 @@ const FinancingView: React.FC = () => {
       savingsSac: priceTotal - sacTotal,
     };
   }, [amount, annualRate, months]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Financiamento Price e SAC ${ACTIVE_YEAR}`,
+      rows: [
+        ['Valor financiado', formatCurrency(amount)],
+        ['Prazo', `${months}x (${annualRate}% a.a.)`],
+        ['Price', `${formatCurrency(sim.priceInstallment)}/mês (Total ${formatCurrency(sim.priceTotal)})`],
+        ['SAC', `1ª de ${formatCurrency(sim.sacFirst)} (Total ${formatCurrency(sim.sacTotal)})`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, amount, months, annualRate, registerSimulation, clearSimulation]);
 
   const pageTitle = `Financiamento Price e SAC ${ACTIVE_YEAR} | Compare Parcelas`;
   const pageDesc = `Compare financiamento pela Tabela Price (parcela fixa) e Tabela SAC (parcela decrescente) em ${ACTIVE_YEAR}: veja juros totais e economia.`;

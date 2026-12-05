@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ShoppingBag } from 'lucide-react';
 
@@ -30,6 +31,21 @@ const CashVsInstallmentsView: React.FC = () => {
       bestLabel: isCashBetter ? 'Comprar à Vista' : 'Parcelar (e render o dinheiro)',
     };
   }, [cashPrice, installmentsCount, installmentPrice, cdiMonthlyPct]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `À Vista ou Parcelado ${ACTIVE_YEAR}`,
+      rows: [
+        ['À vista', formatCurrency(cashPrice)],
+        ['Parcelado', `${installmentsCount}x de ${formatCurrency(installmentPrice)} (${formatCurrency(sim.totalInstallments)})`],
+        ['Melhor opção', sim.bestLabel],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, cashPrice, installmentsCount, installmentPrice, registerSimulation, clearSimulation]);
 
   const pageTitle = `À Vista ou Parcelado ${ACTIVE_YEAR} | Qual Compensa?`;
   const pageDesc = `Descubra se compensa mais pagar à vista com desconto ou parcelar deixando o dinheiro rendendo no CDI em ${ACTIVE_YEAR}.`;

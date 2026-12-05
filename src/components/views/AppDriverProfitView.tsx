@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MEI_DAS_SERVICES } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, ResultCard, Row } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Car, Fuel, ShieldCheck, AlertCircle } from 'lucide-react';
 
@@ -74,6 +75,23 @@ const AppDriverProfitView: React.FC = () => {
     dailyFoodExtra,
     monthlyMei,
   ]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Lucro Motorista de App ${ACTIVE_YEAR}`,
+      rows: [
+        ['Lucro líquido / dia', formatCurrency(sim.netProfit)],
+        ['Lucro líquido / hora', formatCurrency(sim.perHour)],
+        ['Lucro líquido / km', formatCurrency(sim.perKm)],
+        ['Projeção mensal líquida', formatCurrency(sim.monthlyProjected)],
+        ['Custo total diário', formatCurrency(sim.totalDailyCost)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, registerSimulation, clearSimulation]);
 
   const pageTitle = `Lucro Motorista de App ${ACTIVE_YEAR} | Uber, 99 e iFood`;
   const pageDesc = `Calcule o lucro líquido real na Uber, 99 e iFood com carro alugado ou próprio em ${ACTIVE_YEAR}: combustível, aluguel semanal, manutenção, MEI, lucro por hora e por km.`;

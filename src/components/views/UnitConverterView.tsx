@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeftRight, Ruler } from 'lucide-react';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 
 type CategoryKey =
   | 'temperatura'
@@ -131,6 +132,21 @@ export default function UnitConverterView() {
   };
 
   const result = convertValue(toUnit);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    const fromLabel = currentUnits.find((u) => u.id === fromUnit)?.label ?? fromUnit;
+    const toLabel = currentUnits.find((u) => u.id === toUnit)?.label ?? toUnit;
+    registerSimulation({
+      title: 'Conversor de Medidas',
+      rows: [
+        ['Conversão', `${value.toLocaleString('pt-BR')} ${fromLabel} = ${result.toLocaleString('pt-BR', { maximumFractionDigits: 6 })} ${toLabel}`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [value, fromUnit, toUnit, result, currentUnits, registerSimulation, clearSimulation]);
 
   return (
     <div className="space-y-6">

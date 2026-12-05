@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Calendar } from 'lucide-react';
 
@@ -23,6 +24,21 @@ const WeekdayCountdownView: React.FC = () => {
       diffDays,
     };
   }, [targetDate]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Dia da Semana ${ACTIVE_YEAR}`,
+      rows: [
+        ['Data', targetDate],
+        ['Dia da semana', sim.weekday],
+        ['Contagem', sim.diffDays >= 0 ? `Faltam ${sim.diffDays} dias` : `Passaram ${Math.abs(sim.diffDays)} dias`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, targetDate, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Dia da Semana e Quantos Dias Faltam ${ACTIVE_YEAR}`;
   const pageDesc = `Descubra que dia da semana cai qualquer data e quantos dias faltam (ou já passaram) até lá em ${ACTIVE_YEAR}.`;

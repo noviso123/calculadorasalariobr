@@ -1,9 +1,10 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { calculateSalary } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 
 const ConsignedView: React.FC = () => {
@@ -33,6 +34,29 @@ const ConsignedView: React.FC = () => {
       },
     });
   }, [grossSalary, dependents, currentInstallment]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `Margem Consignável ${ACTIVE_YEAR}`,
+      gross: result.grossSalary,
+      inss: result.inss,
+      irrf: result.irpf,
+      net: result.netSalary,
+      rows: [
+        ['Margem consignável total', formatCurrency(result.totalConsignableMargin)],
+        ['Margem disponível', formatCurrency(result.availableConsignableMargin)],
+        ['Margem cartão', formatCurrency(result.cardMargin)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [result, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();

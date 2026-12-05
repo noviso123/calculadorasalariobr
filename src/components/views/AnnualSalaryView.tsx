@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Coins } from 'lucide-react';
 
@@ -50,6 +51,24 @@ const AnnualSalaryView: React.FC = () => {
     const annualFgts = monthly.fgtsMonthly * 13;
     return { monthly, annualGross, annualNet, annualFgts };
   }, [monthlyGross]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Salário Anual ${ACTIVE_YEAR}`,
+      gross: sim.annualGross,
+      net: sim.annualNet,
+      rows: [
+        ['Salário mensal', formatCurrency(monthlyGross)],
+        ['Bruto anual', formatCurrency(sim.annualGross)],
+        ['Líquido anual', formatCurrency(sim.annualNet)],
+        ['FGTS anual', formatCurrency(sim.annualFgts)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, monthlyGross, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Salário Anual ${ACTIVE_YEAR} | Bruto, 13º e Férias`;
   const pageDesc = `Calcule seu salário anual total em ${ACTIVE_YEAR} (12 meses + 13º salário + 1/3 de férias + FGTS anual).`;

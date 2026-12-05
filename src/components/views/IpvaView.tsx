@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Car } from 'lucide-react';
 
@@ -24,6 +25,23 @@ const IpvaView: React.FC = () => {
       installment5x,
     };
   }, [fipeValue, ratePercent, cashDiscountPercent]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Simulador de IPVA ${ACTIVE_YEAR}`,
+      rows: [
+        ['Valor do veículo', formatCurrency(fipeValue)],
+        ['Alíquota', `${ratePercent}%`],
+        ['IPVA total', formatCurrency(sim.fullIpva)],
+        ['À vista', formatCurrency(sim.cashValue)],
+        ['Parcela 3x', formatCurrency(sim.installment3x)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, fipeValue, ratePercent, registerSimulation, clearSimulation]);
 
   const pageTitle = `Simulador de IPVA ${ACTIVE_YEAR} | Cálculo por Tabela FIPE e Alíquota`;
   const pageDesc = `Calcule o IPVA ${ACTIVE_YEAR} do seu carro ou moto pelo valor da Tabela FIPE, alíquota do estado (1% a 4%) e desconto à vista.`;

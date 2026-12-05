@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ShieldCheck } from 'lucide-react';
 
@@ -45,6 +46,23 @@ const InssAutonomousView: React.FC = () => {
       benefitNote: 'Permite contribuir até o teto e contar tempo de contribuição.',
     };
   }, [income, plan]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `INSS Autônomo e MEI ${ACTIVE_YEAR}`,
+      inss: result.inss,
+      rows: [
+        ['Plano', result.rateLabel],
+        ['Base de contribuição', formatCurrency(result.base)],
+        ['Guia mensal', formatCurrency(result.inss)],
+        ['Contribuição anual', formatCurrency(result.annual)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [result, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora INSS Autônomo e MEI ${ACTIVE_YEAR} | 5%, 11% e 20%`;
   const pageDesc = `Calcule a guia GPS do INSS para autônomo, contribuinte individual, facultativo e MEI em ${ACTIVE_YEAR} com alíquotas de 5%, 11% e 20%.`;

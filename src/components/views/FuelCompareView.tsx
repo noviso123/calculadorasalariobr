@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Fuel, Sparkles } from 'lucide-react';
 
@@ -53,6 +54,21 @@ const FuelCompareView: React.FC = () => {
       maxAlcoholPrice: gasolinePrice * breakevenThreshold,
     };
   }, [alcoholPrice, gasolinePrice, useCustomConsumption, alcoholKmL, gasolineKmL, monthlyKm]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Álcool ou Gasolina ${ACTIVE_YEAR}`,
+      rows: [
+        ['Relação álcool/gasolina', `${sim.ratioPct.toFixed(1)}%`],
+        ['Melhor opção', sim.best],
+        ['Economia anual', `${formatCurrency(sim.annualSavings)} (${monthlyKm} km/mês)`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, alcoholPrice, gasolinePrice, monthlyKm, registerSimulation, clearSimulation]);
 
   const pageTitle = `Álcool ou Gasolina ${ACTIVE_YEAR} | Qual Compensa Mais?`;
   const pageDesc = `Descubra se compensa mais Álcool (Etanol) ou Gasolina em ${ACTIVE_YEAR} pela regra dos 70% ou pelo consumo real (km/L) do seu carro, com economia mensal e anual.`;

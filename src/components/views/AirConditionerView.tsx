@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Wind } from 'lucide-react';
 
@@ -160,6 +161,23 @@ const AirConditionerView: React.FC = () => {
   const equipmentLabel = !advancedMode
     ? `${btu.toLocaleString('pt-BR')} BTU (${INMETRO_FACTOR[tier].label})`
     : `${btu.toLocaleString('pt-BR')} BTU (INMETRO ${inmetroKwhYear.toLocaleString('pt-BR')} kWh/ano · IDRS ${sim.computedIdrs.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`;
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Ar-Condicionado ${ACTIVE_YEAR}`,
+      rows: [
+        ['Equipamento', equipmentLabel],
+        ['Consumo mensal', `${sim.monthlyKwh.toFixed(1)} kWh/mês`],
+        ['Custo por hora', formatCurrency(sim.costPerHour)],
+        ['Custo mensal', formatCurrency(sim.monthlyCost)],
+        ['Custo anual', formatCurrency(sim.annualCost)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, equipmentLabel, registerSimulation, clearSimulation]);
 
   return (
     <div className="space-y-8 animate-fade-in">

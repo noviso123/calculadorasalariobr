@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Utensils } from 'lucide-react';
 
@@ -15,6 +16,22 @@ const MealVoucherDailyView: React.FC = () => {
     const weeklyLimit = dailyLimit * 5;
     return { dailyLimit, weeklyLimit };
   }, [balance, businessDaysLeft]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `VR / VA por Dia Útil ${ACTIVE_YEAR}`,
+      rows: [
+        ['Saldo', formatCurrency(balance)],
+        ['Dias úteis restantes', `${businessDaysLeft} dias`],
+        ['Limite por dia', formatCurrency(sim.dailyLimit)],
+        ['Limite por semana', formatCurrency(sim.weeklyLimit)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, balance, businessDaysLeft, registerSimulation, clearSimulation]);
 
   const pageTitle = `VR e VA por Dia Útil ${ACTIVE_YEAR} | Quanto Gastar por Dia`;
   const pageDesc = `Descubra quanto você pode gastar por dia útil no Vale-Refeição ou Vale-Alimentação sem zerar o saldo antes do próximo pagamento.`;

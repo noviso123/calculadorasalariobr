@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Building2, Download, Printer } from 'lucide-react';
 
@@ -33,6 +34,23 @@ const HomeFinancingView: React.FC = () => {
       priceTotal: priceInstallment * n,
     };
   }, [propertyValue, downPayment, annualRate, months]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Financiamento Imobiliário ${ACTIVE_YEAR}`,
+      rows: [
+        ['Valor do imóvel', formatCurrency(propertyValue)],
+        ['Entrada', formatCurrency(downPayment)],
+        ['Prazo', `${sim.n} meses`],
+        ['SAC (1ª parcela)', formatCurrency(sim.sacFirst)],
+        ['Price (parcela)', formatCurrency(sim.priceInstallment)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, propertyValue, downPayment, registerSimulation, clearSimulation]);
 
   const handleExportCsv = () => {
     const n = sim.n;

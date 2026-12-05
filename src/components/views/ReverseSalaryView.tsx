@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Calculator } from 'lucide-react';
@@ -7,6 +7,7 @@ import { calculateSalary } from '../../services/taxService';
 import { formatCurrency, formatPercent } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 
@@ -77,6 +78,24 @@ const ReverseSalaryView: React.FC = () => {
   const [desiredNet, setDesiredNet] = useState<number>(() => getSavedSalary() || 3000);
 
   const sim = useMemo(() => findGrossForNet(desiredNet), [desiredNet]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Salário Bruto Reverso ${ACTIVE_YEAR}`,
+      gross: sim.gross,
+      inss: sim.result.inss,
+      irrf: sim.result.irpf,
+      net: desiredNet,
+      rows: [
+        ['Líquido desejado', formatCurrency(desiredNet)],
+        ['Bruto necessário', formatCurrency(sim.gross)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, desiredNet, registerSimulation, clearSimulation]);
   const canonicalUrl = `${CANONICAL_ORIGIN}/salario-bruto-reverso`;
 
   return (

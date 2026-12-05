@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Flame } from 'lucide-react';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 
 type SexOption = 'M' | 'F';
 type GoalOption = 'cut' | 'maintain' | 'bulk';
@@ -35,6 +36,24 @@ export default function CalorieMacrosView() {
       carbsG,
     };
   }, [weight, heightCm, age, sex, activity, goal]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Calorias e Macronutrientes`,
+      rows: [
+        ['TMB', `${sim.bmr} kcal`],
+        ['TDEE', `${sim.tdee} kcal`],
+        ['Calorias-alvo', `${sim.targetCalories} kcal`],
+        ['Proteína', `${sim.proteinG} g`],
+        ['Gordura', `${sim.fatG} g`],
+        ['Carboidratos', `${sim.carbsG} g`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, registerSimulation, clearSimulation]);
 
   return (
     <div className="space-y-6">

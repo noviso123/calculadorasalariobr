@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Coins } from 'lucide-react';
 
@@ -17,6 +18,21 @@ const CashbackView: React.FC = () => {
       effectiveCost: purchaseValue - cashbackAmount,
     };
   }, [purchaseValue, cashbackPercent]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Cashback ${ACTIVE_YEAR}`,
+      rows: [
+        ['Compra', formatCurrency(purchaseValue)],
+        ['Cashback', `${formatCurrency(sim.cashbackAmount)} (${cashbackPercent}%)`],
+        ['Custo final', formatCurrency(sim.effectiveCost)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, purchaseValue, cashbackPercent, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Cashback ${ACTIVE_YEAR} | Quanto Volta em Dinheiro`;
   const pageDesc = `Calcule quanto você recebe de volta em dinheiro (cashback) e qual o preço final real da sua compra em ${ACTIVE_YEAR}.`;

@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Sparkles, Wallet } from 'lucide-react';
 
@@ -87,6 +88,22 @@ const BudgetPlannerView: React.FC = () => {
       healthStatus,
     };
   }, [monthlyIncome, housing, groceries, utilities, otherBills, activeRule, annualReturnRate]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Orçamento Pessoal ${ACTIVE_YEAR}`,
+      rows: [
+        ['Renda mensal', formatCurrency(monthlyIncome)],
+        ['Contas', `${formatCurrency(sim.totalBills)} (${sim.committedPct.toFixed(0)}% da renda)`],
+        ['Saldo livre', formatCurrency(sim.freeBalance)],
+        ['Disponível por dia', formatCurrency(sim.dailyAllowance)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, monthlyIncome, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Orçamento Pessoal ${ACTIVE_YEAR} | Regra 50-30-20`;
   const pageDesc = `Organize seu orçamento mensal em ${ACTIVE_YEAR}: compare renda vs contas fixas, aplique as regras 50-30-20 ou 60-20-20 e simule quanto acumula em 1, 5 e 10 anos.`;

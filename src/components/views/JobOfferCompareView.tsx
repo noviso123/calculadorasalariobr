@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { InputGroup, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ArrowLeftRight } from 'lucide-react';
 
@@ -62,6 +63,26 @@ const JobOfferCompareView: React.FC = () => {
       diffAnnual: (totalB - totalA) * 13.33,
     };
   }, [salaryA, benefitsA, salaryB, benefitsB]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Comparador de Empregos ${ACTIVE_YEAR}`,
+      gross: comp.resB.grossSalary,
+      inss: comp.resB.inss,
+      irrf: comp.resB.irpf,
+      net: comp.resB.finalNetSalary,
+      rows: [
+        ['Líquido atual', formatCurrency(comp.resA.finalNetSalary)],
+        ['Líquido novo', formatCurrency(comp.resB.finalNetSalary)],
+        ['Benefícios', `${formatCurrency(benefitsA)} → ${formatCurrency(benefitsB)}`],
+        ['Diferença mensal', formatCurrency(comp.diffMonthly)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [comp, benefitsA, benefitsB, registerSimulation, clearSimulation]);
 
   const pageTitle = `Vale a Pena Trocar de Emprego? Comparador ${ACTIVE_YEAR}`;
   const pageDesc = `Compare seu emprego atual com uma nova proposta CLT em ${ACTIVE_YEAR}: salário líquido, benefícios (VR/VA), FGTS e ganho anual real.`;

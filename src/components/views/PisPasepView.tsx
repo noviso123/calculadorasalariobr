@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Award, CheckCircle2, XCircle } from 'lucide-react';
 import { PisPasepInput } from '../../types';
@@ -13,6 +13,7 @@ import {
 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 
 const MONTHS_PT = [
@@ -32,6 +33,22 @@ const PisPasepView: React.FC = () => {
   });
 
   const result = useMemo(() => calculatePisPasep(data), [data]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `PIS / PASEP ${ACTIVE_YEAR}`,
+      rows: [
+        ['Elegível ao abono', result.eligible ? 'Sim' : 'Não'],
+        ['Valor do abono', formatCurrency(result.benefitValue)],
+        ['Proporção', result.parcelsRatioLabel],
+        ['Mês de liberação', result.paymentMonthLabel],
+      ],
+    });
+    return () => clearSimulation();
+  }, [result, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Coins } from 'lucide-react';
 
@@ -20,6 +21,23 @@ const HourlyRateView: React.FC = () => {
       extra100: hourly * 2,
     };
   }, [monthlySalary, monthlyHours]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Valor da Hora Trabalhada ${ACTIVE_YEAR}`,
+      rows: [
+        ['Salário mensal', `${formatCurrency(monthlySalary)} (${monthlyHours}h)`],
+        ['Hora normal', formatCurrency(sim.hourly)],
+        ['Diária', formatCurrency(sim.daily)],
+        ['Hora extra 50%', formatCurrency(sim.extra50)],
+        ['Hora extra 100%', formatCurrency(sim.extra100)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, monthlySalary, monthlyHours, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Valor da Hora Trabalhada ${ACTIVE_YEAR} | CLT`;
   const pageDesc = `Descubra quanto vale sua hora trabalhada, sua diária e o valor da hora extra 50% e 100% em ${ACTIVE_YEAR}.`;

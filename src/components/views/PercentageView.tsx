@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Percent, Sparkles } from 'lucide-react';
 
@@ -63,6 +64,42 @@ const PercentageView: React.FC = () => {
     }
     return `Valor Original: preço final ${formatCurrency(finalValue)} com ${reverseType === 'discount' ? 'desconto' : 'aumento'} de ${percent}% → original era ${formatCurrency(sim.originalPrice)}`;
   }, [mode, percent, baseValue, valueA, valueB, finalValue, reverseType, sim]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    const rows: [string, string][] =
+      mode === 'of_value'
+        ? [
+            ['Valor base', formatCurrency(baseValue)],
+            [`${percent}% do valor`, formatCurrency(sim.part)],
+            ['Valor com aumento', formatCurrency(sim.increased)],
+            ['Valor com desconto', formatCurrency(sim.decreased)],
+          ]
+        : mode === 'variation'
+          ? [
+              ['Valor inicial', formatCurrency(valueA)],
+              ['Valor final', formatCurrency(valueB)],
+              ['Variação percentual', `${sim.variationPct >= 0 ? '+' : ''}${sim.variationPct.toFixed(2)}%`],
+              ['Diferença absoluta', formatCurrency(sim.diff)],
+            ]
+          : mode === 'proportion'
+            ? [
+                ['Valores', `${valueA} em ${valueB}`],
+                ['Proporção', `${sim.proportionPct.toFixed(2)}%`],
+              ]
+            : [
+                ['Preço final', formatCurrency(finalValue)],
+                ['Valor original', formatCurrency(sim.originalPrice)],
+                ['Diferença', formatCurrency(sim.reverseDiff)],
+              ];
+    registerSimulation({
+      title: `Calculadora de Porcentagem ${ACTIVE_YEAR}`,
+      rows,
+    });
+    return () => clearSimulation();
+  }, [sim, mode, baseValue, finalValue, percent, valueA, valueB, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Porcentagem ${ACTIVE_YEAR} | Aumento e Desconto`;
   const pageDesc = `Calcule porcentagem online em ${ACTIVE_YEAR}: X% de um valor, variação percentual entre dois valores, quanto X representa de Y e cálculo reverso.`;

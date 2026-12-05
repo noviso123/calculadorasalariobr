@@ -674,10 +674,104 @@ function checkEffectiveParametersShape(raw: unknown): string[] {
 }
 
 /**
+ * Checagem cruzada do snapshot contra o salário mínimo (Item 4 — rodada final).
+ *
+ * Os grupos de valores são validados isoladamente por validateParameterUpdate;
+ * esta checagem cruza os valores entre si e contra o salário mínimo, usando
+ * apenas valores já definidos no código (nenhum valor legal novo):
+ *
+ * (a) Valores derivados do salário mínimo dentro do próprio snapshot — em
+ *     ambas as bases do registro (REGISTRY_2026 e REGISTRY_2027) eles
+ *     coincidem com o salário mínimo da base:
+ *       - primeiro limite da tabela INSS = salário mínimo;
+ *       - piso do Seguro-Desemprego = salário mínimo;
+ *       - valor máximo do abono PIS/PASEP = salário mínimo;
+ *       - INSS 5% do DAS-MEI = 5% do salário mínimo.
+ *     Um snapshot com salário mínimo X e tabelas derivadas de Y é um
+ *     payload misto/desatualizado (ex.: servidor atualizou o mínimo e
+ *     esqueceu as tabelas derivadas, ou vice-versa).
+ *
+ * (b) Salário mínimo esperado para o ano das tabelas em uso
+ *     (displayBaseYear; baseYear quando displayBaseYear está ausente):
+ *       - tabelas 2026 (fallback) => salário mínimo oficial de 2026,
+ *         REGISTRY_2026.minimumWage.value (R$ 1.621,00, Decreto nº 12.797/2025);
+ *       - tabelas 2027 => valor novo, superior ao de 2026. O valor exato de
+ *         2027 NÃO é fixado na projeção local do PLOA (R$ 1.741,00):
+ *         o servidor é a fonte do decreto oficial e pode trazer um valor
+ *         distinto (ex.: R$ 1.755,00); exigir igualdade com a projeção
+ *         quebraria a sincronização do decreto. O que é incoerente — e
+ *         rejeitado — é um snapshot 2027 que ainda carrega o mínimo de 2026.
+ *     Se o salário mínimo está listado em pending2027Parameters, as tabelas
+ *     em uso são as de 2026 e vale a regra de 2026.
+ */
+function checkMinimumWageCrossCoherence(
+  params: ActiveTaxParameters,
+  snapshot: ServerRuntimeSnapshot
+): string[] {
+  const errors: string[] = [];
+  const mw = params.minimumWage;
+  const tolerance = 0.02;
+
+  const derived: Array<{ label: string; actual: number; expected: number }> = [
+    {
+      label: 'Primeiro limite da tabela INSS',
+      actual: params.inssBrackets[0]?.limit ?? Number.NaN,
+      expected: mw,
+    },
+    {
+      label: 'Piso do Seguro-Desemprego',
+      actual: params.unemploymentMinValue,
+      expected: mw,
+    },
+    {
+      label: 'Valor máximo do abono PIS/PASEP',
+      actual: params.pisMaxValue,
+      expected: mw,
+    },
+    {
+      label: 'INSS 5% do DAS-MEI',
+      actual: params.meiDas.inss5Percent,
+      expected: round2(mw * 0.05),
+    },
+  ];
+  for (const d of derived) {
+    if (!Number.isFinite(d.actual) || Math.abs(d.actual - d.expected) > tolerance) {
+      errors.push(
+        `[minimumWage] ${d.label} (${d.actual}) diverge do salário mínimo do snapshot (${mw}).`
+      );
+    }
+  }
+
+  const expected2026 = REGISTRY_2026.minimumWage.value;
+  const minimumWagePending =
+    Array.isArray(snapshot.pending2027Parameters) &&
+    snapshot.pending2027Parameters.some((p) => p?.key === 'minimumWage');
+  const tablesYear: 2026 | 2027 = minimumWagePending
+    ? 2026
+    : (snapshot.displayBaseYear ?? snapshot.baseYear ?? 2027);
+
+  if (tablesYear === 2026) {
+    if (Math.abs(mw - expected2026) > tolerance) {
+      errors.push(
+        `[minimumWage] Salário mínimo do snapshot (${mw}) diverge do esperado para base 2026 (${expected2026}).`
+      );
+    }
+  } else if (mw <= expected2026) {
+    errors.push(
+      `[minimumWage] Salário mínimo do snapshot (${mw}) diverge do esperado para base 2027: deve ser superior ao salário mínimo oficial de 2026 (${expected2026}).`
+    );
+  }
+
+  return errors;
+}
+
+/**
  * Validação completa de um snapshot de runtime do servidor antes de qualquer
  * aplicação: coerência temporal (serverTimestamp × virada × baseYear ×
- * displayBaseYear × pendências), frescor de 15 minutos, versionId 2027 e
- * validação matemática de todos os grupos de constantes. Não muta estado.
+ * displayBaseYear × pendências), frescor de 15 minutos, versionId 2027,
+ * validação matemática de todos os grupos de constantes e checagem cruzada
+ * contra o salário mínimo (valores derivados do mínimo e mínimo esperado
+ * para o ano das tabelas em uso). Não muta estado.
  * Um snapshot inválido deve ser rejeitado integralmente pelo chamador.
  */
 export function validateServerRuntimeSnapshot(
@@ -839,7 +933,11 @@ export function validateServerRuntimeSnapshot(
     anexoV: revived.simplesAnexoV,
   });
 
-  const allErrors = [...errors, ...mathErrors];
+  // Checagem cruzada contra o salário mínimo (Item 4): valores derivados do
+  // salário mínimo e salário mínimo esperado para o ano das tabelas em uso.
+  const crossErrors = checkMinimumWageCrossCoherence(revived, snapshot);
+
+  const allErrors = [...errors, ...mathErrors, ...crossErrors];
   if (allErrors.length > 0) {
     return invalid(allErrors);
   }

@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ArrowLeftRight, Coins, RefreshCw } from 'lucide-react';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 
 interface CurrencyInfo {
   code: string;
@@ -46,6 +47,21 @@ export default function CurrencyConverterView() {
   const convertedBase = amount * effectiveRate;
   const iofValue = convertedBase * (iofPercent / 100);
   const convertedWithIof = convertedBase + iofValue;
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Conversor de Moedas`,
+      rows: [
+        ['Conversão', `${fromCurrency.symbol} ${amount.toLocaleString('pt-BR')} → ${toCurrency.symbol} ${convertedWithIof.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`],
+        ['Taxa aplicada', `1 ${fromCode} = ${effectiveRate.toLocaleString('pt-BR', { maximumFractionDigits: 4 })} ${toCode}`],
+        ['IOF', iofPercent > 0 ? `${iofPercent}% (${toCurrency.symbol} ${iofValue.toLocaleString('pt-BR', { maximumFractionDigits: 2 })})` : '0%'],
+      ],
+    });
+    return () => clearSimulation();
+  }, [amount, fromCode, toCode, fromCurrency, toCurrency, effectiveRate, convertedWithIof, iofValue, iofPercent, registerSimulation, clearSimulation]);
 
   const handleSwap = () => {
     setFromCode(toCode);

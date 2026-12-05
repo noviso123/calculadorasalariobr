@@ -1,9 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ArrowLeftRight, Sparkles } from 'lucide-react';
 
@@ -53,6 +54,21 @@ const InterestRateConverterView: React.FC = () => {
       m36,
     };
   }, [basePeriod, inputRate, capital]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Conversor de Taxa de Juros ${ACTIVE_YEAR}`,
+      rows: [
+        ['Taxa mensal', `${sim.monthlyCompoundPct.toFixed(2)}% a.m.`],
+        ['Taxa anual equivalente', `${sim.annualCompoundPct.toFixed(2)}% a.a.`],
+        ['Capital em 12 meses', `${formatCurrency(capital)} → ${formatCurrency(sim.m12)}`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, capital, registerSimulation, clearSimulation]);
 
   const pageTitle = `Conversor de Taxa de Juros (Diária, Mensal e Anual) ${ACTIVE_YEAR}`;
   const pageDesc = `Converta taxa de juros mensal para anual e anual para mensal em ${ACTIVE_YEAR}, compare juros compostos vs simples e simule montante em 12, 24 e 36 meses.`;

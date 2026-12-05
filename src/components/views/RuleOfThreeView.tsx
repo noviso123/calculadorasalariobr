@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { ArrowRightLeft, Calculator, Sparkles } from 'lucide-react';
 
@@ -43,6 +44,21 @@ const RuleOfThreeView: React.FC = () => {
     const formula = `X = (A × B) ÷ C = (${a} × ${b}) ÷ ${c}`;
     return { x, formula, ratioPerUnit: a * b };
   }, [mode, a, b, c]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Regra de Três ${ACTIVE_YEAR}`,
+      rows: [
+        ['Proporção', `${a} → ${b} | ${c} → X`],
+        ['Resultado X', sim.x.toLocaleString('pt-BR', { maximumFractionDigits: 4 })],
+        ['Tipo', mode === 'direct' ? 'Direta' : 'Inversa'],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, a, b, c, mode, registerSimulation, clearSimulation]);
 
   const applyPreset = (preset: RulePreset) => {
     setMode(preset.mode);

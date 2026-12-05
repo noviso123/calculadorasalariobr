@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Clock, Plus, Trash2, AlertTriangle, CheckCircle2, Coins, CalendarClock, TrendingUp } from 'lucide-react';
 
@@ -164,6 +165,23 @@ const WorkedHoursView: React.FC = () => {
       isPositive: netPeriodMins >= 0,
     };
   }, [periodMonths, workDaysPerWeek, extraMinsPerDay, dailyGoalHours, holidaysWorkedPeriod, compensationDaysPeriod, bankSummary.overtimeHourlyRate, bankSummary.hourlyRate]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Horas Trabalhadas e Banco de Horas ${ACTIVE_YEAR}`,
+      rows: [
+        ['Trabalhado (dia)', sim.totalFormatted],
+        ['Saldo do dia', sim.balanceFormatted],
+        ['Saldo acumulado', bankSummary.accumulatedFormatted],
+        ['Valor estimado do saldo', formatBRL(bankSummary.estimatedValue)],
+        ['Saldo do período', periodSim.netPeriodFormatted],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, bankSummary, periodSim, registerSimulation, clearSimulation]);
 
   const handleAddEntry = () => {
     const label = entryLabel.trim() || `Dia ${String(entries.length + 1).padStart(2, '0')}`;

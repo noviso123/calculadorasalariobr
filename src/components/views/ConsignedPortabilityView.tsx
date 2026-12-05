@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import {
@@ -14,6 +14,7 @@ import {
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 
 type ConsignedModality = 'clt' | 'inss' | 'servidor';
 
@@ -113,6 +114,27 @@ const ConsignedPortabilityView: React.FC = () => {
     extraCosts,
     netSalary,
   ]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!analysis) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `Portabilidade de Consignado ${ACTIVE_YEAR}`,
+      rows: [
+        ['Parcela atual', formatCurrency(currentInstallment)],
+        ['Nova parcela', formatCurrency(analysis.newInstallment)],
+        ['Economia mensal', formatCurrency(analysis.monthlySavings)],
+        ['Economia total', formatCurrency(analysis.totalSavings)],
+        ['Margem livre ganha', `${formatCurrency(analysis.freedMargin)}/mês`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [analysis, currentInstallment, registerSimulation, clearSimulation]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

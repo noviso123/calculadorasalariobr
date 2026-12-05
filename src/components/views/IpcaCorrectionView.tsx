@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { TrendingUp } from 'lucide-react';
 
@@ -17,6 +18,22 @@ const IpcaCorrectionView: React.FC = () => {
       corrected: amount + adjustment,
     };
   }, [amount, accumulatedIndex]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Correção IPCA / IGP-M ${ACTIVE_YEAR}`,
+      rows: [
+        ['Valor original', formatCurrency(amount)],
+        ['Índice acumulado', `${accumulatedIndex}%`],
+        ['Valor corrigido', formatCurrency(sim.corrected)],
+        ['Reajuste', formatCurrency(sim.adjustment)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, amount, accumulatedIndex, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Correção IPCA e IGP-M ${ACTIVE_YEAR} | Reajuste`;
   const pageDesc = `Atualize valores, aluguéis e contratos pelo IPCA, INPC ou IGP-M acumulado em ${ACTIVE_YEAR}.`;

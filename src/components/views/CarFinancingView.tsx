@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Car } from 'lucide-react';
 
@@ -25,6 +26,23 @@ const CarFinancingView: React.FC = () => {
       totalInterest: Math.max(0, totalPaid - financed),
     };
   }, [vehiclePrice, downPayment, monthlyRate, months]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Financiamento de Veículo ${ACTIVE_YEAR}`,
+      rows: [
+        ['Valor do veículo', formatCurrency(vehiclePrice)],
+        ['Entrada', formatCurrency(downPayment)],
+        ['Parcela', `${months}x de ${formatCurrency(sim.installment)}`],
+        ['Total pago', formatCurrency(sim.totalPaid)],
+        ['Juros totais', formatCurrency(sim.totalInterest)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, vehiclePrice, downPayment, months, registerSimulation, clearSimulation]);
 
   const pageTitle = `Simulador de Financiamento de Veículo ${ACTIVE_YEAR} | Carro e Moto`;
   const pageDesc = `Simule o financiamento de carro ou moto em ${ACTIVE_YEAR} com entrada, taxa mensal e prazo de 12x a 60x.`;

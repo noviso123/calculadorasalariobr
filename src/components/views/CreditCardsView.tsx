@@ -1,7 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { InputGroup, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CreditCard } from 'lucide-react';
 
@@ -60,6 +61,20 @@ const CreditCardsView: React.FC = () => {
     const d = ((dueDay - 8 + 30) % 30) || 30;
     return d;
   }, [dueDay]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Cartões de Crédito e Melhor Dia de Compra ${ACTIVE_YEAR}`,
+      rows: [
+        ['Vencimento', `Dia ${dueDay}`],
+        ['Melhor dia de compra', `Dia ${bestBuyDay}`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [dueDay, bestBuyDay, registerSimulation, clearSimulation]);
 
   const filtered = useMemo(
     () => (category === 'todos' ? CARD_OPTIONS : CARD_OPTIONS.filter((c) => c.category === category)),

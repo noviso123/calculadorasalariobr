@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Tag } from 'lucide-react';
 
@@ -22,6 +23,21 @@ const SellingPriceView: React.FC = () => {
 
     return { sellingPrice, feeValue, taxValue, profitValue, invalid: divisor <= 0.05 };
   }, [cost, feePercent, taxPercent, desiredMarginPercent]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Preço de Venda ${ACTIVE_YEAR}`,
+      rows: [
+        ['Custo', formatCurrency(cost)],
+        ['Preço de venda ideal', formatCurrency(sim.sellingPrice)],
+        ['Lucro líquido', `${formatCurrency(sim.profitValue)} (${desiredMarginPercent}%)`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, cost, desiredMarginPercent, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Preço de Venda e Margem ${ACTIVE_YEAR} | MEI e Loja`;
   const pageDesc = `Calcule o preço ideal de venda descontando taxas de maquininha/marketplace, impostos e margem de lucro líquida desejada.`;

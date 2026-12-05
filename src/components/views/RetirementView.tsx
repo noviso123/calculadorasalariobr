@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Landmark } from 'lucide-react';
@@ -16,6 +16,7 @@ import { calculateInssOnly, calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 
@@ -65,6 +66,25 @@ const RetirementView: React.FC = () => {
       inssCeiling: calculateInssOnly(INSS_CEILING),
     };
   }, [grossSalary]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Aposentadoria e Salário ${ACTIVE_YEAR}`,
+      gross: sim.safeGross,
+      inss: sim.result.inss,
+      irrf: sim.result.irpf,
+      net: sim.result.finalNetSalary,
+      rows: [
+        ['Contribuição mensal (INSS)', formatCurrency(sim.result.inss)],
+        ['Contribuição em 12 meses', formatCurrency(sim.result.inss * 12)],
+        ['FGTS mensal', formatCurrency(sim.result.fgtsMonthly)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, registerSimulation, clearSimulation]);
 
   const canonicalUrl = `${CANONICAL_ORIGIN}/aposentadoria`;
 

@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { TrendingUp } from 'lucide-react';
 
@@ -58,6 +59,27 @@ const SalaryRaiseView: React.FC = () => {
       after,
     };
   }, [currentSalary, mode, raiseValue]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Reajuste Salarial ${ACTIVE_YEAR}`,
+      gross: comparison.newGross,
+      inss: comparison.after.inss,
+      irrf: comparison.after.irpf,
+      net: comparison.after.finalNetSalary,
+      rows: [
+        ['Salário atual', formatCurrency(currentSalary)],
+        ['Novo salário bruto', formatCurrency(comparison.newGross)],
+        ['Reajuste', `+${comparison.effectivePercent.toFixed(1)}%`],
+        ['Novo líquido', formatCurrency(comparison.after.finalNetSalary)],
+        ['Ganho líquido mensal', formatCurrency(comparison.netDiff)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [comparison, currentSalary, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Reajuste Salarial ${ACTIVE_YEAR} | Dissídio Líquido`;
   const pageDesc = `Simule seu aumento salarial ou dissídio em ${ACTIVE_YEAR} em % ou R$ e descubra quanto realmente sobra no salário líquido após INSS e IRRF.`;

@@ -10,6 +10,7 @@ import {
   validateParameterUpdate,
   validateServerRuntimeSnapshot,
   REQUIRED_TIMEZONE,
+  type ServerRuntimeSnapshot,
 } from '../../config/yearTransitionEngine';
 import {
   ACTIVE_YEAR,
@@ -638,6 +639,13 @@ describe('Blindagem Serverless, Validação Completa de Domínio e Sincronizaç�
     const postNow = new Date('2027-01-02T10:00:00-03:00');
     const manager = new TransitionStateManager(new MemoryStorageAdapter(), preNow);
 
+    // Snapshot do servidor com decreto oficial de R$ 1.755,00: o valor do
+    // servidor prevalece sobre a projeção PLOA local (R$ 1.741,00), e os
+    // valores derivados do salário mínimo acompanham o decreto — sem isso
+    // a checagem cruzada contra o salário mínimo rejeitaria o payload
+    // como misto/desatualizado (primeira faixa INSS 1755; piso
+    // Seguro-Desemprego 1755; abono PIS/PASEP máx. 1755; INSS 5% DAS-MEI
+    // 87,75; contribuição máxima INSS recalculada para 1040,75).
     const rawServer2027 = JSON.parse(
       JSON.stringify(
         buildParametersFromRegistry({
@@ -648,6 +656,38 @@ describe('Blindagem Serverless, Validação Completa de Domínio e Sincronizaç�
             status: 'OFICIAL_E_VIGENTE',
             validated: true,
             publishedAt: '2026-12-30',
+          },
+          inssTable: {
+            ...REGISTRY_2027.inssTable,
+            value: {
+              brackets: [
+                { limit: 1755.0, rate: 0.075 },
+                { limit: 3059.59, rate: 0.09 },
+                { limit: 4589.4, rate: 0.12 },
+                { limit: 8933.23, rate: 0.14 },
+              ],
+              ceiling: 8933.23,
+              maxContribution: 1040.75,
+            },
+          },
+          unemploymentTable: {
+            ...REGISTRY_2027.unemploymentTable,
+            value: { ...REGISTRY_2027.unemploymentTable.value, minValue: 1755.0 },
+          },
+          pisPasep: {
+            ...REGISTRY_2027.pisPasep,
+            value: { ...REGISTRY_2027.pisPasep.value, maxValue: 1755.0 },
+          },
+          meiDas: {
+            ...REGISTRY_2027.meiDas,
+            value: {
+              ...REGISTRY_2027.meiDas.value,
+              inss5Percent: 87.75,
+              commerce: 88.75,
+              services: 92.75,
+              both: 93.75,
+              truckerInss: 210.6,
+            },
           },
         }),
         (_k, v) => (v === Infinity ? null : v)
@@ -898,5 +938,173 @@ describe('P1 item 5 — Constantes vivas e validação de snapshot do servidor (
       synced.effectiveParameters.irpfBrackets[synced.effectiveParameters.irpfBrackets.length - 1].limit
     ).toBe(Infinity);
     expect(synced.logs.some((l) => l.event === 'SERVER_SNAPSHOT_REJECTED')).toBe(false);
+  });
+
+  it('rejeita snapshot 2027 com salário mínimo de 2026 (R$ 1.621,00) como incoerente', () => {
+    const postNow = new Date('2027-01-02T10:00:00-03:00');
+    const manager = new TransitionStateManager(new MemoryStorageAdapter(), postNow);
+
+    // Payload 2026 integralmente coerente, mas declarado como tabelas 2027:
+    // o único defeito é o salário mínimo de 2026 nas tabelas de 2027.
+    const raw2026 = JSON.parse(
+      JSON.stringify(buildParametersFromRegistry(REGISTRY_2026), (_k, v) =>
+        v === Infinity ? null : v
+      )
+    );
+
+    const snapshot = {
+      serverTimestamp: postNow.toISOString(),
+      baseYear: 2027 as const,
+      displayBaseYear: 2027 as const,
+      isPostTransition: true,
+      versionId: '2027.01-minimo-desatualizado',
+      effectiveParameters: raw2026,
+      pending2027Parameters: [],
+    };
+
+    const validation = validateServerRuntimeSnapshot(snapshot, postNow);
+    expect(validation.valid).toBe(false);
+    expect(validation.effectiveParameters).toBeNull();
+    expect(validation.errors.join(' ')).toContain('base 2027');
+
+    const rejected = manager.applyServerRuntimeSnapshot(snapshot, postNow);
+    expect(rejected.effectiveParameters.minimumWage).toBe(1621.0);
+    expect(rejected.versionId).toBe(INITIAL_VERSION_2027);
+    expect(rejected.logs.some((l) => l.event === 'SERVER_SNAPSHOT_REJECTED')).toBe(true);
+  });
+
+  it('rejeita snapshot em fallback 2026 com salário mínimo de 2027 (R$ 1.741,00)', () => {
+    const postNow = new Date('2027-01-02T10:00:00-03:00');
+
+    // Payload 2027 integralmente coerente, mas com o salário mínimo ainda
+    // em fallback 2026: o mínimo efetivo deveria ser o oficial de 2026.
+    const snapshot: ServerRuntimeSnapshot = {
+      serverTimestamp: postNow.toISOString(),
+      baseYear: 2027 as const,
+      displayBaseYear: 2026 as const,
+      isPostTransition: true,
+      versionId: '2027.01-minimo-2027-em-fallback-2026',
+      effectiveParameters: buildRawServer2027(),
+      pending2027Parameters: [
+        {
+          key: 'minimumWage',
+          label: 'Salário Mínimo',
+          status: 'PROPOSTA',
+          fallbackBaseYear: 2026,
+          reason: 'Aguardando publicação oficial.',
+          source: 'PLOA 2027',
+        },
+      ],
+    };
+
+    const validation = validateServerRuntimeSnapshot(snapshot, postNow);
+    expect(validation.valid).toBe(false);
+    expect(validation.effectiveParameters).toBeNull();
+    expect(validation.errors.join(' ')).toContain('base 2026');
+  });
+
+  it('rejeita snapshot com valores derivados incoerentes com o salário mínimo declarado', () => {
+    const postNow = new Date('2027-01-02T10:00:00-03:00');
+    const manager = new TransitionStateManager(new MemoryStorageAdapter(), postNow);
+
+    // Salário mínimo de R$ 1.755,00 com tabelas derivadas ainda na base de
+    // R$ 1.741,00: payload misto/desatualizado (a mesma forma da fixture
+    // antiga do teste de sincronização, antes da checagem cruzada).
+    const rawServer2027 = buildRawServer2027();
+    rawServer2027.minimumWage = 1755.0;
+
+    const snapshot = {
+      serverTimestamp: postNow.toISOString(),
+      baseYear: 2027 as const,
+      displayBaseYear: 2027 as const,
+      isPostTransition: true,
+      versionId: '2027.01-minimo-misto',
+      effectiveParameters: rawServer2027,
+      pending2027Parameters: [],
+    };
+
+    const validation = validateServerRuntimeSnapshot(snapshot, postNow);
+    expect(validation.valid).toBe(false);
+    expect(validation.effectiveParameters).toBeNull();
+    const joined = validation.errors.join(' ');
+    expect(joined).toContain('Primeiro limite da tabela INSS');
+    expect(joined).toContain('Piso do Seguro-Desemprego');
+    expect(joined).toContain('Valor máximo do abono PIS/PASEP');
+    expect(joined).toContain('INSS 5% do DAS-MEI');
+    // A regra do ano não dispara: 1755 é um valor novo válido para 2027.
+    expect(joined).not.toContain('base 2027');
+
+    const rejected = manager.applyServerRuntimeSnapshot(snapshot, postNow);
+    expect(rejected.effectiveParameters.minimumWage).toBe(1621.0);
+    expect(rejected.logs.some((l) => l.event === 'SERVER_SNAPSHOT_REJECTED')).toBe(true);
+  });
+
+  it('rejeita snapshot com INSS 5% do DAS-MEI de 2026 sob salário mínimo de 2027', () => {
+    const postNow = new Date('2027-01-02T10:00:00-03:00');
+
+    const rawServer2027 = buildRawServer2027();
+    rawServer2027.meiDas = { ...rawServer2027.meiDas, inss5Percent: 81.05 };
+
+    const snapshot = {
+      serverTimestamp: postNow.toISOString(),
+      baseYear: 2027 as const,
+      displayBaseYear: 2027 as const,
+      isPostTransition: true,
+      versionId: '2027.01-mei-desatualizado',
+      effectiveParameters: rawServer2027,
+      pending2027Parameters: [],
+    };
+
+    const validation = validateServerRuntimeSnapshot(snapshot, postNow);
+    expect(validation.valid).toBe(false);
+    expect(validation.effectiveParameters).toBeNull();
+    expect(validation.errors.join(' ')).toContain('INSS 5% do DAS-MEI');
+  });
+
+  it('aceita snapshot com decreto oficial de R$ 1.755,00 quando todo o payload é coerente com o mínimo', () => {
+    const postNow = new Date('2027-01-02T10:00:00-03:00');
+
+    // O decreto oficial pode divergir da projeção PLOA local (R$ 1.741,00):
+    // o que a checagem exige é que os valores derivados acompanhem o mínimo
+    // declarado (primeira faixa INSS 1755; piso Seguro-Desemprego 1755;
+    // abono PIS/PASEP máx. 1755; INSS 5% DAS-MEI 87,75; contribuição máxima
+    // INSS recalculada para 1040,75).
+    const rawServer2027 = buildRawServer2027();
+    rawServer2027.minimumWage = 1755.0;
+    rawServer2027.inssBrackets = [
+      { limit: 1755.0, rate: 0.075 },
+      ...rawServer2027.inssBrackets.slice(1),
+    ];
+    rawServer2027.inssMaxContribution = 1040.75;
+    rawServer2027.unemploymentMinValue = 1755.0;
+    rawServer2027.pisMaxValue = 1755.0;
+    rawServer2027.meiDas = {
+      ...rawServer2027.meiDas,
+      inss5Percent: 87.75,
+      commerce: 88.75,
+      services: 92.75,
+      both: 93.75,
+      truckerInss: 210.6,
+    };
+
+    const snapshot = {
+      serverTimestamp: postNow.toISOString(),
+      baseYear: 2027 as const,
+      displayBaseYear: 2027 as const,
+      isPostTransition: true,
+      versionId: '2027.01-dec-oficial',
+      effectiveParameters: rawServer2027,
+      pending2027Parameters: [],
+    };
+
+    const validation = validateServerRuntimeSnapshot(snapshot, postNow);
+    expect(validation.valid).toBe(true);
+    expect(validation.errors).toEqual([]);
+    expect(validation.effectiveParameters?.minimumWage).toBe(1755.0);
+    expect(validation.effectiveParameters?.unemploymentMinValue).toBe(1755.0);
+    expect(validation.effectiveParameters?.pisMaxValue).toBe(1755.0);
+    expect(validation.effectiveParameters?.inssBrackets[0].limit).toBe(1755.0);
+    expect(validation.effectiveParameters?.meiDas.inss5Percent).toBe(87.75);
+    expect(validation.effectiveParameters?.inssMaxContribution).toBe(1040.75);
   });
 });

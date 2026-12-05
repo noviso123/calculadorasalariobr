@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Briefcase } from 'lucide-react';
@@ -6,6 +6,7 @@ import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 
@@ -24,6 +25,23 @@ const NoticePeriodView: React.FC = () => {
     const value = safeGross > 0 ? (safeGross / 30) * days : 0;
     return { safeGross, safeYears, days, value };
   }, [grossSalary, fullYears]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Aviso Prévio ${ACTIVE_YEAR}`,
+      gross: sim.safeGross,
+      net: sim.value,
+      rows: [
+        ['Dias de aviso', `${sim.days} dias (${sim.safeYears} anos de casa)`],
+        ['Valor do aviso', formatCurrency(sim.value)],
+        ['Tipo', noticeType],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, noticeType, registerSimulation, clearSimulation]);
 
   const canonicalUrl = `${CANONICAL_ORIGIN}/aviso-previo`;
 

@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Tag } from 'lucide-react';
 
@@ -17,6 +18,22 @@ const DiscountView: React.FC = () => {
       finalPrice: Math.max(0, originalPrice - saved),
     };
   }, [originalPrice, discountPercent]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Calculadora de Desconto ${ACTIVE_YEAR}`,
+      rows: [
+        ['Preço original', formatCurrency(originalPrice)],
+        ['Desconto', `${discountPercent}%`],
+        ['Preço final', formatCurrency(sim.finalPrice)],
+        ['Economia', formatCurrency(sim.saved)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, originalPrice, discountPercent, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Desconto ${ACTIVE_YEAR} | Preço Final e Economia`;
   const pageDesc = `Calcule desconto em % sobre qualquer produto em ${ACTIVE_YEAR} e veja quanto você economiza e o preço final.`;

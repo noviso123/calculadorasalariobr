@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { TrendingUp } from 'lucide-react';
 
@@ -30,6 +31,21 @@ const CompoundInterestView: React.FC = () => {
       totalInterest,
     };
   }, [initialAmount, monthlyContribution, annualRate, years]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Juros Compostos ${ACTIVE_YEAR}`,
+      rows: [
+        ['Total investido', formatCurrency(sim.totalInvested)],
+        ['Juros', formatCurrency(sim.totalInterest)],
+        ['Saldo final', `${formatCurrency(sim.finalBalance)} em ${years} anos (${annualRate}% a.a.)`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, years, annualRate, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Juros Compostos ${ACTIVE_YEAR} | Simulador Online`;
   const pageDesc = `Simule juros compostos em ${ACTIVE_YEAR} com valor inicial, aporte mensal, taxa anual e prazo em anos. Veja quanto rende seu dinheiro.`;

@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Zap } from 'lucide-react';
 
@@ -39,6 +40,22 @@ const EnergyCostView: React.FC = () => {
       annualCost: monthlyCost * 12,
     };
   }, [watts, hoursPerDay, daysPerMonth, kwhPrice, flag, advancedMode, publicLightingFee]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Consumo de Energia ${ACTIVE_YEAR}`,
+      rows: [
+        ['Consumo mensal', `${sim.monthlyKwh.toFixed(1)} kWh/mês`],
+        ['Bandeira', FLAG_OPTIONS[flag].label],
+        ['Custo mensal', formatCurrency(sim.monthlyCost)],
+        ['Custo anual', formatCurrency(sim.annualCost)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, watts, hoursPerDay, flag, registerSimulation, clearSimulation]);
 
   const pageTitle = `Consumo de Energia (kWh) ${ACTIVE_YEAR} | Conta de Luz e Bandeiras`;
   const pageDesc = `Calcule quanto um aparelho gasta na conta de luz por mês e por ano em ${ACTIVE_YEAR} com Bandeiras Tarifárias ANEEL (Verde, Amarela e Vermelha).`;

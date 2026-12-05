@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, INSS_CEILING, MEI_DAS_SERVICES, MINIMUM_WAGE } from '../../config/taxConstants';
 import { getActiveTaxParameters } from '../../config/yearTransitionEngine';
@@ -6,6 +6,7 @@ import { calculateIrpfOnly } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Video } from 'lucide-react';
 
@@ -82,6 +83,23 @@ const CreatorIncomeView: React.FC = () => {
       annualNetBest: (meiEligible ? netMei : netPj) * 12,
     };
   }, [monthlyViews, rpmUsd, sponsorshipsBrl, exchangeRate, hasW8Ben, usAudiencePct]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Ganhos de Criador ${ACTIVE_YEAR}`,
+      rows: [
+        ['Plataforma', PLATFORM_META[platform].label],
+        ['Views mensais', monthlyViews.toLocaleString('pt-BR')],
+        ['Bruto total', `${formatCurrency(sim.totalGrossBrl)}/mês`],
+        ['Líquido', `${formatCurrency(sim.meiEligible ? sim.netMei : sim.netPj)}/mês`],
+        ['Líquido anual', formatCurrency(sim.annualNetBest)],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, platform, monthlyViews, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Ganhos YouTube, TikTok, Kwai e Impostos ${ACTIVE_YEAR}`;
   const pageDesc = `Simule quanto ganha no YouTube, TikTok, Kwai e Twitch em ${ACTIVE_YEAR} por visualizações (RPM), retenção W-8BEN nos EUA e impostos no Brasil (MEI, Simples e Carnê-Leão).`;

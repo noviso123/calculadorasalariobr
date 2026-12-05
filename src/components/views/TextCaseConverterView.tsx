@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Type, Copy, Check, Trash2 } from 'lucide-react';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 
 function toSentenceCase(text: string): string {
   return text
@@ -55,6 +56,22 @@ export default function TextCaseConverterView() {
     const lines = text ? text.split(/\r\n|\r|\n/).length : 0;
     return { chars, charsNoSpaces, words, lines };
   }, [text]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Conversor de Texto`,
+      rows: [
+        ['Caracteres', `${stats.chars}`],
+        ['Caracteres sem espaços', `${stats.charsNoSpaces}`],
+        ['Palavras', `${stats.words}`],
+        ['Linhas', `${stats.lines}`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [stats, registerSimulation, clearSimulation]);
 
   const handleCopy = async () => {
     try {

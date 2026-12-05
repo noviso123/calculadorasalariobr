@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Home, Download, Printer, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
@@ -147,6 +148,23 @@ const McmvSimulatorView: React.FC = () => {
     propertyCondition,
     amortSystem,
   ]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Minha Casa, Minha Vida ${ACTIVE_YEAR}`,
+      rows: [
+        ['Faixa', sim.faixaLabel],
+        ['Valor do imóvel', formatCurrency(propertyValue)],
+        ['Subsídio estimado', formatCurrency(sim.estimatedSubsidy)],
+        ['Taxa', `${sim.annualRate.toFixed(2)}% a.a.`],
+        ['Parcela', `${formatCurrency(sim.selectedFirstInstallment)} (${amortSystem.toUpperCase()}, ${sim.n}x)`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [sim, propertyValue, amortSystem, registerSimulation, clearSimulation]);
 
   const handleExportCsv = () => {
     const n = sim.n;
