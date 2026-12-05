@@ -456,6 +456,7 @@ const GLOBAL_ORG_SCHEMA = {
       '@id': 'https://calculadorasalariobr.com.br/sobre#autor',
       name: 'Jhonatan Satiro',
       url: 'https://calculadorasalariobr.com.br/sobre',
+      image: 'https://calculadorasalariobr.com.br/images/jhonatan-satiro.jpg',
       jobTitle:
         'Consultor Credenciado Senior Sistemas | Gestão de Acesso e Segurança, HCM e Desenvolvimento LSP, Java e Javascript',
       description:

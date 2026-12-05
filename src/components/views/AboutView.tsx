@@ -124,9 +124,13 @@ const AboutView: React.FC = () => {
             <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">Autor</h2>
             <div className="p-6 bg-slate-50/70 rounded-2xl border border-slate-200 not-prose">
               <div className="flex flex-col sm:flex-row items-start gap-5">
-                <div className="shrink-0 w-20 h-20 rounded-full bg-blue-600 flex items-center justify-center text-white text-2xl font-black">
-                  JS
-                </div>
+                <img
+                  src="/images/jhonatan-satiro.jpg"
+                  alt="Foto de Jhonatan Satiro, criador da Calculadora Salário BR"
+                  className="shrink-0 w-20 h-20 rounded-full object-cover"
+                  width={80}
+                  height={80}
+                />
                 <div className="min-w-0">
                   <p className="font-black text-slate-800 text-lg leading-tight">Jhonatan Satiro</p>
                   <p className="text-sm font-semibold text-blue-600 mt-1">
