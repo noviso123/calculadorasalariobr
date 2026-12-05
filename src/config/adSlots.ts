@@ -12,10 +12,12 @@
  *      Layout.tsx, na barra lateral (só em telas largas).
  *   4. footer — "Calculadora - Footer" (6863866095), usado em Layout.tsx.
  *
- * Cada placement pode ser sobrescrito por variável de ambiente
- * (VITE_ADSENSE_SLOT_IN_CONTENT, VITE_ADSENSE_SLOT_IN_ARTICLE,
- * VITE_ADSENSE_SLOT_SIDEBAR, VITE_ADSENSE_SLOT_FOOTER). Sem a variável,
- * vale o ID real acima — nenhum placement compartilha mais o mesmo slot.
+ * Os IDs acima são usados diretamente, sem leitura de variável de
+ * ambiente: em 04/12/2026 verificou-se que as variáveis
+ * VITE_ADSENSE_SLOT_* configuradas na Vercel estavam todas com o valor
+ * antigo (7977197949), sobrescrevendo os novos blocos mesmo com o código
+ * atualizado. Para trocar um bloco, edite o ID neste arquivo e faça o
+ * deploy — não use variáveis de ambiente para os slots.
  * Confira no site publicado se cada posição exibe um `data-ad-slot`
  * diferente (inspecionar o elemento `<ins class="adsbygoogle">`).
  */
@@ -30,8 +32,8 @@ const DEFAULT_AD_SLOTS = {
 } as const;
 
 export const ADSENSE_SLOTS = {
-  inContent: import.meta.env.VITE_ADSENSE_SLOT_IN_CONTENT || DEFAULT_AD_SLOTS.inContent,
-  inArticle: import.meta.env.VITE_ADSENSE_SLOT_IN_ARTICLE || DEFAULT_AD_SLOTS.inArticle,
-  sidebar: import.meta.env.VITE_ADSENSE_SLOT_SIDEBAR || DEFAULT_AD_SLOTS.sidebar,
-  footer: import.meta.env.VITE_ADSENSE_SLOT_FOOTER || DEFAULT_AD_SLOTS.footer,
+  inContent: DEFAULT_AD_SLOTS.inContent,
+  inArticle: DEFAULT_AD_SLOTS.inArticle,
+  sidebar: DEFAULT_AD_SLOTS.sidebar,
+  footer: DEFAULT_AD_SLOTS.footer,
 } as const;
