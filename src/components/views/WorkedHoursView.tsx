@@ -367,7 +367,7 @@ const WorkedHoursView: React.FC = () => {
       </div>
 
       {/* 4 Cards de Resultado */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-live="polite">
         <div className="p-5 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl">
           <span className="text-[10px] font-black uppercase tracking-widest text-blue-100">Total Trabalhado no Dia</span>
           <p className="text-3xl font-black tabular-nums mt-1.5">{sim.totalFormatted}</p>

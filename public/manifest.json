@@ -1,7 +1,7 @@
 {
-    "name": "Calculadora Salário BR 2027",
+    "name": "Calculadora Salário BR",
     "short_name": "CalcSalario",
-    "description": "Portal oficial 2027 de salário líquido, férias, 13º, rescisão, horas extras, FGTS, PIS/PASEP e CLT vs PJ.",
+    "description": "Portal de salário líquido, férias, 13º, rescisão, horas extras, FGTS, PIS/PASEP e CLT vs PJ.",
     "start_url": "/",
     "display": "standalone",
     "background_color": "#1e3a8a",

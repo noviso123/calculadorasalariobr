@@ -44,11 +44,6 @@ export default function CalorieMacrosView() {
           name="description"
           content="Calcule sua Taxa Metabólica Basal (TMB), gasto calórico diário (TDEE) e divisão ideal de proteínas, carboidratos e gorduras para emagrecer ou ganhar massa."
         />
-        <meta property="og:title" content="Calculadora de Calorias e Macronutrientes (TMB / TDEE)" />
-        <meta
-          property="og:description"
-          content="Descubra seu gasto calórico diário e a divisão ideal de macronutrientes para seu objetivo."
-        />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-calorias" />
       </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">

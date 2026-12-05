@@ -30,11 +30,6 @@ export default function MakeMoneyOnlineView() {
           name="description"
           content="Simule sua meta de ganhos online por hora e veja caminhos reais para trabalhar pela internet com serviços, conteúdo e vendas."
         />
-        <meta property="og:title" content="Como Ganhar Dinheiro na Internet 2026: Guia e Simulador" />
-        <meta
-          property="og:description"
-          content="Calcule quanto precisa gerar por hora para bater sua meta mensal trabalhando pela internet."
-        />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/como-ganhar-dinheiro-na-internet" />
       </Helmet>
       {/* Cabeçalho + Planejador */}

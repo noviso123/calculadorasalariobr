@@ -1,10 +1,11 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { InputGroup, PresetChips, ShareResultActions } from '../Shared';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { IrpfInput } from '../../types';
 import { calculateIrpfSimulated } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -25,6 +26,31 @@ const IrpfView: React.FC = () => {
     [data]
   );
 
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `Simulador IRPF ${ACTIVE_YEAR}`,
+      gross: result.baseSalary,
+      inss: result.inssDeduction,
+      irrf: result.taxValue,
+      rows: [
+        ['Rendimento Tributável Bruto', formatCurrency(result.baseSalary)],
+        ['Dedução INSS', formatCurrency(result.inssDeduction)],
+        ['Base Aplicada', formatCurrency(result.appliedBase)],
+        ['Imposto de Renda Final', formatCurrency(result.taxValue)],
+        ['Alíquota Efetiva', `${result.effectiveRate.toFixed(2)}%`],
+      ],
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateIrpfPdf(result)),
+    });
+    return () => clearSimulation();
+  }, [result, registerSimulation, clearSimulation]);
+
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -42,13 +68,6 @@ const IrpfView: React.FC = () => {
         description:
           `Simulador de Imposto de Renda ${ACTIVE_YEAR} conforme a Lei nº 15.270/2025. Compare Desconto Simplificado vs Deduções Legais, Redutor e Tributação Alta Renda.`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Simulador IRPF ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/irpf-simulador' },
-        ],
-      },
     ],
   };
 
@@ -61,9 +80,6 @@ const IrpfView: React.FC = () => {
           content={`Simulador de Imposto de Renda ${ACTIVE_YEAR}: isenção mensal até R$ 5.000, redutor até R$ 7.350 (Lei 15.270) e comparativo simplificado x legal.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/irpf-simulador" />
-        <meta property="og:title" content={`Simulador IRPF ${ACTIVE_YEAR} | Alíquota Efetiva e Redutor`} />
-        <meta property="og:description" content={`Simule o IRPF ${ACTIVE_YEAR} com tabela progressiva, desconto simplificado (R$ 607,20) e redutor da Lei nº 15.270/2025.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/irpf-simulador" />
       </Helmet>
 
       <Schema data={irpfSchema} />
@@ -297,14 +313,6 @@ const IrpfView: React.FC = () => {
                   summaryText={`Simulador IRPF ${ACTIVE_YEAR}: Imposto Devido Mensal: ${formatCurrency(result.taxValue)} | Alíquota Efetiva: ${result.effectiveRate.toFixed(2)}%`}
                   shareUrl="https://calculadorasalariobr.com.br/irpf-simulador"
                 />
-                <button
-                  type="button"
-                  onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateIrpfPdf(result))}
-                  className="flex items-center gap-2 bg-[#003673] hover:bg-[#002855] text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95 group"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:translate-y-0.5 transition-transform" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
-                  Baixar Simulação IRPF (PDF)
-                </button>
               </div>
 
               <div className="mt-8">

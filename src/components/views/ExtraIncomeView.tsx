@@ -29,11 +29,6 @@ export default function ExtraIncomeView() {
           name="description"
           content="Simule sua meta mensal de renda extra e descubra ideias práticas para complementar o salário nos fins de semana ou no tempo livre."
         />
-        <meta property="og:title" content="Como Ganhar Renda Extra 2026: Simulador e Ideias Práticas" />
-        <meta
-          property="og:description"
-          content="Calcule quanto precisa faturar por dia para atingir sua meta de renda extra."
-        />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/como-ganhar-renda-extra" />
       </Helmet>
       {/* Cabeçalho + Calculadora de Meta */}

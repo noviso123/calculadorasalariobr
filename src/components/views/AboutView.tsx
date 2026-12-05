@@ -14,10 +14,6 @@ const AboutView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={pageDesc} />
-        <meta property="og:url" content={`${CANONICAL_ORIGIN}/sobre`} />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/sobre`} />
       </Helmet>
 

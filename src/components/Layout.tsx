@@ -24,12 +24,14 @@ import {
   Search,
   Download,
   Wallet,
+  BookOpen,
 } from 'lucide-react';
 import AdUnit from './AdUnit';
 import { ADSENSE_SLOTS } from '../config/adSlots';
 import CookieConsent from './CookieConsent';
 import { useViewport } from '../hooks/useViewport';
-import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE, PIS_INCOME_LIMIT } from '../config/taxConstants';
+import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE, PIS_INCOME_LIMIT, PIS_MAX_VALUE } from '../config/taxConstants';
+import { CANONICAL_ORIGIN } from '../utils/siteUrl';
 import { TOTAL_CALCULADORAS } from '../config/siteMetrics';
 import { useTaxRuntime } from '../context/TaxRuntimeContext';
 import { formatCurrency } from '../utils/formatters';
@@ -103,6 +105,23 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/calculadora-calorias': { category: 'Saúde & Bem-Estar', title: 'Calculadora de Calorias & Macros' },
   '/gerador-senhas': { category: 'Conversores & Utilidades', title: 'Gerador de Senhas Seguras' },
   '/consumo-agua': { category: 'Casa & Energia', title: 'Consumo e Conta de Água (m³)' },
+  '/guias': { category: 'Guias', title: 'Guias Práticos' },
+  '/guia/salario-liquido-2026': { category: 'Guias', title: 'Guia: Salário Líquido 2026' },
+  '/guia/ferias-clt': { category: 'Guias', title: 'Guia: Férias CLT 2026' },
+  '/guia/decimo-terceiro-2026': { category: 'Guias', title: 'Guia: 13º Salário 2026' },
+  '/guia/rescisao-clt': { category: 'Guias', title: 'Guia: Rescisão CLT' },
+  '/guia/horas-extras-dsr': { category: 'Guias', title: 'Guia: Horas Extras e DSR 2026' },
+  '/salario-minimo-2027': { category: 'Sazonais 2027', title: 'Salário Mínimo 2027 (Projeção)' },
+  '/tabela-inss-2027': { category: 'Sazonais 2027', title: 'Tabela INSS 2027 (Projeção)' },
+  '/salario-liquido-2027': { category: 'Sazonais 2027', title: 'Salário Líquido 2027 (Projeção)' },
+  '/salario-bruto-reverso': { category: 'Trabalhista', title: `Salário Bruto Reverso ${ACTIVE_YEAR}` },
+  '/aposentadoria': { category: 'Previdência', title: `Aposentadoria e Salário ${ACTIVE_YEAR}` },
+  '/aviso-previo': { category: 'Trabalhista', title: `Aviso Prévio ${ACTIVE_YEAR}` },
+  '/salario-minimo': { category: 'Trabalhista', title: `Salário Mínimo ${ACTIVE_YEAR}` },
+  '/salario-liquido/2000': { category: 'Trabalhista', title: `Salário Líquido de R$ 2.000 ${ACTIVE_YEAR}` },
+  '/salario-liquido/3000': { category: 'Trabalhista', title: `Salário Líquido de R$ 3.000 ${ACTIVE_YEAR}` },
+  '/salario-liquido/5000': { category: 'Trabalhista', title: `Salário Líquido de R$ 5.000 ${ACTIVE_YEAR}` },
+  '/salario-liquido/10000': { category: 'Trabalhista', title: `Salário Líquido de R$ 10.000 ${ACTIVE_YEAR}` },
   '/politica-privacidade': { category: 'Institucional', title: 'Política de Privacidade' },
   '/politica-de-cookies': { category: 'Institucional', title: 'Política de Cookies' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
@@ -110,12 +129,153 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/contato': { category: 'Institucional', title: 'Contato' },
 };
 
+// Open Graph por rota, copiado verbatim das views (título/descrição que cada
+// página já emitia). Rotas fora deste mapa usam o título do breadcrumb
+// (`${title} | Calculadora Salário BR`) e a descrição gerada
+// (`Simule ${title} grátis na Calculadora Salário BR, ...`), exceto as
+// institucionais, que usam a descrição padrão do portal. Extensível: basta
+// adicionar uma entrada para cada rota nova.
+const ROUTE_OG_META: Record<string, { ogTitle: string; ogDescription: string }> = {
+  '/': {
+    ogTitle: `Calculadora Salário Líquido ${ACTIVE_YEAR} | Simulação CLT, INSS e IRRF`,
+    ogDescription: `Simulação precisa de ganhos reais com a tabela INSS e IRRF ${ACTIVE_YEAR}. Grátis e rápida.`,
+  },
+  '/ferias': {
+    ogTitle: `Calculadora de Férias ${ACTIVE_YEAR} | Simule seu Recibo CLT`,
+    ogDescription: `Simulador completo de férias ${ACTIVE_YEAR} com abono e descontos estimados.`,
+  },
+  '/seguro-desemprego': {
+    ogTitle: `Calculadora Seguro-Desemprego ${ACTIVE_YEAR} | Regras MTE`,
+    ogDescription: `Descubra elegibilidade, número de parcelas (3, 4 ou 5) e valor mensal do Seguro-Desemprego ${ACTIVE_YEAR}.`,
+  },
+  '/decimo-terceiro': {
+    ogTitle: `Calculadora Décimo Terceiro ${ACTIVE_YEAR} | Simular Parcelas`,
+    ogDescription: `Veja o valor da sua 1ª e 2ª parcela do 13º ${ACTIVE_YEAR} em segundos.`,
+  },
+  '/rescisao': {
+    ogTitle: `Calculadora de Rescisão ${ACTIVE_YEAR} | Simulação de Contrato CLT`,
+    ogDescription: `Simule o valor estimado da sua rescisão trabalhista ${ACTIVE_YEAR} com saldo de salário, férias, 13º e multa FGTS.`,
+  },
+  '/tabela-inss-irrf': {
+    ogTitle: `Tabelas INSS, IRRF, PIS, FGTS e MEI ${ACTIVE_YEAR} | Base 2026 × 2027`,
+    ogDescription: `Hub completo de referência tributária e trabalhista de ${ACTIVE_YEAR} com comparativo detalhado 2026 × 2027 e simulador rápido.`,
+  },
+  '/pis-pasep': {
+    ogTitle: `Calculadora PIS/PASEP ${ACTIVE_YEAR} | Regra EC nº 135/2024`,
+    ogDescription: `Consulte elegibilidade, avos proporcionais (até ${formatCurrency(PIS_MAX_VALUE)}) e calendário do Abono Salarial ${ACTIVE_YEAR}.`,
+  },
+  '/horas-extras': {
+    ogTitle: `Calculadora de Horas Extras e DSR ${ACTIVE_YEAR} | Simulador CLT`,
+    ogDescription: `Descubra quanto vale sua hora extra 50%, 100%, adicional noturno e DSR líquido após INSS e IRRF ${ACTIVE_YEAR}.`,
+  },
+  '/irpf-simulador': {
+    ogTitle: `Simulador IRPF ${ACTIVE_YEAR} | Alíquota Efetiva e Redutor`,
+    ogDescription: `Simule o IRPF ${ACTIVE_YEAR} com tabela progressiva, desconto simplificado (R$ 607,20) e redutor da Lei nº 15.270/2025.`,
+  },
+  '/fgts': {
+    ogTitle: `Calculadora de FGTS e Saque-Aniversário ${ACTIVE_YEAR}`,
+    ogDescription: `Compare Saque-Aniversário vs Saque-Rescisão (40% e 20%) e projete seu fundo de garantia em ${ACTIVE_YEAR}.`,
+  },
+  '/custo-funcionario': {
+    ogTitle: `Calculadora de Custo de Funcionário CLT ${ACTIVE_YEAR} | Para Empresas e RH`,
+    ogDescription: `Simule todos os encargos patronais e provisões mensais antes de contratar em ${ACTIVE_YEAR}.`,
+  },
+  '/consignado': {
+    ogTitle: `Simulador Margem Consignável ${ACTIVE_YEAR} | Cálculo CLT`,
+    ogDescription: `Descubra quanto você pode comprometer com consignado e cartão em ${ACTIVE_YEAR}.`,
+  },
+  '/comparar': {
+    ogTitle: `Comparador CLT vs PJ ${ACTIVE_YEAR} | Simulador Anual e Mensal`,
+    ogDescription: `Compare CLT e PJ com precisão incluindo férias, 13º, FGTS, MEI ${ACTIVE_YEAR} e Simples Nacional.`,
+  },
+  '/sobre': {
+    ogTitle: `Sobre Nós e Metodologia | Calculadora Salário ${ACTIVE_YEAR}`,
+    ogDescription: `Conheça a missão, metodologia, fontes oficiais e independência editorial do Calculadora Salário BR ${ACTIVE_YEAR}.`,
+  },
+  '/contato': {
+    ogTitle: `Contato | Calculadora Salário BR ${ACTIVE_YEAR}`,
+    ogDescription: 'Fale com a equipe do Calculadora Salário BR: correções, sugestões, dúvidas e solicitações LGPD pelo e-mail jtsatiro@hotmail.com.',
+  },
+  '/calculadora-calorias': {
+    ogTitle: 'Calculadora de Calorias e Macronutrientes (TMB / TDEE)',
+    ogDescription: 'Descubra seu gasto calórico diário e a divisão ideal de macronutrientes para seu objetivo.',
+  },
+  '/conversor-moedas': {
+    ogTitle: 'Conversor de Moedas Completo — Dólar, Euro, Libra e mais',
+    ogDescription: 'Simule conversões entre moedas internacionais e Real Brasileiro com cálculo de IOF.',
+  },
+  '/como-ganhar-renda-extra': {
+    ogTitle: 'Como Ganhar Renda Extra 2026: Simulador e Ideias Práticas',
+    ogDescription: 'Calcule quanto precisa faturar por dia para atingir sua meta de renda extra.',
+  },
+  '/como-ganhar-dinheiro-2027': {
+    ogTitle: 'Como Ganhar Dinheiro em 2027: Tendências e Renda Digital',
+    ogDescription: 'Guia prático com oportunidades de renda digital, automação e serviços para 2027.',
+  },
+  '/como-ganhar-dinheiro-na-internet': {
+    ogTitle: 'Como Ganhar Dinheiro na Internet 2026: Guia e Simulador',
+    ogDescription: 'Calcule quanto precisa gerar por hora para bater sua meta mensal trabalhando pela internet.',
+  },
+  '/gerador-senhas': {
+    ogTitle: 'Gerador de Senhas Seguras e Fortes Online',
+    ogDescription: 'Crie senhas fortes instantaneamente no navegador sem enviar dados para servidores.',
+  },
+  '/calculadora-normal': {
+    ogTitle: 'Calculadora Online Normal e Científica',
+    ogDescription: 'Faça cálculos rápidos no modo padrão ou científico diretamente no navegador.',
+  },
+  '/conversor-texto': {
+    ogTitle: 'Conversor de Texto — Maiúsculas, Minúsculas e Formatação',
+    ogDescription: 'Transforme a capitalização de qualquer texto em um clique e conte caracteres e palavras.',
+  },
+  '/conversor-medidas': {
+    ogTitle: 'Conversor de Medidas Completo Online',
+    ogDescription: 'Transforme medidas de comprimento, peso, temperatura, volume, área e dados em segundos.',
+  },
+  '/consumo-agua': {
+    ogTitle: 'Calculadora de Consumo e Conta de Água 2026',
+    ogDescription: 'Simule o valor da sua conta de água por m³ e descubra quanto um vazamento custa no mês.',
+  },
+  '/calculadora-agua': {
+    ogTitle: 'Calculadora de Água Diária — Hidratação Ideal',
+    ogDescription: 'Calcule sua meta diária de hidratação em litros e ml com base no seu peso e rotina.',
+  },
+};
+
+// Rotas cujas views emitem o próprio Open Graph (guias com og:type article e
+// páginas de projeção 2027): o Layout não emite og:type/title/description/url
+// para elas, para cada tag OG sair exatamente 1×.
+const ROUTES_WITH_OWN_OG = new Set([
+  '/guia/salario-liquido-2026',
+  '/guia/ferias-clt',
+  '/guia/decimo-terceiro-2026',
+  '/guia/rescisao-clt',
+  '/guia/horas-extras-dsr',
+  '/salario-minimo-2027',
+  '/tabela-inss-2027',
+  '/salario-liquido-2027',
+  // Rotas de intenção (P1, worker 2): as views emitem o próprio OG.
+  '/guias',
+  '/salario-bruto-reverso',
+  '/aposentadoria',
+  '/aviso-previo',
+  '/salario-minimo',
+  '/salario-liquido/2000',
+  '/salario-liquido/3000',
+  '/salario-liquido/5000',
+  '/salario-liquido/10000',
+]);
+
+const DEFAULT_OG_TITLE = `Calculadora Salário BR ${ACTIVE_YEAR} | Salário Líquido, INSS e IRRF`;
+const DEFAULT_OG_DESCRIPTION = `Simule Salário Líquido ${ACTIVE_YEAR}, Férias, 13º, Rescisão, FGTS, PIS, Seguro-Desemprego e IRPF com tabelas oficiais e comparativo 2027.`;
+const OG_IMAGE_URL = 'https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png';
+
 interface NavEntry {
   to: string;
   label: string;
   shortLabel: string;
   icon: React.ReactNode;
-  group: 'clt' | 'benefits' | 'business' | 'guides' | 'converters' | 'credit' | 'investments' | 'math' | 'daily' | 'veiculos' | 'dates' | 'saude';
+  group: 'clt' | 'benefits' | 'business' | 'guides' | 'guias' | 'converters' | 'credit' | 'investments' | 'math' | 'daily' | 'veiculos' | 'dates' | 'saude';
   keywords?: string;
 }
 
@@ -139,6 +299,13 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/reajuste-salarial', label: 'Reajuste Salarial', shortLabel: 'Reajuste', icon: <Coins size={19} />, group: 'clt', keywords: 'dissidio aumento promocao inpc inflacao' },
   { to: '/adicional-noturno-insalubridade', label: 'Noturno & Insalub.', shortLabel: 'Noturno', icon: <Clock size={19} />, group: 'clt', keywords: 'periculosidade insalubridade 20% 30% 40% hora noturna 52m30s' },
   { to: '/pensao-alimenticia', label: 'Pensão Alimentícia', shortLabel: 'Pensão', icon: <Shield size={19} />, group: 'clt', keywords: 'filhos desconto folha 13o ferias' },
+  { to: '/salario-bruto-reverso', label: 'Salário Bruto Reverso', shortLabel: 'Bruto Reverso', icon: <Calculator size={19} />, group: 'clt', keywords: 'liquido desejado quanto preciso ganhar negociar proposta reverso' },
+  { to: '/aviso-previo', label: 'Aviso Prévio', shortLabel: 'Aviso Prévio', icon: <Briefcase size={19} />, group: 'clt', keywords: 'aviso previo indenizado trabalhado 30 dias 3 dias ano 90 dias demissao' },
+  { to: '/salario-minimo', label: `Salário Mínimo ${ACTIVE_YEAR}`, shortLabel: 'Salário Mínimo', icon: <Coins size={19} />, group: 'clt', keywords: 'piso nacional 1621 decreto historico insalubridade salario familia' },
+  { to: '/salario-liquido/2000', label: 'Líquido de R$ 2.000', shortLabel: 'Líq. R$ 2.000', icon: <Coins size={19} />, group: 'clt', keywords: 'salario liquido 2000 quanto sobra bruto' },
+  { to: '/salario-liquido/3000', label: 'Líquido de R$ 3.000', shortLabel: 'Líq. R$ 3.000', icon: <Coins size={19} />, group: 'clt', keywords: 'salario liquido 3000 quanto sobra bruto' },
+  { to: '/salario-liquido/5000', label: 'Líquido de R$ 5.000', shortLabel: 'Líq. R$ 5.000', icon: <Coins size={19} />, group: 'clt', keywords: 'salario liquido 5000 quanto sobra bruto isencao irrf' },
+  { to: '/salario-liquido/10000', label: 'Líquido de R$ 10.000', shortLabel: 'Líq. R$ 10.000', icon: <Coins size={19} />, group: 'clt', keywords: 'salario liquido 10000 quanto sobra bruto teto inss' },
 
   // 2. Benefícios & Previdência
   { to: '/fgts', label: 'FGTS & Aniversário', shortLabel: 'FGTS', icon: <PiggyBank size={19} />, group: 'benefits', keywords: 'saque aniversario rescisao saldo caixa multa 40' },
@@ -146,6 +313,7 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/pis-pasep', label: `PIS / PASEP ${ACTIVE_YEAR}`, shortLabel: 'PIS/PASEP', icon: <Award size={19} />, group: 'benefits', keywords: 'abono salarial caixa banco brasil calendario' },
   { to: '/vale-refeicao-diario', label: 'VR / VA por Dia Útil', shortLabel: 'VR Diário', icon: <Wallet size={19} />, group: 'benefits', keywords: 'vale alimentacao refeicao beneficio dia util' },
   { to: '/inss-autonomo-mei', label: 'INSS Autônomo/MEI', shortLabel: 'INSS MEI', icon: <Shield size={19} />, group: 'benefits', keywords: 'das contribuinte individual guia gps 11% 20%' },
+  { to: '/aposentadoria', label: 'Aposentadoria e Salário', shortLabel: 'Aposentadoria', icon: <Landmark size={19} />, group: 'benefits', keywords: 'aposentadoria inss contribuicao beneficio previdencia meu inss cnis' },
   { to: '/calendario-trabalhista', label: `Calendário ${ACTIVE_YEAR}`, shortLabel: 'Calendário', icon: <Landmark size={19} />, group: 'benefits', keywords: 'pis fgts datas pagamentos obrigacoes' },
 
   // 3. Empresas, Carreira & Tabelas
@@ -164,6 +332,17 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/como-ganhar-dinheiro-na-internet', label: 'Ganhar Dinheiro Online', shortLabel: 'Dinheiro Online', icon: <Coins size={19} />, group: 'guides', keywords: 'como ganhar dinheiro na internet freelancer afiliados adsense' },
   { to: '/como-ganhar-dinheiro-2027', label: 'Ganhar Dinheiro 2027', shortLabel: 'Dinheiro 2027', icon: <Award size={19} />, group: 'guides', keywords: 'como ganhar dinheiro em 2027 ia dolar renda passiva' },
   { to: '/como-ganhar-renda-extra', label: 'Como Ganhar Renda Extra', shortLabel: 'Renda Extra', icon: <Wallet size={19} />, group: 'guides', keywords: 'renda extra fim de semana uber ifood revenda' },
+
+  // 4b. Guias & Sazonais 2027
+  { to: '/guias', label: 'Guias Práticos', shortLabel: 'Guias', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia pratico salario liquido ferias decimo terceiro rescisao horas extras' },
+  { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026', shortLabel: 'Guia Líquido', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia salario liquido 2026 inss irrf tabela faixa' },
+  { to: '/guia/ferias-clt', label: 'Guia: Férias CLT', shortLabel: 'Guia Férias', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia ferias clt abono pecuniario fracionamento' },
+  { to: '/guia/decimo-terceiro-2026', label: 'Guia: 13º Salário 2026', shortLabel: 'Guia 13º', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia decimo terceiro 2026 parcelas prazos proporcional' },
+  { to: '/guia/rescisao-clt', label: 'Guia: Rescisão CLT', shortLabel: 'Guia Rescisão', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia rescisao clt aviso previo multa fgts acordo' },
+  { to: '/guia/horas-extras-dsr', label: 'Guia: Horas Extras e DSR', shortLabel: 'Guia Extras', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia horas extras dsr adicional noturno banco horas' },
+  { to: '/salario-minimo-2027', label: 'Salário Mínimo 2027', shortLabel: 'Mínimo 2027', icon: <BookOpen size={19} />, group: 'guias', keywords: 'salario minimo 2027 projecao ploa' },
+  { to: '/tabela-inss-2027', label: 'Tabela INSS 2027', shortLabel: 'INSS 2027', icon: <BookOpen size={19} />, group: 'guias', keywords: 'tabela inss 2027 projecao teto' },
+  { to: '/salario-liquido-2027', label: 'Salário Líquido 2027', shortLabel: 'Líquido 2027', icon: <BookOpen size={19} />, group: 'guias', keywords: 'salario liquido 2027 projecao' },
 
   // 5. Conversores & Utilidades
   { to: '/conversor-moedas', label: 'Conversor de Moedas', shortLabel: 'Moedas', icon: <Coins size={19} />, group: 'converters', keywords: 'dolar euro libra iene peso bitcoin iof cambio' },
@@ -336,11 +515,49 @@ const Layout: React.FC = () => {
   const location = useLocation();
   const { isDesktop } = useViewport();
 
+  // Open Graph centralizado: o Layout é o emissor único de og:type, og:title,
+  // og:description e og:url, exceto nas rotas de ROUTES_WITH_OWN_OG, cujas
+  // views emitem o próprio OG. Cada tag OG sai exatamente 1× por página.
+  const routeBreadcrumb = ROUTE_BREADCRUMBS[location.pathname];
+  const routeOgMeta = ROUTE_OG_META[location.pathname];
+  const hasOwnOg = ROUTES_WITH_OWN_OG.has(location.pathname);
+  const ogUrl = location.pathname === '/' ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}${location.pathname}`;
+  const ogTitle =
+    routeOgMeta?.ogTitle ?? (routeBreadcrumb ? `${routeBreadcrumb.title} | Calculadora Salário BR` : DEFAULT_OG_TITLE);
+  const ogDescription =
+    routeOgMeta?.ogDescription ??
+    (routeBreadcrumb && routeBreadcrumb.category !== 'Institucional'
+      ? `Simule ${routeBreadcrumb.title} grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.`
+      : DEFAULT_OG_DESCRIPTION);
+
   const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
   const isDrawerOpen = !isDesktop && isMobileMenuOpen;
 
   useEffect(() => {
+    // Navegação com âncora (ex.: /tabela-inss-irrf#comparativo-2026-2027):
+    // rola suavemente até o elemento em vez de voltar sempre ao topo.
+    // A seção pode montar um tick depois da troca de rota, por isso há
+    // uma segunda tentativa caso o elemento ainda não exista.
+    if (location.hash) {
+      const targetId = location.hash.slice(1);
+      let rafId = 0;
+      let timer = 0;
+      const scrollToHash = () => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+        timer = window.setTimeout(scrollToHash, 200);
+      };
+      rafId = requestAnimationFrame(scrollToHash);
+      return () => {
+        cancelAnimationFrame(rafId);
+        window.clearTimeout(timer);
+      };
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const nav = mobileQuickNavRef.current;
     if (!nav) return;
@@ -349,7 +566,7 @@ const Layout: React.FC = () => {
       activePill?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     });
     return () => cancelAnimationFrame(rafId);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
     if (isDrawerOpen) {
@@ -370,6 +587,7 @@ const Layout: React.FC = () => {
     { id: 'benefits', title: 'Benefícios & INSS', items: NAV_ENTRIES.filter((n) => n.group === 'benefits') },
     { id: 'business', title: 'Empresas, Carreira & Tabelas', items: NAV_ENTRIES.filter((n) => n.group === 'business') },
     { id: 'guides', title: 'Renda Digital & Extra', items: NAV_ENTRIES.filter((n) => n.group === 'guides') },
+    { id: 'guias', title: 'Guias & Sazonais 2027', items: NAV_ENTRIES.filter((n) => n.group === 'guias') },
     { id: 'converters', title: 'Conversores & Utilidades', items: NAV_ENTRIES.filter((n) => n.group === 'converters') },
     { id: 'credit', title: 'Crédito & Financiamentos', items: NAV_ENTRIES.filter((n) => n.group === 'credit') },
     { id: 'investments', title: 'Investimentos & Finanças', items: NAV_ENTRIES.filter((n) => n.group === 'investments') },
@@ -397,14 +615,21 @@ const Layout: React.FC = () => {
       <Helmet>
         <html lang="pt-BR" />
         <meta name="robots" content="index, follow" />
-        <meta property="og:type" content="website" />
+        {!hasOwnOg && (
+          <>
+            <meta property="og:type" content="website" />
+            <meta property="og:title" content={ogTitle} />
+            <meta property="og:description" content={ogDescription} />
+            <meta property="og:url" content={ogUrl} />
+          </>
+        )}
         <meta property="og:site_name" content={`Calculadora Salário BR ${ACTIVE_YEAR}`} />
         <meta property="og:locale" content="pt_BR" />
-        <meta property="og:image" content="https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png" />
+        <meta property="og:image" content={OG_IMAGE_URL} />
         <meta property="og:image:alt" content={`Calculadora Salário BR ${ACTIVE_YEAR} — Simuladores Trabalhistas e Financeiros`} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@calc_salariobr" />
-        <meta name="twitter:image" content="https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png" />
+        <meta name="twitter:image" content={OG_IMAGE_URL} />
         <script type="application/ld+json">{JSON.stringify(GLOBAL_ORG_SCHEMA)}</script>
         {location.pathname !== '/' && ROUTE_BREADCRUMBS[location.pathname] && (
           <script type="application/ld+json">
@@ -766,6 +991,7 @@ const Layout: React.FC = () => {
                 <li><Link to="/horas-extras" className="hover:text-blue-600 transition-colors">Horas Extras, Noturno & DSR</Link></li>
                 <li><Link to="/seguro-desemprego" className="hover:text-blue-600 transition-colors">Seguro-Desemprego MTE</Link></li>
                 <li><Link to="/tabela-inss-irrf" className="hover:text-blue-600 transition-colors font-bold text-blue-600">Tabelas INSS &amp; IRRF {ACTIVE_YEAR}</Link></li>
+                <li><Link to="/guias" className="hover:text-blue-600 transition-colors">Guias Práticos {ACTIVE_YEAR}</Link></li>
               </ul>
             </div>
 

@@ -1,12 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { TrendingUp, ShieldCheck, Download, AlertTriangle } from 'lucide-react';
+import { TrendingUp, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { InputGroup, PresetChips, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 import { ACTIVE_YEAR, MEI_DAS_SERVICES } from '../../config/taxConstants';
 import { calculateSalary, calculatePjTax, calculateEmployerCost } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { SalaryInput, PjInput, PjRegime, ComparisonChartData } from '../../types';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 
 const CompareChart = React.lazy(() => import('../CompareChart'));
 
@@ -79,19 +80,42 @@ const CompareView: React.FC = () => {
     return calculateEmployerCost(cltData.grossSalary);
   }, [cltData.grossSalary]);
 
-  const handleExportPDF = () => {
-    if (!resultClt || !resultPj) return;
-    import('../../utils/pdfGenerator').then((mod) =>
-      mod.generateComparePdf({
-        grossClt: cltData.grossSalary,
-        cltBenefits,
-        resultClt,
-        grossPj: pjData.grossMonthly,
-        resultPj,
-        cltAnnualTotal,
-      })
-    );
-  };
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!resultClt || !resultPj) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `Comparativo CLT vs PJ ${ACTIVE_YEAR}`,
+      gross: cltData.grossSalary,
+      inss: resultClt.inss,
+      irrf: resultClt.irpf,
+      net: resultClt.finalNetSalary,
+      rows: [
+        ['Bruto CLT', formatCurrency(cltData.grossSalary)],
+        ['Líquido CLT', formatCurrency(resultClt.finalNetSalary)],
+        ['Bruto PJ', formatCurrency(pjData.grossMonthly)],
+        ['Líquido PJ', formatCurrency(resultPj.netMonthly)],
+        ['Total Anual CLT', formatCurrency(cltAnnualTotal)],
+        ['Total Anual PJ', formatCurrency(resultPj.annualNet)],
+      ],
+      downloadPdf: () =>
+        import('../../utils/pdfGenerator').then((mod) =>
+          mod.generateComparePdf({
+            grossClt: cltData.grossSalary,
+            cltBenefits,
+            resultClt,
+            grossPj: pjData.grossMonthly,
+            resultPj,
+            cltAnnualTotal,
+          })
+        ),
+    });
+    return () => clearSimulation();
+  }, [resultClt, resultPj, cltData, pjData, cltBenefits, cltAnnualTotal, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,13 +132,6 @@ const CompareView: React.FC = () => {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description: `Compare salário CLT (com 13º, férias, FGTS e benefícios) contra faturamento PJ (MEI DAS ${formatCurrency(MEI_DAS_SERVICES)}, Simples Nacional com Fator R e Lucro Presumido) em ${ACTIVE_YEAR}.`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Comparador CLT x PJ ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/comparar' },
-        ],
-      },
     ],
   };
 
@@ -127,9 +144,6 @@ const CompareView: React.FC = () => {
           content={`Compare CLT e PJ em ${ACTIVE_YEAR} (MEI ou Simples Nacional com Fator R), incluindo 13º, férias, FGTS e benefícios.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/comparar" />
-        <meta property="og:title" content={`Comparador CLT vs PJ ${ACTIVE_YEAR} | Simulador Anual e Mensal`} />
-        <meta property="og:description" content={`Compare CLT e PJ com precisão incluindo férias, 13º, FGTS, MEI ${ACTIVE_YEAR} e Simples Nacional.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/comparar" />
       </Helmet>
 
       <Schema data={compareSchema} />
@@ -325,7 +339,7 @@ const CompareView: React.FC = () => {
 
         <section className="w-full lg:w-7/12 xl:w-8/12 relative z-10 min-w-0">
           {resultClt && resultPj ? (
-            <div className="animate-fade-in-up space-y-6 sm:space-y-8 min-w-0">
+            <div className="animate-fade-in-up space-y-6 sm:space-y-8 min-w-0" aria-live="polite">
               {resultPj.meiLimitExceeded && (
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4 shadow-sm">
                   <AlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={22} />
@@ -415,13 +429,6 @@ const CompareView: React.FC = () => {
                       Comparativo de liquidez ao longo de 12 meses
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleExportPDF}
-                    className="bg-slate-100 p-3 rounded-2xl hover:bg-slate-200 transition-colors text-slate-600 flex items-center gap-2 text-xs font-black uppercase tracking-tighter"
-                  >
-                    <Download size={16} /> Exportar PDF
-                  </button>
                 </div>
 
                 <React.Suspense fallback={<div className="h-[300px] w-full bg-slate-50 animate-pulse rounded-2xl"></div>}>
@@ -495,6 +502,15 @@ const CompareView: React.FC = () => {
                     <span className="text-sm font-black underline decoration-blue-500 underline-offset-4">{resultPj.regimeLabel}</span>
                   </div>
                 </div>
+
+                {pjData.regime === 'lucro_presumido' && (
+                  <div className="mx-4 sm:mx-6 mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                    <strong>Aviso — Lucro Presumido (simplificação):</strong> aplicamos uma alíquota
+                    efetiva fixa de 14,33% sobre o faturamento, sem decomposição por tributo
+                    (IRPJ, CSLL, PIS, COFINS e ISS). O valor real varia conforme a atividade,
+                    a presunção aplicável e o município — confirme com seu contador antes de decidir.
+                  </div>
+                )}
 
                 <div className="responsive-table-wrap">
                   <table className="w-full text-xs sm:text-sm">

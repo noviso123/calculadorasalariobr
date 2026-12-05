@@ -8,8 +8,16 @@ import {
   isAfterTransitionInstant,
   buildParametersFromRegistry,
   validateParameterUpdate,
+  validateServerRuntimeSnapshot,
   REQUIRED_TIMEZONE,
 } from '../../config/yearTransitionEngine';
+import {
+  ACTIVE_YEAR,
+  MINIMUM_WAGE,
+  getTaxConstantsSnapshot,
+  refreshTaxConstants,
+  resolveTaxConstants,
+} from '../../config/taxConstants';
 import { createFileStorageAdapter } from '../../config/nodeTransitionStorage';
 import {
   loadServerlessTransitionManager,
@@ -19,6 +27,7 @@ import {
 } from '../../../api/_stateStore';
 import {
   PARAMETER_STATUS_LABELS,
+  INITIAL_VERSION_2027,
   ParameterStatus,
   REGISTRY_2026,
   REGISTRY_2027,
@@ -78,7 +87,10 @@ describe('Regra Mestra — Virada Automática 2026 -> 2027 (10 Cenários Obrigat
     expect(isAfterTransitionInstant(triggerInstant)).toBe(true);
     expect(evalRes.transitionedNow).toBe(true);
     expect(evalRes.isPostTransition).toBe(true);
-    expect(runtime.displayBaseYear).toBe(2027);
+    // baseYear = ano-base do calendário (2027 pós-virada); displayBaseYear = ano
+    // das tabelas em uso (2026 enquanto houver fallback seguro para 2026).
+    expect(runtime.baseYear).toBe(2027);
+    expect(runtime.displayBaseYear).toBe(2026);
     expect(runtime.bannerPrimary).toBe(
       'Simulações: parâmetros de 2027, conforme disponibilidade e validação oficial.'
     );
@@ -116,6 +128,41 @@ describe('Regra Mestra — Virada Automática 2026 -> 2027 (10 Cenários Obrigat
     const runtimeAfterDecree = manager.getRuntimeContext(triggerInstant);
     expect(runtimeAfterDecree.effectiveParameters.minimumWage).toBe(1741.00);
     expect(runtimeAfterDecree.pending2027Parameters.some((p) => p.key === 'minimumWage')).toBe(false);
+    // Com 5 pendências restantes, o ano exibido continua 2026.
+    expect(runtimeAfterDecree.displayBaseYear).toBe(2026);
+    expect(runtimeAfterDecree.baseYear).toBe(2027);
+
+    // Após publicação oficial validada dos 5 parâmetros restantes, sem
+    // nenhuma pendência em fallback, o ano exibido vira 2027.
+    const remainingPending = runtimeAfterDecree.pending2027Parameters.map((p) => p.key);
+    expect(remainingPending.sort()).toEqual([
+      'familySalary',
+      'inssTable',
+      'meiDas',
+      'pisPasep',
+      'unemploymentTable',
+    ]);
+    for (const key of remainingPending) {
+      const update = manager.applyParameterUpdate(
+        {
+          key,
+          versionId: '2027.01-dec-oficial',
+          value: REGISTRY_2027[key].value,
+          source: 'Publicação oficial 2027 (DOU)',
+          sourceUrl: 'https://www.planalto.gov.br/',
+          publishedAt: '2026-12-28',
+          effectiveFrom: '2027-01-01T00:01:00-03:00',
+          status: 'OFICIAL_E_VIGENTE',
+          validated: true,
+        } as never,
+        triggerInstant
+      );
+      expect(update.applied).toBe(true);
+    }
+    const runtimeAllPublished = manager.getRuntimeContext(triggerInstant);
+    expect(runtimeAllPublished.pending2027Parameters).toEqual([]);
+    expect(runtimeAllPublished.displayBaseYear).toBe(2027);
+    expect(runtimeAllPublished.baseYear).toBe(2027);
   });
 
   it('Cenário 4: reinicialização do servidor antes da virada preserva estado em disco sem ativar 2027', () => {
@@ -433,11 +480,11 @@ describe('Integridade das 67 Calculadoras, 4 Páginas Institucionais e Comparati
     const prerenderSource = fs.readFileSync(path.join(ROOT_DIR, 'scripts/prerender-ssr.js'), 'utf-8');
 
     const calcMatches = [...appSource.matchAll(/<CalculatorPage\s+view="([^"]+)"/g)];
-    expect(calcMatches).toHaveLength(68);
+    expect(calcMatches).toHaveLength(76);
 
     const routesBlock = prerenderSource.match(/const routesToPrerender = \[([\s\S]*?)\];/)?.[1] ?? '';
     const prerenderRoutes = [...routesBlock.matchAll(/'(\/[^']*)'/g)].map((m) => m[1]);
-    expect(prerenderRoutes).toHaveLength(81); // 80 rotas + /contato (P0)
+    expect(prerenderRoutes).toHaveLength(90); // 81 rotas da base + 9 rotas de intenção (P1)
 
     // Garante que o Provider e o rodapé central de vigência estejam integrados em todas as 67 calculadoras
     expect(appSource).toContain('<TaxRuntimeProvider>');
@@ -622,6 +669,9 @@ describe('Blindagem Serverless, Validação Completa de Domínio e Sincronizaç�
     // Após 01/01/2027 00h01, aplica snapshot do servidor e restaura Infinity nas faixas
     const syncedPost = manager.applyServerRuntimeSnapshot(
       {
+        serverTimestamp: postNow.toISOString(),
+        baseYear: 2027,
+        displayBaseYear: 2027,
         isPostTransition: true,
         versionId: '2027.01-dec-oficial',
         effectiveParameters: rawServer2027,
@@ -629,7 +679,9 @@ describe('Blindagem Serverless, Validação Completa de Domínio e Sincronizaç�
       },
       postNow
     );
+    expect(syncedPost.baseYear).toBe(2027);
     expect(syncedPost.displayBaseYear).toBe(2027);
+    expect(syncedPost.baseYear).toBe(2027);
     expect(syncedPost.versionId).toBe('2027.01-dec-oficial');
     expect(syncedPost.effectiveParameters.minimumWage).toBe(1755.0);
     expect(
@@ -640,5 +692,211 @@ describe('Blindagem Serverless, Validação Completa de Domínio e Sincronizaç�
         syncedPost.effectiveParameters.fgtsRules.birthdayBrackets.length - 1
       ].limit
     ).toBe(Infinity);
+
+    // Snapshot do servidor com pendência em fallback: o ano exibido volta a 2026.
+    const syncedWithPending = manager.applyServerRuntimeSnapshot(
+      {
+        isPostTransition: true,
+        versionId: '2027.01-dec-oficial',
+        effectiveParameters: rawServer2027,
+        pending2027Parameters: [
+          {
+            key: 'minimumWage',
+            label: 'Salário Mínimo',
+            status: 'PROPOSTA',
+            fallbackBaseYear: 2026,
+            reason: 'Aguardando publicação oficial.',
+            source: 'PLOA 2027',
+          },
+        ],
+      },
+      postNow
+    );
+    expect(syncedWithPending.displayBaseYear).toBe(2026);
+    expect(syncedWithPending.baseYear).toBe(2027);
+  });
+});
+
+describe('P1 item 5 — Constantes vivas e validação de snapshot do servidor (worker 4)', () => {
+  const buildRawServer2027 = () =>
+    JSON.parse(
+      JSON.stringify(buildParametersFromRegistry(REGISTRY_2027), (_k, v) =>
+        v === Infinity ? null : v
+      )
+    );
+
+  it('resolveTaxConstants é puro e distingue baseYear (calendário) de activeYear (tabelas em uso) pós-virada', () => {
+    const preInstant = new Date('2026-12-31T23:59:00-03:00');
+    const postInstant = new Date('2027-01-01T00:01:00-03:00');
+
+    const pre = resolveTaxConstants(preInstant);
+    expect(pre.baseYear).toBe(2026);
+    expect(pre.activeYear).toBe(2026);
+    expect(pre.displayBaseYear).toBe(2026);
+    expect(pre.minimumWage).toBe(1621.0);
+    expect(pre.inssCeiling).toBe(8475.55);
+
+    // Pós-virada com fallback seguro: nenhum valor legal muda, mas o ano-base
+    // do calendário já é 2027 enquanto as tabelas em uso seguem 2026.
+    const post = resolveTaxConstants(postInstant);
+    expect(post.baseYear).toBe(2027);
+    expect(post.activeYear).toBe(2026);
+    expect(post.displayBaseYear).toBe(2026);
+    expect(post.minimumWage).toBe(1621.0);
+    expect(post.inssCeiling).toBe(8475.55);
+    expect(post.fingerprint).not.toBe(pre.fingerprint);
+
+    // Resolver não muta as live bindings do módulo.
+    const before = getTaxConstantsSnapshot();
+    resolveTaxConstants(postInstant);
+    expect(getTaxConstantsSnapshot().fingerprint).toBe(before.fingerprint);
+  });
+
+  it('refreshTaxConstants retorna true pela mudança do baseYear no fingerprint e mantém ACTIVE_YEAR em 2026 no fallback', () => {
+    const preInstant = new Date('2026-12-31T23:59:00-03:00');
+    const postInstant = new Date('2027-01-01T00:01:00-03:00');
+
+    // Garante ponto de partida pré-virada para o estado do módulo.
+    refreshTaxConstants(preInstant);
+    const before = getTaxConstantsSnapshot();
+
+    // Virada com fallback: valores legais idênticos, mas o fingerprint muda
+    // pelo baseYear 2026 -> 2027.
+    expect(refreshTaxConstants(postInstant)).toBe(true);
+    const post = getTaxConstantsSnapshot();
+    expect(post.baseYear).toBe(2027);
+    expect(post.activeYear).toBe(2026);
+    expect(post.displayBaseYear).toBe(2026);
+    expect(post.minimumWage).toBe(1621.0);
+    expect(post.inssCeiling).toBe(8475.55);
+    expect(ACTIVE_YEAR).toBe(2026);
+    expect(MINIMUM_WAGE).toBe(1621.0);
+
+    // Sem mudança, refresh é no-op.
+    expect(refreshTaxConstants(postInstant)).toBe(false);
+
+    // Restaura o estado pré-virada do módulo para os demais testes.
+    expect(refreshTaxConstants(preInstant)).toBe(true);
+    expect(getTaxConstantsSnapshot().fingerprint).toBe(before.fingerprint);
+    expect(ACTIVE_YEAR).toBe(2026);
+  });
+
+  it('rejeita integralmente snapshot divergente (teto INSS inconsistente) com log SERVER_SNAPSHOT_REJECTED', () => {
+    const postNow = new Date('2027-01-02T10:00:00-03:00');
+    const manager = new TransitionStateManager(new MemoryStorageAdapter(), postNow);
+
+    const rawServer2027 = buildRawServer2027();
+    rawServer2027.inssCeiling = 9999.99;
+    rawServer2027.inssMaxContribution = 500.0;
+
+    const snapshot = {
+      serverTimestamp: postNow.toISOString(),
+      baseYear: 2027 as const,
+      displayBaseYear: 2027 as const,
+      isPostTransition: true,
+      versionId: '2027.01-divergente',
+      effectiveParameters: rawServer2027,
+      pending2027Parameters: [],
+    };
+
+    const validation = validateServerRuntimeSnapshot(snapshot, postNow);
+    expect(validation.valid).toBe(false);
+    expect(validation.errors.length).toBeGreaterThan(0);
+    expect(validation.effectiveParameters).toBeNull();
+
+    const rejected = manager.applyServerRuntimeSnapshot(snapshot, postNow);
+    expect(rejected.effectiveParameters.minimumWage).toBe(1621.0);
+    expect(rejected.effectiveParameters.inssCeiling).toBe(8475.55);
+    expect(rejected.versionId).toBe(INITIAL_VERSION_2027);
+    expect(rejected.logs.some((l) => l.event === 'SERVER_SNAPSHOT_REJECTED')).toBe(true);
+  });
+
+  it('validateServerRuntimeSnapshot exige frescor de 15 min, coerência temporal e versionId 2027', () => {
+    const postNow = new Date('2027-01-02T10:00:00-03:00');
+    const base = {
+      isPostTransition: true,
+      versionId: '2027.01-dec-oficial',
+      effectiveParameters: buildRawServer2027(),
+      pending2027Parameters: [],
+    };
+
+    // Frescor: 30 minutos é velho demais.
+    const stale = validateServerRuntimeSnapshot(
+      {
+        ...base,
+        serverTimestamp: new Date(postNow.getTime() - 30 * 60 * 1000).toISOString(),
+      },
+      postNow
+    );
+    expect(stale.valid).toBe(false);
+    expect(stale.errors.join(' ')).toContain('15 minutos');
+
+    // Sem serverTimestamp não há como atestar frescor nem coerência temporal.
+    expect(validateServerRuntimeSnapshot({ ...base }, postNow).valid).toBe(false);
+
+    // baseYear declarado diverge do ano de serverTimestamp em America/Sao_Paulo.
+    const incoherentYear = validateServerRuntimeSnapshot(
+      { ...base, serverTimestamp: postNow.toISOString(), baseYear: 2026 },
+      postNow
+    );
+    expect(incoherentYear.valid).toBe(false);
+
+    // versionId de 2026 (ou ausente) é incompatível com base pós-transição.
+    expect(
+      validateServerRuntimeSnapshot(
+        { ...base, serverTimestamp: postNow.toISOString(), versionId: '2026.1.0-oficial' },
+        postNow
+      ).valid
+    ).toBe(false);
+    expect(
+      validateServerRuntimeSnapshot(
+        { ...base, serverTimestamp: postNow.toISOString(), versionId: '' },
+        postNow
+      ).valid
+    ).toBe(false);
+
+    // Aplicar snapshot velho também é rejeitado integralmente.
+    const manager = new TransitionStateManager(new MemoryStorageAdapter(), postNow);
+    const rejectedStale = manager.applyServerRuntimeSnapshot(
+      {
+        ...base,
+        serverTimestamp: new Date(postNow.getTime() - 30 * 60 * 1000).toISOString(),
+      },
+      postNow
+    );
+    expect(rejectedStale.effectiveParameters.minimumWage).toBe(1621.0);
+    expect(rejectedStale.versionId).toBe(INITIAL_VERSION_2027);
+    expect(rejectedStale.logs.some((l) => l.event === 'SERVER_SNAPSHOT_REJECTED')).toBe(true);
+  });
+
+  it('aceita snapshot válido e completo, com baseYear 2027, displayBaseYear 2027 e revive de Infinity', () => {
+    const postNow = new Date('2027-01-02T10:00:00-03:00');
+    const manager = new TransitionStateManager(new MemoryStorageAdapter(), postNow);
+
+    const snapshot = {
+      serverTimestamp: postNow.toISOString(),
+      baseYear: 2027 as const,
+      displayBaseYear: 2027 as const,
+      isPostTransition: true,
+      versionId: '2027.01-dec-oficial',
+      effectiveParameters: buildRawServer2027(),
+      pending2027Parameters: [],
+    };
+
+    const validation = validateServerRuntimeSnapshot(snapshot, postNow);
+    expect(validation.valid).toBe(true);
+    expect(validation.errors).toEqual([]);
+    expect(validation.effectiveParameters?.minimumWage).toBe(1741.0);
+
+    const synced = manager.applyServerRuntimeSnapshot(snapshot, postNow);
+    expect(synced.baseYear).toBe(2027);
+    expect(synced.displayBaseYear).toBe(2027);
+    expect(synced.versionId).toBe('2027.01-dec-oficial');
+    expect(synced.effectiveParameters.minimumWage).toBe(1741.0);
+    expect(synced.effectiveParameters.inssCeiling).toBe(8933.23);
+    expect(
+      synced.effectiveParameters.irpfBrackets[synced.effectiveParameters.irpfBrackets.length - 1].limit
+    ).toBe(Infinity);
+    expect(synced.logs.some((l) => l.event === 'SERVER_SNAPSHOT_REJECTED')).toBe(false);
   });
 });

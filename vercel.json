@@ -87,17 +87,12 @@
       ]
     },
     {
-      "source": "/sw.js",
+      "source": "/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
+          "value": "public, max-age=0, must-revalidate"
+        },
         {
           "key": "X-Content-Type-Options",
           "value": "nosniff"
@@ -131,7 +126,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/(adicional-noturno-insalubridade|alcool-ou-gasolina|ar-condicionado|calculadora-agua|calculadora-calorias|calculadora-desconto|calculadora-idade|calculadora-imc|calculadora-normal|calendario-trabalhista|cashback|como-ganhar-dinheiro-2027|como-ganhar-dinheiro-na-internet|como-ganhar-renda-extra|comparar|consignado|consumo-agua|consumo-energia|contato|conversor-juros|conversor-medidas|conversor-moedas|conversor-texto|correcao-ipca|custo-funcionario|custo-impressao-3d|decimo-terceiro|dia-da-semana|dias-entre-datas|escala-6x1|feriados-nacionais|ferias|fgts|financiamento-imobiliario|financiamento-price-sac|financiamento-veiculo|ganhos-youtube-tiktok|gerador-senhas|guia/decimo-terceiro-2026|guia/ferias-clt|guia/horas-extras-dsr|guia/rescisao-clt|guia/salario-liquido-2026|horas-extras|horas-trabalhadas|inss-autonomo-mei|irpf-simulador|juros-compostos|juros-simples|lucro-motorista-app|melhores-cartoes-credito|minha-casa-minha-vida|orcamento-pessoal|pensao-alimenticia|pis-pasep|politica-de-cookies|politica-privacidade|porcentagem|portabilidade-consignado|preco-de-venda|reajuste-salarial|regra-de-tres|rendimento-poupanca|rescisao|reserva-emergencia|salario-anual|salario-exterior-home-office|salario-liquido-2027|salario-minimo-2027|salario-por-hora|seguro-desemprego|simulador-cdb-lci|simulador-ipva|sobre|tabela-inss-2027|tabela-inss-irrf|termos|trocar-emprego|vale-refeicao-diario|vista-ou-parcelado)",
+      "source": "/(adicional-noturno-insalubridade|alcool-ou-gasolina|aposentadoria|ar-condicionado|aviso-previo|calculadora-agua|calculadora-calorias|calculadora-desconto|calculadora-idade|calculadora-imc|calculadora-normal|calendario-trabalhista|cashback|como-ganhar-dinheiro-2027|como-ganhar-dinheiro-na-internet|como-ganhar-renda-extra|comparar|consignado|consumo-agua|consumo-energia|contato|conversor-juros|conversor-medidas|conversor-moedas|conversor-texto|correcao-ipca|custo-funcionario|custo-impressao-3d|decimo-terceiro|dia-da-semana|dias-entre-datas|escala-6x1|feriados-nacionais|ferias|fgts|financiamento-imobiliario|financiamento-price-sac|financiamento-veiculo|ganhos-youtube-tiktok|gerador-senhas|guia/decimo-terceiro-2026|guia/ferias-clt|guia/horas-extras-dsr|guia/rescisao-clt|guia/salario-liquido-2026|guias|horas-extras|horas-trabalhadas|inss-autonomo-mei|irpf-simulador|juros-compostos|juros-simples|lucro-motorista-app|melhores-cartoes-credito|minha-casa-minha-vida|orcamento-pessoal|pensao-alimenticia|pis-pasep|politica-de-cookies|politica-privacidade|porcentagem|portabilidade-consignado|preco-de-venda|reajuste-salarial|regra-de-tres|rendimento-poupanca|rescisao|reserva-emergencia|salario-anual|salario-bruto-reverso|salario-exterior-home-office|salario-liquido/(2000|3000|5000|10000)|salario-liquido-2027|salario-minimo|salario-minimo-2027|salario-por-hora|seguro-desemprego|simulador-cdb-lci|simulador-ipva|sobre|tabela-inss-2027|tabela-inss-irrf|termos|trocar-emprego|vale-refeicao-diario|vista-ou-parcelado)",
       "destination": "/index.html"
     }
   ],

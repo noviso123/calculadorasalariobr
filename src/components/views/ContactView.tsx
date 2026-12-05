@@ -11,17 +11,13 @@ const CONTACT_EMAIL = 'jtsatiro@hotmail.com';
 
 const ContactView: React.FC = () => {
   const pageTitle = `Contato | Calculadora Salário BR ${ACTIVE_YEAR}`;
-  const pageDesc = `Fale com a equipe do Calculadora Salário BR ${ACTIVE_YEAR}: correções de cálculo, sugestões de novas calculadoras, dúvidas e solicitações LGPD pelo e-mail ${CONTACT_EMAIL}.`;
+  const pageDesc = `Fale com a equipe do Calculadora Salário BR: correções, sugestões, dúvidas e solicitações LGPD pelo e-mail ${CONTACT_EMAIL}.`;
 
   return (
     <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={pageDesc} />
-        <meta property="og:url" content={`${CANONICAL_ORIGIN}/contato`} />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/contato`} />
       </Helmet>
 

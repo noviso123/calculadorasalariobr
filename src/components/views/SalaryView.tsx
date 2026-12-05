@@ -1,11 +1,12 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { SalaryInput, ExtrasInput, ConsignedInput, AIContext, InsalubrityGrade } from '../../types';
 import { calculateSalary } from '../../services/taxService';
 import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
-import { InputGroup, ExtrasSection, ResultCard, ShareResultActions } from '../Shared';
+import { InputGroup, ExtrasSection, ResultCard, ShareResultActions, DSR_FLAT_RULE_LABEL } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import { Check, Calculator } from 'lucide-react';
 import ConsignedSection from '../ConsignedSection';
 import PayslipTable, { PayslipItem } from '../PayslipTable';
@@ -79,6 +80,34 @@ const SalaryView: React.FC = () => {
     return calculateSalary(effectiveInput);
   }, [data, showHazardAndAlimony]);
 
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    const gross =
+      result.grossSalary + result.insalubrityValue + result.dangerousnessValue + result.totalExtras;
+    registerSimulation({
+      title: `Salário Líquido ${ACTIVE_YEAR}`,
+      gross,
+      inss: result.inss,
+      irrf: result.irpf,
+      net: result.finalNetSalary,
+      rows: [
+        ['Salário Bruto', formatCurrency(gross)],
+        ['INSS', formatCurrency(result.inss)],
+        ['IRRF', formatCurrency(result.irpf)],
+        ['Salário Líquido', formatCurrency(result.finalNetSalary)],
+        ['FGTS Mensal (8%)', formatCurrency(result.fgtsMonthly)],
+      ],
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generatePayslipPdf(result)),
+    });
+    return () => clearSimulation();
+  }, [result, registerSimulation, clearSimulation]);
+
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -148,9 +177,6 @@ const SalaryView: React.FC = () => {
           content={`Simule seu salário líquido CLT em ${ACTIVE_YEAR} com INSS, IRRF, dependentes e descontos. Veja os valores e entenda cada cálculo.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/" />
-        <meta property="og:title" content={`Calculadora Salário Líquido ${ACTIVE_YEAR} | Simulação CLT, INSS e IRRF`} />
-        <meta property="og:description" content={`Simulação precisa de ganhos reais com a tabela INSS e IRRF ${ACTIVE_YEAR}. Grátis e rápida.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/" />
       </Helmet>
 
       <Schema data={salarySchema} />
@@ -222,7 +248,7 @@ const SalaryView: React.FC = () => {
                 </div>
                 <input
                   type="checkbox"
-                  className="hidden"
+                  className="sr-only"
                   checked={data.includeDependents}
                   onChange={(e) => setData({ ...data, includeDependents: e.target.checked })}
                 />
@@ -249,7 +275,7 @@ const SalaryView: React.FC = () => {
                 </div>
                 <input
                   type="checkbox"
-                  className="hidden"
+                  className="sr-only"
                   checked={showHazardAndAlimony}
                   onChange={(e) => setShowHazardAndAlimony(e.target.checked)}
                 />
@@ -365,7 +391,7 @@ const SalaryView: React.FC = () => {
 
         <section className="w-full lg:w-7/12 relative z-10 min-w-0">
           {result && (
-            <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6 min-w-0">
+            <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6 min-w-0" aria-live="polite">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <ResultCard
                   label="Salário Bruto Total"
@@ -416,7 +442,7 @@ const SalaryView: React.FC = () => {
                     ...(result.extrasBreakdown.valueNight > 0 ? [{ label: 'Adicional Noturno', value: result.extrasBreakdown.valueNight, type: 'earning' } as PayslipItem] : []),
                     ...(result.extrasBreakdown.valueStandby > 0 ? [{ label: 'Sobreaviso', value: result.extrasBreakdown.valueStandby, type: 'earning' } as PayslipItem] : []),
                     ...(result.extrasBreakdown.valueInterjornada > 0 ? [{ label: 'Interjornada', value: result.extrasBreakdown.valueInterjornada, type: 'earning' } as PayslipItem] : []),
-                    ...(result.extrasBreakdown.valueDsr > 0 ? [{ label: 'DSR sobre Extras', value: result.extrasBreakdown.valueDsr, type: 'earning' } as PayslipItem] : []),
+                    ...(result.extrasBreakdown.valueDsr > 0 ? [{ label: DSR_FLAT_RULE_LABEL, value: result.extrasBreakdown.valueDsr, type: 'earning' } as PayslipItem] : []),
                   ]}
                   discounts={[
                     { label: 'INSS', value: result.inss, type: 'discount' },
@@ -449,17 +475,6 @@ const SalaryView: React.FC = () => {
                 <React.Suspense fallback={<div className="h-[300px] w-full bg-slate-50 animate-pulse rounded-full flex items-center justify-center text-slate-300">Carregando visualização...</div>}>
                   <PieChartVisual data={result} />
                 </React.Suspense>
-              </div>
-
-              <div className="flex justify-center mt-4">
-                <button
-                  type="button"
-                  onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generatePayslipPdf(result))}
-                  className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-6 rounded-full shadow-lg transition-transform active:scale-95"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
-                  Baixar Holerite (PDF)
-                </button>
               </div>
             </div>
           )}

@@ -117,11 +117,6 @@ export default function StandardCalculatorView() {
           name="description"
           content="Calculadora online gratuita com modo padrão e científico, suporte a teclado, memória (M+, M-, MR) e histórico de operações."
         />
-        <meta property="og:title" content="Calculadora Online Normal e Científica" />
-        <meta
-          property="og:description"
-          content="Faça cálculos rápidos no modo padrão ou científico diretamente no navegador."
-        />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-normal" />
       </Helmet>
       <div className="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">

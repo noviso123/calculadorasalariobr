@@ -1,11 +1,12 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { PiggyBank, Download } from 'lucide-react';
+import { PiggyBank } from 'lucide-react';
 import { AIContext, FgtsInput } from '../../types';
 import { calculateFgts } from '../../services/taxService';
 import { ACTIVE_YEAR, FGTS_BIRTHDAY_BRACKETS, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -32,6 +33,27 @@ const FgtsView: React.FC = () => {
     () => (data.grossSalary > 0 || data.currentBalance > 0 ? calculateFgts(data) : null),
     [data]
   );
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `FGTS ${ACTIVE_YEAR}`,
+      rows: [
+        ['Depósito Mensal', formatCurrency(result.monthlyDeposit)],
+        ['Saldo Projetado', formatCurrency(result.projectedBalance)],
+        ['Saque-Aniversário Atual', formatCurrency(result.birthdayWithdrawalCurrent)],
+        ['Multa 40%', formatCurrency(result.fine40Current)],
+      ],
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateFgtsPdf(result)),
+    });
+    return () => clearSimulation();
+  }, [result, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,13 +83,6 @@ const FgtsView: React.FC = () => {
         description:
           'Simule o depósito mensal do FGTS (8% CLT ou 2% aprendiz), projeção de saldo com juros e o valor exato do Saque-Aniversário pelas 7 faixas da Lei nº 13.932/2019.',
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `FGTS ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/fgts' },
-        ],
-      },
     ],
   };
 
@@ -80,9 +95,6 @@ const FgtsView: React.FC = () => {
           content={`Calcule quanto a empresa deposita no seu FGTS por mês (8%), projete seu saldo futuro, simule a multa de 40% e veja o valor exato do Saque-Aniversário ${ACTIVE_YEAR}.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/fgts" />
-        <meta property="og:title" content={`Calculadora de FGTS e Saque-Aniversário ${ACTIVE_YEAR}`} />
-        <meta property="og:description" content={`Compare Saque-Aniversário vs Saque-Rescisão (40% e 20%) e projete seu fundo de garantia em ${ACTIVE_YEAR}.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/fgts" />
       </Helmet>
 
       <Schema data={fgtsSchema} />
@@ -181,7 +193,7 @@ const FgtsView: React.FC = () => {
           </form>
         </section>
 
-        <section className="lg:col-span-7 min-w-0 space-y-6" ref={resultsRef}>
+        <section className="lg:col-span-7 min-w-0 space-y-6" ref={resultsRef} aria-live="polite">
           {result && (
             <div className="space-y-6 animate-fade-in">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -224,14 +236,6 @@ const FgtsView: React.FC = () => {
                     summaryText={`FGTS ${ACTIVE_YEAR}: Depósito Mensal ${formatCurrency(result.monthlyDeposit)} | Saque-Aniversário: ${formatCurrency(result.birthdayWithdrawalCurrent)} | Multa 40%: ${formatCurrency(result.fine40Current)}`}
                     shareUrl="https://calculadorasalariobr.com.br/fgts"
                   />
-                  <button
-                    type="button"
-                    onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateFgtsPdf(result))}
-                    className="touch-target flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95"
-                  >
-                    <Download size={18} />
-                    Baixar Relatório FGTS (PDF)
-                  </button>
                 </div>
               </div>
 

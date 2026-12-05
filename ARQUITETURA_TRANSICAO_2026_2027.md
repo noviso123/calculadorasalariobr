@@ -1,8 +1,10 @@
 # Arquitetura de Transição Automática 2026 → 2027 (Regra Mestra)
 
+> Atualização (merge P1/P2, 05/12/2026): inventário atualizado para **90 rotas** — 76 calculadoras + 4 institucionais + 3 sazonais + 5 guias + 1 contato + 1 índice de guias (`src/config/siteMetrics.ts`, fórmula travada por `src/config/__tests__/siteMetrics.test.ts`).
+
 ## 1. Visão Geral
 
-O portal **Calculadora Salário BR** (67 calculadoras e ferramentas + 4 páginas institucionais = **71 rotas pré-renderizadas**) opera com um **Registro Central Versionado** e um **Motor de Virada Temporal** parametrizado no fuso horário `America/Sao_Paulo`.
+O portal **Calculadora Salário BR** (76 calculadoras e ferramentas + 4 páginas institucionais + 3 sazonais + 5 guias + 1 contato + 1 índice de guias = **90 rotas pré-renderizadas**) opera com um **Registro Central Versionado** e um **Motor de Virada Temporal** parametrizado no fuso horário `America/Sao_Paulo`.
 
 - **Regra atual (até 31/12/2026 às 23h59 BRT):** todas as calculadoras, exemplos, tabelas operacionais, FAQs e exportações em PDF utilizam **exclusivamente os parâmetros oficiais de 2026**. Nenhuma projeção, proposta ou estimativa de 2027 interfere nos cálculos ativos.
 - **Virada programada:** `2027-01-01T00:01:00-03:00` (`01/01/2027 às 00h01`, fuso `America/Sao_Paulo`).
@@ -21,7 +23,7 @@ O portal **Calculadora Salário BR** (67 calculadoras e ferramentas + 4 páginas
 | `src/config/nodeTransitionStorage.ts` | Adaptador de persistência em disco (`createFileStorageAdapter`) isolado para testes, CLI e servidor Node.js. |
 | `src/config/taxConstants.ts` | Ponte de compatibilidade que expõe `ACTIVE_YEAR`, `MINIMUM_WAGE`, `INSS_*`, `UNEMPLOYMENT_*`, `PIS_*`, `MEI_DAS_*` derivados de `getActiveTaxRuntime()`, além de `REFERENCE_2026` e `COMPARATIVE_2027`. |
 | `src/services/taxService.ts` | Motor de cálculo central que consome dinamicamente `paramsOverride ?? getActiveTaxParameters()` em todas as fórmulas trabalhistas e tributárias. |
-| `src/context/TaxRuntimeContext.tsx` | Contexto React sincronizado nas 71 rotas; reavalia o relógio em `America/Sao_Paulo` e sincroniza o snapshot efetivo de `/api/parameters-state` via `defaultTransitionManager.applyServerRuntimeSnapshot(...)` (atualizando UI e `getActiveTaxParameters()` simultaneamente pós-virada). |
+| `src/context/TaxRuntimeContext.tsx` | Contexto React sincronizado nas 90 rotas; reavalia o relógio em `America/Sao_Paulo` e sincroniza o snapshot efetivo de `/api/parameters-state` via `defaultTransitionManager.applyServerRuntimeSnapshot(...)` (atualizando UI e `getActiveTaxParameters()` simultaneamente pós-virada). |
 | `src/data/comparative2026x2027.ts` e `src/components/Comparative2026x2027Section.tsx` | Módulo comparativo `2026 × 2027` com 12 áreas obrigatórias, 10 campos auditáveis por assunto e filtro pelos 7 estados editoriais/jurídicos. |
 | `src/services/officialSourcesMonitor.ts` e `scripts/monitor-official-sources.mjs` | Monitor periódico real de fontes oficiais brasileiras (Banco Central SGS `432`, `433`, `188`, `1619`, IBGE Agregado `1737` e checagem HTTP dos portais `gov.br` e `caixa.gov.br`). |
 | `api/_stateStore.ts` | Camada serverless de persistência e proteção anti-loop (`loadServerlessTransitionManager`, `persistServerlessTransitionManager`, `shouldTriggerDeployHook`) com suporte nativo à REST API do **Vercel KV / Upstash Redis**, arquivo configurável (`TRANSITION_STATE_FILE`) ou fallback em `/tmp` protegido contra re-disparos diários em 2027. |

@@ -40,7 +40,7 @@ const Comparative2026x2027Section: React.FC = () => {
   return (
     <section
       id="comparativo-2026-2027"
-      className="bg-white p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6"
+      className="bg-white p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-sm space-y-6 scroll-mt-24"
     >
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
         <div className="space-y-2">

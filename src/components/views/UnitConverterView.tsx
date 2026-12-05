@@ -135,15 +135,10 @@ export default function UnitConverterView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Conversor de Medidas Completo: Peso, Comprimento, Volume e Mais</title>
+        <title>Conversor de Medidas 2026: Peso, Comprimento e Volume</title>
         <meta
           name="description"
           content="Converta unidades de temperatura, comprimento, peso, volume, área, velocidade e dados digitais de forma rápida e precisa."
-        />
-        <meta property="og:title" content="Conversor de Medidas Completo Online" />
-        <meta
-          property="og:description"
-          content="Transforme medidas de comprimento, peso, temperatura, volume, área e dados em segundos."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/conversor-medidas" />
       </Helmet>

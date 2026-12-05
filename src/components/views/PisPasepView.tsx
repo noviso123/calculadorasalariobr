@@ -50,13 +50,6 @@ const PisPasepView: React.FC = () => {
         description:
           `Verifique quem tem direito ao Abono Salarial PIS/PASEP ${ACTIVE_YEAR} pela Emenda Constitucional nº 135/2024 (limite de renda média de ${formatCurrency(PIS_INCOME_LIMIT)} no ano-base ${PIS_BASE_YEAR} para elegibilidade) e calcule o valor proporcional até ${formatCurrency(PIS_MAX_VALUE)}.`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `PIS/PASEP ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/pis-pasep' },
-        ],
-      },
     ],
   };
 
@@ -69,9 +62,6 @@ const PisPasepView: React.FC = () => {
           content={`Veja se tem direito ao PIS/PASEP ${ACTIVE_YEAR} (ano-base ${PIS_BASE_YEAR}, EC 135/2024) e calcule o valor proporcional e calendário oficial.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/pis-pasep" />
-        <meta property="og:title" content={`Calculadora PIS/PASEP ${ACTIVE_YEAR} | Regra EC nº 135/2024`} />
-        <meta property="og:description" content={`Consulte elegibilidade, avos proporcionais (até ${formatCurrency(PIS_MAX_VALUE)}) e calendário do Abono Salarial ${ACTIVE_YEAR}.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/pis-pasep" />
       </Helmet>
 
       <Schema data={pisSchema} />
@@ -179,7 +169,7 @@ const PisPasepView: React.FC = () => {
           </form>
         </section>
 
-        <section className="lg:col-span-7 min-w-0 space-y-6" ref={resultsRef}>
+        <section className="lg:col-span-7 min-w-0 space-y-6" ref={resultsRef} aria-live="polite">
           <div
             className={`p-6 sm:p-8 rounded-[2rem] text-white shadow-2xl ${
               result.eligible ? 'bg-gradient-to-br from-sky-600 to-blue-800' : 'bg-gradient-to-br from-slate-700 to-slate-900'

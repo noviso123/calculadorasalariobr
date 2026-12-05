@@ -74,11 +74,6 @@ export default function TextCaseConverterView() {
           name="description"
           content="Converta textos para maiúsculas, minúsculas, Primeira Letra Maiúscula, Título ou alternado com contador de palavras e caracteres."
         />
-        <meta property="og:title" content="Conversor de Texto — Maiúsculas, Minúsculas e Formatação" />
-        <meta
-          property="og:description"
-          content="Transforme a capitalização de qualquer texto em um clique e conte caracteres e palavras."
-        />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/conversor-texto" />
       </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">

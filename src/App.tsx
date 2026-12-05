@@ -79,6 +79,12 @@ import WaterBillView from './components/views/WaterBillView';
 import PrivacyView from './components/views/PrivacyView';
 import Seasonal2027View from './components/views/Seasonal2027View';
 import GuideArticleView from './components/views/GuideArticleView';
+import GuidesIndexView from './components/views/GuidesIndexView';
+import ReverseSalaryView from './components/views/ReverseSalaryView';
+import RetirementView from './components/views/RetirementView';
+import NoticePeriodView from './components/views/NoticePeriodView';
+import MinimumWageView from './components/views/MinimumWageView';
+import NetSalaryBandView from './components/views/NetSalaryBandView';
 import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
@@ -86,6 +92,9 @@ import ContactView from './components/views/ContactView';
 import NotFoundView from './components/views/NotFoundView';
 import MaintenanceView from './components/views/MaintenanceView';
 import { TaxRuntimeProvider, useTaxRuntime } from './context/TaxRuntimeContext';
+import { SimulationShareProvider, useSimulationShare } from './context/SimulationShareContext';
+import { usePdfDownload } from './hooks/usePdfDownload';
+import { formatCurrency } from './utils/formatters';
 import { ViewType } from './types';
 
 const CalculatorPage = ({
@@ -97,44 +106,33 @@ const CalculatorPage = ({
 }) => {
   const calcRef = useRef<HTMLDivElement>(null);
   const runtime = useTaxRuntime();
-
-  const handleDownloadPdf = async () => {
-    const root = calcRef.current;
-    const h1 = root?.querySelector('h1')?.textContent?.trim() || document.title || 'Simulação';
-    const rows: [string, string][] = [];
-
-    if (root) {
-      root.querySelectorAll('label').forEach((lbl) => {
-        const labelText = lbl.textContent?.trim();
-        const container = lbl.parentElement;
-        const input = container?.querySelector('input, select') as HTMLInputElement | HTMLSelectElement | null;
-        if (labelText && input && input.value !== undefined && input.value !== '') {
-          rows.push([labelText.slice(0, 65), String(input.value).slice(0, 45)]);
-        }
-      });
-
-      root.querySelectorAll('h2, h3').forEach((heading) => {
-        const card = heading.parentElement;
-        if (!card) return;
-        const bigVal = card.querySelector('.text-2xl, .text-3xl, .text-xl');
-        if (bigVal && bigVal !== heading && bigVal.textContent) {
-          const k = heading.textContent?.trim();
-          const v = bigVal.textContent?.trim();
-          if (k && v && rows.length < 30) {
-            rows.push([k.slice(0, 65), v.slice(0, 45)]);
-          }
-        }
-      });
-    }
-
-    const mod = await import('./utils/pdfGenerator');
-    mod.generateGenericSimulationPdf(h1, window.location.href, rows.slice(0, 30));
-  };
+  const { simulation } = useSimulationShare();
+  const { downloadPdf, isDownloading, error: pdfError } = usePdfDownload(calcRef);
 
   const handleShareWhatsapp = () => {
     const h1 = calcRef.current?.querySelector('h1')?.textContent?.trim() || document.title || 'Simulador';
-    const text = `Confira esta simulação (${h1}) na Calculadora Salário BR:\n${window.location.href}\n\n_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._`;
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    const lines: string[] = [];
+    if (simulation) {
+      // A view ativa registrou a simulação no contexto: o compartilhamento
+      // inclui os valores (bruto / INSS / IRRF / líquido) e as demais
+      // linhas rotuladas, sem duplicar o que já entrou nas linhas canônicas.
+      lines.push(`*${simulation.title}*`);
+      if (simulation.gross !== undefined) lines.push(`• Bruto: ${formatCurrency(simulation.gross)}`);
+      if (simulation.inss !== undefined) lines.push(`• INSS: ${formatCurrency(simulation.inss)}`);
+      if (simulation.irrf !== undefined) lines.push(`• IRRF: ${formatCurrency(simulation.irrf)}`);
+      if (simulation.net !== undefined) lines.push(`• Líquido: ${formatCurrency(simulation.net)}`);
+      const coveredByCanonical = /bruto|inss|irrf|l[ií]quido/i;
+      for (const [label, value] of simulation.rows) {
+        if (lines.length >= 9) break;
+        if (coveredByCanonical.test(label)) continue;
+        lines.push(`• ${label}: ${value}`);
+      }
+      lines.push('', `Simule grátis: ${window.location.href}`);
+    } else {
+      lines.push(`Confira esta simulação (${h1}) na Calculadora Salário BR:`, window.location.href);
+    }
+    lines.push('', '_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._');
+    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -151,11 +149,13 @@ const CalculatorPage = ({
           <div className="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
             <button
               type="button"
-              onClick={handleDownloadPdf}
-              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              onClick={downloadPdf}
+              disabled={isDownloading}
+              aria-live="polite"
+              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 disabled:cursor-wait text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
             >
               <Download size={15} />
-              Baixar PDF
+              {isDownloading ? 'Gerando PDF...' : 'Baixar PDF'}
             </button>
             <button
               type="button"
@@ -167,6 +167,11 @@ const CalculatorPage = ({
             </button>
           </div>
         </div>
+        {pdfError && (
+          <p role="alert" className="mt-3 text-[11px] font-bold text-red-600 text-center sm:text-left">
+            {pdfError}
+          </p>
+        )}
         <p className="mt-3 pt-3 border-t border-slate-100 text-[11px] text-slate-500 text-center sm:text-left leading-relaxed">
           Vigência ativa: <strong>Ano-base {runtime.displayBaseYear}</strong> (versão <code>{runtime.versionId}</code>, fuso <code>{runtime.timezone}</code>) —{' '}
           <Link to="/tabela-inss-irrf#comparativo-2026-2027" className="text-blue-600 font-semibold hover:underline">
@@ -196,6 +201,7 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <TaxRuntimeProvider>
+        <SimulationShareProvider>
         <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<CalculatorPage view="salary"><SalaryView /></CalculatorPage>} />
@@ -269,6 +275,15 @@ const App: React.FC = () => {
           <Route path="salario-minimo-2027" element={<Seasonal2027View mode="salario-minimo-2027" />} />
           <Route path="tabela-inss-2027" element={<Seasonal2027View mode="tabela-inss-2027" />} />
           <Route path="salario-liquido-2027" element={<Seasonal2027View mode="salario-liquido-2027" />} />
+          <Route path="guias" element={<GuidesIndexView />} />
+          <Route path="salario-bruto-reverso" element={<CalculatorPage view="salario-bruto-reverso"><ReverseSalaryView /></CalculatorPage>} />
+          <Route path="aposentadoria" element={<CalculatorPage view="aposentadoria"><RetirementView /></CalculatorPage>} />
+          <Route path="aviso-previo" element={<CalculatorPage view="aviso-previo"><NoticePeriodView /></CalculatorPage>} />
+          <Route path="salario-minimo" element={<CalculatorPage view="salario-minimo"><MinimumWageView /></CalculatorPage>} />
+          <Route path="salario-liquido/2000" element={<CalculatorPage view="salario-liquido-2000"><NetSalaryBandView gross={2000} /></CalculatorPage>} />
+          <Route path="salario-liquido/3000" element={<CalculatorPage view="salario-liquido-3000"><NetSalaryBandView gross={3000} /></CalculatorPage>} />
+          <Route path="salario-liquido/5000" element={<CalculatorPage view="salario-liquido-5000"><NetSalaryBandView gross={5000} /></CalculatorPage>} />
+          <Route path="salario-liquido/10000" element={<CalculatorPage view="salario-liquido-10000"><NetSalaryBandView gross={10000} /></CalculatorPage>} />
           <Route path="guia/salario-liquido-2026" element={<GuideArticleView slug="salario-liquido-2026" />} />
           <Route path="guia/ferias-clt" element={<GuideArticleView slug="ferias-clt" />} />
           <Route path="guia/decimo-terceiro-2026" element={<GuideArticleView slug="decimo-terceiro-2026" />} />
@@ -289,6 +304,7 @@ const App: React.FC = () => {
           <Route path="*" element={<NotFoundView />} />
         </Route>
       </Routes>
+        </SimulationShareProvider>
       </TaxRuntimeProvider>
     </ErrorBoundary>
   );

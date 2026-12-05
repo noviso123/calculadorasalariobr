@@ -1,4 +1,6 @@
-# Matriz de Validação — 71 Páginas (Calculadora Salário BR)
+# Matriz de Validação — 90 Páginas (Calculadora Salário BR)
+
+> Atualização (merge P1/P2, 05/12/2026): inventário atualizado para **90 rotas** — 76 calculadoras + 4 institucionais + 3 sazonais + 5 guias + 1 contato + 1 índice de guias (`src/config/siteMetrics.ts`, fórmula travada por `src/config/__tests__/siteMetrics.test.ts`).
 
 Legenda de status:
 - **APROVADA**: Rota pré-renderizada em `dist/`, `title <= 60`, `description <= 160`, `H1→H2→H3` sem saltos, build/lint/TypeScript 0 erros e (quando coberta pelo motor central ou revisão direta) matemática validada.
@@ -77,3 +79,22 @@ Legenda de status:
 | 69 | Política de Privacidade | `/politica-privacidade` | `PrivacyView.tsx` | APROVADA |
 | 70 | Política de Cookies | `/politica-de-cookies` | `CookiesPolicyView.tsx` | APROVADA |
 | 71 | Termos de Uso | `/termos` | `TermsView.tsx` | APROVADA |
+| 72 | Custo de Impressão 3D | `/custo-impressao-3d` | `Print3DCostView.tsx` | AUDITADA (SEO/SSR OK) |
+| 73 | Salário Mínimo 2027 (Projeção) | `/salario-minimo-2027` | `Seasonal2027View.tsx` | AUDITADA (SEO/SSR OK) |
+| 74 | Tabela INSS 2027 (Projeção) | `/tabela-inss-2027` | `Seasonal2027View.tsx` | AUDITADA (SEO/SSR OK) |
+| 75 | Salário Líquido 2027 (Projeção) | `/salario-liquido-2027` | `Seasonal2027View.tsx` | AUDITADA (SEO/SSR OK) |
+| 76 | Guia: Salário Líquido 2026 | `/guia/salario-liquido-2026` | `GuideArticleView.tsx` | AUDITADA (SEO/SSR OK) |
+| 77 | Guia: Férias CLT | `/guia/ferias-clt` | `GuideArticleView.tsx` | AUDITADA (SEO/SSR OK) |
+| 78 | Guia: Décimo Terceiro 2026 | `/guia/decimo-terceiro-2026` | `GuideArticleView.tsx` | AUDITADA (SEO/SSR OK) |
+| 79 | Guia: Rescisão CLT | `/guia/rescisao-clt` | `GuideArticleView.tsx` | AUDITADA (SEO/SSR OK) |
+| 80 | Guia: Horas Extras e DSR | `/guia/horas-extras-dsr` | `GuideArticleView.tsx` | AUDITADA (SEO/SSR OK) |
+| 81 | Contato | `/contato` | `ContactView.tsx` | AUDITADA (SEO/SSR OK) |
+| 82 | Guias Práticos (Índice) | `/guias` | `GuidesIndexView.tsx` | AUDITADA (SEO/SSR OK) |
+| 83 | Salário Bruto Reverso | `/salario-bruto-reverso` | `ReverseSalaryView.tsx` | AUDITADA (SEO/SSR OK) |
+| 84 | Aposentadoria e Salário | `/aposentadoria` | `RetirementView.tsx` | AUDITADA (SEO/SSR OK) |
+| 85 | Aviso Prévio | `/aviso-previo` | `NoticePeriodView.tsx` | AUDITADA (SEO/SSR OK) |
+| 86 | Salário Mínimo | `/salario-minimo` | `MinimumWageView.tsx` | AUDITADA (SEO/SSR OK) |
+| 87 | Salário Líquido de R$ 2.000 | `/salario-liquido/2000` | `NetSalaryBandView.tsx` | AUDITADA (SEO/SSR OK) |
+| 88 | Salário Líquido de R$ 3.000 | `/salario-liquido/3000` | `NetSalaryBandView.tsx` | AUDITADA (SEO/SSR OK) |
+| 89 | Salário Líquido de R$ 5.000 | `/salario-liquido/5000` | `NetSalaryBandView.tsx` | AUDITADA (SEO/SSR OK) |
+| 90 | Salário Líquido de R$ 10.000 | `/salario-liquido/10000` | `NetSalaryBandView.tsx` | AUDITADA (SEO/SSR OK) |

@@ -1,13 +1,14 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Clock, Download } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { AIContext, OvertimeInput } from '../../types';
 import { calculateOvertime } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { getShareUrl } from '../../utils/siteUrl';
-import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
+import { InputGroup, PresetChips, Row, ShareResultActions, dsrProportionalLabel } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -48,6 +49,32 @@ const OvertimeView: React.FC = () => {
   const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
   const netExtrasWithAlimony = result ? Math.max(0, result.netExtras - effectiveAlimony) : 0;
 
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `Horas Extras ${ACTIVE_YEAR}`,
+      gross: result.totalGrossExtras,
+      inss: result.additionalInss,
+      irrf: result.additionalIrpf,
+      net: netExtrasWithAlimony,
+      rows: [
+        ['Valor Hora', formatCurrency(result.hourlyRate)],
+        ['Total Bruto Extras', formatCurrency(result.totalGrossExtras)],
+        ['INSS Marginal', formatCurrency(result.additionalInss)],
+        ['IRRF Marginal', formatCurrency(result.additionalIrpf)],
+        ['Líquido Extra', formatCurrency(netExtrasWithAlimony)],
+      ],
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateOvertimePdf(result)),
+    });
+    return () => clearSimulation();
+  }, [result, netExtrasWithAlimony, registerSimulation, clearSimulation]);
+
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -77,13 +104,6 @@ const OvertimeView: React.FC = () => {
         description:
           `Calcule horas extras 50%, 100%, adicional noturno 20% com redução 52m30s (Art. 73 CLT), sobreaviso, interjornada, DSR e reflexos em FGTS, Férias e 13º em ${ACTIVE_YEAR}.`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Horas Extras ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/horas-extras' },
-        ],
-      },
     ],
   };
 
@@ -96,9 +116,6 @@ const OvertimeView: React.FC = () => {
           content={`Calcule horas extras 50% e 100%, adicional noturno (52m30s Art. 73 CLT), DSR e reflexos no FGTS, férias e 13º em ${ACTIVE_YEAR}.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/horas-extras" />
-        <meta property="og:title" content={`Calculadora de Horas Extras e DSR ${ACTIVE_YEAR} | Simulador CLT`} />
-        <meta property="og:description" content={`Descubra quanto vale sua hora extra 50%, 100%, adicional noturno e DSR líquido após INSS e IRRF ${ACTIVE_YEAR}.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/horas-extras" />
       </Helmet>
 
       <Schema data={overtimeSchema} />
@@ -215,7 +232,7 @@ const OvertimeView: React.FC = () => {
                   onChange={(e) => setData({ ...data, includeDsr: e.target.checked })}
                   className="h-4 w-4 accent-orange-600 rounded"
                 />
-                <span className="text-xs font-bold text-slate-700">Calcular DSR (Descanso Semanal Remunerado)</span>
+                <span className="text-xs font-bold text-slate-700">Calcular {dsrProportionalLabel(data.restDays, data.businessDays)}</span>
               </label>
 
               {data.includeDsr && (
@@ -268,7 +285,7 @@ const OvertimeView: React.FC = () => {
           </form>
         </section>
 
-        <section className="lg:col-span-7 min-w-0 space-y-6" ref={resultsRef}>
+        <section className="lg:col-span-7 min-w-0 space-y-6" ref={resultsRef} aria-live="polite">
           {result ? (
             <div className="space-y-6 animate-fade-in">
               <div className="bg-gradient-to-br from-orange-600 to-amber-700 text-white p-6 sm:p-8 rounded-[2rem] shadow-2xl">
@@ -306,7 +323,7 @@ const OvertimeView: React.FC = () => {
                 <Row label={`Adicional Noturno (${result.effectiveNightHours.toFixed(2)}h efetivas)`} value={result.valueNight} />
                 <Row label="Sobreaviso (1/3)" value={result.valueStandby} />
                 <Row label="Interjornada (50%)" value={result.valueInterjornada} />
-                <Row label={`DSR (${data.restDays}/${data.businessDays} dias)`} value={result.dsrValue} isPositive />
+                <Row label={dsrProportionalLabel(data.restDays, data.businessDays)} value={result.dsrValue} isPositive />
                 <Row label="Subtotal Bruto das Extras" value={result.totalGrossExtras} highlight />
                 <Row label={`INSS Adicional (Tabela ${ACTIVE_YEAR})`} value={-result.additionalInss} isNegative />
                 <Row label="IRRF Adicional (Lei 15.270)" value={-result.additionalIrpf} isNegative />
@@ -338,14 +355,6 @@ const OvertimeView: React.FC = () => {
                     summaryText={`Horas Extras ${ACTIVE_YEAR}: Valor Hora ${formatCurrency(result.hourlyRate)} | Total Bruto Extras: ${formatCurrency(result.totalGrossExtras)} | Líquido: ${formatCurrency(netExtrasWithAlimony)}`}
                     shareUrl={getShareUrl(`/horas-extras?salario=${data.grossSalary}`)}
                   />
-                  <button
-                    type="button"
-                    onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateOvertimePdf(result))}
-                    className="touch-target flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95"
-                  >
-                    <Download size={18} />
-                    Baixar Memória de Cálculo (PDF)
-                  </button>
                 </div>
               </div>
 

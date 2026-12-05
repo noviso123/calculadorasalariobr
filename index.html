@@ -91,10 +91,6 @@
     <title>Calculadora Salário BR 2026 | Salário Líquido CLT e INSS</title>
     <meta name="description" content="Simule Salário Líquido 2026, Férias, 13º, Rescisão, FGTS, PIS, Seguro-Desemprego e IRPF com tabelas oficiais e comparativo 2027." />
     <!--app-head-end-->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Calculadora Salário BR" />
-    <meta property="og:locale" content="pt_BR" />
-    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#1e3a8a" />
 
     <!-- Favicon (URL real rastreável pelo Google Search) -->
@@ -106,13 +102,6 @@
   <body>
     <div id="root"><!--app-html--></div>
     <script type="module" src="/src/entry-client.tsx"></script>
-    <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register('/sw.js').catch(function () {});
-        });
-      }
-    </script>
   </body>
 
 </html>

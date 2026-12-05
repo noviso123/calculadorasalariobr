@@ -1,12 +1,13 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { calculateEmployerCostDetailed } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
-import { CalendarClock, Download } from 'lucide-react';
+import { CalendarClock } from 'lucide-react';
 
 type TargetScale = '5x2_40h' | '5x2_44h_comp' | '4x3_36h' | '12x36' | '5x2_30h';
 
@@ -148,6 +149,45 @@ const WorkSchedule6x1View: React.FC = () => {
           : 'Operação 6 dias/semana exige escala alternada (ex.: Grupo A folga sábado, Grupo B folga segunda).',
     };
   }, [employees, avgSalary, regime, targetScale, lunchMinutes, companyOpenDays, startHour]);
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    registerSimulation({
+      title: `Simulador Escala 6x1 ${ACTIVE_YEAR}`,
+      gross: avgSalary,
+      rows: [
+        ['Funcionários na Escala', `${employees} colaboradores`],
+        ['Salário Médio Bruto', formatCurrency(avgSalary)],
+        ['Nova Escala Simulada', sim.scale.label],
+        ['Déficit Semanal de Horas', `${sim.weeklyGapHours}h/semana`],
+        ['Reforço Necessário', `${sim.extraEmployeesNeeded} vaga(s)`],
+        ['Custo Atual da Equipe / Mês', formatCurrency(sim.currentTeamMonthlyCost)],
+      ],
+      downloadPdf: () =>
+        import('../../utils/pdfGenerator').then((mod) =>
+          mod.generateWorkSchedule6x1Pdf({
+            employees,
+            avgSalary,
+            scaleLabel: sim.scale.label,
+            suggestedShift: sim.suggestedShift,
+            lunchMinutes,
+            companyOpenDays,
+            totalWeeklyDemand: sim.totalWeeklyDemand,
+            newWeeklyCapacity: sim.newWeeklyCapacity,
+            weeklyGapHours: sim.weeklyGapHours,
+            extraEmployeesNeeded: sim.extraEmployeesNeeded,
+            currentTeamMonthlyCost: sim.currentTeamMonthlyCost,
+            extraHiringMonthlyCost: sim.extraHiringMonthlyCost,
+            monthlyOvertimeCost: sim.monthlyOvertimeCost,
+            unitMonthlyCost: sim.unitMonthlyCost,
+            weeklyRows: sim.weeklyRows,
+          })
+        ),
+    });
+    return () => clearSimulation();
+  }, [sim, employees, avgSalary, lunchMinutes, companyOpenDays, registerSimulation, clearSimulation]);
 
   const pageTitle = `Simulador Escala 6x1 vs 5x2 e 4x3 ${ACTIVE_YEAR} | Custos CLT`;
   const pageDesc = `Simule a troca da escala 6x1 para 5x2 ou 4x3: calcule contratações, horas extras, intervalo e custo mensal com encargos em ${ACTIVE_YEAR}.`;
@@ -393,37 +433,6 @@ const WorkSchedule6x1View: React.FC = () => {
                   ))}
                 </tbody>
               </table>
-            </div>
-
-            <div className="flex justify-center pt-2">
-              <button
-                type="button"
-                onClick={() =>
-                  import('../../utils/pdfGenerator').then((mod) =>
-                    mod.generateWorkSchedule6x1Pdf({
-                      employees,
-                      avgSalary,
-                      scaleLabel: sim.scale.label,
-                      suggestedShift: sim.suggestedShift,
-                      lunchMinutes,
-                      companyOpenDays,
-                      totalWeeklyDemand: sim.totalWeeklyDemand,
-                      newWeeklyCapacity: sim.newWeeklyCapacity,
-                      weeklyGapHours: sim.weeklyGapHours,
-                      extraEmployeesNeeded: sim.extraEmployeesNeeded,
-                      currentTeamMonthlyCost: sim.currentTeamMonthlyCost,
-                      extraHiringMonthlyCost: sim.extraHiringMonthlyCost,
-                      monthlyOvertimeCost: sim.monthlyOvertimeCost,
-                      unitMonthlyCost: sim.unitMonthlyCost,
-                      weeklyRows: sim.weeklyRows,
-                    })
-                  )
-                }
-                className="touch-target flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95"
-              >
-                <Download size={18} />
-                Baixar Escala &amp; Simulação Completa (PDF)
-              </button>
             </div>
           </div>
         </section>

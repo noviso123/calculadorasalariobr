@@ -65,13 +65,6 @@ const TaxTablesView: React.FC = () => {
           `Consulte os parâmetros oficiais vigentes de ${ACTIVE_YEAR} (INSS, IRRF Lei 15.270/2025, Seguro-Desemprego, PIS/PASEP e DAS-MEI) e o comparativo completo 2026 × 2027.`,
         url: 'https://calculadorasalariobr.com.br/tabela-inss-irrf',
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Tabelas ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/tabela-inss-irrf' },
-        ],
-      },
     ],
   };
 
@@ -84,9 +77,6 @@ const TaxTablesView: React.FC = () => {
           content={`Consulte as tabelas oficiais de ${ACTIVE_YEAR} (INSS, IRRF Lei 15.270, PIS/PASEP e MEI) e veja o comparativo completo 2026 × 2027.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/tabela-inss-irrf" />
-        <meta property="og:title" content={`Tabelas INSS, IRRF, PIS, FGTS e MEI ${ACTIVE_YEAR} | Base 2026 × 2027`} />
-        <meta property="og:description" content={`Hub completo de referência tributária e trabalhista de ${ACTIVE_YEAR} com comparativo detalhado 2026 × 2027 e simulador rápido.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/tabela-inss-irrf" />
       </Helmet>
 
       <Schema data={tablesSchema} />

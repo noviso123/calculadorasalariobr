@@ -28,6 +28,7 @@ export default async function handler(req: VercelLikeRequest, res: VercelLikeRes
     timezone: runtime.timezone,
     saoPauloNow: runtime.saoPauloNow,
     transitionScheduledAt: runtime.transitionScheduledAt,
+    baseYear: runtime.baseYear,
     displayBaseYear: runtime.displayBaseYear,
     isPostTransition: runtime.isPostTransition,
     versionId: runtime.versionId,

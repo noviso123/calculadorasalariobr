@@ -50,13 +50,6 @@ const ConsignedView: React.FC = () => {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description: `Calcule sua margem consignável CLT (35% empréstimo + 5% cartão) com base nas tabelas de INSS e IRRF ${ACTIVE_YEAR}.`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Margem Consignável ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/consignado' },
-        ],
-      },
     ],
   };
 
@@ -69,9 +62,6 @@ const ConsignedView: React.FC = () => {
           content={`Descubra sua margem consignável CLT (35% empréstimo + 5% cartão sobre a renda líquida) de acordo com as tabelas de ${ACTIVE_YEAR}.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/consignado" />
-        <meta property="og:title" content={`Simulador Margem Consignável ${ACTIVE_YEAR} | Cálculo CLT`} />
-        <meta property="og:description" content={`Descubra quanto você pode comprometer com consignado e cartão em ${ACTIVE_YEAR}.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/consignado" />
       </Helmet>
 
       <Schema data={consignedSchema} />

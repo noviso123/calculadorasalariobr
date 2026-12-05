@@ -1,0 +1,2252 @@
+/ | T=54 D=119 | ok | Calculadora de Salário Líquido 2026 | CLT, INSS e IRRF
+/adicional-noturno-insalubridade | T=54 D=134 | ok | Adicional Noturno, Insalubridade e Periculosidade 2026
+/alcool-ou-gasolina | T=45 D=151 | ok | Álcool ou Gasolina 2026 | Qual Compensa Mais?
+/aposentadoria | T=47 D=146 | ok | Aposentadoria e Salário 2026 — INSS e Benefício
+/ar-condicionado | T=49 D=139 | ok | Consumo de Ar-Condicionado 2026 | BTU, kWh e IDRS
+/aviso-previo | T=46 D=155 | ok | Aviso Prévio 2026 — Quantos Dias e Quanto Vale
+/calculadora-agua | T=54 D=129 | ok | Calculadora de Água Diária 2026: Litros Ideais por Dia
+/calculadora-calorias | T=59 D=155 | ok | Calculadora de Calorias e Macronutrientes (TMB / TDEE) 2026
+/calculadora-desconto | T=53 D=98 | ok | Calculadora de Desconto 2026 | Preço Final e Economia
+/calculadora-idade | T=52 D=75 | ok | Calculadora de Idade Exata 2026 | Anos, Meses e Dias
+/calculadora-imc | T=50 D=131 | ok | Calculadora de IMC 2026 | Índice de Massa Corporal
+/calculadora-normal | T=57 D=123 | ok | Calculadora Online Normal e Científica com Histórico 2026
+/calendario-trabalhista | T=51 D=123 | ok | Calendário Trabalhista 2026 | 13º, PIS, FGTS e IRPF
+/cashback | T=55 D=107 | ok | Calculadora de Cashback 2026 | Quanto Volta em Dinheiro
+/como-ganhar-dinheiro-2027 | T=60 D=136 | ok | Como Ganhar Dinheiro em 2027: Tendências, IA e Renda Digital
+/como-ganhar-dinheiro-na-internet | T=55 D=125 | ok | Como Ganhar Dinheiro na Internet 2026: Guia e Simulador
+/como-ganhar-renda-extra | T=56 D=130 | ok | Como Ganhar Renda Extra 2026: Ideias e Simulador de Meta
+/comparar | T=49 D=105 | ok | Comparador CLT x PJ 2026 | Cálculo Anual Completo
+/consignado | T=49 D=120 | ok | Simulador Margem Consignável 2026 - Cálculo Exato
+/consumo-agua | T=49 D=143 | ok | Calculadora de Conta de Água 2026 | Consumo em m³
+/consumo-energia | T=56 D=134 | ok | Consumo de Energia (kWh) 2026 | Conta de Luz e Bandeiras
+/contato | T=37 D=128 | ok | Contato | Calculadora Salário BR 2026
+/conversor-juros | T=56 D=144 | ok | Conversor de Taxa de Juros (Diária, Mensal e Anual) 2026
+/conversor-medidas | T=53 D=121 | ok | Conversor de Medidas 2026: Peso, Comprimento e Volume
+/conversor-moedas | T=54 D=108 | ok | Conversor de Moedas 2026: Dólar, Euro, Libra e Bitcoin
+/conversor-texto | T=56 D=129 | ok | Conversor de Texto: Maiúsculas, Minúsculas e Título 2026
+/correcao-ipca | T=52 D=82 | ok | Calculadora de Correção IPCA e IGP-M 2026 | Reajuste
+/custo-funcionario | T=53 D=124 | ok | Custo de Funcionário CLT 2026 | Simulador de Encargos
+/custo-impressao-3d | T=57 D=135 | ok | Calculadora de Impressão 3D 2026 | Custo e Preço de Venda
+/decimo-terceiro | T=54 D=154 | ok | Calculadora de 13º Salário 2026 | Simule Suas Parcelas
+/dia-da-semana | T=55 D=99 | ok | Calculadora de Dia da Semana e Quantos Dias Faltam 2026
+/dias-entre-datas | T=49 D=110 | ok | Calculadora de Dias Entre Datas e Dias Úteis 2026
+/escala-6x1 | T=51 D=128 | ok | Simulador Escala 6x1 vs 5x2 e 4x3 2026 | Custos CLT
+/feriados-nacionais | T=47 D=134 | ok | Feriados Nacionais, Estaduais e Municipais 2026
+/ferias | T=53 D=129 | ok | Calculadora de Férias CLT 2026 | 1/3, Abono e Líquido
+/fgts | T=52 D=155 | ok | Calculadora de FGTS 2026 | Saque-Aniversário e Multa
+/financiamento-imobiliario | T=57 D=118 | ok | Simulador de Financiamento Imobiliário 2026 | SAC e Price
+/financiamento-price-sac | T=49 D=128 | ok | Financiamento Price e SAC 2026 | Compare Parcelas
+/financiamento-veiculo | T=57 D=94 | ok | Simulador de Financiamento de Veículo 2026 | Carro e Moto
+/ganhos-youtube-tiktok | T=59 D=160 | ok | Calculadora de Ganhos YouTube, TikTok, Kwai e Impostos 2026
+/gerador-senhas | T=46 D=139 | ok | Gerador de Senhas Seguras e Fortes Online 2026
+/guia/decimo-terceiro-2026 | T=44 D=130 | ok | 13º salário 2026: datas, cálculo e descontos
+/guia/ferias-clt | T=48 D=132 | ok | Férias CLT 2026: como calcular, vender e dividir
+/guia/horas-extras-dsr | T=52 D=143 | ok | Horas extras e DSR 2026: como calcular passo a passo
+/guia/rescisao-clt | T=51 D=141 | ok | Rescisão CLT: o que recebo em cada tipo de demissão
+/guia/salario-liquido-2026 | T=47 D=129 | ok | Salário líquido 2026: como calcular INSS e IRRF
+/guias | T=53 D=145 | ok | Guias Práticos 2026 — Salário, Férias, 13º e Rescisão
+/horas-extras | T=59 D=118 | ok | Calculadora de Horas Extras 2026 | 50%, 100%, Noturno e DSR
+/horas-trabalhadas | T=54 D=148 | ok | Calculadora de Horas Trabalhadas e Banco de Horas 2026
+/inss-autonomo-mei | T=52 D=124 | ok | Calculadora INSS Autônomo e MEI 2026 | 5%, 11% e 20%
+/irpf-simulador | T=59 D=134 | ok | Simulador IRPF 2026 | Alíquota Efetiva e Redutor Lei 15.270
+/juros-compostos | T=54 D=124 | ok | Calculadora de Juros Compostos 2026 | Simulador Online
+/juros-simples | T=52 D=90 | ok | Calculadora de Juros Simples 2026 | Simulador Online
+/lucro-motorista-app | T=46 D=158 | ok | Lucro Motorista de App 2026 | Uber, 99 e iFood
+/melhores-cartoes-credito | T=55 D=138 | ok | Melhores Cartões de Crédito 2026 & Melhor Dia de Compra
+/minha-casa-minha-vida | T=53 D=105 | ok | Minha Casa, Minha Vida 2026: Faixas, Subsídio e Juros
+/orcamento-pessoal | T=54 D=151 | ok | Calculadora de Orçamento Pessoal 2026 | Regra 50-30-20
+/pensao-alimenticia | T=49 D=87 | ok | Pensão Alimentícia 2026 | % sobre Salário Líquido
+/pis-pasep | T=43 D=119 | ok | Calculadora PIS/PASEP 2026 | Abono Salarial
+/politica-de-cookies | T=49 D=122 | ok | Política de Cookies | Calculadora Salário BR 2026
+/politica-privacidade | T=57 D=123 | ok | Política de Privacidade e LGPD - Calculadora Salário 2026
+/porcentagem | T=52 D=135 | ok | Calculadora de Porcentagem 2026 | Aumento e Desconto
+/portabilidade-consignado | T=58 D=157 | ok | Portabilidade de Consignado 2026 | Compare Juros e Parcela
+/preco-de-venda | T=56 D=120 | ok | Calculadora de Preço de Venda e Margem 2026 | MEI e Loja
+/reajuste-salarial | T=56 D=129 | ok | Calculadora de Reajuste Salarial 2026 | Dissídio Líquido
+/regra-de-tres | T=58 D=127 | ok | Calculadora de Regra de Três Simples Direta e Inversa 2026
+/rendimento-poupanca | T=54 D=94 | ok | Calculadora de Rendimento da Poupança 2026 | Simulador
+/rescisao | T=51 D=149 | ok | Calculadora de Rescisão CLT 2026 | FGTS e Multa 40%
+/reserva-emergencia | T=58 D=97 | ok | Calculadora de Reserva de Emergência 2026 | Quanto Guardar
+/salario-anual | T=55 D=94 | ok | Calculadora de Salário Anual 2026 | Bruto, 13º e Férias
+/salario-bruto-reverso | T=50 D=153 | ok | Salário Bruto Reverso 2026 — Quanto Preciso Ganhar
+/salario-exterior-home-office | T=49 D=154 | ok | Salário no Exterior 2026 | Dólar, Euro e Impostos
+/salario-liquido-2027 | T=54 D=124 | ok | Calculadora de Salário Líquido 2027 (Projeção) vs 2026
+/salario-liquido/10000 | T=55 D=150 | ok | Salário Líquido de R$ 10.000,00 em 2026 — Quanto Sobra?
+/salario-liquido/2000 | T=54 D=145 | ok | Salário Líquido de R$ 2.000,00 em 2026 — Quanto Sobra?
+/salario-liquido/3000 | T=54 D=145 | ok | Salário Líquido de R$ 3.000,00 em 2026 — Quanto Sobra?
+/salario-liquido/5000 | T=54 D=145 | ok | Salário Líquido de R$ 5.000,00 em 2026 — Quanto Sobra?
+/salario-minimo | T=48 D=147 | ok | Salário Mínimo 2026 — Valor, Líquido e Histórico
+/salario-minimo-2027 | T=54 D=142 | ok | Salário Mínimo 2027: Projeção R$ 1.741 vs Oficial 2026
+/salario-por-hora | T=50 D=96 | ok | Calculadora de Valor da Hora Trabalhada 2026 | CLT
+/seguro-desemprego | T=57 D=128 | ok | Calculadora Seguro-Desemprego 2026 | Valor e Parcelas MTE
+/simulador-cdb-lci | T=50 D=88 | ok | Simulador CDB, LCI e LCA 2026 | Renda Fixa Líquida
+/simulador-ipva | T=59 D=116 | ok | Simulador de IPVA 2026 | Cálculo por Tabela FIPE e Alíquota
+/sobre | T=50 D=104 | ok | Sobre Nós e Metodologia | Calculadora Salário 2026
+/tabela-inss-2027 | T=50 D=130 | ok | Tabela INSS 2027 (Projeção) e Teto vs Oficial 2026
+/tabela-inss-irrf | T=49 D=120 | ok | Tabela INSS e IRRF 2026 | Comparativo 2026 × 2027
+/termos | T=58 D=122 | ok | Termos de Uso e Isenções Legais - Calculadora Salário 2026
+/trocar-emprego | T=46 D=122 | ok | Vale a Pena Trocar de Emprego? Comparador 2026
+/vale-refeicao-diario | T=49 D=128 | ok | VR e VA por Dia Útil 2026 | Quanto Gastar por Dia
+/vista-ou-parcelado | T=42 D=109 | ok | À Vista ou Parcelado 2026 | Qual Compensa?
+[
+  {
+    "route": "/",
+    "titleLen": 54,
+    "descLen": 119,
+    "title": "Calculadora de Salário Líquido 2026 | CLT, INSS e IRRF",
+    "desc": "Simule seu salário líquido CLT em 2026 com INSS, IRRF, dependentes e descontos. Veja os valores e entenda cada cálculo.",
+    "ogTitle": "Calculadora Salário Líquido 2026 | Simulação CLT, INSS e IRRF",
+    "ogDesc": "Simulação precisa de ganhos reais com a tabela INSS e IRRF 2026. Grátis e rápida.",
+    "ogUrl": "https://calculadorasalariobr.com.br/",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/adicional-noturno-insalubridade",
+    "titleLen": 54,
+    "descLen": 134,
+    "title": "Adicional Noturno, Insalubridade e Periculosidade 2026",
+    "desc": "Calcule adicional noturno (20% com hora reduzida de 52m30s), insalubridade (10%, 20%, 40%) e periculosidade (30%) atualizados em 2026.",
+    "ogTitle": "Adicional Noturno e Insalubridade 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Adicional Noturno e Insalubridade 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/adicional-noturno-insalubridade",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/alcool-ou-gasolina",
+    "titleLen": 45,
+    "descLen": 151,
+    "title": "Álcool ou Gasolina 2026 | Qual Compensa Mais?",
+    "desc": "Descubra se compensa mais Álcool (Etanol) ou Gasolina em 2026 pela regra dos 70% ou pelo consumo real (km/L) do seu carro, com economia mensal e anual.",
+    "ogTitle": "Álcool ou Gasolina 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Álcool ou Gasolina 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/alcool-ou-gasolina",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/aposentadoria",
+    "titleLen": 47,
+    "descLen": 146,
+    "title": "Aposentadoria e Salário 2026 — INSS e Benefício",
+    "desc": "Como o INSS descontado do salário se relaciona com a aposentadoria: quanto você contribui por mês em 2026 e onde conferir o tempo de contribuição.",
+    "ogTitle": "Aposentadoria e Salário 2026 — INSS e Benefício",
+    "ogDesc": "Como o INSS descontado do salário se relaciona com a aposentadoria: quanto você contribui por mês em 2026 e onde conferir o tempo de contribuição.",
+    "ogUrl": "https://calculadorasalariobr.com.br/aposentadoria",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/ar-condicionado",
+    "titleLen": 49,
+    "descLen": 139,
+    "title": "Consumo de Ar-Condicionado 2026 | BTU, kWh e IDRS",
+    "desc": "Calcule quanto gasta o ar-condicionado na conta de luz em 2026 pela etiqueta do INMETRO (kWh/mês ou kWh/ano), BTU, Inverter e horas de uso.",
+    "ogTitle": "Consumo Ar-Condicionado 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Consumo Ar-Condicionado 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/ar-condicionado",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/aviso-previo",
+    "titleLen": 46,
+    "descLen": 155,
+    "title": "Aviso Prévio 2026 — Quantos Dias e Quanto Vale",
+    "desc": "Calcule o aviso prévio 2026: 30 dias mais 3 por ano de serviço, até 90 dias (Lei nº 12.506/2011). Veja o valor e a diferença entre trabalhado e indenizado.",
+    "ogTitle": "Aviso Prévio 2026 — Quantos Dias e Quanto Vale",
+    "ogDesc": "Calcule o aviso prévio 2026: 30 dias mais 3 por ano de serviço, até 90 dias (Lei nº 12.506/2011). Veja o valor e a diferença entre trabalhado e indenizado.",
+    "ogUrl": "https://calculadorasalariobr.com.br/aviso-previo",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/calculadora-agua",
+    "titleLen": 54,
+    "descLen": 129,
+    "title": "Calculadora de Água Diária 2026: Litros Ideais por Dia",
+    "desc": "Descubra quantos litros e copos de água você deve beber por dia de acordo com seu peso, idade, nível de atividade física e clima.",
+    "ogTitle": "Calculadora de Água Diária — Hidratação Ideal",
+    "ogDesc": "Calcule sua meta diária de hidratação em litros e ml com base no seu peso e rotina.",
+    "ogUrl": "https://calculadorasalariobr.com.br/calculadora-agua",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/calculadora-calorias",
+    "titleLen": 59,
+    "descLen": 155,
+    "title": "Calculadora de Calorias e Macronutrientes (TMB / TDEE) 2026",
+    "desc": "Calcule sua Taxa Metabólica Basal (TMB), gasto calórico diário (TDEE) e divisão ideal de proteínas, carboidratos e gorduras para emagrecer ou ganhar massa.",
+    "ogTitle": "Calculadora de Calorias e Macronutrientes (TMB / TDEE)",
+    "ogDesc": "Descubra seu gasto calórico diário e a divisão ideal de macronutrientes para seu objetivo.",
+    "ogUrl": "https://calculadorasalariobr.com.br/calculadora-calorias",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/calculadora-desconto",
+    "titleLen": 53,
+    "descLen": 98,
+    "title": "Calculadora de Desconto 2026 | Preço Final e Economia",
+    "desc": "Calcule desconto em % sobre qualquer produto em 2026 e veja quanto você economiza e o preço final.",
+    "ogTitle": "Calculadora de Desconto 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Calculadora de Desconto 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/calculadora-desconto",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/calculadora-idade",
+    "titleLen": 52,
+    "descLen": 75,
+    "title": "Calculadora de Idade Exata 2026 | Anos, Meses e Dias",
+    "desc": "Descubra sua idade exata hoje em anos, meses, dias e total de dias vividos.",
+    "ogTitle": "Calculadora de Idade 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Calculadora de Idade 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/calculadora-idade",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/calculadora-imc",
+    "titleLen": 50,
+    "descLen": 131,
+    "title": "Calculadora de IMC 2026 | Índice de Massa Corporal",
+    "desc": "Calcule seu IMC em 2026, veja sua faixa de peso de referência OMS e estime sua Taxa Metabólica Basal (TMB) e gasto calórico diário.",
+    "ogTitle": "Calculadora de IMC 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Calculadora de IMC 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/calculadora-imc",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/calculadora-normal",
+    "titleLen": 57,
+    "descLen": 123,
+    "title": "Calculadora Online Normal e Científica com Histórico 2026",
+    "desc": "Calculadora online gratuita com modo padrão e científico, suporte a teclado, memória (M+, M-, MR) e histórico de operações.",
+    "ogTitle": "Calculadora Online Normal e Científica",
+    "ogDesc": "Faça cálculos rápidos no modo padrão ou científico diretamente no navegador.",
+    "ogUrl": "https://calculadorasalariobr.com.br/calculadora-normal",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/calendario-trabalhista",
+    "titleLen": 51,
+    "descLen": 123,
+    "title": "Calendário Trabalhista 2026 | 13º, PIS, FGTS e IRPF",
+    "desc": "Confira o calendário estimado de pagamento do 13º salário, PIS/PASEP, Saque-Aniversário FGTS e Restituição do IRPF em 2026.",
+    "ogTitle": "Calendário Trabalhista 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Calendário Trabalhista 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/calendario-trabalhista",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/cashback",
+    "titleLen": 55,
+    "descLen": 107,
+    "title": "Calculadora de Cashback 2026 | Quanto Volta em Dinheiro",
+    "desc": "Calcule quanto você recebe de volta em dinheiro (cashback) e qual o preço final real da sua compra em 2026.",
+    "ogTitle": "Cashback 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Cashback 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/cashback",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/como-ganhar-dinheiro-2027",
+    "titleLen": 60,
+    "descLen": 136,
+    "title": "Como Ganhar Dinheiro em 2027: Tendências, IA e Renda Digital",
+    "desc": "Descubra as principais tendências para ganhar dinheiro em 2027 com inteligência artificial, serviços digitais e planejamento financeiro.",
+    "ogTitle": "Como Ganhar Dinheiro em 2027: Tendências e Renda Digital",
+    "ogDesc": "Guia prático com oportunidades de renda digital, automação e serviços para 2027.",
+    "ogUrl": "https://calculadorasalariobr.com.br/como-ganhar-dinheiro-2027",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/como-ganhar-dinheiro-na-internet",
+    "titleLen": 55,
+    "descLen": 125,
+    "title": "Como Ganhar Dinheiro na Internet 2026: Guia e Simulador",
+    "desc": "Simule sua meta de ganhos online por hora e veja caminhos reais para trabalhar pela internet com serviços, conteúdo e vendas.",
+    "ogTitle": "Como Ganhar Dinheiro na Internet 2026: Guia e Simulador",
+    "ogDesc": "Calcule quanto precisa gerar por hora para bater sua meta mensal trabalhando pela internet.",
+    "ogUrl": "https://calculadorasalariobr.com.br/como-ganhar-dinheiro-na-internet",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/como-ganhar-renda-extra",
+    "titleLen": 56,
+    "descLen": 130,
+    "title": "Como Ganhar Renda Extra 2026: Ideias e Simulador de Meta",
+    "desc": "Simule sua meta mensal de renda extra e descubra ideias práticas para complementar o salário nos fins de semana ou no tempo livre.",
+    "ogTitle": "Como Ganhar Renda Extra 2026: Simulador e Ideias Práticas",
+    "ogDesc": "Calcule quanto precisa faturar por dia para atingir sua meta de renda extra.",
+    "ogUrl": "https://calculadorasalariobr.com.br/como-ganhar-renda-extra",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/comparar",
+    "titleLen": 49,
+    "descLen": 105,
+    "title": "Comparador CLT x PJ 2026 | Cálculo Anual Completo",
+    "desc": "Compare CLT e PJ em 2026 (MEI ou Simples Nacional com Fator R), incluindo 13º, férias, FGTS e benefícios.",
+    "ogTitle": "Comparador CLT vs PJ 2026 | Simulador Anual e Mensal",
+    "ogDesc": "Compare CLT e PJ com precisão incluindo férias, 13º, FGTS, MEI 2026 e Simples Nacional.",
+    "ogUrl": "https://calculadorasalariobr.com.br/comparar",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/consignado",
+    "titleLen": 49,
+    "descLen": 120,
+    "title": "Simulador Margem Consignável 2026 - Cálculo Exato",
+    "desc": "Descubra sua margem consignável CLT (35% empréstimo + 5% cartão sobre a renda líquida) de acordo com as tabelas de 2026.",
+    "ogTitle": "Simulador Margem Consignável 2026 | Cálculo CLT",
+    "ogDesc": "Descubra quanto você pode comprometer com consignado e cartão em 2026.",
+    "ogUrl": "https://calculadorasalariobr.com.br/consignado",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/consumo-agua",
+    "titleLen": 49,
+    "descLen": 143,
+    "title": "Calculadora de Conta de Água 2026 | Consumo em m³",
+    "desc": "Estime sua conta de água mensal em m³ por hábitos ou leitura do hidrômetro, compare tarifas (Sabesp, Copasa, Sanepar) e identifique vazamentos.",
+    "ogTitle": "Calculadora de Consumo e Conta de Água 2026",
+    "ogDesc": "Simule o valor da sua conta de água por m³ e descubra quanto um vazamento custa no mês.",
+    "ogUrl": "https://calculadorasalariobr.com.br/consumo-agua",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/consumo-energia",
+    "titleLen": 56,
+    "descLen": 134,
+    "title": "Consumo de Energia (kWh) 2026 | Conta de Luz e Bandeiras",
+    "desc": "Calcule quanto um aparelho gasta na conta de luz por mês e por ano em 2026 com Bandeiras Tarifárias ANEEL (Verde, Amarela e Vermelha).",
+    "ogTitle": "Consumo de Energia 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Consumo de Energia 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/consumo-energia",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/contato",
+    "titleLen": 37,
+    "descLen": 128,
+    "title": "Contato | Calculadora Salário BR 2026",
+    "desc": "Fale com a equipe do Calculadora Salário BR: correções, sugestões, dúvidas e solicitações LGPD pelo e-mail jtsatiro@hotmail.com.",
+    "ogTitle": "Contato | Calculadora Salário BR 2026",
+    "ogDesc": "Fale com a equipe do Calculadora Salário BR: correções, sugestões, dúvidas e solicitações LGPD pelo e-mail jtsatiro@hotmail.com.",
+    "ogUrl": "https://calculadorasalariobr.com.br/contato",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/conversor-juros",
+    "titleLen": 56,
+    "descLen": 144,
+    "title": "Conversor de Taxa de Juros (Diária, Mensal e Anual) 2026",
+    "desc": "Converta taxa de juros mensal para anual e anual para mensal em 2026, compare juros compostos vs simples e simule montante em 12, 24 e 36 meses.",
+    "ogTitle": "Conversor de Juros 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Conversor de Juros 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/conversor-juros",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/conversor-medidas",
+    "titleLen": 53,
+    "descLen": 121,
+    "title": "Conversor de Medidas 2026: Peso, Comprimento e Volume",
+    "desc": "Converta unidades de temperatura, comprimento, peso, volume, área, velocidade e dados digitais de forma rápida e precisa.",
+    "ogTitle": "Conversor de Medidas Completo Online",
+    "ogDesc": "Transforme medidas de comprimento, peso, temperatura, volume, área e dados em segundos.",
+    "ogUrl": "https://calculadorasalariobr.com.br/conversor-medidas",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/conversor-moedas",
+    "titleLen": 54,
+    "descLen": 108,
+    "title": "Conversor de Moedas 2026: Dólar, Euro, Libra e Bitcoin",
+    "desc": "Converta Dólar, Euro, Libra, Iene, Peso e outras moedas para Real com simulação de IOF e taxa personalizada.",
+    "ogTitle": "Conversor de Moedas Completo — Dólar, Euro, Libra e mais",
+    "ogDesc": "Simule conversões entre moedas internacionais e Real Brasileiro com cálculo de IOF.",
+    "ogUrl": "https://calculadorasalariobr.com.br/conversor-moedas",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/conversor-texto",
+    "titleLen": 56,
+    "descLen": 129,
+    "title": "Conversor de Texto: Maiúsculas, Minúsculas e Título 2026",
+    "desc": "Converta textos para maiúsculas, minúsculas, Primeira Letra Maiúscula, Título ou alternado com contador de palavras e caracteres.",
+    "ogTitle": "Conversor de Texto — Maiúsculas, Minúsculas e Formatação",
+    "ogDesc": "Transforme a capitalização de qualquer texto em um clique e conte caracteres e palavras.",
+    "ogUrl": "https://calculadorasalariobr.com.br/conversor-texto",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/correcao-ipca",
+    "titleLen": 52,
+    "descLen": 82,
+    "title": "Calculadora de Correção IPCA e IGP-M 2026 | Reajuste",
+    "desc": "Atualize valores, aluguéis e contratos pelo IPCA, INPC ou IGP-M acumulado em 2026.",
+    "ogTitle": "Correção IPCA / IGP-M 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Correção IPCA / IGP-M 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/correcao-ipca",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/custo-funcionario",
+    "titleLen": 53,
+    "descLen": 124,
+    "title": "Custo de Funcionário CLT 2026 | Simulador de Encargos",
+    "desc": "Estime quanto custa um funcionário CLT em 2026 no Simples Nacional ou Lucro Presumido (INSS, FGTS, 13º, férias e provisões).",
+    "ogTitle": "Calculadora de Custo de Funcionário CLT 2026 | Para Empresas e RH",
+    "ogDesc": "Simule todos os encargos patronais e provisões mensais antes de contratar em 2026.",
+    "ogUrl": "https://calculadorasalariobr.com.br/custo-funcionario",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/custo-impressao-3d",
+    "titleLen": 57,
+    "descLen": 135,
+    "title": "Calculadora de Impressão 3D 2026 | Custo e Preço de Venda",
+    "desc": "Calcule o custo real de impressão 3D em 2026: filamento/resina, energia, depreciação, manutenção, falhas, mão de obra e margem líquida.",
+    "ogTitle": "Custo de Impressão 3D 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Custo de Impressão 3D 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/custo-impressao-3d",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/decimo-terceiro",
+    "titleLen": 54,
+    "descLen": 154,
+    "title": "Calculadora de 13º Salário 2026 | Simule Suas Parcelas",
+    "desc": "Calcule seu décimo terceiro salário para 2026. Simule a 1ª e 2ª parcela com descontos de INSS e IRPF atualizados (isenção até R$ 5.000). Grátis e preciso.",
+    "ogTitle": "Calculadora Décimo Terceiro 2026 | Simular Parcelas",
+    "ogDesc": "Veja o valor da sua 1ª e 2ª parcela do 13º 2026 em segundos.",
+    "ogUrl": "https://calculadorasalariobr.com.br/decimo-terceiro",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/dia-da-semana",
+    "titleLen": 55,
+    "descLen": 99,
+    "title": "Calculadora de Dia da Semana e Quantos Dias Faltam 2026",
+    "desc": "Descubra que dia da semana cai qualquer data e quantos dias faltam (ou já passaram) até lá em 2026.",
+    "ogTitle": "Dia da Semana 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Dia da Semana 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/dia-da-semana",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/dias-entre-datas",
+    "titleLen": 49,
+    "descLen": 110,
+    "title": "Calculadora de Dias Entre Datas e Dias Úteis 2026",
+    "desc": "Calcule quantos dias corridos, dias úteis (segunda a sexta) e fins de semana existem entre duas datas em 2026.",
+    "ogTitle": "Dias Entre Datas 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Dias Entre Datas 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/dias-entre-datas",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/escala-6x1",
+    "titleLen": 51,
+    "descLen": 128,
+    "title": "Simulador Escala 6x1 vs 5x2 e 4x3 2026 | Custos CLT",
+    "desc": "Simule a troca da escala 6x1 para 5x2 ou 4x3: calcule contratações, horas extras, intervalo e custo mensal com encargos em 2026.",
+    "ogTitle": "Simulador Escala 6x1 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Simulador Escala 6x1 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/escala-6x1",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/feriados-nacionais",
+    "titleLen": 47,
+    "descLen": 134,
+    "title": "Feriados Nacionais, Estaduais e Municipais 2026",
+    "desc": "Consulte feriados nacionais, pontos facultativos, estaduais (27 UFs) e municipais (5.570 cidades) em 2026. Exporte para agenda ou PDF.",
+    "ogTitle": "Feriados Nacionais 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Feriados Nacionais 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/feriados-nacionais",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/ferias",
+    "titleLen": 53,
+    "descLen": 129,
+    "title": "Calculadora de Férias CLT 2026 | 1/3, Abono e Líquido",
+    "desc": "Simule o valor estimado das suas férias em 2026: abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º.",
+    "ogTitle": "Calculadora de Férias 2026 | Simule seu Recibo CLT",
+    "ogDesc": "Simulador completo de férias 2026 com abono e descontos estimados.",
+    "ogUrl": "https://calculadorasalariobr.com.br/ferias",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/fgts",
+    "titleLen": 52,
+    "descLen": 155,
+    "title": "Calculadora de FGTS 2026 | Saque-Aniversário e Multa",
+    "desc": "Calcule quanto a empresa deposita no seu FGTS por mês (8%), projete seu saldo futuro, simule a multa de 40% e veja o valor exato do Saque-Aniversário 2026.",
+    "ogTitle": "Calculadora de FGTS e Saque-Aniversário 2026",
+    "ogDesc": "Compare Saque-Aniversário vs Saque-Rescisão (40% e 20%) e projete seu fundo de garantia em 2026.",
+    "ogUrl": "https://calculadorasalariobr.com.br/fgts",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/financiamento-imobiliario",
+    "titleLen": 57,
+    "descLen": 118,
+    "title": "Simulador de Financiamento Imobiliário 2026 | SAC e Price",
+    "desc": "Simule financiamento de imóvel em 2026 com entrada + FGTS, prazo de até 35 anos e comparação entre Tabela SAC e Price.",
+    "ogTitle": "Financiamento Imobiliário 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Financiamento Imobiliário 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/financiamento-imobiliario",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/financiamento-price-sac",
+    "titleLen": 49,
+    "descLen": 128,
+    "title": "Financiamento Price e SAC 2026 | Compare Parcelas",
+    "desc": "Compare financiamento pela Tabela Price (parcela fixa) e Tabela SAC (parcela decrescente) em 2026: veja juros totais e economia.",
+    "ogTitle": "Financiamento Price e SAC 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Financiamento Price e SAC 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/financiamento-price-sac",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/financiamento-veiculo",
+    "titleLen": 57,
+    "descLen": 94,
+    "title": "Simulador de Financiamento de Veículo 2026 | Carro e Moto",
+    "desc": "Simule o financiamento de carro ou moto em 2026 com entrada, taxa mensal e prazo de 12x a 60x.",
+    "ogTitle": "Financiamento de Veículo 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Financiamento de Veículo 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/financiamento-veiculo",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/ganhos-youtube-tiktok",
+    "titleLen": 59,
+    "descLen": 160,
+    "title": "Calculadora de Ganhos YouTube, TikTok, Kwai e Impostos 2026",
+    "desc": "Simule quanto ganha no YouTube, TikTok, Kwai e Twitch em 2026 por visualizações (RPM), retenção W-8BEN nos EUA e impostos no Brasil (MEI, Simples e Carnê-Leão).",
+    "ogTitle": "Ganhos YouTube, TikTok & Kwai 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Ganhos YouTube, TikTok & Kwai 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/ganhos-youtube-tiktok",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/gerador-senhas",
+    "titleLen": 46,
+    "descLen": 139,
+    "title": "Gerador de Senhas Seguras e Fortes Online 2026",
+    "desc": "Gere senhas aleatórias, fortes e seguras com letras maiúsculas, minúsculas, números e símbolos. Proteja suas contas com criptografia local.",
+    "ogTitle": "Gerador de Senhas Seguras e Fortes Online",
+    "ogDesc": "Crie senhas fortes instantaneamente no navegador sem enviar dados para servidores.",
+    "ogUrl": "https://calculadorasalariobr.com.br/gerador-senhas",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/guia/decimo-terceiro-2026",
+    "titleLen": 44,
+    "descLen": 130,
+    "title": "13º salário 2026: datas, cálculo e descontos",
+    "desc": "Veja os prazos do 13º em 2026, como calcular as duas parcelas e o proporcional, e quanto sobra depois de INSS e IRRF, com exemplo.",
+    "ogTitle": "13º salário 2026: datas, cálculo e descontos",
+    "ogDesc": "Veja os prazos do 13º em 2026, como calcular as duas parcelas e o proporcional, e quanto sobra depois de INSS e IRRF, com exemplo.",
+    "ogUrl": "https://calculadorasalariobr.com.br/guia/decimo-terceiro-2026",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "article",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/guia/ferias-clt",
+    "titleLen": 48,
+    "descLen": 132,
+    "title": "Férias CLT 2026: como calcular, vender e dividir",
+    "desc": "Aprenda a calcular férias com 1/3, venda de 10 dias, fracionamento e faltas, e veja INSS e IRRF em um exemplo resolvido de R$ 3.000.",
+    "ogTitle": "Férias CLT 2026: como calcular, vender e dividir",
+    "ogDesc": "Aprenda a calcular férias com 1/3, venda de 10 dias, fracionamento e faltas, e veja INSS e IRRF em um exemplo resolvido de R$ 3.000.",
+    "ogUrl": "https://calculadorasalariobr.com.br/guia/ferias-clt",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "article",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/guia/horas-extras-dsr",
+    "titleLen": 52,
+    "descLen": 143,
+    "title": "Horas extras e DSR 2026: como calcular passo a passo",
+    "desc": "Calcule hora extra de 50% e 100%, adicional noturno e DSR com exemplo de R$ 3.000. Veja limites, banco de horas e reflexos no 13º e nas férias.",
+    "ogTitle": "Horas extras e DSR 2026: como calcular passo a passo",
+    "ogDesc": "Calcule hora extra de 50% e 100%, adicional noturno e DSR com exemplo de R$ 3.000. Veja limites, banco de horas e reflexos no 13º e nas férias.",
+    "ogUrl": "https://calculadorasalariobr.com.br/guia/horas-extras-dsr",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "article",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/guia/rescisao-clt",
+    "titleLen": 51,
+    "descLen": 141,
+    "title": "Rescisão CLT: o que recebo em cada tipo de demissão",
+    "desc": "Compare as verbas da rescisão: sem justa causa, justa causa, pedido de demissão e acordo, com aviso prévio, FGTS, multa e prazo de pagamento.",
+    "ogTitle": "Rescisão CLT: o que recebo em cada tipo de demissão",
+    "ogDesc": "Compare as verbas da rescisão: sem justa causa, justa causa, pedido de demissão e acordo, com aviso prévio, FGTS, multa e prazo de pagamento.",
+    "ogUrl": "https://calculadorasalariobr.com.br/guia/rescisao-clt",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "article",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/guia/salario-liquido-2026",
+    "titleLen": 47,
+    "descLen": 129,
+    "title": "Salário líquido 2026: como calcular INSS e IRRF",
+    "desc": "Veja como sair do salário bruto ao líquido em 2026: tabela do INSS, IRRF com isenção até R$ 5.000, redutor e exemplos resolvidos.",
+    "ogTitle": "Salário líquido 2026: como calcular INSS e IRRF",
+    "ogDesc": "Veja como sair do salário bruto ao líquido em 2026: tabela do INSS, IRRF com isenção até R$ 5.000, redutor e exemplos resolvidos.",
+    "ogUrl": "https://calculadorasalariobr.com.br/guia/salario-liquido-2026",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "article",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/guias",
+    "titleLen": 53,
+    "descLen": 145,
+    "title": "Guias Práticos 2026 — Salário, Férias, 13º e Rescisão",
+    "desc": "Guias práticos da Calculadora Salário BR: salário líquido 2026, férias CLT, 13º, rescisão, horas extras e DSR, além das páginas sazonais de 2027.",
+    "ogTitle": "Guias Práticos 2026 — Salário, Férias, 13º e Rescisão",
+    "ogDesc": "Guias práticos da Calculadora Salário BR: salário líquido 2026, férias CLT, 13º, rescisão, horas extras e DSR, além das páginas sazonais de 2027.",
+    "ogUrl": "https://calculadorasalariobr.com.br/guias",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/horas-extras",
+    "titleLen": 59,
+    "descLen": 118,
+    "title": "Calculadora de Horas Extras 2026 | 50%, 100%, Noturno e DSR",
+    "desc": "Calcule horas extras 50% e 100%, adicional noturno (52m30s Art. 73 CLT), DSR e reflexos no FGTS, férias e 13º em 2026.",
+    "ogTitle": "Calculadora de Horas Extras e DSR 2026 | Simulador CLT",
+    "ogDesc": "Descubra quanto vale sua hora extra 50%, 100%, adicional noturno e DSR líquido após INSS e IRRF 2026.",
+    "ogUrl": "https://calculadorasalariobr.com.br/horas-extras",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/horas-trabalhadas",
+    "titleLen": 54,
+    "descLen": 148,
+    "title": "Calculadora de Horas Trabalhadas e Banco de Horas 2026",
+    "desc": "Calcule horas trabalhadas, intervalo de almoço, turno noturno, tolerância de 10 min da CLT, saldo acumulado do banco de horas e valor em R$ em 2026.",
+    "ogTitle": "Horas Trabalhadas 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Horas Trabalhadas 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/horas-trabalhadas",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/inss-autonomo-mei",
+    "titleLen": 52,
+    "descLen": 124,
+    "title": "Calculadora INSS Autônomo e MEI 2026 | 5%, 11% e 20%",
+    "desc": "Calcule a guia GPS do INSS para autônomo, contribuinte individual, facultativo e MEI em 2026 com alíquotas de 5%, 11% e 20%.",
+    "ogTitle": "INSS Autônomo e MEI 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule INSS Autônomo e MEI 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/inss-autonomo-mei",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/irpf-simulador",
+    "titleLen": 59,
+    "descLen": 134,
+    "title": "Simulador IRPF 2026 | Alíquota Efetiva e Redutor Lei 15.270",
+    "desc": "Simulador de Imposto de Renda 2026: isenção mensal até R$ 5.000, redutor até R$ 7.350 (Lei 15.270) e comparativo simplificado x legal.",
+    "ogTitle": "Simulador IRPF 2026 | Alíquota Efetiva e Redutor",
+    "ogDesc": "Simule o IRPF 2026 com tabela progressiva, desconto simplificado (R$ 607,20) e redutor da Lei nº 15.270/2025.",
+    "ogUrl": "https://calculadorasalariobr.com.br/irpf-simulador",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/juros-compostos",
+    "titleLen": 54,
+    "descLen": 124,
+    "title": "Calculadora de Juros Compostos 2026 | Simulador Online",
+    "desc": "Simule juros compostos em 2026 com valor inicial, aporte mensal, taxa anual e prazo em anos. Veja quanto rende seu dinheiro.",
+    "ogTitle": "Juros Compostos 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Juros Compostos 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/juros-compostos",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/juros-simples",
+    "titleLen": 52,
+    "descLen": 90,
+    "title": "Calculadora de Juros Simples 2026 | Simulador Online",
+    "desc": "Calcule juros simples (J = C × i × t) e montante final em 2026 de forma rápida e gratuita.",
+    "ogTitle": "Juros Simples 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Juros Simples 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/juros-simples",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/lucro-motorista-app",
+    "titleLen": 46,
+    "descLen": 158,
+    "title": "Lucro Motorista de App 2026 | Uber, 99 e iFood",
+    "desc": "Calcule o lucro líquido real na Uber, 99 e iFood com carro alugado ou próprio em 2026: combustível, aluguel semanal, manutenção, MEI, lucro por hora e por km.",
+    "ogTitle": "Lucro Motorista de App 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Lucro Motorista de App 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/lucro-motorista-app",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/melhores-cartoes-credito",
+    "titleLen": 55,
+    "descLen": 138,
+    "title": "Melhores Cartões de Crédito 2026 & Melhor Dia de Compra",
+    "desc": "Compare categorias de cartão de crédito em 2026 (sem anuidade, cashback, milhas) e calcule o melhor dia de compra pela data de vencimento.",
+    "ogTitle": "Melhores Cartões 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Melhores Cartões 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/melhores-cartoes-credito",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/minha-casa-minha-vida",
+    "titleLen": 53,
+    "descLen": 105,
+    "title": "Minha Casa, Minha Vida 2026: Faixas, Subsídio e Juros",
+    "desc": "Simule o Minha Casa, Minha Vida em 2026: Faixas 1 a 4, subsídio, cotista FGTS, SAC e Price até 420 meses.",
+    "ogTitle": "Minha Casa Minha Vida 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Minha Casa Minha Vida 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/minha-casa-minha-vida",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/orcamento-pessoal",
+    "titleLen": 54,
+    "descLen": 151,
+    "title": "Calculadora de Orçamento Pessoal 2026 | Regra 50-30-20",
+    "desc": "Organize seu orçamento mensal em 2026: compare renda vs contas fixas, aplique as regras 50-30-20 ou 60-20-20 e simule quanto acumula em 1, 5 e 10 anos.",
+    "ogTitle": "Orçamento Pessoal 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Orçamento Pessoal 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/orcamento-pessoal",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/pensao-alimenticia",
+    "titleLen": 49,
+    "descLen": 87,
+    "title": "Pensão Alimentícia 2026 | % sobre Salário Líquido",
+    "desc": "Calcule o valor da pensão alimentícia em 2026 sobre o salário líquido após INSS e IRRF.",
+    "ogTitle": "Pensão Alimentícia 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Pensão Alimentícia 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/pensao-alimenticia",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/pis-pasep",
+    "titleLen": 43,
+    "descLen": 119,
+    "title": "Calculadora PIS/PASEP 2026 | Abono Salarial",
+    "desc": "Veja se tem direito ao PIS/PASEP 2026 (ano-base 2024, EC 135/2024) e calcule o valor proporcional e calendário oficial.",
+    "ogTitle": "Calculadora PIS/PASEP 2026 | Regra EC nº 135/2024",
+    "ogDesc": "Consulte elegibilidade, avos proporcionais (até R$ 1.621,00) e calendário do Abono Salarial 2026.",
+    "ogUrl": "https://calculadorasalariobr.com.br/pis-pasep",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/politica-de-cookies",
+    "titleLen": 49,
+    "descLen": 122,
+    "title": "Política de Cookies | Calculadora Salário BR 2026",
+    "desc": "Política de Cookies do Calculadora Salário BR 2026: Consent Mode v2, localStorage, preferências e conformidade com a LGPD.",
+    "ogTitle": "Política de Cookies | Calculadora Salário BR",
+    "ogDesc": "Simule Salário Líquido 2026, Férias, 13º, Rescisão, FGTS, PIS, Seguro-Desemprego e IRPF com tabelas oficiais e comparativo 2027.",
+    "ogUrl": "https://calculadorasalariobr.com.br/politica-de-cookies",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/politica-privacidade",
+    "titleLen": 57,
+    "descLen": 123,
+    "title": "Política de Privacidade e LGPD - Calculadora Salário 2026",
+    "desc": "Política de Privacidade do Calculadora Salário BR 2026: conformidade LGPD (Lei 13.709/2018), Marco Civil e Consent Mode v2.",
+    "ogTitle": "Política de Privacidade | Calculadora Salário BR",
+    "ogDesc": "Simule Salário Líquido 2026, Férias, 13º, Rescisão, FGTS, PIS, Seguro-Desemprego e IRPF com tabelas oficiais e comparativo 2027.",
+    "ogUrl": "https://calculadorasalariobr.com.br/politica-privacidade",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/porcentagem",
+    "titleLen": 52,
+    "descLen": 135,
+    "title": "Calculadora de Porcentagem 2026 | Aumento e Desconto",
+    "desc": "Calcule porcentagem online em 2026: X% de um valor, variação percentual entre dois valores, quanto X representa de Y e cálculo reverso.",
+    "ogTitle": "Porcentagem 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Porcentagem 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/porcentagem",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/portabilidade-consignado",
+    "titleLen": 58,
+    "descLen": 157,
+    "title": "Portabilidade de Consignado 2026 | Compare Juros e Parcela",
+    "desc": "Simule a portabilidade de crédito consignado e e-Consignado CLT em 2026. Compare juros, nova parcela, economia total, margem de 35% e documentos necessários.",
+    "ogTitle": "Portabilidade de Consignado 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Portabilidade de Consignado 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/portabilidade-consignado",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/preco-de-venda",
+    "titleLen": 56,
+    "descLen": 120,
+    "title": "Calculadora de Preço de Venda e Margem 2026 | MEI e Loja",
+    "desc": "Calcule o preço ideal de venda descontando taxas de maquininha/marketplace, impostos e margem de lucro líquida desejada.",
+    "ogTitle": "Preço de Venda e Margem 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Preço de Venda e Margem 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/preco-de-venda",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/reajuste-salarial",
+    "titleLen": 56,
+    "descLen": 129,
+    "title": "Calculadora de Reajuste Salarial 2026 | Dissídio Líquido",
+    "desc": "Simule seu aumento salarial ou dissídio em 2026 em % ou R$ e descubra quanto realmente sobra no salário líquido após INSS e IRRF.",
+    "ogTitle": "Reajuste Salarial 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Reajuste Salarial 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/reajuste-salarial",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/regra-de-tres",
+    "titleLen": 58,
+    "descLen": 127,
+    "title": "Calculadora de Regra de Três Simples Direta e Inversa 2026",
+    "desc": "Calcule regra de três simples diretamente e inversamente proporcional com passo a passo da fórmula e exemplos práticos em 2026.",
+    "ogTitle": "Regra de Três 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Regra de Três 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/regra-de-tres",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/rendimento-poupanca",
+    "titleLen": 54,
+    "descLen": 94,
+    "title": "Calculadora de Rendimento da Poupança 2026 | Simulador",
+    "desc": "Calcule quanto rende a poupança hoje em 2026 por mês e por ano com base na taxa Selic vigente.",
+    "ogTitle": "Rendimento da Poupança 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Rendimento da Poupança 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/rendimento-poupanca",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/rescisao",
+    "titleLen": 51,
+    "descLen": 149,
+    "title": "Calculadora de Rescisão CLT 2026 | FGTS e Multa 40%",
+    "desc": "Simulador de Rescisão 2026 (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais e em dobro, multa de 40% do FGTS e Seguro-Desemprego.",
+    "ogTitle": "Calculadora de Rescisão 2026 | Simulação de Contrato CLT",
+    "ogDesc": "Simule o valor estimado da sua rescisão trabalhista 2026 com saldo de salário, férias, 13º e multa FGTS.",
+    "ogUrl": "https://calculadorasalariobr.com.br/rescisao",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/reserva-emergencia",
+    "titleLen": 58,
+    "descLen": 97,
+    "title": "Calculadora de Reserva de Emergência 2026 | Quanto Guardar",
+    "desc": "Calcule o valor ideal da sua reserva de emergência em 2026 e em quantos meses você atinge a meta.",
+    "ogTitle": "Reserva de Emergência 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Reserva de Emergência 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/reserva-emergencia",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-anual",
+    "titleLen": 55,
+    "descLen": 94,
+    "title": "Calculadora de Salário Anual 2026 | Bruto, 13º e Férias",
+    "desc": "Calcule seu salário anual total em 2026 (12 meses + 13º salário + 1/3 de férias + FGTS anual).",
+    "ogTitle": "Salário Anual 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Salário Anual 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-anual",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-bruto-reverso",
+    "titleLen": 50,
+    "descLen": 153,
+    "title": "Salário Bruto Reverso 2026 — Quanto Preciso Ganhar",
+    "desc": "Descubra qual salário bruto você precisa negociar para receber o líquido desejado em 2026. Cálculo reverso com INSS e IRRF oficiais (Lei nº 15.270/2025).",
+    "ogTitle": "Salário Bruto Reverso 2026 — Quanto Preciso Ganhar",
+    "ogDesc": "Descubra qual salário bruto você precisa negociar para receber o líquido desejado em 2026. Cálculo reverso com INSS e IRRF oficiais (Lei nº 15.270/2025).",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-bruto-reverso",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-exterior-home-office",
+    "titleLen": 49,
+    "descLen": 154,
+    "title": "Salário no Exterior 2026 | Dólar, Euro e Impostos",
+    "desc": "Simule salário em dólar, euro ou libra trabalhando home office para o exterior em 2026. Compare PJ Simples Nacional (isenção exportação) vs Carnê-Leão PF.",
+    "ogTitle": "Salário Exterior / Dólar 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Salário Exterior / Dólar 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-exterior-home-office",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-liquido-2027",
+    "titleLen": 54,
+    "descLen": 124,
+    "title": "Calculadora de Salário Líquido 2027 (Projeção) vs 2026",
+    "desc": "Simule seu Salário Líquido comparando a base oficial de 2026 com a projeção de 2027 (INSS projetado + IRRF Lei 15.270/2025).",
+    "ogTitle": "Calculadora de Salário Líquido 2027 (Projeção) vs 2026",
+    "ogDesc": "Simule seu Salário Líquido comparando a base oficial de 2026 com a projeção de 2027 (INSS projetado + IRRF Lei 15.270/2025).",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-liquido-2027",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-liquido/10000",
+    "titleLen": 55,
+    "descLen": 150,
+    "title": "Salário Líquido de R$ 10.000,00 em 2026 — Quanto Sobra?",
+    "desc": "Salário bruto de R$ 10.000,00: INSS R$ 988,09, IRRF R$ 1.569,55 e líquido de R$ 7.442,36 em 2026. Simulação sem dependentes e sem descontos opcionais.",
+    "ogTitle": "Salário Líquido de R$ 10.000,00 em 2026 — Quanto Sobra?",
+    "ogDesc": "Salário bruto de R$ 10.000,00: INSS R$ 988,09, IRRF R$ 1.569,55 e líquido de R$ 7.442,36 em 2026. Simulação sem dependentes e sem descontos opcionais.",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-liquido/10000",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-liquido/2000",
+    "titleLen": 54,
+    "descLen": 145,
+    "title": "Salário Líquido de R$ 2.000,00 em 2026 — Quanto Sobra?",
+    "desc": "Salário bruto de R$ 2.000,00: INSS R$ 155,69, IRRF R$ 0,00 e líquido de R$ 1.844,31 em 2026. Simulação sem dependentes e sem descontos opcionais.",
+    "ogTitle": "Salário Líquido de R$ 2.000,00 em 2026 — Quanto Sobra?",
+    "ogDesc": "Salário bruto de R$ 2.000,00: INSS R$ 155,69, IRRF R$ 0,00 e líquido de R$ 1.844,31 em 2026. Simulação sem dependentes e sem descontos opcionais.",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-liquido/2000",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-liquido/3000",
+    "titleLen": 54,
+    "descLen": 145,
+    "title": "Salário Líquido de R$ 3.000,00 em 2026 — Quanto Sobra?",
+    "desc": "Salário bruto de R$ 3.000,00: INSS R$ 248,60, IRRF R$ 0,00 e líquido de R$ 2.751,40 em 2026. Simulação sem dependentes e sem descontos opcionais.",
+    "ogTitle": "Salário Líquido de R$ 3.000,00 em 2026 — Quanto Sobra?",
+    "ogDesc": "Salário bruto de R$ 3.000,00: INSS R$ 248,60, IRRF R$ 0,00 e líquido de R$ 2.751,40 em 2026. Simulação sem dependentes e sem descontos opcionais.",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-liquido/3000",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-liquido/5000",
+    "titleLen": 54,
+    "descLen": 145,
+    "title": "Salário Líquido de R$ 5.000,00 em 2026 — Quanto Sobra?",
+    "desc": "Salário bruto de R$ 5.000,00: INSS R$ 501,51, IRRF R$ 0,00 e líquido de R$ 4.498,49 em 2026. Simulação sem dependentes e sem descontos opcionais.",
+    "ogTitle": "Salário Líquido de R$ 5.000,00 em 2026 — Quanto Sobra?",
+    "ogDesc": "Salário bruto de R$ 5.000,00: INSS R$ 501,51, IRRF R$ 0,00 e líquido de R$ 4.498,49 em 2026. Simulação sem dependentes e sem descontos opcionais.",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-liquido/5000",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-minimo",
+    "titleLen": 48,
+    "descLen": 147,
+    "title": "Salário Mínimo 2026 — Valor, Líquido e Histórico",
+    "desc": "Salário mínimo oficial de 2026: valor vigente, quanto sobra líquido após o INSS, histórico validado e tudo o que é calculado sobre o piso nacional.",
+    "ogTitle": "Salário Mínimo 2026 — Valor, Líquido e Histórico",
+    "ogDesc": "Salário mínimo oficial de 2026: valor vigente, quanto sobra líquido após o INSS, histórico validado e tudo o que é calculado sobre o piso nacional.",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-minimo",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-minimo-2027",
+    "titleLen": 54,
+    "descLen": 142,
+    "title": "Salário Mínimo 2027: Projeção R$ 1.741 vs Oficial 2026",
+    "desc": "Veja a projeção do Salário Mínimo 2027 (R$ 1.741 no PLOA) comparada ao valor oficial de 2026 (R$ 1.621), impacto no INSS, MEI e insalubridade.",
+    "ogTitle": "Salário Mínimo 2027: Projeção R$ 1.741 vs Oficial 2026",
+    "ogDesc": "Veja a projeção do Salário Mínimo 2027 (R$ 1.741 no PLOA) comparada ao valor oficial de 2026 (R$ 1.621), impacto no INSS, MEI e insalubridade.",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-minimo-2027",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/salario-por-hora",
+    "titleLen": 50,
+    "descLen": 96,
+    "title": "Calculadora de Valor da Hora Trabalhada 2026 | CLT",
+    "desc": "Descubra quanto vale sua hora trabalhada, sua diária e o valor da hora extra 50% e 100% em 2026.",
+    "ogTitle": "Salário por Hora 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Salário por Hora 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/salario-por-hora",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/seguro-desemprego",
+    "titleLen": 57,
+    "descLen": 128,
+    "title": "Calculadora Seguro-Desemprego 2026 | Valor e Parcelas MTE",
+    "desc": "Estime de 3 a 5 parcelas e o valor do Seguro-Desemprego em 2026 conforme as regras do MTE (piso R$ 1.621,00 e teto R$ 2.518,65).",
+    "ogTitle": "Calculadora Seguro-Desemprego 2026 | Regras MTE",
+    "ogDesc": "Descubra elegibilidade, número de parcelas (3, 4 ou 5) e valor mensal do Seguro-Desemprego 2026.",
+    "ogUrl": "https://calculadorasalariobr.com.br/seguro-desemprego",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/simulador-cdb-lci",
+    "titleLen": 50,
+    "descLen": 88,
+    "title": "Simulador CDB, LCI e LCA 2026 | Renda Fixa Líquida",
+    "desc": "Compare CDB (com IR regressivo) vs LCI/LCA (isento de IR) em 2026 pelo % do CDI e prazo.",
+    "ogTitle": "CDB vs LCI/LCA 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule CDB vs LCI/LCA 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/simulador-cdb-lci",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/simulador-ipva",
+    "titleLen": 59,
+    "descLen": 116,
+    "title": "Simulador de IPVA 2026 | Cálculo por Tabela FIPE e Alíquota",
+    "desc": "Calcule o IPVA 2026 do seu carro ou moto pelo valor da Tabela FIPE, alíquota do estado (1% a 4%) e desconto à vista.",
+    "ogTitle": "Simulador IPVA 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Simulador IPVA 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/simulador-ipva",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/sobre",
+    "titleLen": 50,
+    "descLen": 104,
+    "title": "Sobre Nós e Metodologia | Calculadora Salário 2026",
+    "desc": "Conheça a missão, metodologia, fontes oficiais e independência editorial do Calculadora Salário BR 2026.",
+    "ogTitle": "Sobre Nós e Metodologia | Calculadora Salário 2026",
+    "ogDesc": "Conheça a missão, metodologia, fontes oficiais e independência editorial do Calculadora Salário BR 2026.",
+    "ogUrl": "https://calculadorasalariobr.com.br/sobre",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/tabela-inss-2027",
+    "titleLen": 50,
+    "descLen": 130,
+    "title": "Tabela INSS 2027 (Projeção) e Teto vs Oficial 2026",
+    "desc": "Consulte a projeção da Tabela INSS 2027 (teto estimado de R$ 8.933,23) comparada às faixas oficiais de 2026 e simule seu desconto.",
+    "ogTitle": "Tabela INSS 2027 (Projeção) e Teto vs Oficial 2026",
+    "ogDesc": "Consulte a projeção da Tabela INSS 2027 (teto estimado de R$ 8.933,23) comparada às faixas oficiais de 2026 e simule seu desconto.",
+    "ogUrl": "https://calculadorasalariobr.com.br/tabela-inss-2027",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/tabela-inss-irrf",
+    "titleLen": 49,
+    "descLen": 120,
+    "title": "Tabela INSS e IRRF 2026 | Comparativo 2026 × 2027",
+    "desc": "Consulte as tabelas oficiais de 2026 (INSS, IRRF Lei 15.270, PIS/PASEP e MEI) e veja o comparativo completo 2026 × 2027.",
+    "ogTitle": "Tabelas INSS, IRRF, PIS, FGTS e MEI 2026 | Base 2026 × 2027",
+    "ogDesc": "Hub completo de referência tributária e trabalhista de 2026 com comparativo detalhado 2026 × 2027 e simulador rápido.",
+    "ogUrl": "https://calculadorasalariobr.com.br/tabela-inss-irrf",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/termos",
+    "titleLen": 58,
+    "descLen": 122,
+    "title": "Termos de Uso e Isenções Legais - Calculadora Salário 2026",
+    "desc": "Termos de Uso e limitações de responsabilidade do Calculadora Salário BR 2026 para todos os simuladores e guias do portal.",
+    "ogTitle": "Termos de Uso | Calculadora Salário BR",
+    "ogDesc": "Simule Salário Líquido 2026, Férias, 13º, Rescisão, FGTS, PIS, Seguro-Desemprego e IRPF com tabelas oficiais e comparativo 2027.",
+    "ogUrl": "https://calculadorasalariobr.com.br/termos",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 0,
+    "status": "ok"
+  },
+  {
+    "route": "/trocar-emprego",
+    "titleLen": 46,
+    "descLen": 122,
+    "title": "Vale a Pena Trocar de Emprego? Comparador 2026",
+    "desc": "Compare seu emprego atual com uma nova proposta CLT em 2026: salário líquido, benefícios (VR/VA), FGTS e ganho anual real.",
+    "ogTitle": "Vale a Pena Trocar de Emprego 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule Vale a Pena Trocar de Emprego 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/trocar-emprego",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/vale-refeicao-diario",
+    "titleLen": 49,
+    "descLen": 128,
+    "title": "VR e VA por Dia Útil 2026 | Quanto Gastar por Dia",
+    "desc": "Descubra quanto você pode gastar por dia útil no Vale-Refeição ou Vale-Alimentação sem zerar o saldo antes do próximo pagamento.",
+    "ogTitle": "VR / VA por Dia Útil 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule VR / VA por Dia Útil 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/vale-refeicao-diario",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  },
+  {
+    "route": "/vista-ou-parcelado",
+    "titleLen": 42,
+    "descLen": 109,
+    "title": "À Vista ou Parcelado 2026 | Qual Compensa?",
+    "desc": "Descubra se compensa mais pagar à vista com desconto ou parcelar deixando o dinheiro rendendo no CDI em 2026.",
+    "ogTitle": "À Vista ou Parcelado 2026 | Calculadora Salário BR",
+    "ogDesc": "Simule À Vista ou Parcelado 2026 grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.",
+    "ogUrl": "https://calculadorasalariobr.com.br/vista-ou-parcelado",
+    "ogImage": "https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png",
+    "ogType": "website",
+    "og": {
+      "title": 1,
+      "description": 1,
+      "url": 1,
+      "image": 1,
+      "type": 1,
+      "site_name": 1,
+      "locale": 1
+    },
+    "bc": 1,
+    "faq": 1,
+    "status": "ok"
+  }
+]

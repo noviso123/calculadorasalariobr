@@ -42,15 +42,10 @@ export default function WaterIntakeView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Calculadora de Água Diária: Quantos Litros Beber por Dia 2026</title>
+        <title>Calculadora de Água Diária 2026: Litros Ideais por Dia</title>
         <meta
           name="description"
           content="Descubra quantos litros e copos de água você deve beber por dia de acordo com seu peso, idade, nível de atividade física e clima."
-        />
-        <meta property="og:title" content="Calculadora de Água Diária — Hidratação Ideal" />
-        <meta
-          property="og:description"
-          content="Calcule sua meta diária de hidratação em litros e ml com base no seu peso e rotina."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-agua" />
       </Helmet>
@@ -130,7 +125,7 @@ export default function WaterIntakeView() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6" aria-live="polite">
           <div className="p-5 rounded-2xl bg-sky-50 border border-sky-200">
             <p className="text-xs font-bold uppercase tracking-wider text-sky-700">Meta Diária</p>
             <p className="text-3xl font-black text-sky-950 mt-1">

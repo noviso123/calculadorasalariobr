@@ -188,8 +188,8 @@ const McmvSimulatorView: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  const pageTitle = `Simulador Minha Casa, Minha Vida ${ACTIVE_YEAR} | Faixas, Subsídio e Juros`;
-  const pageDesc = `Simule seu financiamento pelo Minha Casa, Minha Vida em ${ACTIVE_YEAR} com todas as regras da Caixa: Faixas 1 a 4 (até R$ 12 mil), subsídio por porte da cidade, cotista FGTS, SAC e Price até 420 meses.`;
+  const pageTitle = `Minha Casa, Minha Vida ${ACTIVE_YEAR}: Faixas, Subsídio e Juros`;
+  const pageDesc = `Simule o Minha Casa, Minha Vida em ${ACTIVE_YEAR}: Faixas 1 a 4, subsídio, cotista FGTS, SAC e Price até 420 meses.`;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -391,7 +391,7 @@ const McmvSimulatorView: React.FC = () => {
           </div>
         </section>
 
-        <section className="w-full lg:w-7/12 space-y-6 min-w-0">
+        <section className="w-full lg:w-7/12 space-y-6 min-w-0" aria-live="polite">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <ResultCard label="Subsídio Estimado" value={sim.estimatedSubsidy} />
             <ResultCard label="Valor Financiado" value={sim.financed} />

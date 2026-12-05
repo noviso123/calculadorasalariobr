@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --outDir dist && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender-ssr.js",
+    "build": "vite build --outDir dist && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender-ssr.js && node scripts/validate-jsonld.mjs",
     "build:client": "vite build --outDir dist",
     "build:server": "vite build --ssr src/entry-server.tsx --outDir dist-server",
     "typecheck": "tsc --noEmit",

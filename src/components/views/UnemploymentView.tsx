@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ExternalLink } from 'lucide-react';
 import { UnemploymentInput, AIContext } from '../../types';
@@ -11,6 +11,7 @@ import {
 } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
@@ -51,6 +52,28 @@ const UnemploymentView: React.FC = () => {
     [effectiveInput]
   );
 
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `Seguro-Desemprego ${ACTIVE_YEAR}`,
+      gross: result.averageSalary,
+      net: result.totalBenefit,
+      rows: [
+        ['Média dos Últimos Salários', formatCurrency(result.averageSalary)],
+        ['Parcelas', `${result.parcelsCount} parcelas de ${formatCurrency(result.installmentValue)}`],
+        ['Total Estimado', formatCurrency(result.totalBenefit)],
+      ],
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateUnemploymentPdf(result)),
+    });
+    return () => clearSimulation();
+  }, [result, registerSimulation, clearSimulation]);
+
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -79,13 +102,6 @@ const UnemploymentView: React.FC = () => {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description: `Simulador do Seguro-Desemprego ${ACTIVE_YEAR} conforme regras do MTE (3 a 5 parcelas, carência por solicitação, piso ${formatCurrency(UNEMPLOYMENT_MIN_VALUE)} e teto ${formatCurrency(UNEMPLOYMENT_MAX_VALUE)}).`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Seguro-Desemprego ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/seguro-desemprego' },
-        ],
-      },
     ],
   };
 
@@ -98,9 +114,6 @@ const UnemploymentView: React.FC = () => {
           content={`Estime de 3 a 5 parcelas e o valor do Seguro-Desemprego em ${ACTIVE_YEAR} conforme as regras do MTE (piso ${formatCurrency(UNEMPLOYMENT_MIN_VALUE)} e teto ${formatCurrency(UNEMPLOYMENT_MAX_VALUE)}).`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/seguro-desemprego" />
-        <meta property="og:title" content={`Calculadora Seguro-Desemprego ${ACTIVE_YEAR} | Regras MTE`} />
-        <meta property="og:description" content={`Descubra elegibilidade, número de parcelas (3, 4 ou 5) e valor mensal do Seguro-Desemprego ${ACTIVE_YEAR}.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/seguro-desemprego" />
       </Helmet>
 
       <Schema data={unemploymentSchema} />
@@ -212,7 +225,7 @@ const UnemploymentView: React.FC = () => {
           </form>
         </section>
 
-        <section className="w-full lg:w-7/12 relative z-10 min-w-0 space-y-6" ref={resultsRef}>
+        <section className="w-full lg:w-7/12 relative z-10 min-w-0 space-y-6" ref={resultsRef} aria-live="polite">
           {result && (
             <div className="space-y-6 animate-fade-in">
               <div
@@ -248,13 +261,6 @@ const UnemploymentView: React.FC = () => {
                       summaryText={`Seguro-Desemprego ${ACTIVE_YEAR}: ${result.parcelsCount} parcelas de ${formatCurrency(result.installmentValue)} | Total: ${formatCurrency(result.totalBenefit)}`}
                       shareUrl="https://calculadorasalariobr.com.br/seguro-desemprego"
                     />
-                    <button
-                      type="button"
-                      onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateUnemploymentPdf(result))}
-                      className="touch-target flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95"
-                    >
-                      Baixar Simulação (PDF)
-                    </button>
                   </div>
                 )}
               </div>

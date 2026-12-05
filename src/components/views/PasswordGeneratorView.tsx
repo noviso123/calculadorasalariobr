@@ -76,11 +76,6 @@ export default function PasswordGeneratorView() {
           name="description"
           content="Gere senhas aleatórias, fortes e seguras com letras maiúsculas, minúsculas, números e símbolos. Proteja suas contas com criptografia local."
         />
-        <meta property="og:title" content="Gerador de Senhas Seguras e Fortes Online" />
-        <meta
-          property="og:description"
-          content="Crie senhas fortes instantaneamente no navegador sem enviar dados para servidores."
-        />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/gerador-senhas" />
       </Helmet>
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
@@ -99,7 +94,7 @@ export default function PasswordGeneratorView() {
         </div>
 
         {/* Senha Gerada */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3" aria-live="polite">
           <code className="font-mono text-lg sm:text-2xl font-bold break-all tracking-wide">{password}</code>
           <div className="flex items-center gap-2 shrink-0">
             <button

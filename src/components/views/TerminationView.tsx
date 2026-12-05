@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Briefcase } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -8,6 +8,7 @@ import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
 
@@ -55,13 +56,6 @@ const TerminationView: React.FC = () => {
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description: `Simulador completo de rescisão trabalhista ${ACTIVE_YEAR}. Calcule FGTS, aviso prévio, férias (inclusive em dobro Art. 137) e 13º proporcional e Seguro-Desemprego.`,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Rescisão CLT ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/rescisao' },
-        ],
       },
     ],
   };
@@ -127,6 +121,33 @@ const TerminationView: React.FC = () => {
       ? `Multa Rescisória (${Math.round(result.fgtsFineRate * 100)}%)`
       : 'Multa Rescisória (Não aplicável)';
 
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `Rescisão CLT ${ACTIVE_YEAR}`,
+      gross: result.totalGross,
+      inss: result.discountInss,
+      irrf: result.discountIr,
+      net: result.finalNetTermination,
+      rows: [
+        ['Saldo de Salário', formatCurrency(result.balanceSalary)],
+        ['Férias Proporcionais', formatCurrency(result.vacationProportional)],
+        ['13º Proporcional', formatCurrency(result.thirteenthProportional)],
+        ['INSS', formatCurrency(result.discountInss)],
+        ['IRRF', formatCurrency(result.discountIr)],
+        ['Total Líquido (TRCT)', formatCurrency(result.finalNetTermination)],
+      ],
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateTerminationPdf(result)),
+    });
+    return () => clearSimulation();
+  }, [result, registerSimulation, clearSimulation]);
+
   const fgtsCardSubtitle = !result
     ? ''
     : result.canWithdrawFgts
@@ -144,9 +165,6 @@ const TerminationView: React.FC = () => {
           content={`Simulador de Rescisão ${ACTIVE_YEAR} (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais e em dobro, multa de 40% do FGTS e Seguro-Desemprego.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/rescisao" />
-        <meta property="og:title" content={`Calculadora de Rescisão ${ACTIVE_YEAR} | Simulação de Contrato CLT`} />
-        <meta property="og:description" content={`Simule o valor estimado da sua rescisão trabalhista ${ACTIVE_YEAR} com saldo de salário, férias, 13º e multa FGTS.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/rescisao" />
       </Helmet>
 
       <Schema data={terminationSchema} />
@@ -485,7 +503,7 @@ const TerminationView: React.FC = () => {
 
         <section className="w-full lg:w-7/12 relative z-10 min-w-0">
           {result && (
-            <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6">
+            <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6" aria-live="polite">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div className={`p-5 sm:p-7 rounded-[2rem] border shadow-2xl backdrop-blur-xl flex flex-col justify-between transition-all animate-scale-in duration-500 min-w-0 overflow-hidden ${Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)) === 0 ? 'bg-slate-900 text-white' : 'bg-gradient-to-br from-slate-800 to-slate-950 text-white'}`}>
                   <p className={`${Math.max(0, result.finalNetTermination - (includeAlimony ? Math.max(0, alimonyAmount) : 0)) === 0 ? 'text-slate-400' : 'text-blue-100/70'} text-[10px] font-black uppercase tracking-[0.2em] mb-3`}>
@@ -644,14 +662,6 @@ const TerminationView: React.FC = () => {
                     summaryText={`Rescisão CLT ${ACTIVE_YEAR}: Saldo de Salário ${formatCurrency(result.balanceSalary)} | Férias Prop. ${formatCurrency(result.vacationProportional)} | 13º Prop. ${formatCurrency(result.thirteenthProportional)} | FGTS + Multa: ${formatCurrency(result.fgtsFine)}`}
                     shareUrl={`https://calculadorasalariobr.com.br/rescisao?salario=${data.grossSalary}`}
                   />
-                  <button
-                    type="button"
-                    onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateTerminationPdf(result))}
-                    className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3.5 px-10 rounded-full shadow-2xl shadow-slate-900/20 transition-all active:scale-95 group"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:translate-y-0.5 transition-transform" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
-                    Baixar Simulação Rescisória (PDF)
-                  </button>
                 </div>
               </div>
             </div>

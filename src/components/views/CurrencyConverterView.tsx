@@ -58,15 +58,10 @@ export default function CurrencyConverterView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Conversor de Moedas Completo (Dólar, Euro, Libra, Bitcoin) 2026</title>
+        <title>Conversor de Moedas 2026: Dólar, Euro, Libra e Bitcoin</title>
         <meta
           name="description"
           content="Converta Dólar, Euro, Libra, Iene, Peso e outras moedas para Real com simulação de IOF e taxa personalizada."
-        />
-        <meta property="og:title" content="Conversor de Moedas Completo — Dólar, Euro, Libra e mais" />
-        <meta
-          property="og:description"
-          content="Simule conversões entre moedas internacionais e Real Brasileiro com cálculo de IOF."
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/conversor-moedas" />
       </Helmet>
@@ -228,6 +223,13 @@ export default function CurrencyConverterView() {
               {iofValue.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </p>
           </div>
+        </div>
+
+        <div className="mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          <strong>Aviso — câmbio sem data de referência:</strong> as cotações usadas são
+          valores fixos de referência, sem data de cotação e sem atualização automática.
+          Os valores são apenas ilustrativos — confira a cotação atual antes de qualquer
+          decisão de compra, venda ou remessa.
         </div>
       </div>
 

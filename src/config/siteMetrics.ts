@@ -1,6 +1,15 @@
 /**
  * Registro único de métricas de rotas do portal.
  * Fonte única para textos institucionais, rodapé e auditorias.
+ *
+ * Fórmula explícita do inventário (merge P1/P2, 05/12/2026):
+ *   76 calculadoras/conversores/ferramentas (68 da base + 8 rotas de intenção)
+ * +  4 páginas institucionais
+ * +  3 páginas sazonais 2027
+ * +  5 guias
+ * +  1 contato
+ * +  1 índice de guias (/guias)
+ * = 90 rotas
  */
 export const CALCULATOR_ROUTE_SLUGS = [
   '/', '/ferias', '/decimo-terceiro', '/rescisao', '/horas-extras', '/horas-trabalhadas',
@@ -19,6 +28,9 @@ export const CALCULATOR_ROUTE_SLUGS = [
   '/simulador-ipva', '/alcool-ou-gasolina', '/lucro-motorista-app', '/feriados-nacionais',
   '/dias-entre-datas', '/dia-da-semana', '/calculadora-idade', '/calculadora-imc',
   '/calculadora-agua', '/calculadora-calorias',
+  // Rotas de intenção (P1, 05/12/2026)
+  '/salario-bruto-reverso', '/aposentadoria', '/aviso-previo', '/salario-minimo',
+  '/salario-liquido/2000', '/salario-liquido/3000', '/salario-liquido/5000', '/salario-liquido/10000',
 ] as const;
 
 export const INSTITUTIONAL_ROUTE_SLUGS = [
@@ -28,6 +40,47 @@ export const INSTITUTIONAL_ROUTE_SLUGS = [
   '/termos',
 ] as const;
 
+export const SEASONAL_ROUTE_SLUGS = [
+  '/salario-minimo-2027',
+  '/tabela-inss-2027',
+  '/salario-liquido-2027',
+] as const;
+
+export const GUIDE_ROUTE_SLUGS = [
+  '/guia/salario-liquido-2026',
+  '/guia/ferias-clt',
+  '/guia/decimo-terceiro-2026',
+  '/guia/rescisao-clt',
+  '/guia/horas-extras-dsr',
+] as const;
+
+export const CONTACT_ROUTE_SLUGS = ['/contato'] as const;
+
+export const GUIDES_INDEX_ROUTE_SLUGS = ['/guias'] as const;
+
 export const TOTAL_CALCULADORAS = CALCULATOR_ROUTE_SLUGS.length;
 export const TOTAL_PAGINAS_INSTITUCIONAIS = INSTITUTIONAL_ROUTE_SLUGS.length;
+export const TOTAL_PAGINAS_SAZONAIS = SEASONAL_ROUTE_SLUGS.length;
+export const TOTAL_GUIAS = GUIDE_ROUTE_SLUGS.length;
+export const TOTAL_CONTATO = CONTACT_ROUTE_SLUGS.length;
+export const TOTAL_GUIAS_INDICE = GUIDES_INDEX_ROUTE_SLUGS.length;
 export const TOTAL_ROTAS_BASE = TOTAL_CALCULADORAS + TOTAL_PAGINAS_INSTITUCIONAIS;
+
+/** Total de rotas do portal: 76 + 4 + 3 + 5 + 1 + 1 = 90 (merge P1/P2, 05/12/2026). */
+export const TOTAL_ROTAS =
+  TOTAL_CALCULADORAS +
+  TOTAL_PAGINAS_INSTITUCIONAIS +
+  TOTAL_PAGINAS_SAZONAIS +
+  TOTAL_GUIAS +
+  TOTAL_CONTATO +
+  TOTAL_GUIAS_INDICE;
+
+/** Todas as rotas do portal, na ordem do inventário. */
+export const ALL_ROUTE_SLUGS = [
+  ...CALCULATOR_ROUTE_SLUGS,
+  ...INSTITUTIONAL_ROUTE_SLUGS,
+  ...SEASONAL_ROUTE_SLUGS,
+  ...GUIDE_ROUTE_SLUGS,
+  ...CONTACT_ROUTE_SLUGS,
+  ...GUIDES_INDEX_ROUTE_SLUGS,
+] as const;

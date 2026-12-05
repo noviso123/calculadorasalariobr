@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Sun } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { VacationInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
@@ -8,6 +8,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
 
@@ -45,13 +46,6 @@ const VacationView: React.FC = () => {
         description:
           `Simulador completo de férias CLT ${ACTIVE_YEAR}. Calcule 1/3 constitucional, abono pecuniário (venda de férias), faltas Art. 130 CLT e descontos de INSS/IRPF.`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Férias ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/ferias' },
-        ],
-      },
     ],
   };
 
@@ -84,6 +78,32 @@ const VacationView: React.FC = () => {
   const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
   const finalNetWithAlimony = result ? Math.max(0, result.finalNetVacation - effectiveAlimony) : 0;
   const totalDiscountsWithAlimony = result ? result.totalDiscounts + result.consignedDiscount + effectiveAlimony : 0;
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `Férias ${ACTIVE_YEAR}`,
+      gross: result.totalGross,
+      inss: result.discountInss,
+      irrf: result.discountIr,
+      net: finalNetWithAlimony,
+      rows: [
+        ['Férias Brutas', formatCurrency(result.vacationGross)],
+        ['1/3 Constitucional', formatCurrency(result.vacationThird)],
+        ['INSS', formatCurrency(result.discountInss)],
+        ['IRRF', formatCurrency(result.discountIr)],
+        ['Líquido de Férias', formatCurrency(finalNetWithAlimony)],
+      ],
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateVacationPdf(result)),
+    });
+    return () => clearSimulation();
+  }, [result, finalNetWithAlimony, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,9 +166,6 @@ const VacationView: React.FC = () => {
           content={`Simule o valor estimado das suas férias em ${ACTIVE_YEAR}: abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/ferias" />
-        <meta property="og:title" content={`Calculadora de Férias ${ACTIVE_YEAR} | Simule seu Recibo CLT`} />
-        <meta property="og:description" content={`Simulador completo de férias ${ACTIVE_YEAR} com abono e descontos estimados.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/ferias" />
       </Helmet>
 
       <Schema data={vacationSchema} />
@@ -375,7 +392,7 @@ const VacationView: React.FC = () => {
 
         <section className="w-full lg:w-7/12 relative z-10 min-w-0">
           {result && (
-            <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6 min-w-0">
+            <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6 min-w-0" aria-live="polite">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-5 sm:p-7 rounded-[2rem] bg-gradient-to-br from-slate-800 to-slate-950 text-white shadow-2xl flex flex-col justify-between min-w-0 overflow-hidden">
                   <p className="text-blue-200/80 text-[10px] font-black uppercase tracking-[0.2em] mb-2">
@@ -440,14 +457,6 @@ const VacationView: React.FC = () => {
                     summaryText={`Férias ${ACTIVE_YEAR}: Salário Férias ${formatCurrency(result.vacationGross)} + 1/3 Constitucional ${formatCurrency(result.vacationThird)} | Líquido: ${formatCurrency(finalNetWithAlimony)}`}
                     shareUrl={getShareUrl(`/ferias?salario=${data.grossSalary}`)}
                   />
-                  <button
-                    type="button"
-                    onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateVacationPdf(result))}
-                    className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95 group"
-                  >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:translate-y-0.5 transition-transform" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
-                    Baixar Resumo Férias (PDF)
-                  </button>
                 </div>
               </div>
             </div>

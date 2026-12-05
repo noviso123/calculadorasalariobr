@@ -1,11 +1,12 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Building2, Download } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 import { EmployerCostInput, EmployerTaxRegime } from '../../types';
 import { calculateEmployerCostDetailed } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 
 const EMPLOYER_PRESETS = [
@@ -33,6 +34,30 @@ const EmployerCostView: React.FC = () => {
     [data]
   );
 
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `Custo de Funcionário CLT ${ACTIVE_YEAR}`,
+      gross: result.grossSalary,
+      rows: [
+        ['Salário Bruto', formatCurrency(result.grossSalary)],
+        ['INSS Patronal', formatCurrency(result.inssPatronal)],
+        ['FGTS Mensal (8%)', formatCurrency(result.fgtsMonthly)],
+        ['Benefícios', formatCurrency(result.benefitsTotal)],
+        ['Custo Mensal Total', formatCurrency(result.totalMonthlyCost)],
+        ['Custo Anual Total', formatCurrency(result.totalAnnualCost)],
+      ],
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateEmployerCostPdf(result)),
+    });
+    return () => clearSimulation();
+  }, [result, registerSimulation, clearSimulation]);
+
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -50,13 +75,6 @@ const EmployerCostView: React.FC = () => {
         description:
           `Calcule quanto custa um funcionário CLT para empresa em ${ACTIVE_YEAR} no Simples Nacional (Anexos I/III/V e IV), Lucro Presumido e Lucro Real: INSS patronal, RAT, Sistema S, FGTS, provisões de 13º, férias e multa de 40%.`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Custo do Funcionário ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/custo-funcionario' },
-        ],
-      },
     ],
   };
 
@@ -69,9 +87,6 @@ const EmployerCostView: React.FC = () => {
           content={`Estime quanto custa um funcionário CLT em ${ACTIVE_YEAR} no Simples Nacional ou Lucro Presumido (INSS, FGTS, 13º, férias e provisões).`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/custo-funcionario" />
-        <meta property="og:title" content={`Calculadora de Custo de Funcionário CLT ${ACTIVE_YEAR} | Para Empresas e RH`} />
-        <meta property="og:description" content={`Simule todos os encargos patronais e provisões mensais antes de contratar em ${ACTIVE_YEAR}.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/custo-funcionario" />
       </Helmet>
 
       <Schema data={employerSchema} />
@@ -247,14 +262,6 @@ const EmployerCostView: React.FC = () => {
                     summaryText={`Custo de Funcionário CLT ${ACTIVE_YEAR}: Salário Base ${formatCurrency(result.grossSalary)} | Encargos + Provisões: ${formatCurrency(result.totalMonthlyCost - result.grossSalary - result.benefitsTotal)} | Benefícios: ${formatCurrency(result.benefitsTotal)} | Custo Mensal Total: ${formatCurrency(result.totalMonthlyCost)}`}
                     shareUrl="https://calculadorasalariobr.com.br/custo-funcionario"
                   />
-                  <button
-                    type="button"
-                    onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateEmployerCostPdf(result))}
-                    className="touch-target flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95"
-                  >
-                    <Download size={18} />
-                    Baixar Orçamento Empresarial (PDF)
-                  </button>
                 </div>
               </div>
             </div>

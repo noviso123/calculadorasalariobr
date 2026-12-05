@@ -1,6 +1,7 @@
 import {
   INITIAL_VERSION_2027,
   OFFICIAL_VERSION_2026,
+  PARAMETER_STATUS_LABELS,
   ParameterKey,
   ParameterRegistry,
   ParameterStatus,
@@ -78,6 +79,8 @@ export interface PersistedTransitionState {
 
 export interface ServerRuntimeSnapshot {
   serverTimestamp?: string;
+  /** Ano-base do calendário (2027 pós-virada), distinto do ano exibido. */
+  baseYear?: 2026 | 2027;
   displayBaseYear?: 2026 | 2027;
   isPostTransition?: boolean;
   versionId?: string;
@@ -162,7 +165,18 @@ export interface ActiveTaxParameters {
 }
 
 export interface ActiveTaxRuntimeContext {
+  /**
+   * Ano exibido no site: segue o ano das tabelas efetivamente em uso.
+   * Só vira 2027 quando NÃO há pendências em fallback para 2026;
+   * enquanto houver ao menos um parâmetro 2027 pendente, exibe 2026.
+   * Distinto de `baseYear` (ano-base do calendário).
+   */
   displayBaseYear: 2026 | 2027;
+  /**
+   * Ano-base do calendário (2027 após 01/01/2027 00h01 America/Sao_Paulo).
+   * Não é o ano exibido: a exibição segue `displayBaseYear`.
+   */
+  baseYear: 2026 | 2027;
   isPostTransition: boolean;
   timezone: string;
   saoPauloNow: SaoPauloDateParts;
@@ -497,6 +511,341 @@ function createInitialState(now: Date): PersistedTransitionState {
   };
 }
 
+/** Frescor máximo aceito para um snapshot do servidor (15 minutos). */
+export const SERVER_SNAPSHOT_MAX_AGE_MS = 15 * 60 * 1000;
+
+export interface ServerRuntimeSnapshotValidation {
+  valid: boolean;
+  errors: string[];
+  /** Cópia validada (Infinity restaurado) dos parâmetros — somente quando válido. */
+  effectiveParameters: ActiveTaxParameters | null;
+}
+
+const KNOWN_PARAMETER_KEYS = new Set<string>(Object.keys(REGISTRY_2026) as ParameterKey[]);
+const KNOWN_PARAMETER_STATUSES = new Set<string>(Object.keys(PARAMETER_STATUS_LABELS));
+
+function checkSnapshotNumber(errors: string[], label: string, value: unknown): void {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    errors.push(`Parâmetro ${label} ausente ou inválido no snapshot do servidor.`);
+  }
+}
+
+function checkSnapshotNonEmptyArray(errors: string[], label: string, value: unknown): void {
+  if (!Array.isArray(value) || value.length === 0) {
+    errors.push(`Tabela ${label} ausente ou vazia no snapshot do servidor.`);
+  }
+}
+
+/**
+ * Valida a forma (presença/tipos) dos parâmetros efetivos antes do revive.
+ * Limites `null` só são aceitos como placeholder JSON de Infinity na última
+ * faixa do IRPF e do Saque-Aniversário do FGTS.
+ */
+function checkEffectiveParametersShape(raw: unknown): string[] {
+  const errors: string[] = [];
+  if (!raw || typeof raw !== 'object') {
+    return ['effectiveParameters do snapshot ausente ou inválido.'];
+  }
+  const p = raw as Partial<ActiveTaxParameters> & Record<string, unknown>;
+
+  checkSnapshotNumber(errors, 'minimumWage', p.minimumWage);
+  checkSnapshotNumber(errors, 'inssCeiling', p.inssCeiling);
+  checkSnapshotNumber(errors, 'inssMaxContribution', p.inssMaxContribution);
+  checkSnapshotNumber(errors, 'familySalaryThreshold', p.familySalaryThreshold);
+  checkSnapshotNumber(errors, 'familySalaryValue', p.familySalaryValue);
+  checkSnapshotNumber(errors, 'deductionPerDependent', p.deductionPerDependent);
+  checkSnapshotNumber(errors, 'simplifiedDiscountValue', p.simplifiedDiscountValue);
+  checkSnapshotNumber(errors, 'irExemptionLimit', p.irExemptionLimit);
+  checkSnapshotNumber(errors, 'irTransitionFloor', p.irTransitionFloor);
+  checkSnapshotNumber(errors, 'irTransitionCeiling', p.irTransitionCeiling);
+  checkSnapshotNumber(errors, 'irMaxRedutor', p.irMaxRedutor);
+  checkSnapshotNumber(errors, 'irRedutorConstant', p.irRedutorConstant);
+  checkSnapshotNumber(errors, 'irRedutorFactor', p.irRedutorFactor);
+  checkSnapshotNumber(errors, 'irHighIncomeFloorAnnual', p.irHighIncomeFloorAnnual);
+  checkSnapshotNumber(errors, 'irHighIncomeCeilingAnnual', p.irHighIncomeCeilingAnnual);
+  checkSnapshotNumber(errors, 'irHighIncomeMaxRate', p.irHighIncomeMaxRate);
+  checkSnapshotNumber(errors, 'dividendsWithholdingMonthlyLimit', p.dividendsWithholdingMonthlyLimit);
+  checkSnapshotNumber(errors, 'dividendsWithholdingRate', p.dividendsWithholdingRate);
+  checkSnapshotNumber(errors, 'unemploymentMinValue', p.unemploymentMinValue);
+  checkSnapshotNumber(errors, 'unemploymentBracket1Limit', p.unemploymentBracket1Limit);
+  checkSnapshotNumber(errors, 'unemploymentBracket1Rate', p.unemploymentBracket1Rate);
+  checkSnapshotNumber(errors, 'unemploymentBracket2Limit', p.unemploymentBracket2Limit);
+  checkSnapshotNumber(errors, 'unemploymentBracket2Base', p.unemploymentBracket2Base);
+  checkSnapshotNumber(errors, 'unemploymentBracket2ExcessRate', p.unemploymentBracket2ExcessRate);
+  checkSnapshotNumber(errors, 'unemploymentMaxValue', p.unemploymentMaxValue);
+  checkSnapshotNumber(errors, 'pisIncomeLimit', p.pisIncomeLimit);
+  checkSnapshotNumber(errors, 'pisBaseYear', p.pisBaseYear);
+  checkSnapshotNumber(errors, 'pisMaxValue', p.pisMaxValue);
+
+  checkSnapshotNonEmptyArray(errors, 'inssBrackets', p.inssBrackets);
+  checkSnapshotNonEmptyArray(errors, 'irpfBrackets', p.irpfBrackets);
+  checkSnapshotNonEmptyArray(errors, 'pisCalendar', p.pisCalendar);
+  checkSnapshotNonEmptyArray(errors, 'simplesAnexoIII', p.simplesAnexoIII);
+  checkSnapshotNonEmptyArray(errors, 'simplesAnexoV', p.simplesAnexoV);
+
+  const checkBracketRows = (
+    label: string,
+    rows: unknown,
+    fields: string[],
+    allowInfinityLastLimit: boolean
+  ) => {
+    if (!Array.isArray(rows)) return;
+    rows.forEach((row, idx) => {
+      if (!row || typeof row !== 'object') {
+        errors.push(`Faixa ${idx} de ${label} inválida no snapshot do servidor.`);
+        return;
+      }
+      const r = row as Record<string, unknown>;
+      const isLast = idx === rows.length - 1;
+      for (const field of fields) {
+        const value = r[field];
+        if (field === 'limit' && allowInfinityLastLimit && isLast && value === null) continue;
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          errors.push(`Faixa ${idx} de ${label}: campo ${field} ausente ou inválido no snapshot do servidor.`);
+        }
+      }
+    });
+  };
+
+  checkBracketRows('inssBrackets', p.inssBrackets, ['limit', 'rate'], false);
+  checkBracketRows('irpfBrackets', p.irpfBrackets, ['limit', 'rate', 'deduction'], true);
+  checkBracketRows('simplesAnexoIII', p.simplesAnexoIII, ['limit', 'rate', 'deduction'], false);
+  checkBracketRows('simplesAnexoV', p.simplesAnexoV, ['limit', 'rate', 'deduction'], false);
+
+  if (Array.isArray(p.pisCalendar)) {
+    p.pisCalendar.forEach((entry, idx) => {
+      if (!entry || typeof entry !== 'object') {
+        errors.push(`Janela ${idx} do calendário PIS/PASEP inválida no snapshot do servidor.`);
+        return;
+      }
+      const e = entry as unknown as Record<string, unknown>;
+      if (typeof e.birthMonths !== 'string' || e.birthMonths.trim() === '') {
+        errors.push(`Janela ${idx} do calendário PIS/PASEP sem birthMonths no snapshot do servidor.`);
+      }
+      if (typeof e.paymentMonth !== 'string' || e.paymentMonth.trim() === '') {
+        errors.push(`Janela ${idx} do calendário PIS/PASEP sem paymentMonth no snapshot do servidor.`);
+      }
+    });
+  }
+
+  if (!p.fgtsRules || typeof p.fgtsRules !== 'object') {
+    errors.push('fgtsRules ausente no snapshot do servidor.');
+  } else {
+    const f = p.fgtsRules as Partial<ParameterValueMap['fgtsRules']> & Record<string, unknown>;
+    checkSnapshotNumber(errors, 'fgtsRules.monthlyRate', f.monthlyRate);
+    checkSnapshotNumber(errors, 'fgtsRules.apprenticeRate', f.apprenticeRate);
+    checkSnapshotNumber(errors, 'fgtsRules.fineDismissalNoCause', f.fineDismissalNoCause);
+    checkSnapshotNumber(errors, 'fgtsRules.fineAgreement', f.fineAgreement);
+    checkSnapshotNonEmptyArray(errors, 'fgtsRules.birthdayBrackets', f.birthdayBrackets);
+    if (Array.isArray(f.birthdayBrackets)) {
+      const birthdayBrackets = f.birthdayBrackets;
+      birthdayBrackets.forEach((b, idx) => {
+        if (!b || typeof b !== 'object') {
+          errors.push(`Faixa ${idx} do Saque-Aniversário FGTS inválida no snapshot do servidor.`);
+          return;
+        }
+        const row = b as unknown as Record<string, unknown>;
+        const isLast = idx === birthdayBrackets.length - 1;
+        for (const field of ['min', 'rate', 'additionalParcel']) {
+          if (typeof row[field] !== 'number' || !Number.isFinite(row[field] as number)) {
+            errors.push(`Faixa ${idx} do Saque-Aniversário FGTS: campo ${field} ausente ou inválido no snapshot do servidor.`);
+          }
+        }
+        if (!(isLast && row.limit === null) && (typeof row.limit !== 'number' || !Number.isFinite(row.limit as number))) {
+          errors.push(`Faixa ${idx} do Saque-Aniversário FGTS: campo limit ausente ou inválido no snapshot do servidor.`);
+        }
+      });
+    }
+  }
+
+  if (!p.meiDas || typeof p.meiDas !== 'object') {
+    errors.push('meiDas ausente no snapshot do servidor.');
+  } else {
+    const m = p.meiDas as Partial<ParameterValueMap['meiDas']> & Record<string, unknown>;
+    checkSnapshotNumber(errors, 'meiDas.inss5Percent', m.inss5Percent);
+    checkSnapshotNumber(errors, 'meiDas.commerce', m.commerce);
+    checkSnapshotNumber(errors, 'meiDas.services', m.services);
+    checkSnapshotNumber(errors, 'meiDas.both', m.both);
+    checkSnapshotNumber(errors, 'meiDas.truckerInss', m.truckerInss);
+    checkSnapshotNumber(errors, 'meiDas.annualLimit', m.annualLimit);
+  }
+
+  return errors;
+}
+
+/**
+ * Validação completa de um snapshot de runtime do servidor antes de qualquer
+ * aplicação: coerência temporal (serverTimestamp × virada × baseYear ×
+ * displayBaseYear × pendências), frescor de 15 minutos, versionId 2027 e
+ * validação matemática de todos os grupos de constantes. Não muta estado.
+ * Um snapshot inválido deve ser rejeitado integralmente pelo chamador.
+ */
+export function validateServerRuntimeSnapshot(
+  snapshot: ServerRuntimeSnapshot | null | undefined,
+  now: Date = new Date()
+): ServerRuntimeSnapshotValidation {
+  const invalid = (errs: string[]): ServerRuntimeSnapshotValidation => ({
+    valid: false,
+    errors: errs,
+    effectiveParameters: null,
+  });
+
+  if (!snapshot || typeof snapshot !== 'object') {
+    return invalid(['Snapshot do servidor ausente ou inválido.']);
+  }
+
+  const errors: string[] = [];
+
+  if (snapshot.isPostTransition !== true) {
+    errors.push('Snapshot do servidor não indica pós-transição (isPostTransition !== true).');
+  }
+
+  // Coerência temporal e frescor de 15 minutos.
+  const nowMs = now.getTime();
+  if (typeof snapshot.serverTimestamp !== 'string' || snapshot.serverTimestamp.trim() === '') {
+    errors.push('Snapshot do servidor sem serverTimestamp.');
+  } else {
+    const tsMs = Date.parse(snapshot.serverTimestamp);
+    if (!Number.isFinite(tsMs)) {
+      errors.push('serverTimestamp do snapshot do servidor inválido.');
+    } else {
+      if (Math.abs(nowMs - tsMs) > SERVER_SNAPSHOT_MAX_AGE_MS) {
+        errors.push('Snapshot do servidor fora do frescor de 15 minutos.');
+      }
+      if (tsMs < TRANSITION_EPOCH_MS) {
+        errors.push('serverTimestamp do snapshot é anterior à virada 2027-01-01 00h01 (America/Sao_Paulo).');
+      }
+      const spYear = getSaoPauloDateParts(new Date(tsMs)).year;
+      if (spYear < 2027) {
+        errors.push('serverTimestamp do snapshot não está em ano pós-transição.');
+      }
+      if (snapshot.baseYear !== undefined) {
+        if (snapshot.baseYear !== 2026 && snapshot.baseYear !== 2027) {
+          errors.push('baseYear do snapshot do servidor inválido.');
+        } else if (snapshot.baseYear !== spYear) {
+          errors.push(
+            `baseYear do snapshot (${snapshot.baseYear}) diverge do ano de serverTimestamp em America/Sao_Paulo (${spYear}).`
+          );
+        }
+      }
+    }
+  }
+
+  // versionId: pós-transição exige versão 2027.
+  if (typeof snapshot.versionId !== 'string' || snapshot.versionId.trim() === '') {
+    errors.push('Snapshot do servidor sem versionId.');
+  } else if (!/^2027\.\d/.test(snapshot.versionId)) {
+    errors.push(`versionId do snapshot (${snapshot.versionId}) incompatível com base pós-transição 2027.`);
+  }
+
+  // Coerência entre o ano de exibição declarado e as pendências em fallback.
+  if (
+    snapshot.displayBaseYear !== undefined &&
+    snapshot.displayBaseYear !== 2026 &&
+    snapshot.displayBaseYear !== 2027
+  ) {
+    errors.push('displayBaseYear do snapshot do servidor inválido.');
+  }
+  const pending = snapshot.pending2027Parameters;
+  if (pending !== undefined) {
+    if (!Array.isArray(pending)) {
+      errors.push('pending2027Parameters do snapshot deve ser uma lista.');
+    } else {
+      for (const entry of pending) {
+        if (!entry || typeof entry !== 'object') {
+          errors.push('Entrada inválida em pending2027Parameters do snapshot.');
+          continue;
+        }
+        if (!KNOWN_PARAMETER_KEYS.has(entry.key)) {
+          errors.push(`Chave desconhecida em pending2027Parameters: ${String(entry.key)}.`);
+        }
+        if (!KNOWN_PARAMETER_STATUSES.has(entry.status)) {
+          errors.push(`Status desconhecido em pending2027Parameters: ${String(entry.status)}.`);
+        }
+        if (entry.fallbackBaseYear !== 2026) {
+          errors.push(`fallbackBaseYear inválido em pending2027Parameters (${String(entry.key)}).`);
+        }
+      }
+      if (snapshot.displayBaseYear === 2027 && pending.length > 0) {
+        errors.push('displayBaseYear 2027 do snapshot é incompatível com parâmetros pendentes em fallback 2026.');
+      }
+    }
+  }
+
+  // Parâmetros efetivos: forma + validação matemática de todos os grupos.
+  if (!snapshot.effectiveParameters || typeof snapshot.effectiveParameters !== 'object') {
+    errors.push('Snapshot do servidor sem effectiveParameters.');
+    return invalid(errors);
+  }
+  const shapeErrors = checkEffectiveParametersShape(snapshot.effectiveParameters);
+  if (shapeErrors.length > 0) {
+    return invalid([...errors, ...shapeErrors]);
+  }
+
+  const revived = reviveActiveTaxParameters(snapshot.effectiveParameters);
+  const mathErrors: string[] = [];
+  const pushGroup = <K extends ParameterKey>(key: K, value: ParameterValueMap[K]) => {
+    for (const e of validateParameterUpdate(key, value)) {
+      mathErrors.push(`[${key}] ${e}`);
+    }
+  };
+  pushGroup('minimumWage', revived.minimumWage);
+  pushGroup('inssTable', {
+    brackets: revived.inssBrackets,
+    ceiling: revived.inssCeiling,
+    maxContribution: revived.inssMaxContribution,
+  });
+  pushGroup('familySalary', {
+    threshold: revived.familySalaryThreshold,
+    value: revived.familySalaryValue,
+  });
+  pushGroup('irpfTable', {
+    brackets: revived.irpfBrackets,
+    deductionPerDependent: revived.deductionPerDependent,
+    simplifiedDiscount: revived.simplifiedDiscountValue,
+  });
+  pushGroup('irRedutor', {
+    exemptionLimit: revived.irExemptionLimit,
+    transitionFloor: revived.irTransitionFloor,
+    transitionCeiling: revived.irTransitionCeiling,
+    maxRedutor: revived.irMaxRedutor,
+    redutorConstant: revived.irRedutorConstant,
+    redutorFactor: revived.irRedutorFactor,
+    highIncomeFloorAnnual: revived.irHighIncomeFloorAnnual,
+    highIncomeCeilingAnnual: revived.irHighIncomeCeilingAnnual,
+    highIncomeMaxRate: revived.irHighIncomeMaxRate,
+    dividendsMonthlyLimit: revived.dividendsWithholdingMonthlyLimit,
+    dividendsRate: revived.dividendsWithholdingRate,
+  });
+  pushGroup('unemploymentTable', {
+    minValue: revived.unemploymentMinValue,
+    bracket1Limit: revived.unemploymentBracket1Limit,
+    bracket1Rate: revived.unemploymentBracket1Rate,
+    bracket2Limit: revived.unemploymentBracket2Limit,
+    bracket2Base: revived.unemploymentBracket2Base,
+    bracket2ExcessRate: revived.unemploymentBracket2ExcessRate,
+    maxValue: revived.unemploymentMaxValue,
+  });
+  pushGroup('pisPasep', {
+    incomeLimit: revived.pisIncomeLimit,
+    baseYear: revived.pisBaseYear,
+    maxValue: revived.pisMaxValue,
+    calendar: revived.pisCalendar,
+  });
+  pushGroup('fgtsRules', revived.fgtsRules);
+  pushGroup('meiDas', revived.meiDas);
+  pushGroup('simplesNacional', {
+    anexoIII: revived.simplesAnexoIII,
+    anexoV: revived.simplesAnexoV,
+  });
+
+  const allErrors = [...errors, ...mathErrors];
+  if (allErrors.length > 0) {
+    return invalid(allErrors);
+  }
+  return { valid: true, errors: [], effectiveParameters: revived };
+}
+
 export class TransitionStateManager {
   private readonly storage: TransitionStorageAdapter;
   private state: PersistedTransitionState;
@@ -542,7 +891,9 @@ export class TransitionStateManager {
   /**
    * Sincroniza runtime do cliente com snapshot retornado por `/api/parameters-state`.
    * Regra de segurança: antes de 01/01/2027 às 00h01 (America/Sao_Paulo), qualquer override é ignorado
-   * para garantir uso exclusivo dos parâmetros oficiais de 2026.
+   * para garantir uso exclusivo dos parâmetros oficiais de 2026. Pós-virada, o snapshot passa por
+   * validação completa (validateServerRuntimeSnapshot); um snapshot inválido é rejeitado
+   * integralmente — nenhum campo é aplicado — com log SERVER_SNAPSHOT_REJECTED.
    */
   public applyServerRuntimeSnapshot(
     snapshot: ServerRuntimeSnapshot,
@@ -555,29 +906,39 @@ export class TransitionStateManager {
     }
 
     this.evaluateTransition(now);
+
+    const validation = validateServerRuntimeSnapshot(snapshot, now);
+    if (!validation.valid || !validation.effectiveParameters) {
+      this.serverSnapshot = null;
+      this.pushLog({
+        timestamp: now.toISOString(),
+        level: 'error',
+        event: 'SERVER_SNAPSHOT_REJECTED',
+        timezone: REQUIRED_TIMEZONE,
+        message: 'Snapshot do servidor rejeitado na validação; mantidos parâmetros locais.',
+        meta: {
+          errors: validation.errors,
+          versionId: typeof snapshot.versionId === 'string' ? snapshot.versionId : null,
+        },
+      });
+      this.storage.save(this.state);
+      return this.getRuntimeContext(now);
+    }
+
     if (snapshot.lastMonitorCheck) {
       this.state.lastMonitorCheck = snapshot.lastMonitorCheck;
     }
 
-    if (
-      snapshot.effectiveParameters &&
-      typeof snapshot.effectiveParameters.minimumWage === 'number' &&
-      snapshot.effectiveParameters.minimumWage > 0 &&
-      Array.isArray(snapshot.effectiveParameters.inssBrackets) &&
-      snapshot.effectiveParameters.inssBrackets.length > 0
-    ) {
-      const revivedParams = reviveActiveTaxParameters(snapshot.effectiveParameters);
-      const nextVersion = snapshot.versionId || this.state.versionId;
-      this.state.versionId = nextVersion;
-      this.serverSnapshot = {
-        versionId: nextVersion,
-        effectiveParameters: revivedParams,
-        pending2027Parameters: Array.isArray(snapshot.pending2027Parameters)
-          ? snapshot.pending2027Parameters
-          : [],
-        lastMonitorCheck: snapshot.lastMonitorCheck ?? this.state.lastMonitorCheck,
-      };
-    }
+    const nextVersion = snapshot.versionId || this.state.versionId;
+    this.state.versionId = nextVersion;
+    this.serverSnapshot = {
+      versionId: nextVersion,
+      effectiveParameters: validation.effectiveParameters,
+      pending2027Parameters: Array.isArray(snapshot.pending2027Parameters)
+        ? snapshot.pending2027Parameters
+        : [],
+      lastMonitorCheck: snapshot.lastMonitorCheck ?? this.state.lastMonitorCheck,
+    };
 
     return this.getRuntimeContext(now);
   }
@@ -878,7 +1239,8 @@ export class TransitionStateManager {
   public getRuntimeContext(now: Date = new Date()): ActiveTaxRuntimeContext {
     const spNow = getSaoPauloDateParts(now);
     const postTransition = isAfterTransitionInstant(now);
-    const displayBaseYear: 2026 | 2027 = postTransition ? 2027 : 2026;
+    // baseYear = ano-base do calendário em America/Sao_Paulo (2027 a partir da virada).
+    const baseYear: 2026 | 2027 = postTransition ? 2027 : 2026;
 
     const resolved = {} as ParameterRegistry;
     const pending2027Parameters: ActiveTaxRuntimeContext['pending2027Parameters'] = [];
@@ -957,8 +1319,14 @@ export class TransitionStateManager {
 
     const useServerSnapshot = postTransition && this.serverSnapshot !== null;
     const syncedSnapshot = useServerSnapshot ? this.serverSnapshot : null;
+    const effectivePending = syncedSnapshot?.pending2027Parameters ?? pending2027Parameters;
+    // displayBaseYear = ano das tabelas efetivamente em uso (exibição): 2027 somente
+    // quando nenhum parâmetro permanece em fallback 2026; caso contrário 2026.
+    const displayBaseYear: 2026 | 2027 =
+      postTransition && effectivePending.length === 0 ? 2027 : 2026;
 
     return {
+      baseYear,
       displayBaseYear,
       isPostTransition: postTransition,
       timezone: REQUIRED_TIMEZONE,

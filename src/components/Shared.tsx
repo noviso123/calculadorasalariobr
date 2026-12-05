@@ -3,6 +3,21 @@ import { Copy, Check, Share2 } from 'lucide-react';
 import { ExtrasInput } from '../types';
 import { formatCurrency } from '../utils/formatters';
 
+/**
+ * Exibição uniforme do DSR em todas as views (mesmo nome, regra explícita).
+ * O cálculo não muda: reflexo de 20% sobre as extras no salário/contracheque
+ * (taxService.calculateExtras) e proporcional (extras ÷ dias úteis × dias de
+ * descanso) na calculadora de horas extras (taxService.calculateOvertime).
+ * A regra aplicada é sempre declarada junto ao rótulo.
+ */
+export const DSR_LABEL = 'DSR (Descanso Semanal Remunerado)';
+/** Rótulo do DSR com reflexo fixo de 20% (salário líquido e extras). */
+export const DSR_FLAT_RULE_LABEL = `${DSR_LABEL} — reflexo de 20% sobre as extras`;
+/** Rótulo do DSR proporcional (horas extras): extras ÷ dias úteis × dias de descanso. */
+export function dsrProportionalLabel(restDays: number, businessDays: number): string {
+  return `${DSR_LABEL} (${restDays}/${businessDays} dias)`;
+}
+
 interface InputGroupProps {
   label: string;
   name?: string;
@@ -260,7 +275,7 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = memo(({ isActive, onT
               onChange={(e) => onChange({ ...data, includeDsr: e.target.checked })}
               className="h-4 w-4 accent-orange-600 rounded"
             />
-            <span className="text-xs font-bold text-slate-700">Incluir reflexo automático de DSR (20%)</span>
+            <span className="text-xs font-bold text-slate-700">Incluir {DSR_FLAT_RULE_LABEL}</span>
           </label>
           <label className="flex items-center gap-3 p-3 rounded-2xl bg-white/80 border border-orange-100 cursor-pointer select-none">
             <input

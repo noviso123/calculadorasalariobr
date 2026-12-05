@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { Coins } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { ThirteenthInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
@@ -8,6 +8,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary } from '../../utils/localSalary';
 import { getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from '../Shared';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
 
@@ -50,13 +51,6 @@ const ThirteenthView: React.FC = () => {
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description: `Calcule as parcelas do décimo terceiro salário ${ACTIVE_YEAR} com descontos estimados de INSS e IRRF (Lei nº 15.270/2025).`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Décimo Terceiro ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/decimo-terceiro' },
-        ],
-      },
     ],
   };
 
@@ -82,6 +76,32 @@ const ThirteenthView: React.FC = () => {
   const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
   const parcel2NetWithAlimony = result ? Math.max(0, result.parcel2.finalValue - effectiveAlimony) : 0;
   const totalNetWithAlimony = result ? Math.max(0, result.finalTotalNet - effectiveAlimony) : 0;
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  useEffect(() => {
+    if (!result) {
+      clearSimulation();
+      return;
+    }
+    registerSimulation({
+      title: `13º Salário ${ACTIVE_YEAR}`,
+      gross: result.totalGross,
+      inss: result.parcel2.inss,
+      irrf: result.parcel2.irpf,
+      net: totalNetWithAlimony,
+      rows: [
+        ['13º Bruto', formatCurrency(result.totalGross)],
+        ['1ª Parcela', formatCurrency(result.parcel1.value)],
+        ['INSS (2ª parcela)', formatCurrency(result.parcel2.inss)],
+        ['IRRF (2ª parcela)', formatCurrency(result.parcel2.irpf)],
+        ['Total Líquido', formatCurrency(totalNetWithAlimony)],
+      ],
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateThirteenthPdf(result)),
+    });
+    return () => clearSimulation();
+  }, [result, totalNetWithAlimony, registerSimulation, clearSimulation]);
 
   const handleCalc = (e: React.FormEvent) => {
     e.preventDefault();
@@ -109,9 +129,6 @@ const ThirteenthView: React.FC = () => {
           content={`Calcule seu décimo terceiro salário para ${ACTIVE_YEAR}. Simule a 1ª e 2ª parcela com descontos de INSS e IRPF atualizados (isenção até R$ 5.000). Grátis e preciso.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/decimo-terceiro" />
-        <meta property="og:title" content={`Calculadora Décimo Terceiro ${ACTIVE_YEAR} | Simular Parcelas`} />
-        <meta property="og:description" content={`Veja o valor da sua 1ª e 2ª parcela do 13º ${ACTIVE_YEAR} em segundos.`} />
-        <meta property="og:url" content="https://calculadorasalariobr.com.br/decimo-terceiro" />
       </Helmet>
 
       <Schema data={thirteenthSchema} />
@@ -248,7 +265,7 @@ const ThirteenthView: React.FC = () => {
 
         <section className="w-full lg:w-7/12 relative z-10 min-w-0">
           {result && (
-            <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6 min-w-0">
+            <div ref={resultsRef} className="space-y-6 animate-fade-in scroll-mt-6 min-w-0" aria-live="polite">
               <h3 className="font-bold text-slate-700 md:text-lg">Fluxo de Recebimento</h3>
 
               <div className="bg-emerald-50 border border-emerald-100 p-5 sm:p-6 rounded-2xl relative overflow-hidden shadow-sm min-w-0">
@@ -301,14 +318,6 @@ const ThirteenthView: React.FC = () => {
                   summaryText={`13º Salário ${ACTIVE_YEAR}: Bruto ${formatCurrency(result.totalGross)} | 1ª Parcela: ${formatCurrency(result.parcel1.value)} | Total Líquido: ${formatCurrency(totalNetWithAlimony)}`}
                   shareUrl={getShareUrl(`/decimo-terceiro?salario=${data.grossSalary}`)}
                 />
-                <button
-                  type="button"
-                  onClick={() => import('../../utils/pdfGenerator').then((mod) => mod.generateThirteenthPdf(result))}
-                  className="flex items-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all active:scale-95 group"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" className="group-hover:translate-y-0.5 transition-transform" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" /></svg>
-                  Baixar Resumo 13º (PDF)
-                </button>
               </div>
             </div>
           )}

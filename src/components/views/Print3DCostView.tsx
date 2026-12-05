@@ -229,8 +229,8 @@ const Print3DCostView: React.FC = () => {
     URL.revokeObjectURL(url);
   };
 
-  const pageTitle = `Calculadora de Custo de Impressão 3D ${ACTIVE_YEAR} | Preço de Venda e Margem`;
-  const pageDesc = `Calcule o custo real de impressão 3D em ${ACTIVE_YEAR}: filamento/resina, energia elétrica, depreciação, manutenção, taxa de falha, mão de obra, taxas de marketplace e margem líquida.`;
+  const pageTitle = `Calculadora de Impressão 3D ${ACTIVE_YEAR} | Custo e Preço de Venda`;
+  const pageDesc = `Calcule o custo real de impressão 3D em ${ACTIVE_YEAR}: filamento/resina, energia, depreciação, manutenção, falhas, mão de obra e margem líquida.`;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -603,31 +603,6 @@ const Print3DCostView: React.FC = () => {
           </table>
         </div>
       </section>
-
-      <Schema
-        data={{
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: [
-            {
-              '@type': 'Question',
-              name: 'Como calcular o custo real de uma impressão 3D?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'Some o custo do filamento ou resina (incluindo perdas e suportes), energia elétrica (kWh × tarifa), depreciação da impressora por hora, manutenção, reserva para falhas, mão de obra e embalagem. Para definir o preço de venda, divida o custo total por (1 - soma das taxas de marketplace, impostos e margem líquida desejada).',
-              },
-            },
-            {
-              '@type': 'Question',
-              name: 'Qual a potência média de uma impressora 3D em Watts?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'Impressoras FDM abertas (como Bambu Lab A1 e Ender-3) consomem em média de 95W a 155W durante a impressão contínua após aquecer a mesa. Modelos fechados chegam a 150W–230W, enquanto impressoras de resina SLA consomem cerca de 55W a 75W.',
-              },
-            },
-          ],
-        }}
-      />
     </div>
   );
 };

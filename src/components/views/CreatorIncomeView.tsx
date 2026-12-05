@@ -179,7 +179,7 @@ const CreatorIncomeView: React.FC = () => {
           </div>
         </section>
 
-        <section className="w-full lg:w-7/12 space-y-6 min-w-0">
+        <section className="w-full lg:w-7/12 space-y-6 min-w-0" aria-live="polite">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <ResultCard label="Bruto Total (Mês)" value={sim.totalGrossBrl} />
             <ResultCard label={sim.meiEligible ? 'Líquido no MEI (Mês)' : 'Líquido Simples PJ (Mês)'} value={sim.meiEligible ? sim.netMei : sim.netPj} isMain />

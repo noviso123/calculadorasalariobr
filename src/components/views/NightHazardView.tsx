@@ -129,7 +129,7 @@ const NightHazardView: React.FC = () => {
           </label>
         </section>
 
-        <section className="w-full lg:w-7/12 space-y-6 min-w-0">
+        <section className="w-full lg:w-7/12 space-y-6 min-w-0" aria-live="polite">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <ResultCard label="Total de Adicionais" value={calc.totalAdditions} />
             <ResultCard label="Bruto com Adicionais" value={calc.totalGross} isMain />

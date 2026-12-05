@@ -1491,4 +1491,228 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       { to: '/calculadora-agua', label: 'Água Corporal Diária' },
     ],
   },
+  'salario-bruto-reverso': {
+    title: 'Salário Bruto Reverso: Quanto Preciso Ganhar para Receber X Líquido?',
+    summary:
+      'Informe o líquido desejado e descubra o bruto necessário, já com INSS e IRRF de 2026 (Lei nº 15.270/2025). Útil para negociar propostas e comparar ofertas de emprego.',
+    bullets: [
+      'O cálculo é reverso: parte do líquido desejado e encontra o bruto cuja simulação (INSS + IRRF) resulta nesse líquido.',
+      'O INSS é progressivo (7,5% a 14%, teto de R$ 8.475,55) e o IRRF é zero até R$ 5.000,00, com redução gradual até R$ 7.350,00.',
+      'A simulação considera um trabalhador sem dependentes e sem descontos opcionais; com dependentes, o bruto necessário é menor.',
+    ],
+    faqs: [
+      {
+        q: 'Como funciona o cálculo do salário bruto reverso?',
+        a: 'O simulador testa valores de bruto até encontrar aquele cujo líquido — bruto menos INSS e IRRF, pelas tabelas oficiais de 2026 — é igual ao líquido desejado. Como o líquido cresce sempre com o bruto, a busca converge para um único valor.',
+      },
+      {
+        q: 'Por que o bruto necessário é sempre maior que o líquido desejado?',
+        a: 'Porque INSS e IRRF são descontados do bruto. Para receber R$ 5.000,00 líquidos, por exemplo, o bruto precisa cobrir o INSS de R$ 501,51 mais o IRRF da faixa — e a diferença cresce nos salários mais altos, onde a carga chega a 25,58% em R$ 10.000,00.',
+      },
+      {
+        q: 'Dependentes mudam o bruto necessário?',
+        a: 'Sim. Cada dependente deduz R$ 189,59 da base do IRRF, reduzindo o imposto — e, portanto, o bruto necessário para o mesmo líquido. A simulação desta página usa zero dependentes; para o seu caso exato, use a calculadora principal de salário líquido.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Calcular do Bruto para o Líquido' },
+      { to: '/trocar-emprego', label: 'Comparar Propostas de Emprego' },
+      { to: '/salario-liquido/5000', label: 'Líquido de R$ 5.000,00' },
+      { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026' },
+    ],
+  },
+  aposentadoria: {
+    title: 'Aposentadoria e Salário: Como o INSS do Holerite se Relaciona com o Benefício',
+    summary:
+      'Entenda como a contribuição mensal ao INSS descontada do salário mantém o vínculo com a Previdência, quanto você contribui por mês em 2026 e onde conferir seu tempo de contribuição.',
+    bullets: [
+      'A contribuição mensal ao INSS é o vínculo com a Previdência Social: sem contribuição no mês, não há registro daquele período.',
+      'O INSS do empregado é progressivo (7,5% a 14%) e trava em R$ 988,09 por mês, no teto de R$ 8.475,55.',
+      'Autônomos contribuem com 11% ou 20% e o MEI recolhe o DAS mensal, que inclui 5% do salário mínimo para o INSS.',
+    ],
+    faqs: [
+      {
+        q: 'Quanto eu contribuo ao INSS por mês?',
+        a: 'Depende do salário: sobre o mínimo de R$ 1.621,00, a contribuição é de R$ 121,58; sobre R$ 3.000,00, de R$ 248,60; sobre R$ 5.000,00, de R$ 501,51. Acima do teto de R$ 8.475,55, a contribuição trava em R$ 988,09 por mês.',
+      },
+      {
+        q: 'O valor da aposentadoria depende do meu salário?',
+        a: 'De forma geral, sim: o benefício está ligado aos salários sobre os quais você contribuiu ao longo da vida. Contribuir sempre sobre o mínimo, mesmo ganhando mais, tende a reduzir o valor futuro do benefício.',
+      },
+      {
+        q: 'Onde confiro meu tempo de contribuição e meu extrato?',
+        a: 'No Meu INSS (gov.br), no extrato de contribuições (CNIS), que mostra mês a mês o que foi recolhido em seu nome. É lá também que se confere a situação exata para pedir o benefício, pois idade e tempo exigidos variam por caso e por regra de transição.',
+      },
+    ],
+    popularSearches: [
+      { to: '/inss-autonomo-mei', label: 'INSS para Autônomo e MEI' },
+      { to: '/fgts', label: 'Simulador de FGTS' },
+      { to: '/tabela-inss-irrf', label: 'Tabela INSS 2026' },
+      { to: '/', label: 'Calculadora de Salário Líquido' },
+    ],
+  },
+  'aviso-previo': {
+    title: 'Aviso Prévio: Quantos Dias, Quanto Vale e Trabalhado ou Indenizado',
+    summary:
+      'Na dispensa sem justa causa, o aviso prévio é de 30 dias mais 3 dias por ano completo de serviço, até 90 dias (Lei nº 12.506/2011). Calcule o valor e entenda a diferença entre trabalhado e indenizado.',
+    bullets: [
+      'Aviso prévio: 30 dias + 3 dias por ano completo de serviço, até o limite de 90 dias.',
+      'O aviso indenizado é pago no termo de rescisão e não sofre desconto de INSS nem de IRRF.',
+      'O aviso indenizado projeta a data de saída e conta para os avos de férias e de 13º proporcionais.',
+    ],
+    faqs: [
+      {
+        q: 'Quantos dias de aviso prévio eu tenho direito?',
+        a: 'Na dispensa sem justa causa, 30 dias mais 3 dias por ano completo de serviço, até o limite de 90 dias (Lei nº 12.506/2011). Com 2 anos de casa, são 36 dias; com 20 anos ou mais, 90 dias.',
+      },
+      {
+        q: 'Qual a diferença entre aviso trabalhado e indenizado?',
+        a: 'No trabalhado, o empregado cumpre o período e recebe o salário normal, com os descontos habituais. No indenizado, a empresa paga o valor correspondente no termo de rescisão, sem o empregado trabalhar os dias — e esse valor não sofre INSS nem IRRF.',
+      },
+      {
+        q: 'O aviso prévio muda o valor da rescisão?',
+        a: 'Sim. Além do próprio valor do aviso, a projeção da data de saída conta para os avos de férias proporcionais e de 13º proporcional. No acordo consensual (art. 484-A), o aviso indenizado é pago pela metade (50%).',
+      },
+    ],
+    popularSearches: [
+      { to: '/rescisao', label: 'Calculadora Completa de Rescisão' },
+      { to: '/seguro-desemprego', label: 'Seguro-Desemprego' },
+      { to: '/guia/rescisao-clt', label: 'Guia: Rescisão CLT' },
+      { to: '/ferias', label: 'Calculadora de Férias CLT' },
+    ],
+  },
+  'salario-minimo': {
+    title: 'Salário Mínimo 2026: Valor Oficial, Líquido, Histórico e o que Ele Afeta',
+    summary:
+      'O salário mínimo nacional de 2026 é R$ 1.621,00 (Decreto nº 12.797/2025). Veja quanto sobra líquido, o histórico validado e tudo o que é calculado sobre o piso.',
+    bullets: [
+      'Salário mínimo 2026: R$ 1.621,00 — líquido de R$ 1.499,42 após INSS de R$ 121,58, sem IRRF.',
+      'O piso é a base da primeira faixa do INSS (7,5%), da insalubridade (10%, 20% ou 40% do mínimo) e do piso do seguro-desemprego.',
+      'Para 2027, o valor é apenas uma proposta do PLOA, aguardando Decreto Presidencial.',
+    ],
+    faqs: [
+      {
+        q: 'Qual o valor do salário mínimo em 2026?',
+        a: 'R$ 1.621,00 por mês, fixado pelo Decreto nº 12.797/2025. Quem ganha o mínimo desconta R$ 121,58 de INSS (7,5%) e não paga IRRF, ficando com R$ 1.499,42 líquidos.',
+      },
+      {
+        q: 'Quanto vale 1 hora de trabalho de quem ganha o mínimo?',
+        a: 'Na jornada padrão de 220 horas mensais, 1 hora normal vale R$ 7,37 e 1 hora extra de 50% vale R$ 11,05.',
+      },
+      {
+        q: 'O que muda quando o salário mínimo é reajustado?',
+        a: 'Mudam o piso salarial, a primeira faixa do INSS, o valor da insalubridade (10%, 20% ou 40% do mínimo), o salário-família, o piso do seguro-desemprego e o DAS-MEI, que inclui 5% do mínimo para o INSS.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Calculadora de Salário Líquido' },
+      { to: '/salario-minimo-2027', label: 'Salário Mínimo 2027 (Projeção)' },
+      { to: '/tabela-inss-irrf', label: 'Tabela INSS 2026' },
+      { to: '/salario-liquido/2000', label: 'Líquido de R$ 2.000,00' },
+    ],
+  },
+  'salario-liquido-2000': {
+    title: 'Salário Líquido de R$ 2.000 em 2026 — Quanto Sobra?',
+    summary:
+      'Com bruto de R$ 2.000,00, o INSS é de R$ 155,69 e o IRRF é zero em 2026, restando R$ 1.844,31 líquidos — sem dependentes e sem descontos opcionais.',
+    bullets: [
+      'INSS de R$ 155,69 (alíquota efetiva de 7,78%) e IRRF de R$ 0,00: o rendimento está abaixo da isenção de R$ 5.000,00.',
+      'FGTS de R$ 160,00 por mês, depositado pela empresa sem descontar do salário.',
+      'Hora normal de R$ 9,09 e hora extra de 50% de R$ 13,64 (divisor 220).',
+    ],
+    faqs: [
+      {
+        q: 'Quanto sobra de um salário bruto de R$ 2.000 em 2026?',
+        a: 'R$ 1.844,31 líquidos: o desconto é só o INSS de R$ 155,69, pois o IRRF é zero até R$ 5.000,00 de rendimento (Lei nº 15.270/2025). A empresa ainda deposita R$ 160,00 de FGTS.',
+      },
+      {
+        q: 'Quem ganha R$ 2.000 paga Imposto de Renda?',
+        a: 'Não. Em 2026, quem ganha até R$ 5.000,00 não paga IRRF na fonte. O imposto só aparece a partir de R$ 5.000,01, com redução gradual até R$ 7.350,00.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Simular Outro Salário' },
+      { to: '/salario-liquido/3000', label: 'Líquido de R$ 3.000,00' },
+      { to: '/salario-liquido/5000', label: 'Líquido de R$ 5.000,00' },
+      { to: '/salario-bruto-reverso', label: 'Bruto Reverso: Quanto Preciso Ganhar?' },
+    ],
+  },
+  'salario-liquido-3000': {
+    title: 'Salário Líquido de R$ 3.000 em 2026 — Quanto Sobra?',
+    summary:
+      'Com bruto de R$ 3.000,00, o INSS é de R$ 248,60 e o IRRF é zero em 2026, restando R$ 2.751,40 líquidos — sem dependentes e sem descontos opcionais.',
+    bullets: [
+      'INSS de R$ 248,60 (alíquota efetiva de 8,29%) e IRRF de R$ 0,00: o rendimento está abaixo da isenção de R$ 5.000,00.',
+      'FGTS de R$ 240,00 por mês, depositado pela empresa sem descontar do salário.',
+      'Hora normal de R$ 13,64 e hora extra de 50% de R$ 20,45 (divisor 220).',
+    ],
+    faqs: [
+      {
+        q: 'Quanto sobra de um salário bruto de R$ 3.000 em 2026?',
+        a: 'R$ 2.751,40 líquidos: o desconto é só o INSS de R$ 248,60, pois o IRRF é zero até R$ 5.000,00 de rendimento (Lei nº 15.270/2025). A empresa ainda deposita R$ 240,00 de FGTS.',
+      },
+      {
+        q: 'Quem ganha R$ 3.000 paga Imposto de Renda?',
+        a: 'Não. Em 2026, quem ganha até R$ 5.000,00 não paga IRRF na fonte. O imposto só aparece a partir de R$ 5.000,01, com redução gradual até R$ 7.350,00.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Simular Outro Salário' },
+      { to: '/salario-liquido/2000', label: 'Líquido de R$ 2.000,00' },
+      { to: '/salario-liquido/5000', label: 'Líquido de R$ 5.000,00' },
+      { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026' },
+    ],
+  },
+  'salario-liquido-5000': {
+    title: 'Salário Líquido de R$ 5.000 em 2026 — Quanto Sobra?',
+    summary:
+      'Com bruto de R$ 5.000,00, o INSS é de R$ 501,51 e o IRRF é zero em 2026, restando R$ 4.498,49 líquidos — o maior salário totalmente isento de IRRF, sem dependentes.',
+    bullets: [
+      'INSS de R$ 501,51 (alíquota efetiva de 10,03%) e IRRF de R$ 0,00: é o limite exato da isenção da Lei nº 15.270/2025.',
+      'A partir de R$ 5.000,01 o redutor diminui e o IRRF aparece: em R$ 6.000,00 o imposto já é de R$ 385,10.',
+      'FGTS de R$ 400,00 por mês, depositado pela empresa sem descontar do salário.',
+    ],
+    faqs: [
+      {
+        q: 'Quanto sobra de um salário bruto de R$ 5.000 em 2026?',
+        a: 'R$ 4.498,49 líquidos: o desconto é só o INSS de R$ 501,51. O IRRF é zero porque R$ 5.000,00 é o limite exato da isenção da Lei nº 15.270/2025 — o maior salário totalmente isento de IRRF na fonte em 2026.',
+      },
+      {
+        q: 'O que acontece se o salário passar de R$ 5.000?',
+        a: 'Entre R$ 5.000,01 e R$ 7.350,00 vale o redutor linear da Lei nº 15.270/2025, que reduz o imposto gradualmente. Em R$ 6.000,00, por exemplo, o IRRF já é de R$ 385,10 e o líquido é de R$ 4.973,39 — só R$ 474,90 a mais que em R$ 5.000,00.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Simular Outro Salário' },
+      { to: '/salario-liquido/3000', label: 'Líquido de R$ 3.000,00' },
+      { to: '/salario-liquido/10000', label: 'Líquido de R$ 10.000,00' },
+      { to: '/salario-bruto-reverso', label: 'Bruto Reverso: Quanto Preciso Ganhar?' },
+    ],
+  },
+  'salario-liquido-10000': {
+    title: 'Salário Líquido de R$ 10.000 em 2026 — Quanto Sobra?',
+    summary:
+      'Com bruto de R$ 10.000,00, o INSS trava em R$ 988,09 (teto) e o IRRF é de R$ 1.569,55, restando R$ 7.442,36 líquidos — sem dependentes e sem descontos opcionais.',
+    bullets: [
+      'INSS de R$ 988,09, o máximo permitido (teto de R$ 8.475,55), e IRRF de R$ 1.569,55 — carga total de 25,58% do bruto.',
+      'Acima do teto, o INSS não cresce mais: qualquer aumento do bruto é tributado só pelo IRRF, a 27,5%.',
+      'FGTS de R$ 800,00 por mês, depositado pela empresa sem descontar do salário.',
+    ],
+    faqs: [
+      {
+        q: 'Quanto sobra de um salário bruto de R$ 10.000 em 2026?',
+        a: 'R$ 7.442,36 líquidos: INSS de R$ 988,09 (travado no teto) e IRRF de R$ 1.569,55. A carga total (INSS + IRRF) é de R$ 2.557,64, ou 25,58% do bruto.',
+      },
+      {
+        q: 'Por que o INSS de quem ganha R$ 10.000 não é 14% do salário?',
+        a: 'Porque o INSS é progressivo por faixas e trava no teto de R$ 8.475,55: o desconto máximo é sempre R$ 988,09 por mês, qualquer que seja o salário acima do teto. A alíquota efetiva em R$ 10.000,00 é de 9,88%.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Simular Outro Salário' },
+      { to: '/salario-liquido/5000', label: 'Líquido de R$ 5.000,00' },
+      { to: '/salario-liquido/3000', label: 'Líquido de R$ 3.000,00' },
+      { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026' },
+    ],
+  },
 };
