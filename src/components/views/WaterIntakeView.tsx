@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import Schema from '../Schema';
 import { Droplets, Sun, Activity } from 'lucide-react';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 
@@ -66,6 +67,18 @@ export default function WaterIntakeView() {
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-agua" />
       </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'Calculadora de Água Diária 2026: Litros Ideais por Dia',
+          description: 'Descubra quantos litros e copos de água você deve beber por dia de acordo com seu peso, idade, nível de atividade física e clima.',
+          url: 'https://calculadorasalariobr.com.br/calculadora-agua',
+          applicationCategory: 'HealthApplication',
+          operatingSystem: 'All',
+        }}
+      />
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-3 bg-sky-100 text-sky-700 rounded-2xl">

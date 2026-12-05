@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import Schema from '../Schema';
 import { Droplets, Gauge, Home, AlertTriangle, TrendingDown } from 'lucide-react';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { formatCurrency } from '../../utils/formatters';
@@ -235,6 +236,18 @@ export default function WaterBillView() {
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/consumo-agua" />
       </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'Calculadora de Conta de Água 2026 | Consumo em m³',
+          description: 'Estime sua conta de água mensal em m³ por hábitos ou leitura do hidrômetro, compare tarifas (Sabesp, Copasa, Sanepar) e identifique vazamentos.',
+          url: 'https://calculadorasalariobr.com.br/consumo-agua',
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'All',
+        }}
+      />
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
           <div className="flex items-center gap-3">
