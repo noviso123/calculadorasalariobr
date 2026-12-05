@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, Calculator, Calendar, Scale } from 'lucide-react';
+import { useSimulationShare } from '../../context/SimulationShareContext';
 import { TABELA_2026 } from '../../config/tabelas/2026';
 import { TABELA_2027 } from '../../config/tabelas/2027';
 import { buildParametersFromRegistry } from '../../config/yearTransitionEngine';
@@ -105,6 +106,27 @@ const Seasonal2027View: React.FC<Props> = ({ mode }) => {
 
   const activeSim = selectedYear === 2027 ? comparison.sim2027 : comparison.sim2026;
   const canonicalUrl = `${CANONICAL_ORIGIN}${meta.path}`;
+
+  const { registerSimulation, clearSimulation } = useSimulationShare();
+
+  // Expõe a simulação do ano-base selecionado para o PDF e o WhatsApp
+  // unificados da barra genérica (CalculatorPage).
+  useEffect(() => {
+    registerSimulation({
+      title: `${meta.h1} — Bruto ${formatCurrency(activeSim.grossSalary)}`,
+      gross: activeSim.grossSalary,
+      inss: activeSim.inss,
+      irrf: activeSim.irpf,
+      net: activeSim.finalNetSalary,
+      rows: [
+        ['Ano-base', selectedYear === 2027 ? '2027 (Projeção)' : '2026 (Oficial)'],
+        ['Líquido 2026', formatCurrency(comparison.sim2026.finalNetSalary)],
+        ['Líquido 2027', formatCurrency(comparison.sim2027.finalNetSalary)],
+        ['Dif. 2027 vs 2026', `${comparison.diffNet >= 0 ? '+' : ''}${formatCurrency(comparison.diffNet)}`],
+      ],
+    });
+    return () => clearSimulation();
+  }, [activeSim, comparison, selectedYear, meta.h1, registerSimulation, clearSimulation]);
 
   return (
     <div className="space-y-8 animate-fade-in">

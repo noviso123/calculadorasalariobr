@@ -481,7 +481,7 @@ describe('Integridade das 67 Calculadoras, 4 Páginas Institucionais e Comparati
     const prerenderSource = fs.readFileSync(path.join(ROOT_DIR, 'scripts/prerender-ssr.js'), 'utf-8');
 
     const calcMatches = [...appSource.matchAll(/<CalculatorPage\s+view="([^"]+)"/g)];
-    expect(calcMatches).toHaveLength(76);
+    expect(calcMatches).toHaveLength(79); // 76 calculadoras + 3 projeções 2027 (Seasonal2027View)
 
     const routesBlock = prerenderSource.match(/const routesToPrerender = \[([\s\S]*?)\];/)?.[1] ?? '';
     const prerenderRoutes = [...routesBlock.matchAll(/'(\/[^']*)'/g)].map((m) => m[1]);

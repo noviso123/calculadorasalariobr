@@ -272,9 +272,9 @@ const App: React.FC = () => {
           <Route path="calculadora-calorias" element={<CalculatorPage view="calculadora-calorias"><CalorieMacrosView /></CalculatorPage>} />
           <Route path="gerador-senhas" element={<CalculatorPage view="gerador-senhas"><PasswordGeneratorView /></CalculatorPage>} />
           <Route path="consumo-agua" element={<CalculatorPage view="consumo-agua"><WaterBillView /></CalculatorPage>} />
-          <Route path="salario-minimo-2027" element={<Seasonal2027View mode="salario-minimo-2027" />} />
-          <Route path="tabela-inss-2027" element={<Seasonal2027View mode="tabela-inss-2027" />} />
-          <Route path="salario-liquido-2027" element={<Seasonal2027View mode="salario-liquido-2027" />} />
+          <Route path="salario-minimo-2027" element={<CalculatorPage view="salario-minimo-2027"><Seasonal2027View mode="salario-minimo-2027" /></CalculatorPage>} />
+          <Route path="tabela-inss-2027" element={<CalculatorPage view="tabela-inss-2027"><Seasonal2027View mode="tabela-inss-2027" /></CalculatorPage>} />
+          <Route path="salario-liquido-2027" element={<CalculatorPage view="salario-liquido-2027"><Seasonal2027View mode="salario-liquido-2027" /></CalculatorPage>} />
           <Route path="guias" element={<GuidesIndexView />} />
           <Route path="salario-bruto-reverso" element={<CalculatorPage view="salario-bruto-reverso"><ReverseSalaryView /></CalculatorPage>} />
           <Route path="aposentadoria" element={<CalculatorPage view="aposentadoria"><RetirementView /></CalculatorPage>} />
