@@ -198,7 +198,7 @@ const RuleOfThreeView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Regra de Três (${mode === 'direct' ? 'Direta' : 'Inversa'}): ${a} → ${b} | ${c} → X = ${sim.x.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}`}
+        summaryText={`Regra de Três (${mode === 'direct' ? 'Direta' : 'Inversa'}): ${a} → ${b}\n${c} → X = ${sim.x.toLocaleString('pt-BR', { maximumFractionDigits: 4 })}`}
         shareUrl={getShareUrl('/regra-de-tres')}
       />
     </div>

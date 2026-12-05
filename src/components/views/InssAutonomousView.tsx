@@ -158,7 +158,7 @@ const InssAutonomousView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`INSS ${ACTIVE_YEAR} (${result.rateLabel}): Base ${formatCurrency(result.base)} | Guia Mensal: ${formatCurrency(result.inss)}`}
+            summaryText={`INSS ${ACTIVE_YEAR} (${result.rateLabel}): Base ${formatCurrency(result.base)}\nGuia Mensal: ${formatCurrency(result.inss)}`}
             shareUrl={`https://calculadorasalariobr.com.br/inss-autonomo-mei?salario=${income}`}
           />
 

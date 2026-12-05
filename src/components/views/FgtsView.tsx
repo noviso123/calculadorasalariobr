@@ -233,7 +233,7 @@ const FgtsView: React.FC = () => {
 
                 <div className="flex flex-col items-center gap-3 pt-4">
                   <ShareResultActions
-                    summaryText={`FGTS ${ACTIVE_YEAR}: Depósito Mensal ${formatCurrency(result.monthlyDeposit)} | Saque-Aniversário: ${formatCurrency(result.birthdayWithdrawalCurrent)} | Multa 40%: ${formatCurrency(result.fine40Current)}`}
+                    summaryText={`FGTS ${ACTIVE_YEAR}: Depósito Mensal ${formatCurrency(result.monthlyDeposit)}\nSaque-Aniversário: ${formatCurrency(result.birthdayWithdrawalCurrent)}\nMulta 40%: ${formatCurrency(result.fine40Current)}`}
                     shareUrl="https://calculadorasalariobr.com.br/fgts"
                   />
                 </div>

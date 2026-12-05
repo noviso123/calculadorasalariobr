@@ -259,7 +259,7 @@ const EmployerCostView: React.FC = () => {
 
                 <div className="flex flex-col items-center gap-3 pt-5">
                   <ShareResultActions
-                    summaryText={`Custo de Funcionário CLT ${ACTIVE_YEAR}: Salário Base ${formatCurrency(result.grossSalary)} | Encargos + Provisões: ${formatCurrency(result.totalMonthlyCost - result.grossSalary - result.benefitsTotal)} | Benefícios: ${formatCurrency(result.benefitsTotal)} | Custo Mensal Total: ${formatCurrency(result.totalMonthlyCost)}`}
+                    summaryText={`Custo de Funcionário CLT ${ACTIVE_YEAR}: Salário Base ${formatCurrency(result.grossSalary)}\nEncargos + Provisões: ${formatCurrency(result.totalMonthlyCost - result.grossSalary - result.benefitsTotal)}\nBenefícios: ${formatCurrency(result.benefitsTotal)}\nCusto Mensal Total: ${formatCurrency(result.totalMonthlyCost)}`}
                     shareUrl="https://calculadorasalariobr.com.br/custo-funcionario"
                   />
                 </div>

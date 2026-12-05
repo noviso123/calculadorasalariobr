@@ -169,7 +169,7 @@ const EnergyCostView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Consumo de Energia (${watts}W, ${hoursPerDay}h/dia, ${FLAG_OPTIONS[flag].label}): ${sim.monthlyKwh.toFixed(1)} kWh/mês | Custo Mensal: ${formatCurrency(sim.monthlyCost)} | Anual: ${formatCurrency(sim.annualCost)}`}
+            summaryText={`Consumo de Energia (${watts}W, ${hoursPerDay}h/dia, ${FLAG_OPTIONS[flag].label}): ${sim.monthlyKwh.toFixed(1)} kWh/mês\nCusto Mensal: ${formatCurrency(sim.monthlyCost)}\nAnual: ${formatCurrency(sim.annualCost)}`}
             shareUrl="https://calculadorasalariobr.com.br/consumo-energia"
           />
 

@@ -33,7 +33,13 @@ const NoticePeriodView: React.FC = () => {
     registerSimulation({
       title: `Aviso Prévio ${ACTIVE_YEAR}`,
       gross: sim.safeGross,
+      // H2: o "líquido" aqui é o valor do aviso (não um salário
+      // líquido), e o bruto é o salário mensal. Os rótulos dizem isso;
+      // a dedup por rótulo+valor descarta as rows "Salário bruto
+      // mensal" e "Valor do aviso", que repetem os canônicos.
+      grossLabel: 'Salário Bruto Mensal',
       net: sim.value,
+      netLabel: 'Valor do Aviso',
       rows: [
         ['Dias de aviso', `${sim.days} dias (${sim.safeYears} anos de casa)`],
         ['Valor do aviso', formatCurrency(sim.value)],

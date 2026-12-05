@@ -73,6 +73,10 @@ const UnemploymentView: React.FC = () => {
     }
     registerSimulation({
       ...share,
+      // H2: o bruto é a média salarial e o "líquido" é o total do
+      // benefício — os rótulos dizem isso, em vez de "Bruto"/"Líquido".
+      grossLabel: 'Média Salarial',
+      netLabel: 'Total do Benefício',
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateUnemploymentPdf(result)),
     });
     return () => clearSimulation();
@@ -262,7 +266,8 @@ const UnemploymentView: React.FC = () => {
                 {result.eligible && (
                   <div className="flex flex-col items-center gap-3 pt-4">
                     <ShareResultActions
-                      summaryText={`Seguro-Desemprego ${ACTIVE_YEAR}: ${result.parcelsCount} parcelas de ${formatCurrency(result.installmentValue)} | Total: ${formatCurrency(result.totalBenefit)}`}
+                      summaryText={`Seguro-Desemprego ${ACTIVE_YEAR}: ${result.parcelsCount} parcelas de ${formatCurrency(result.installmentValue)}
+Total: ${formatCurrency(result.totalBenefit)}`}
                       shareUrl="https://calculadorasalariobr.com.br/seguro-desemprego"
                     />
                   </div>

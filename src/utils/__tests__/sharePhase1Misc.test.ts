@@ -111,7 +111,7 @@ describe('H9 — seguro-desemprego inelegível não é registrado', () => {
     expect(share!.net).toBeCloseTo(9666.64, 2);
     expect(rowValue(share!.rows, 'Parcelas')).toContain('4 parcelas de');
     expect(rowValue(share!.rows, 'Parcelas')).toContain(formatCurrency(2416.66));
-    expect(rowValue(share!.rows, 'Total Estimado')).toBe(formatCurrency(9666.64));
+    expect(rowValue(share!.rows, 'Total do Benefício')).toBe(formatCurrency(9666.64));
   });
 });
 

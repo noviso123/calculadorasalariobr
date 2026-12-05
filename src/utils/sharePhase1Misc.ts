@@ -50,9 +50,9 @@ export const buildUnemploymentShare = (
     gross: result.averageSalary,
     net: result.totalBenefit,
     rows: [
-      ['Média dos Últimos Salários', formatCurrency(result.averageSalary)],
+      ['Média Salarial', formatCurrency(result.averageSalary)],
       ['Parcelas', `${result.parcelsCount} parcelas de ${formatCurrency(result.installmentValue)}`],
-      ['Total Estimado', formatCurrency(result.totalBenefit)],
+      ['Total do Benefício', formatCurrency(result.totalBenefit)],
     ],
   };
 };
@@ -88,7 +88,7 @@ export const buildIrpfShare = (
   ];
 
   return {
-    summaryText: `Simulador IRPF ${ACTIVE_YEAR}: Imposto Devido Mensal: ${formatCurrency(result.taxValue)} | Alíquota Efetiva: ${result.effectiveRate.toFixed(2)}% | Regime: ${regimeLabel}`,
+    summaryText: `Simulador IRPF ${ACTIVE_YEAR}: Imposto Devido Mensal: ${formatCurrency(result.taxValue)}\nAlíquota Efetiva: ${result.effectiveRate.toFixed(2)}%\nRegime: ${regimeLabel}`,
     simulation: {
       title: `Simulador IRPF ${ACTIVE_YEAR}`,
       gross: result.baseSalary,
@@ -194,7 +194,7 @@ export const buildMcmvShare = (
     `Parcela (${input.amortSystem.toUpperCase()}): ${formatCurrency(input.selectedFirstInstallment)}`,
     `Economia no SAC: ${formatCurrency(economySac)}`,
     ...buildMcmvAlerts(input),
-  ].join(' | ');
+  ].join('\n');
 
   return { summaryText, rows };
 };
@@ -203,9 +203,12 @@ export const buildMcmvShare = (
 // Impressão 3D: com quantidade > 1, os textos mostravam valores
 // UNITÁRIOS enquanto a tela mostra totais. Agora trazem quantidade e
 // totais (com o unitário entre parênteses) e o desconto, quando houver.
-// Com 1 un. e sem desconto o texto é byte-idêntico ao antigo.
-// O separador ` | ` dentro de "(85g | 4h30m)" NÃO é tocado aqui — é o
-// H11 (Fase 2).
+// Com 1 un. e sem desconto os segmentos são os mesmos do antigo; só o
+// separador mudou (`' | '` → `'\n'`, Fase 2/H11).
+// H11 (Fase 2): o resumo agora é estruturado por linhas (`'\n'`), então o
+// ` | ` dentro de "(85g | 4h30m)" não quebra o bullet. A row 'Peça'
+// (`85g | 4h`, sem minutos) alimenta o WhatsApp genérico/PDF e não foi
+// tocada aqui.
 
 export interface Print3DShareInput {
   quantity: number;
@@ -256,7 +259,7 @@ export const buildPrint3DShare = (
     ...(discountPercent > 0
       ? [`Desconto: ${discountPercent}% OFF (sem desconto: ${formatCurrency(input.originalSuggestedPrice)}${quantity > 1 ? '/un.' : ''})`]
       : []),
-  ].join(' | ');
+  ].join('\n');
 
   return { summaryText, rows };
 };
@@ -288,7 +291,7 @@ export const buildFinancingShare = (
     `Juros Totais Price: ${formatCurrency(sim.priceInterest)}`,
     `Juros Totais SAC: ${formatCurrency(sim.sacInterest)}`,
     `Economia no SAC: ${formatCurrency(sim.savingsSac)}`,
-  ].join(' | '),
+  ].join('\n'),
   rows: [
     ['Valor financiado', formatCurrency(amount)],
     ['Prazo', `${months}x (${annualRate}% a.a.)`],
@@ -327,7 +330,7 @@ export const buildHomeFinancingShare = (
       `Juros Totais SAC: ${formatCurrency(interestSac)}`,
       `Juros Totais Price: ${formatCurrency(interestPrice)}`,
       `Economia no SAC: ${formatCurrency(economySac)}`,
-    ].join(' | '),
+    ].join('\n'),
     rows: [
       ['Valor do imóvel', formatCurrency(propertyValue)],
       ['Entrada', formatCurrency(downPayment)],
@@ -356,4 +359,4 @@ export const buildCarFinancingSummaryText = (
     `Financiamento Veículo ${formatCurrency(vehiclePrice)} (Entrada ${formatCurrency(downPayment)}): ${months}x de ${formatCurrency(installment)}`,
     `Total Financiado: ${formatCurrency(totalPaid)}`,
     `Juros Totais: ${formatCurrency(totalInterest)}`,
-  ].join(' | ');
+  ].join('\n');

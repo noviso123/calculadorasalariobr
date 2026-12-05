@@ -64,4 +64,4 @@ export const buildSalarySummaryText = (
       ? [`Empréstimo Consignado: ${formatCurrency(result.consignedDiscount)}`]
       : []),
     `Salário Líquido (${ACTIVE_YEAR}): ${formatCurrency(result.finalNetSalary)}`,
-  ].join(' | ');
+  ].join('\n');

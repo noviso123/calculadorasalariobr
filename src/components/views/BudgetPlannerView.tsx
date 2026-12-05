@@ -196,7 +196,7 @@ const BudgetPlannerView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Orçamento Mensal ${ACTIVE_YEAR}: Renda ${formatCurrency(monthlyIncome)} | Contas ${formatCurrency(sim.totalBills)} (${sim.committedPct.toFixed(0)}%) | Saldo Livre: ${formatCurrency(sim.freeBalance)} (${formatCurrency(sim.dailyAllowance)}/dia).`}
+            summaryText={`Orçamento Mensal ${ACTIVE_YEAR}: Renda ${formatCurrency(monthlyIncome)}\nContas ${formatCurrency(sim.totalBills)} (${sim.committedPct.toFixed(0)}%)\nSaldo Livre: ${formatCurrency(sim.freeBalance)} (${formatCurrency(sim.dailyAllowance)}/dia).`}
             shareUrl={getShareUrl('/orcamento-pessoal')}
           />
 

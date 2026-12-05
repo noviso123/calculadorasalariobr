@@ -352,6 +352,31 @@ interface ShareResultActionsProps {
   shareUrl?: string;
 }
 
+/**
+ * Monta a mensagem de "Copiar Resumo" / "Compartilhar no WhatsApp"
+ * (in-view) a partir do `summaryText` da view.
+ *
+ * Fase 2 (H11): o resumo é estruturado por LINHAS (`\n`) — um bullet por
+ * linha. O `split(' | ')` antigo quebrava segmentos que contêm `' | '`
+ * dentro deles (ex.: "Impressão 3D (85g | 4h30m)"). Fallback de segurança:
+ * textos legados sem `\n` continuam sendo quebrados por `' | '`, para
+ * nenhuma view ficar sem bullets durante a migração. Linhas vazias são
+ * descartadas — um resumo vazio não gera bullets vazios.
+ */
+export function buildShareMessage(summaryText: string, shareUrl: string): string {
+  const segments = summaryText.includes('\n') ? summaryText.split('\n') : summaryText.split(' | ');
+  const lines = segments
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0)
+    .map((item) => `• ${item}`)
+    .join('\n');
+  const footer =
+    '_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._';
+  return lines
+    ? `*Calculadora Salário BR*\n${lines}\n\n${footer}\nSimule grátis: ${shareUrl}`
+    : `*Calculadora Salário BR*\n\n${footer}\nSimule grátis: ${shareUrl}`;
+}
+
 export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ summaryText, shareUrl }) => {
   const [copied, setCopied] = useState(false);
 
@@ -361,13 +386,7 @@ export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ sum
     return 'https://calculadorasalariobr.com.br/';
   };
 
-  const buildMessage = () => {
-    const lines = summaryText
-      .split(' | ')
-      .map((item) => `• ${item.trim()}`)
-      .join('\n');
-    return `*Calculadora Salário BR*\n${lines}\n\n_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._\nSimule grátis: ${getUrl()}`;
-  };
+  const buildMessage = () => buildShareMessage(summaryText, getUrl());
 
   const handleCopy = async () => {
     const fullText = buildMessage();

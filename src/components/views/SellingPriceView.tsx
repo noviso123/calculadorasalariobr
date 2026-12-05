@@ -96,7 +96,7 @@ const SellingPriceView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Precificação: Custo ${formatCurrency(cost)} | Preço de Venda Ideal: ${formatCurrency(sim.sellingPrice)} | Lucro Líquido: ${formatCurrency(sim.profitValue)} (${desiredMarginPercent}%)`}
+            summaryText={`Precificação: Custo ${formatCurrency(cost)}\nPreço de Venda Ideal: ${formatCurrency(sim.sellingPrice)}\nLucro Líquido: ${formatCurrency(sim.profitValue)} (${desiredMarginPercent}%)`}
             shareUrl="https://calculadorasalariobr.com.br/preco-de-venda"
           />
 

@@ -152,7 +152,7 @@ const AlimonyView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Pensão Alimentícia ${ACTIVE_YEAR}: Bruto ${formatCurrency(grossSalary)} | Líquido Base ${formatCurrency(sim.netBeforeAlimony)} | Pensão (${alimonyPercent}%): ${formatCurrency(sim.alimonyValue)} | Restante: ${formatCurrency(sim.remainingNet)}`}
+            summaryText={`Pensão Alimentícia ${ACTIVE_YEAR}: Bruto ${formatCurrency(grossSalary)}\nLíquido Base ${formatCurrency(sim.netBeforeAlimony)}\nPensão (${alimonyPercent}%): ${formatCurrency(sim.alimonyValue)}\nRestante: ${formatCurrency(sim.remainingNet)}`}
             shareUrl={`https://calculadorasalariobr.com.br/pensao-alimenticia?salario=${grossSalary}`}
           />
 

@@ -92,7 +92,7 @@ const SimpleInterestView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Juros Simples: Capital ${formatCurrency(principal)} | Juros (${monthlyRate}% a.m. em ${months} meses): ${formatCurrency(sim.interest)} | Total: ${formatCurrency(sim.total)}`}
+            summaryText={`Juros Simples: Capital ${formatCurrency(principal)}\nJuros (${monthlyRate}% a.m. em ${months} meses): ${formatCurrency(sim.interest)}\nTotal: ${formatCurrency(sim.total)}`}
             shareUrl="https://calculadorasalariobr.com.br/juros-simples"
           />
         </section>

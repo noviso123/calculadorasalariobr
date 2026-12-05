@@ -205,7 +205,7 @@ const RemoteForeignSalaryView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Home Office Exterior ${ACTIVE_YEAR}: ${curMeta.symbol} ${foreignAmount.toLocaleString('pt-BR')} (${formatCurrency(sim.netReceivedBrl)} pós-câmbio) | Líquido PJ: ${formatCurrency(sim.netPj)}/mês (${formatCurrency(sim.annualBrl)}/ano) vs PF: ${formatCurrency(sim.netPf)}/mês.`}
+            summaryText={`Home Office Exterior ${ACTIVE_YEAR}: ${curMeta.symbol} ${foreignAmount.toLocaleString('pt-BR')} (${formatCurrency(sim.netReceivedBrl)} pós-câmbio)\nLíquido PJ: ${formatCurrency(sim.netPj)}/mês (${formatCurrency(sim.annualBrl)}/ano) vs PF: ${formatCurrency(sim.netPf)}/mês.`}
             shareUrl={getShareUrl('/salario-exterior-home-office')}
           />
 

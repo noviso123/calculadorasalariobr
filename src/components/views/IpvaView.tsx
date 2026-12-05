@@ -107,7 +107,7 @@ const IpvaView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Simulador IPVA ${ACTIVE_YEAR}: Veículo ${formatCurrency(fipeValue)} (${ratePercent}%) | Total: ${formatCurrency(sim.fullIpva)} | À Vista: ${formatCurrency(sim.cashValue)}`}
+            summaryText={`Simulador IPVA ${ACTIVE_YEAR}: Veículo ${formatCurrency(fipeValue)} (${ratePercent}%)\nTotal: ${formatCurrency(sim.fullIpva)}\nÀ Vista: ${formatCurrency(sim.cashValue)}`}
             shareUrl="https://calculadorasalariobr.com.br/simulador-ipva"
           />
 

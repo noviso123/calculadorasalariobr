@@ -120,7 +120,7 @@ const DaysBetweenDatesView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Dias entre ${startDate} e ${endDate}: ${sim.totalDays} dias corridos | ${sim.businessDays} dias úteis | ${sim.weekends} sábados/domingos`}
+        summaryText={`Dias entre ${startDate} e ${endDate}: ${sim.totalDays} dias corridos\n${sim.businessDays} dias úteis\n${sim.weekends} sábados/domingos`}
         shareUrl="https://calculadorasalariobr.com.br/dias-entre-datas"
       />
     </div>

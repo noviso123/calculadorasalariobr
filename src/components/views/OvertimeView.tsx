@@ -75,9 +75,13 @@ const OvertimeView: React.FC = () => {
     registerSimulation({
       title: `Horas Extras ${ACTIVE_YEAR}`,
       gross: result.totalGrossExtras,
+      // H2: os canônicos são SÓ as extras, não o salário — o rótulo
+      // diz isso, em vez do genérico "Bruto"/"Líquido".
+      grossLabel: 'Bruto (horas extras)',
       inss: result.additionalInss,
       irrf: result.additionalIrpf,
       net: netExtrasWithAlimony,
+      netLabel: 'Líquido (horas extras)',
       rows: shareTexts.rows,
       downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generateOvertimePdf({ ...result, alimonyDiscount: effectiveAlimony })),
     });

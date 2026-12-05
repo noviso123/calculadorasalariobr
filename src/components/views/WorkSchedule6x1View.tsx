@@ -157,6 +157,10 @@ const WorkSchedule6x1View: React.FC = () => {
     registerSimulation({
       title: `Simulador Escala 6x1 ${ACTIVE_YEAR}`,
       gross: avgSalary,
+      // H2: o canônico é o salário MÉDIO da equipe, não um bruto
+      // mensal individual — o rótulo diz isso. A row "Salário Médio
+      // Bruto" tem o mesmo valor e é descartada pela dedup.
+      grossLabel: 'Salário Médio',
       rows: [
         ['Funcionários na Escala', `${employees} colaboradores`],
         ['Salário Médio Bruto', formatCurrency(avgSalary)],
@@ -385,7 +389,9 @@ const WorkSchedule6x1View: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Simulação Escala 6x1 -> ${sim.scale.label}: ${employees} func. (média ${formatCurrency(avgSalary)}) | Déficit: ${sim.weeklyGapHours}h/sem | Reforço: +${sim.extraEmployeesNeeded} vaga(s) (+${formatCurrency(sim.extraHiringMonthlyCost)}/mês) ou Horas Extras (+${formatCurrency(sim.monthlyOvertimeCost)}/mês)`}
+            summaryText={`Simulação Escala 6x1 -> ${sim.scale.label}: ${employees} func. (média ${formatCurrency(avgSalary)})
+Déficit: ${sim.weeklyGapHours}h/sem
+Reforço: +${sim.extraEmployeesNeeded} vaga(s) (+${formatCurrency(sim.extraHiringMonthlyCost)}/mês) ou Horas Extras (+${formatCurrency(sim.monthlyOvertimeCost)}/mês)`}
             shareUrl="https://calculadorasalariobr.com.br/escala-6x1"
           />
 

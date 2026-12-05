@@ -137,7 +137,7 @@ import MaintenanceView from './components/views/MaintenanceView';
 import { TaxRuntimeProvider, useTaxRuntime } from './context/TaxRuntimeContext';
 import { SimulationShareProvider, useSimulationShare } from './context/SimulationShareContext';
 import { usePdfDownload } from './hooks/usePdfDownload';
-import { formatCurrency } from './utils/formatters';
+import { buildGenericWhatsappMessage } from './utils/whatsappShare';
 import { ViewType } from './types';
 
 const CalculatorPage = ({
@@ -154,28 +154,16 @@ const CalculatorPage = ({
 
   const handleShareWhatsapp = () => {
     const h1 = calcRef.current?.querySelector('h1')?.textContent?.trim() || document.title || 'Simulador';
-    const lines: string[] = [];
-    if (simulation) {
-      // A view ativa registrou a simulação no contexto: o compartilhamento
-      // inclui os valores (bruto / INSS / IRRF / líquido) e as demais
-      // linhas rotuladas, sem duplicar o que já entrou nas linhas canônicas.
-      lines.push(`*${simulation.title}*`);
-      if (simulation.gross !== undefined) lines.push(`• Bruto: ${formatCurrency(simulation.gross)}`);
-      if (simulation.inss !== undefined) lines.push(`• INSS: ${formatCurrency(simulation.inss)}`);
-      if (simulation.irrf !== undefined) lines.push(`• IRRF: ${formatCurrency(simulation.irrf)}`);
-      if (simulation.net !== undefined) lines.push(`• Líquido: ${formatCurrency(simulation.net)}`);
-      const coveredByCanonical = /bruto|inss|irrf|l[ií]quido/i;
-      for (const [label, value] of simulation.rows) {
-        if (lines.length >= 9) break;
-        if (coveredByCanonical.test(label)) continue;
-        lines.push(`• ${label}: ${value}`);
-      }
-      lines.push('', `Simule grátis: ${window.location.href}`);
-    } else {
-      lines.push(`Confira esta simulação (${h1}) na Calculadora Salário BR:`, window.location.href);
-    }
-    lines.push('', '_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._');
-    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
+    // Fase 2 (H1/M1): o texto é montado pelo builder puro em
+    // utils/whatsappShare.ts — mesma dedup do PDF genérico (a row só é
+    // descartada quando rótulo E valor duplicam um canônico) e corte
+    // indicado ("+ N linhas no site") em vez de silencioso.
+    const message = buildGenericWhatsappMessage({
+      simulation,
+      fallbackTitle: h1,
+      pageUrl: window.location.href,
+    });
+    window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (

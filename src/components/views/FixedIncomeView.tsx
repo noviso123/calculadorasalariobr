@@ -112,7 +112,7 @@ const FixedIncomeView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`CDB vs LCI (${formatCurrency(amount)} em ${months} meses): CDB ${cdbPctCdi}% CDI = ${formatCurrency(sim.cdbNetFinal)} | LCI ${lciPctCdi}% CDI = ${formatCurrency(sim.lciNetFinal)}`}
+            summaryText={`CDB vs LCI (${formatCurrency(amount)} em ${months} meses): CDB ${cdbPctCdi}% CDI = ${formatCurrency(sim.cdbNetFinal)}\nLCI ${lciPctCdi}% CDI = ${formatCurrency(sim.lciNetFinal)}`}
             shareUrl="https://calculadorasalariobr.com.br/simulador-cdb-lci"
           />
 

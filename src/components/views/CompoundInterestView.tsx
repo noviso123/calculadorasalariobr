@@ -112,7 +112,7 @@ const CompoundInterestView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Juros Compostos ${ACTIVE_YEAR}: Investido ${formatCurrency(sim.totalInvested)} | Juros ${formatCurrency(sim.totalInterest)} | Final em ${years} anos (${annualRate}% a.a.): ${formatCurrency(sim.finalBalance)}`}
+            summaryText={`Juros Compostos ${ACTIVE_YEAR}: Investido ${formatCurrency(sim.totalInvested)}\nJuros ${formatCurrency(sim.totalInterest)}\nFinal em ${years} anos (${annualRate}% a.a.): ${formatCurrency(sim.finalBalance)}`}
             shareUrl="https://calculadorasalariobr.com.br/juros-compostos"
           />
 

@@ -54,7 +54,7 @@ const PercentageView: React.FC = () => {
 
   const summaryText = useMemo(() => {
     if (mode === 'of_value') {
-      return `Porcentagem: ${percent}% de ${formatCurrency(baseValue)} = ${formatCurrency(sim.part)} (+${percent}%: ${formatCurrency(sim.increased)} | -${percent}%: ${formatCurrency(sim.decreased)})`;
+      return `Porcentagem: ${percent}% de ${formatCurrency(baseValue)} = ${formatCurrency(sim.part)} (+${percent}%: ${formatCurrency(sim.increased)}; -${percent}%: ${formatCurrency(sim.decreased)})`;
     }
     if (mode === 'variation') {
       return `Variação %: de ${formatCurrency(valueA)} para ${formatCurrency(valueB)} = ${sim.variationPct >= 0 ? '+' : ''}${sim.variationPct.toFixed(2)}%`;

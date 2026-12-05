@@ -107,7 +107,7 @@ const HourlyRateView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Salário ${formatCurrency(monthlySalary)} (${monthlyHours}h): Hora Normal ${formatCurrency(sim.hourly)} | Diária ${formatCurrency(sim.daily)} | Extra 50% ${formatCurrency(sim.extra50)} | Extra 100% ${formatCurrency(sim.extra100)}`}
+            summaryText={`Salário ${formatCurrency(monthlySalary)} (${monthlyHours}h): Hora Normal ${formatCurrency(sim.hourly)}\nDiária ${formatCurrency(sim.daily)}\nExtra 50% ${formatCurrency(sim.extra50)}\nExtra 100% ${formatCurrency(sim.extra100)}`}
             shareUrl={`https://calculadorasalariobr.com.br/salario-por-hora?salario=${monthlySalary}`}
           />
         </section>

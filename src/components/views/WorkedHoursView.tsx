@@ -734,7 +734,7 @@ const WorkedHoursView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Ponto & Banco de Horas: Trabalhado ${sim.totalFormatted} | Saldo do dia: ${sim.balanceFormatted} | Saldo Acumulado: ${bankSummary.accumulatedFormatted} (${formatBRL(bankSummary.estimatedValue)})`}
+        summaryText={`Ponto & Banco de Horas: Trabalhado ${sim.totalFormatted}\nSaldo do dia: ${sim.balanceFormatted}\nSaldo Acumulado: ${bankSummary.accumulatedFormatted} (${formatBRL(bankSummary.estimatedValue)})`}
         shareUrl="https://calculadorasalariobr.com.br/horas-trabalhadas"
       />
     </div>

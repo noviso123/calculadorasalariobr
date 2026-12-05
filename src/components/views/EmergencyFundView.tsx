@@ -96,7 +96,7 @@ const EmergencyFundView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Reserva de Emergência (${targetMonths} meses): Meta ${formatCurrency(sim.targetAmount)} | Guardando ${formatCurrency(monthlySavings)}/mês -> ${sim.monthsToGoal} meses`}
+            summaryText={`Reserva de Emergência (${targetMonths} meses): Meta ${formatCurrency(sim.targetAmount)}\nGuardando ${formatCurrency(monthlySavings)}/mês -> ${sim.monthsToGoal} meses`}
             shareUrl="https://calculadorasalariobr.com.br/reserva-emergencia"
           />
         </section>

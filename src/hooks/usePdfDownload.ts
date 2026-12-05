@@ -1,54 +1,12 @@
 import { useCallback, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { useSimulationShare, type SimulationShareData } from '../context/SimulationShareContext';
-import { formatCurrency } from '../utils/formatters';
+import { buildGenericPdfRows } from '../utils/simulationRows';
 
-/**
- * Monta as linhas do PDF genérico a partir da simulação registrada —
- * os MESMOS campos canônicos que o WhatsApp já recebe (bruto / INSS /
- * IRRF / líquido), seguidos das rows da view.
- *
- * Uma row da view é omitida só quando ela duplica um canônico: o rótulo
- * pertence à família canônica (bruto/INSS/IRRF/líquido) E o valor é
- * idêntico ao canônico formatado. O teste duplo importa: 'Líquido antes
- * da pensão' (valor diferente do líquido final) e 'Bruto com adicionais'
- * (quando difere do bruto registrado) são mantidos; 'Bruto anual',
- * 'Líquido novo' ou 'Contribuição mensal (INSS)' (mesmo valor do
- * canônico) saem para não duplicar a linha. É essa função que conserta
- * de uma vez os PDFs de 1 linha (tabelas, salário mínimo, faixas) e os
- * das outras 11 views que registram canônicos.
- */
-export function buildGenericPdfRows(simulation: SimulationShareData | null): [string, string][] {
-  if (!simulation) return [];
-  const rows: [string, string][] = [];
-  const canonicalValues = new Set<string>();
-  if (simulation.gross !== undefined) {
-    const value = formatCurrency(simulation.gross);
-    canonicalValues.add(value);
-    rows.push(['Salário Bruto', value]);
-  }
-  if (simulation.inss !== undefined) {
-    const value = formatCurrency(simulation.inss);
-    canonicalValues.add(value);
-    rows.push(['INSS', value]);
-  }
-  if (simulation.irrf !== undefined) {
-    const value = formatCurrency(simulation.irrf);
-    canonicalValues.add(value);
-    rows.push(['IRRF', value]);
-  }
-  if (simulation.net !== undefined) {
-    const value = formatCurrency(simulation.net);
-    canonicalValues.add(value);
-    rows.push(['Salário Líquido', value]);
-  }
-  const coveredByCanonical = /bruto|inss|irrf|l[ií]quido/i;
-  for (const [label, value] of simulation.rows) {
-    if (coveredByCanonical.test(label) && canonicalValues.has(value)) continue;
-    rows.push([label, value]);
-  }
-  return rows;
-}
+// Re-export para os importadores existentes (ex.: os testes do PDF
+// genérico): a função vive em utils/simulationRows.ts, onde o builder
+// do WhatsApp genérico também a reutiliza.
+export { buildGenericPdfRows } from '../utils/simulationRows';
 
 /**
  * Caminho único de download de PDF da simulação ativa.

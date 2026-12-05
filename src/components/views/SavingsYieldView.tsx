@@ -107,7 +107,7 @@ const SavingsYieldView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Rendimento da Poupança ${ACTIVE_YEAR} (${months} meses): Depositado ${formatCurrency(sim.totalInvested)} | Rendimento ${formatCurrency(sim.totalYield)} | Saldo Final: ${formatCurrency(sim.finalBalance)}`}
+            summaryText={`Rendimento da Poupança ${ACTIVE_YEAR} (${months} meses): Depositado ${formatCurrency(sim.totalInvested)}\nRendimento ${formatCurrency(sim.totalYield)}\nSaldo Final: ${formatCurrency(sim.finalBalance)}`}
             shareUrl="https://calculadorasalariobr.com.br/rendimento-poupanca"
           />
 

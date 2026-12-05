@@ -244,7 +244,7 @@ const BmiCalculatorView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Meu IMC: ${sim.bmi.toFixed(1)} kg/m² (${sim.classification}) | Faixa ref.: ${sim.minHealthyWeight.toFixed(1)}–${sim.maxHealthyWeight.toFixed(1)} kg | Gasto diário estimado: ${Math.round(sim.tdee)} kcal.`}
+        summaryText={`Meu IMC: ${sim.bmi.toFixed(1)} kg/m² (${sim.classification})\nFaixa ref.: ${sim.minHealthyWeight.toFixed(1)}–${sim.maxHealthyWeight.toFixed(1)} kg\nGasto diário estimado: ${Math.round(sim.tdee)} kcal.`}
         shareUrl={getShareUrl('/calculadora-imc')}
       />
     </div>

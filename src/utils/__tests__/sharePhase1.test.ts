@@ -140,7 +140,7 @@ describe('Fase 1 share — Rescisão (H6, H7, M2)', () => {
     // Nada de literal undefined/NaN e nenhum segmento com ' | ' interno.
     expect(texts.summaryText).not.toMatch(/undefined|NaN/);
     expect(rows).not.toMatch(/undefined|NaN/);
-    expect(texts.summaryText.split(' | ').length).toBe(12);
+    expect(texts.summaryText.split('\n').length).toBe(12);
   });
 
   it('omite pensão, consignado/quitação, aviso, FGTS a sacar e seguro-desemprego quando não existem no cenário', () => {

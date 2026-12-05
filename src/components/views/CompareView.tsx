@@ -586,7 +586,7 @@ const CompareView: React.FC = () => {
 
               <div className="flex justify-center">
                 <ShareResultActions
-                  summaryText={`Comparador CLT vs PJ ${ACTIVE_YEAR}: CLT (${formatCurrency(resultClt.grossSalary)}) = ${formatCurrency(resultClt.finalNetSalary)}/mês | PJ = ${formatCurrency(resultPj.netMonthly)}/mês`}
+                  summaryText={`Comparador CLT vs PJ ${ACTIVE_YEAR}: CLT (${formatCurrency(resultClt.grossSalary)}) = ${formatCurrency(resultClt.finalNetSalary)}/mês\nPJ = ${formatCurrency(resultPj.netMonthly)}/mês`}
                   shareUrl="https://calculadorasalariobr.com.br/comparar"
                 />
               </div>

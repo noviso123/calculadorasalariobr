@@ -189,7 +189,7 @@ const SalaryRaiseView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Reajuste Salarial ${ACTIVE_YEAR}: de ${formatCurrency(currentSalary)} para ${formatCurrency(comparison.newGross)} (+${comparison.effectivePercent.toFixed(1)}%) | Novo Líquido: ${formatCurrency(comparison.after.finalNetSalary)} (+${formatCurrency(comparison.netDiff)}/mês)`}
+            summaryText={`Reajuste Salarial ${ACTIVE_YEAR}: de ${formatCurrency(currentSalary)} para ${formatCurrency(comparison.newGross)} (+${comparison.effectivePercent.toFixed(1)}%)\nNovo Líquido: ${formatCurrency(comparison.after.finalNetSalary)} (+${formatCurrency(comparison.netDiff)}/mês)`}
             shareUrl={`https://calculadorasalariobr.com.br/reajuste-salarial?salario=${currentSalary}`}
           />
 

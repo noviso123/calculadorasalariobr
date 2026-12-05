@@ -150,7 +150,7 @@ const TaxTablesView: React.FC = () => {
         </div>
         <div className="mt-5 pt-4 border-t border-slate-100 flex justify-end">
           <ShareResultActions
-            summaryText={`Tabela INSS e IRRF ${ACTIVE_YEAR} (Bruto ${formatCurrency(quickGross)}): INSS ${formatCurrency(quickResult.inss)} | IRRF ${formatCurrency(quickResult.irpf)} | FGTS ${formatCurrency(quickResult.fgtsMonthly)} | Líquido ${formatCurrency(quickResult.finalNetSalary)}`}
+            summaryText={`Tabela INSS e IRRF ${ACTIVE_YEAR} (Bruto ${formatCurrency(quickGross)}): INSS ${formatCurrency(quickResult.inss)}\nIRRF ${formatCurrency(quickResult.irpf)}\nFGTS ${formatCurrency(quickResult.fgtsMonthly)}\nLíquido ${formatCurrency(quickResult.finalNetSalary)}`}
             shareUrl="https://calculadorasalariobr.com.br/tabela-inss-irrf"
           />
         </div>

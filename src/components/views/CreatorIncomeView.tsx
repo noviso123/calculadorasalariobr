@@ -205,7 +205,7 @@ const CreatorIncomeView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Criador ${PLATFORM_META[platform].label} ${ACTIVE_YEAR}: ${monthlyViews.toLocaleString('pt-BR')} views | Bruto Total: ${formatCurrency(sim.totalGrossBrl)}/mês | Líquido: ${formatCurrency(sim.meiEligible ? sim.netMei : sim.netPj)}/mês (${formatCurrency(sim.annualNetBest)}/ano).`}
+            summaryText={`Criador ${PLATFORM_META[platform].label} ${ACTIVE_YEAR}: ${monthlyViews.toLocaleString('pt-BR')} views\nBruto Total: ${formatCurrency(sim.totalGrossBrl)}/mês\nLíquido: ${formatCurrency(sim.meiEligible ? sim.netMei : sim.netPj)}/mês (${formatCurrency(sim.annualNetBest)}/ano).`}
             shareUrl={getShareUrl('/ganhos-youtube-tiktok')}
           />
 

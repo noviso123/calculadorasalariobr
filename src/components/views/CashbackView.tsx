@@ -89,7 +89,7 @@ const CashbackView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Cashback de ${cashbackPercent}% em compra de ${formatCurrency(purchaseValue)}: Volta ${formatCurrency(sim.cashbackAmount)} | Custo Final: ${formatCurrency(sim.effectiveCost)}`}
+        summaryText={`Cashback de ${cashbackPercent}% em compra de ${formatCurrency(purchaseValue)}: Volta ${formatCurrency(sim.cashbackAmount)}\nCusto Final: ${formatCurrency(sim.effectiveCost)}`}
         shareUrl="https://calculadorasalariobr.com.br/cashback"
       />
     </div>

@@ -21,6 +21,17 @@ export interface SimulationShareData {
   inss?: number;
   irrf?: number;
   net?: number;
+  /**
+   * Rótulos dos canônicos no WhatsApp genérico (Fase 2 — H2). Nem todo
+   * `gross`/`net` é "bruto"/"líquido" mensal: o salário anual registra
+   * valores anuais, as horas extras só as extras, o aviso prévio o
+   * valor do aviso, o seguro-desemprego a média salarial e o total do
+   * benefício, a escala 6x1 o salário médio. Quando omitidos, o
+   * WhatsApp usa "Bruto"/"Líquido". O PDF genérico ignora estes campos
+   * e mantém "Salário Bruto"/"Salário Líquido".
+   */
+  grossLabel?: string;
+  netLabel?: string;
   rows: [string, string][];
   downloadPdf?: () => void | Promise<void | boolean>;
 }

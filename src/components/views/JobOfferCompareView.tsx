@@ -147,7 +147,7 @@ const JobOfferCompareView: React.FC = () => {
       </div>
 
       <ShareResultActions
-        summaryText={`Comparador de Empregos ${ACTIVE_YEAR}: Salário Líquido Atual ${formatCurrency(comp.resA.finalNetSalary)} vs Novo Líquido ${formatCurrency(comp.resB.finalNetSalary)} | Benefícios: ${formatCurrency(benefitsA)} -> ${formatCurrency(benefitsB)} | Diferença Total: ${formatCurrency(comp.diffMonthly)}/mês`}
+        summaryText={`Comparador de Empregos ${ACTIVE_YEAR}: Salário Líquido Atual ${formatCurrency(comp.resA.finalNetSalary)} vs Novo Líquido ${formatCurrency(comp.resB.finalNetSalary)}\nBenefícios: ${formatCurrency(benefitsA)} -> ${formatCurrency(benefitsB)}\nDiferença Total: ${formatCurrency(comp.diffMonthly)}/mês`}
         shareUrl="https://calculadorasalariobr.com.br/trocar-emprego"
       />
 

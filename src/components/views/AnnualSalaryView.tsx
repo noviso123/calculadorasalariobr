@@ -59,7 +59,9 @@ const AnnualSalaryView: React.FC = () => {
     registerSimulation({
       title: `Salário Anual ${ACTIVE_YEAR}`,
       gross: sim.annualGross,
+      grossLabel: 'Bruto Anual',
       net: sim.annualNet,
+      netLabel: 'Líquido Anual',
       rows: [
         ['Salário mensal', formatCurrency(monthlyGross)],
         ['Bruto anual', formatCurrency(sim.annualGross)],
@@ -137,7 +139,10 @@ const AnnualSalaryView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Salário Anual ${ACTIVE_YEAR}: Mensal ${formatCurrency(monthlyGross)} | Bruto Anual: ${formatCurrency(sim.annualGross)} | Líquido Anual: ${formatCurrency(sim.annualNet)} | FGTS Anual: ${formatCurrency(sim.annualFgts)}`}
+            summaryText={`Salário Anual ${ACTIVE_YEAR}: Mensal ${formatCurrency(monthlyGross)}
+Bruto Anual: ${formatCurrency(sim.annualGross)}
+Líquido Anual: ${formatCurrency(sim.annualNet)}
+FGTS Anual: ${formatCurrency(sim.annualFgts)}`}
             shareUrl={`https://calculadorasalariobr.com.br/salario-anual?salario=${monthlyGross}`}
           />
 

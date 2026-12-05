@@ -325,7 +325,7 @@ const AirConditionerView: React.FC = () => {
           </div>
 
           <ShareResultActions
-            summaryText={`Ar-Condicionado ${equipmentLabel}: ${sim.monthlyKwh.toFixed(1)} kWh/mês | Custo/hora: ${formatCurrency(sim.costPerHour)} | Custo Mensal: ${formatCurrency(sim.monthlyCost)}`}
+            summaryText={`Ar-Condicionado ${equipmentLabel}: ${sim.monthlyKwh.toFixed(1)} kWh/mês\nCusto/hora: ${formatCurrency(sim.costPerHour)}\nCusto Mensal: ${formatCurrency(sim.monthlyCost)}`}
             shareUrl="https://calculadorasalariobr.com.br/ar-condicionado"
           />
 

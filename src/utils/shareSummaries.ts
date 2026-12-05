@@ -16,8 +16,9 @@ import { formatCurrency } from './formatters';
  * (descontada na view, fora do cálculo) e devolve:
  * - `rows`: linhas do `registerSimulation` (WhatsApp genérico + PDF genérico);
  * - `summaryText`: texto do `ShareResultActions` (Copiar Resumo / WhatsApp
- *   in-view), com segmentos separados por `' | '` (o `buildMessage` quebra
- *   por esse separador — nenhum segmento pode contê-lo).
+ *   in-view), com um segmento por linha (`'\n'` — o `buildMessage` quebra
+ *   por quebra de linha; um `' | '` dentro de um segmento não quebra o
+ *   bullet — Fase 2/H11).
  *
  * Regras:
  * - Só entram linhas com valor existente no cenário (`> 0` ou estimativa
@@ -108,7 +109,7 @@ export function buildTerminationShare(result: TerminationResult, alimony: number
     ...(hasUnemploymentEstimate ? [`Seguro-Desemprego: ${unemploymentValue}`] : []),
   ];
 
-  return { rows, summaryText: segments.join(' | ') };
+  return { rows, summaryText: segments.join('\n') };
 }
 
 /**
@@ -145,7 +146,7 @@ export function buildThirteenthShare(result: ThirteenthResult, alimony: number):
     `Total Líquido: ${formatCurrency(totalNet)}`,
   ];
 
-  return { rows, summaryText: segments.join(' | ') };
+  return { rows, summaryText: segments.join('\n') };
 }
 
 /**
@@ -183,7 +184,7 @@ export function buildVacationShare(result: VacationResult, alimony: number): Sha
     `Líquido: ${formatCurrency(finalNet)}`,
   ];
 
-  return { rows, summaryText: segments.join(' | ') };
+  return { rows, summaryText: segments.join('\n') };
 }
 
 /**
@@ -233,5 +234,5 @@ export function buildOvertimeShare(
     `Líquido: ${formatCurrency(net)}`,
   ];
 
-  return { rows, summaryText: segments.join(' | ') };
+  return { rows, summaryText: segments.join('\n') };
 }
