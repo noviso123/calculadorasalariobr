@@ -270,20 +270,16 @@ const GLOBAL_ORG_SCHEMA = {
       name: 'Calculadora Salário BR',
       url: 'https://calculadorasalariobr.com.br/',
       logo: 'https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png',
-      // TODO: vincular ao autor real quando os dados forem preenchidos em /sobre.
       founder: { '@id': 'https://calculadorasalariobr.com.br/sobre#autor' },
     },
     {
-      // P0-4: estrutura Person com placeholders TODO — nenhum dado do autor
-      // foi inventado. Preencher nome, bio, foto e perfis reais em /sobre e
-      // aqui; sameAs fica vazio até haver URLs reais (ex.: LinkedIn do autor).
       '@type': 'Person',
       '@id': 'https://calculadorasalariobr.com.br/sobre#autor',
-      name: 'TODO: nome completo do autor',
+      name: 'Jhonatan Satiro',
       url: 'https://calculadorasalariobr.com.br/sobre',
-      jobTitle: 'TODO: cargo/função do autor',
-      description: 'TODO: mini-bio do autor',
-      // TODO: e-mail institucional do autor (não usar o e-mail pessoal aqui).
+      jobTitle: 'Criador da Calculadora Salário BR',
+      description:
+        'Criador e responsável pela Calculadora Salário BR, portal de simuladores trabalhistas e tributários com cálculos baseados nas tabelas oficiais vigentes.',
       sameAs: [],
     },
   ],

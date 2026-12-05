@@ -124,39 +124,24 @@ const AboutView: React.FC = () => {
             </div>
           </section>
 
-          {/*
-            Seção "Autor" (P0-4): placeholders TODO a preencher pelo dono do site.
-            Nenhum dado do autor foi inventado — nome, foto, bio, LinkedIn e
-            e-mail institucional estão pendentes de decisão do responsável.
-          */}
           <section className="mb-10">
             <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">Autor</h2>
-            <div className="p-6 bg-slate-50/70 rounded-2xl border border-dashed border-slate-300 not-prose">
+            <div className="p-6 bg-slate-50/70 rounded-2xl border border-slate-200 not-prose">
               <div className="flex flex-col sm:flex-row items-start gap-5">
-                <div className="shrink-0 w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center text-slate-400 text-xs font-bold text-center leading-tight">
-                  TODO: foto do autor
+                <div className="shrink-0 w-20 h-20 rounded-full bg-blue-600 flex items-center justify-center text-white text-2xl font-black">
+                  JS
                 </div>
                 <div className="min-w-0">
-                  <p className="font-black text-slate-800 text-lg leading-tight">
-                    TODO: nome completo do autor
-                  </p>
+                  <p className="font-black text-slate-800 text-lg leading-tight">Jhonatan Satiro</p>
                   <p className="text-sm text-slate-500 mt-2 leading-relaxed">
-                    TODO: mini-bio do autor — formação, experiência e relação com o tema do portal.
+                    Criador e responsável pela Calculadora Salário BR, portal de simuladores trabalhistas e tributários com cálculos baseados nas tabelas oficiais vigentes.
                   </p>
                   <ul className="mt-3 space-y-1 text-sm text-slate-500">
                     <li>
-                      <strong className="text-slate-700">LinkedIn:</strong>{' '}
-                      <span className="text-slate-400">TODO: URL do perfil no LinkedIn do autor</span>
-                    </li>
-                    <li>
-                      <strong className="text-slate-700">E-mail institucional:</strong>{' '}
-                      <span className="text-slate-400">
-                        TODO: e-mail institucional do autor (o canal de contato atual é{' '}
-                        <a href="mailto:jtsatiro@hotmail.com" className="text-blue-600 font-semibold hover:underline">
-                          jtsatiro@hotmail.com
-                        </a>
-                        )
-                      </span>
+                      <strong className="text-slate-700">Contato:</strong>{' '}
+                      <a href="mailto:jtsatiro@hotmail.com" className="text-blue-600 font-semibold hover:underline">
+                        jtsatiro@hotmail.com
+                      </a>
                     </li>
                   </ul>
                 </div>
