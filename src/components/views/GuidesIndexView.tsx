@@ -141,6 +141,11 @@ const GuidesIndexView: React.FC = () => {
         </div>
       </section>
 
+      {/* In-article entre o grid de guias e o CTA final: a posição
+          anterior, no fim da página, quase nunca entrava na viewport.
+          Mesmo slot, mesma densidade (1 em /guias). */}
+      <AdUnit key="guides-index" slotId={ADSENSE_SLOTS.inArticle} format="auto" placement="in-article" />
+
       <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-3">
         <h2 className="text-xl font-black text-slate-900">Prefere calcular direto?</h2>
         <p className="text-sm text-slate-600 leading-relaxed">
@@ -168,8 +173,6 @@ const GuidesIndexView: React.FC = () => {
           </Link>
         </div>
       </section>
-
-      <AdUnit key="guides-index" slotId={ADSENSE_SLOTS.inArticle} format="auto" placement="in-article" />
     </div>
   );
 };

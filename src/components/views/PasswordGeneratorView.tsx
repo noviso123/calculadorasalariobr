@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Helmet } from 'react-helmet-async';
+import Schema from '../Schema';
 import { KeyRound, RefreshCw, Copy, Check, ShieldCheck } from 'lucide-react';
 
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -78,6 +79,18 @@ export default function PasswordGeneratorView() {
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/gerador-senhas" />
       </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'Gerador de Senhas Seguras e Fortes Online 2026',
+          description: 'Gere senhas aleatórias, fortes e seguras com letras maiúsculas, minúsculas, números e símbolos. Proteja suas contas com criptografia local.',
+          url: 'https://calculadorasalariobr.com.br/gerador-senhas',
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'All',
+        }}
+      />
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-6">
           <div className="p-3 bg-indigo-100 text-indigo-700 rounded-2xl">
