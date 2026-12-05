@@ -257,8 +257,8 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     h1: 'Rescisão CLT: o que você recebe em cada tipo de desligamento',
     summary:
       'As verbas rescisórias dependem do motivo da saída (sem justa causa, justa causa, pedido de demissão ou acordo art. 484-A). O prazo legal de pagamento é de até 10 dias corridos após o término do contrato (art. 477, §6º da CLT).',
-    updatedAt: '03/12/2026',
-    updatedIso: '2026-12-03',
+    updatedAt: '05/12/2026',
+    updatedIso: '2026-12-05',
     calculatorTo: '/rescisao',
     calculatorLabel: 'Abrir Calculadora de Rescisão CLT',
     sections: [
@@ -284,6 +284,7 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
           'Férias proporcionais: o período aquisitivo atual começou em 01/03/2026 e vai até a data projetada, 21/07/2026 — são 5 avos (março a julho; julho tem 21 dias). Férias: R$ 3.000,00 ÷ 12 × 5 = R$ 1.250,00, mais 1/3 constitucional de R$ 416,67, totalizando R$ 1.666,67. Se houvesse férias vencidas não gozadas, entraria um salário por período — em dobro se o prazo de concessão já tivesse expirado (art. 137 da CLT). 13º proporcional: de janeiro a julho de 2026 são 7 avos, pois julho também tem 21 dias trabalhados na projeção. 13º: R$ 3.000,00 ÷ 12 × 7 = R$ 1.750,00.',
           'O FGTS não entra no total do termo de rescisão, mas é parte do acerto: a empresa depositou 8% do salário por mês, e o saldo estimado é R$ 3.000,00 × 8% × 27 meses = R$ 6.480,00 — os 27 meses vêm dos 836 dias de contrato divididos por 30. Sobre esse saldo incide a multa de 40% da dispensa sem justa causa: R$ 6.480,00 × 40% = R$ 2.592,00. O trabalhador saca, portanto, R$ 9.072,00 de FGTS. Esse saldo é uma estimativa: o valor exato é o do extrato da Caixa, que pode diferir se houve horas extras, adicionais ou depósitos em atraso.',
           'Descontos: o INSS incide sobre o saldo de salário e sobre o 13º proporcional, separadamente. Sobre o saldo de R$ 1.500,00, 7,5% = R$ 112,50. Sobre o 13º de R$ 1.750,00: 7,5% sobre R$ 1.621,00 (R$ 121,58) mais 9% sobre os R$ 129,00 restantes (R$ 11,61), totalizando R$ 133,19. O IRRF é zero nas duas bases (R$ 1.387,50 e R$ 1.616,81), abaixo da faixa de isenção de R$ 2.428,80. O aviso prévio indenizado e as férias indenizadas não sofrem INSS nem IRRF. Total bruto do termo: R$ 1.500,00 + R$ 3.600,00 + R$ 1.666,67 + R$ 1.750,00 = R$ 8.516,67; menos R$ 245,69 de INSS, o líquido é R$ 8.270,98 — fora os R$ 9.072,00 do FGTS. Antes de assinar, confira cada linha no termo de rescisão e, se houve adiantamento do 13º, lembre que metade dele é descontada; a dedução de dependentes na rescisão, quando houver, deve ser conferida no próprio termo.',
+          'Dependentes na rescisão: a dedução de R$ 189,59 por dependente vale nas duas bases do IRRF — a do saldo de salário e a do 13º proporcional. Não é um erro nem uma dedução em dobro: o 13º é tributado em separado dos demais rendimentos do mês, e a Receita Federal permite deduzir os dependentes na base do 13º sem prejuízo da mesma dedução usada na base do salário (IN RFB nº 1.500/2014, arts. 13 e 56; RIR/2018, art. 700). É assim que a calculadora do site faz a conta: cada base perde o INSS próprio e os R$ 189,59 por dependente antes de aplicar a tabela do IRRF.',
         ],
       },
       {
@@ -300,6 +301,7 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     sources: [
       { label: 'CLT — arts. 477, 483, 484-A e 487 a 491', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm' },
       { label: 'Lei nº 12.506/2011 (Aviso Prévio Proporcional)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm' },
+      { label: 'IN RFB nº 1.500/2014 — normas gerais do IRPF (arts. 13 e 56)', url: 'http://normas.receita.fazenda.gov.br/sijut2consulta/link.action?visao=anotado&idAto=57670' },
     ],
   },
   'horas-extras-dsr': {
