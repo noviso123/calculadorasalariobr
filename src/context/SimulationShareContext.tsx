@@ -12,6 +12,8 @@ import React, { createContext, useCallback, useContext, useMemo, useState } from
  * - `downloadPdf`: gerador de PDF específico da view. Quando definido,
  *   o botão único "Baixar PDF" da barra genérica executa esse gerador
  *   em vez do PDF genérico — não há mais dois botões de PDF na página.
+ *   O gerador informa se a entrega foi iniciada (`true`/`false` via
+ *   `safeSavePdf`); `false` faz o hook mostrar o erro ao usuário.
  */
 export interface SimulationShareData {
   title: string;
@@ -20,7 +22,7 @@ export interface SimulationShareData {
   irrf?: number;
   net?: number;
   rows: [string, string][];
-  downloadPdf?: () => void | Promise<void>;
+  downloadPdf?: () => void | Promise<void | boolean>;
 }
 
 interface SimulationShareContextValue {

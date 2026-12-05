@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { BRAZIL_STATES_HOLIDAYS } from '../../data/brazilHolidays';
 import { useSimulationShare } from '../../context/SimulationShareContext';
+import { usePrintPdf } from '../../hooks/usePrintPdf';
 import type { HolidayPdfItem } from '../../utils/pdfGenerator';
 import Schema from '../Schema';
 import { Calendar, Download, Printer, Info, CheckCircle2, Clock, MapPin, Plus, Search, Trash2 } from 'lucide-react';
@@ -502,19 +503,17 @@ const NationalHolidaysView: React.FC = () => {
   // de lá; se o navegador bloquear a aba, baixa o arquivo como fallback.
   // O window.print() antigo imprimia a lista sem controle de paginação e sem
   // o escopo do filtro (UF/cidade), e os itens podiam partir no meio da página.
+  // Endurecido com o `usePrintPdf` (M11): trava de duplo clique, loading e
+  // mensagem visível se o import dinâmico falhar.
+  const { printPdf, isPrinting, printError } = usePrintPdf();
   const handlePrintPdf = useCallback(() => {
-    import('../../utils/pdfGenerator').then((mod) => {
-      const doc = mod.buildHolidaysPdf(holidaysPayload, scopeLabel);
-      const url = URL.createObjectURL(doc.output('blob'));
-      const opened = window.open(url, '_blank', 'noopener');
-      if (opened) {
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-      } else {
-        URL.revokeObjectURL(url);
-        mod.generateHolidaysPdf(holidaysPayload, scopeLabel, filenameSuffix);
-      }
+    void printPdf(async () => {
+      const mod = await import('../../utils/pdfGenerator');
+      mod.openPdfInNewTab(mod.buildHolidaysPdf(holidaysPayload, scopeLabel), () =>
+        mod.generateHolidaysPdf(holidaysPayload, scopeLabel, filenameSuffix)
+      );
     });
-  }, [holidaysPayload, scopeLabel, filenameSuffix]);
+  }, [printPdf, holidaysPayload, scopeLabel, filenameSuffix]);
 
   // Expõe a lista para o "Baixar PDF" da barra genérica: com downloadPdf
   // registrado, ele usa o gerador dedicado em vez da raspagem do DOM (que
@@ -640,12 +639,19 @@ const NationalHolidaysView: React.FC = () => {
             <button
               type="button"
               onClick={handlePrintPdf}
-              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-black flex items-center gap-2 transition-colors cursor-pointer"
+              disabled={isPrinting}
+              aria-live="polite"
+              className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-black flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
               <Printer size={15} />
-              Gerar PDF / Imprimir
+              {isPrinting ? 'Gerando PDF...' : 'Gerar PDF / Imprimir'}
             </button>
           </div>
+          {printError && (
+            <p role="alert" className="mt-2 text-[11px] font-bold text-red-600 print:hidden">
+              {printError}
+            </p>
+          )}
         </div>
 
         {/* Seletores em Cascata: Estado (27 UFs) + Município (IBGE 5.570) + Busca */}

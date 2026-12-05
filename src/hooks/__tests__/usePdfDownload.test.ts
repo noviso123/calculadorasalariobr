@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { buildGenericPdfRows, scrapeDomRows } from '../usePdfDownload';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildGenericPdfRows, executePdfDownload, scrapeDomRows } from '../usePdfDownload';
 import type { SimulationShareData } from '../../context/SimulationShareContext';
 import { formatCurrency } from '../../utils/formatters';
 
@@ -172,5 +172,178 @@ describe('scrapeDomRows (I6 — endurecimento do scrape)', () => {
   it('retorna [] sem root ou sem nada capturável', () => {
     expect(scrapeDomRows(null)).toEqual([]);
     expect(scrapeDomRows(fakeRoot([], []) as never)).toEqual([]);
+  });
+});
+
+// Fase 4 — I11: o fluxo de download (`executePdfDownload`, o núcleo
+// testável do hook). Cobre o que a Fase 3 deixou sem teste: erro no
+// gerador dedicado, falha no import dinâmico, fallback de scrape e a
+// trava de duplo clique. O estado React (`isDownloading`/`error`) é só
+// a tradução desse resultado pelo hook — sem jsdom no projeto, o teste
+// de render do hook não é possível sem nova dependência; o comportamento
+// está coberto aqui, no mesmo código que o hook executa.
+describe('executePdfDownload (I11 — fluxo genérico/erro/duplo clique)', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('window', { location: { href: 'https://calculadorasalariobr.com.br/teste' } });
+    vi.stubGlobal('document', { title: 'Página de teste' });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const simWithDownload = (downloadPdf: () => unknown): SimulationShareData => ({
+    title: 'Simulação',
+    rows: [],
+    downloadPdf: downloadPdf as never,
+  });
+
+  const fakeModule = (generate: (...args: unknown[]) => unknown) =>
+    ({ generateGenericSimulationPdf: vi.fn(generate) }) as never;
+
+  it('gerador dedicado com sucesso retorna "ok"', async () => {
+    const downloadPdf = vi.fn(async () => undefined);
+    const result = await executePdfDownload(
+      simWithDownload(downloadPdf),
+      null,
+      { current: false },
+      async () => fakeModule(() => true)
+    );
+    expect(result).toBe('ok');
+    expect(downloadPdf).toHaveBeenCalledTimes(1);
+  });
+
+  it('gerador dedicado que sinaliza falha (false) retorna "error"', async () => {
+    const downloadPdf = vi.fn(async () => false);
+    const result = await executePdfDownload(
+      simWithDownload(downloadPdf),
+      null,
+      { current: false },
+      async () => fakeModule(() => true)
+    );
+    expect(result).toBe('error');
+  });
+
+  it('gerador dedicado que rejeita retorna "error"', async () => {
+    const downloadPdf = vi.fn(async () => {
+      throw new Error('gerador quebrou');
+    });
+    const result = await executePdfDownload(
+      simWithDownload(downloadPdf),
+      null,
+      { current: false },
+      async () => fakeModule(() => true)
+    );
+    expect(result).toBe('error');
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it('import dinâmico falhando retorna "error" (caminho genérico)', async () => {
+    const result = await executePdfDownload(
+      { title: 'Simulação', rows: [['Campo', 'Valor']] },
+      null,
+      { current: false },
+      async () => {
+        throw new Error('chunk indisponível');
+      }
+    );
+    expect(result).toBe('error');
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it('caminho genérico usa as rows canônicas + da view e retorna "ok"', async () => {
+    const generate = vi.fn(() => true);
+    const result = await executePdfDownload(
+      {
+        title: 'Tabela INSS e IRRF',
+        gross: 4500,
+        inss: 450.35,
+        irrf: 0,
+        net: 4049.65,
+        rows: [['FGTS mensal', brl(360)]],
+      },
+      null,
+      { current: false },
+      async () => fakeModule(generate)
+    );
+    expect(result).toBe('ok');
+    expect(generate).toHaveBeenCalledTimes(1);
+    const [title, url, rows] = generate.mock.calls[0] as unknown as [string, string, [string, string][]];
+    expect(title).toBe('Tabela INSS e IRRF');
+    expect(url).toBe('https://calculadorasalariobr.com.br/teste');
+    expect(rows[0]).toEqual(['Salário Bruto', brl(4500)]);
+    expect(rows).toContainEqual(['FGTS mensal', brl(360)]);
+  });
+
+  it('genérico que não consegue salvar (false) retorna "error"', async () => {
+    const result = await executePdfDownload(
+      { title: 'Simulação', rows: [['Campo', 'Valor']] },
+      null,
+      { current: false },
+      async () => fakeModule(() => false)
+    );
+    expect(result).toBe('error');
+  });
+
+  it('simulação sem rows cai no scrape do DOM', async () => {
+    const generate = vi.fn(() => true);
+    // DOM falso mínimo, no mesmo formato dos testes de scrape.
+    const input = { value: '5000', type: 'number', closest: () => null };
+    const label = {
+      textContent: 'Salário',
+      closest: () => null,
+      parentElement: { querySelector: () => input },
+    };
+    const root = {
+      querySelectorAll: (selector: string) => (selector === 'label' ? [label] : []),
+    };
+    const result = await executePdfDownload(
+      { title: 'Simulação', rows: [] },
+      root as never,
+      { current: false },
+      async () => fakeModule(generate)
+    );
+    expect(result).toBe('ok');
+    const [, , rows] = generate.mock.calls[0] as unknown as [string, string, [string, string][]];
+    expect(rows).toEqual([['Salário', '5000']]);
+  });
+
+  it('sem simulação e sem nada no DOM, o genérico recebe rows vazias (título + link)', async () => {
+    const generate = vi.fn(() => true);
+    const result = await executePdfDownload(
+      null,
+      null,
+      { current: false },
+      async () => fakeModule(generate)
+    );
+    expect(result).toBe('ok');
+    const [title, , rows] = generate.mock.calls[0] as unknown as [string, string, [string, string][]];
+    expect(title).toBe('Página de teste');
+    expect(rows).toEqual([]);
+  });
+
+  it('segundo clique com download em andamento retorna "busy" e não gera de novo', async () => {
+    const downloadPdf = vi.fn(async () => undefined);
+    const inFlight = { current: false };
+    const loader = async () => fakeModule(() => true);
+    // Trava a primeira chamada num promise que só resolve depois.
+    let resolveFirst!: () => void;
+    const blockingDownload = vi.fn(
+      () => new Promise<void>((resolve) => { resolveFirst = resolve; })
+    );
+    const first = executePdfDownload(simWithDownload(blockingDownload), null, inFlight, loader);
+    expect(inFlight.current).toBe(true);
+    const second = await executePdfDownload(simWithDownload(downloadPdf), null, inFlight, loader);
+    expect(second).toBe('busy');
+    expect(blockingDownload).toHaveBeenCalledTimes(1);
+    expect(downloadPdf).not.toHaveBeenCalled();
+    resolveFirst();
+    expect(await first).toBe('ok');
+    // Trava liberada: um novo download volta a funcionar.
+    expect(inFlight.current).toBe(false);
+    expect(await executePdfDownload(simWithDownload(downloadPdf), null, inFlight, loader)).toBe('ok');
+    expect(downloadPdf).toHaveBeenCalledTimes(1);
   });
 });

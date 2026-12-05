@@ -198,19 +198,75 @@ const ensureSpace = (doc: jsPDF, y: number, needed: number): number => {
 const formatPrintTime = (hours: number, minutes: number): string =>
   `${safeNum(hours)}h${String(safeNum(minutes)).padStart(2, '0')}m`;
 
-const safeSavePdf = (doc: jsPDF, filename: string) => {
+const REVOKE_DELAY_MS = 60000;
+
+// iOS Safari ignora o atributo `download` em blob URL (e webviews in-app
+// podem bloquear blob por completo): o download por âncora é fire-and-
+// forget e a falha é indetectável. A detecção é por capacidade — o
+// `download` não existe no protótipo da âncora nesses ambientes.
+const supportsDownloadAttribute = (): boolean => {
   try {
-    const blob = doc.output('blob');
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return 'download' in document.createElement('a');
   } catch {
-    doc.save(filename);
+    return false;
+  }
+};
+
+// Download por âncora + blob URL. O `revokeObjectURL` alongado (60 s, o
+// mesmo do "Imprimir / PDF") dá tempo de o navegador iniciar o download
+// mesmo em dispositivos lentos — 1,5 s era curto e arbitrário.
+const downloadViaAnchor = (doc: jsPDF, filename: string): void => {
+  const blob = doc.output('blob');
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
+};
+
+// Abre o PDF em nova aba para visualização/impressão; se o navegador
+// bloquear a aba, baixa o arquivo como fallback. Mesmo padrão usado pelo
+// "Imprimir / PDF" das 4 views — extraído para cá para não duplicar o
+// `window.open` + fallback em cada handler. Exportado para os testes e
+// para o `safeSavePdf` (caminho sem suporte a `download`).
+export const openPdfInNewTab = (doc: jsPDF, downloadFallback: () => void): void => {
+  const url = URL.createObjectURL(doc.output('blob'));
+  const opened = window.open(url, '_blank', 'noopener');
+  if (opened) {
+    setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
+  } else {
+    URL.revokeObjectURL(url);
+    downloadFallback();
+  }
+};
+
+// Salva o PDF e informa se a entrega foi iniciada (M8/M9). Retorna `true`
+// quando o download foi disparado ou o PDF foi aberto em nova aba, e
+// `false` só quando nem o caminho principal nem o fallback `doc.save()`
+// conseguiram rodar — nesse caso o chamador (hook genérico) mostra o erro
+// ao usuário em vez de falhar em silêncio. O clique na âncora continua
+// fire-and-forget por limitação do navegador: não há como confirmar que o
+// arquivo chegou ao disco, só que o mecanismo foi acionado sem exceção.
+export const safeSavePdf = (doc: jsPDF, filename: string): boolean => {
+  try {
+    if (!supportsDownloadAttribute()) {
+      // iOS Safari / webview: `download` é ignorado em blob URL — abrir o
+      // PDF em nova aba deixa o usuário salvar/compartilhar de lá.
+      openPdfInNewTab(doc, () => downloadViaAnchor(doc, filename));
+      return true;
+    }
+    downloadViaAnchor(doc, filename);
+    return true;
+  } catch {
+    try {
+      doc.save(filename);
+      return true;
+    } catch {
+      return false;
+    }
   }
 };
 
@@ -268,7 +324,7 @@ export const buildPayslipPdf = (result: CalculationResult): jsPDF => {
 
 export const generatePayslipPdf = (result: CalculationResult) => {
   const doc = buildPayslipPdf(result);
-  safeSavePdf(doc, pdfFilename('Holerite', ACTIVE_YEAR, 'Simulado'));
+  return safeSavePdf(doc, pdfFilename('Holerite', ACTIVE_YEAR, 'Simulado'));
 };
 
 // 2. DÉCIMO TERCEIRO (13º)
@@ -315,7 +371,7 @@ export const buildThirteenthPdf = (result: ThirteenthResult): jsPDF => {
 
 export const generateThirteenthPdf = (result: ThirteenthResult) => {
   const doc = buildThirteenthPdf(result);
-  safeSavePdf(doc, pdfFilename('Decimo_Terceiro', ACTIVE_YEAR));
+  return safeSavePdf(doc, pdfFilename('Decimo_Terceiro', ACTIVE_YEAR));
 };
 
 // 3. FÉRIAS
@@ -362,7 +418,7 @@ export const buildVacationPdf = (result: VacationResult): jsPDF => {
 
 export const generateVacationPdf = (result: VacationResult) => {
   const doc = buildVacationPdf(result);
-  safeSavePdf(doc, pdfFilename('Ferias', ACTIVE_YEAR, 'Simulado'));
+  return safeSavePdf(doc, pdfFilename('Ferias', ACTIVE_YEAR, 'Simulado'));
 };
 
 // 4. RESCISÃO (TRCT SIMULADO)
@@ -454,7 +510,7 @@ export const buildTerminationPdf = (result: TerminationResult): jsPDF => {
 
 export const generateTerminationPdf = (result: TerminationResult) => {
   const doc = buildTerminationPdf(result);
-  safeSavePdf(doc, pdfFilename('Rescisao', ACTIVE_YEAR, 'Simulada'));
+  return safeSavePdf(doc, pdfFilename('Rescisao', ACTIVE_YEAR, 'Simulada'));
 };
 
 // 5. SIMULADOR IRPF
@@ -504,18 +560,20 @@ export const buildIrpfPdf = (result: IrpfResult): jsPDF => {
 
 export const generateIrpfPdf = (result: IrpfResult) => {
   const doc = buildIrpfPdf(result);
-  safeSavePdf(doc, pdfFilename('Simulacao_IRPF', ACTIVE_YEAR));
+  return safeSavePdf(doc, pdfFilename('Simulacao_IRPF', ACTIVE_YEAR));
 };
 
 // 6. COMPARATIVO CLT vs PJ
-export const generateComparePdf = (params: {
+// `buildComparePdf` existe para os testes inspecionarem o documento;
+// `generateComparePdf` é o caminho público (download).
+export const buildComparePdf = (params: {
   grossClt: number;
   cltBenefits: number;
   resultClt: CalculationResult;
   grossPj: number;
   resultPj: PjResult;
   cltAnnualTotal: number;
-}) => {
+}): jsPDF => {
   const { grossClt, cltBenefits, resultClt, grossPj, resultPj, cltAnnualTotal } = params;
   const doc = new jsPDF();
   drawHeader(doc, `COMPARATIVO CLT vs PJ ${ACTIVE_YEAR}`);
@@ -557,11 +615,25 @@ export const generateComparePdf = (params: {
   );
 
   drawFooter(doc);
-  safeSavePdf(doc, pdfFilename('Comparativo_CLT_PJ', ACTIVE_YEAR, grossClt));
+  return doc;
+};
+
+export const generateComparePdf = (params: {
+  grossClt: number;
+  cltBenefits: number;
+  resultClt: CalculationResult;
+  grossPj: number;
+  resultPj: PjResult;
+  cltAnnualTotal: number;
+}) => {
+  const doc = buildComparePdf(params);
+  return safeSavePdf(doc, pdfFilename('Comparativo_CLT_PJ', ACTIVE_YEAR, params.grossClt));
 };
 
 // 7. SEGURO-DESEMPREGO
-export const generateUnemploymentPdf = (result: UnemploymentResult) => {
+// `buildUnemploymentPdf` existe para os testes inspecionarem o documento;
+// `generateUnemploymentPdf` é o caminho público (download).
+export const buildUnemploymentPdf = (result: UnemploymentResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `SEGURO-DESEMPREGO ${ACTIVE_YEAR}`);
 
@@ -589,7 +661,12 @@ export const generateUnemploymentPdf = (result: UnemploymentResult) => {
   doc.text(result.reasonMessage, 14, finalY, { maxWidth: 182 });
 
   drawFooter(doc);
-  safeSavePdf(doc, pdfFilename('Seguro_Desemprego', ACTIVE_YEAR));
+  return doc;
+};
+
+export const generateUnemploymentPdf = (result: UnemploymentResult) => {
+  const doc = buildUnemploymentPdf(result);
+  return safeSavePdf(doc, pdfFilename('Seguro_Desemprego', ACTIVE_YEAR));
 };
 
 // 8. HORAS EXTRAS & DSR
@@ -635,7 +712,7 @@ export const buildOvertimePdf = (result: OvertimeResult): jsPDF => {
 
 export const generateOvertimePdf = (result: OvertimeResult) => {
   const doc = buildOvertimePdf(result);
-  safeSavePdf(doc, pdfFilename('Horas_Extras', ACTIVE_YEAR));
+  return safeSavePdf(doc, pdfFilename('Horas_Extras', ACTIVE_YEAR));
 };
 
 // 9. FGTS & SAQUE-ANIVERSÁRIO
@@ -677,11 +754,13 @@ export const buildFgtsPdf = (result: FgtsResult): jsPDF => {
 
 export const generateFgtsPdf = (result: FgtsResult) => {
   const doc = buildFgtsPdf(result);
-  safeSavePdf(doc, pdfFilename('Simulacao_FGTS', ACTIVE_YEAR));
+  return safeSavePdf(doc, pdfFilename('Simulacao_FGTS', ACTIVE_YEAR));
 };
 
 // 10. CUSTO DO FUNCIONÁRIO
-export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
+// `buildEmployerCostPdf` existe para os testes inspecionarem o documento;
+// `generateEmployerCostPdf` é o caminho público (download).
+export const buildEmployerCostPdf = (result: EmployerCostDetailedResult): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `CUSTO DO FUNCIONÁRIO CLT ${ACTIVE_YEAR}`);
 
@@ -711,7 +790,12 @@ export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
   });
 
   drawFooter(doc);
-  safeSavePdf(doc, pdfFilename('Custo_Funcionario_CLT', ACTIVE_YEAR));
+  return doc;
+};
+
+export const generateEmployerCostPdf = (result: EmployerCostDetailedResult) => {
+  const doc = buildEmployerCostPdf(result);
+  return safeSavePdf(doc, pdfFilename('Custo_Funcionario_CLT', ACTIVE_YEAR));
 };
 
 export interface WorkSchedule6x1PdfPayload {
@@ -732,7 +816,9 @@ export interface WorkSchedule6x1PdfPayload {
   weeklyRows: { group: string; days: string[] }[];
 }
 
-export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
+// `buildWorkSchedule6x1Pdf` existe para os testes inspecionarem o
+// documento; `generateWorkSchedule6x1Pdf` é o caminho público (download).
+export const buildWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload): jsPDF => {
   const doc = new jsPDF();
   drawHeader(doc, `SIMULADOR ESCALA 6x1 (${ACTIVE_YEAR})`);
 
@@ -777,7 +863,12 @@ export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
   });
 
   drawFooter(doc);
-  safeSavePdf(doc, pdfFilename('Simulacao_Escala_6x1', ACTIVE_YEAR));
+  return doc;
+};
+
+export const generateWorkSchedule6x1Pdf = (data: WorkSchedule6x1PdfPayload) => {
+  const doc = buildWorkSchedule6x1Pdf(data);
+  return safeSavePdf(doc, pdfFilename('Simulacao_Escala_6x1', ACTIVE_YEAR));
 };
 
 // 11. CUSTO DE IMPRESSÃO 3D (ORÇAMENTO)
@@ -1042,7 +1133,7 @@ export const buildPrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInput
 
 export const generatePrint3DPdf = (sim: Print3DSimulationData, inputs: Print3DInputsData) => {
   const doc = buildPrint3DPdf(sim, inputs);
-  safeSavePdf(doc, pdfFilename('Custo_Impressao_3D', ACTIVE_YEAR));
+  return safeSavePdf(doc, pdfFilename('Custo_Impressao_3D', ACTIVE_YEAR));
 };
 
 // 11. FERIADOS NACIONAIS, ESTADUAIS E MUNICIPAIS
@@ -1108,7 +1199,7 @@ export const generateHolidaysPdf = (
 ) => {
   const doc = buildHolidaysPdf(holidays, scopeLabel);
   const slug = slugify(filenameSuffix || 'nacional');
-  safeSavePdf(doc, pdfFilename('Feriados', slug || 'nacional'));
+  return safeSavePdf(doc, pdfFilename('Feriados', slug || 'nacional'));
 };
 
 // 12. EXPORTAÇÃO GENÉRICA PARA QUALQUER SIMULADOR
@@ -1168,5 +1259,5 @@ export const generateGenericSimulationPdf = (
   const doc = buildGenericSimulationPdf(title, pageUrl, rows);
   const cleanTitle = (title || `Simulação ${ACTIVE_YEAR}`).trim();
   const slug = slugify(cleanTitle);
-  safeSavePdf(doc, pdfFilename('Simulacao', slug || 'Resultado'));
+  return safeSavePdf(doc, pdfFilename('Simulacao', slug || 'Resultado'));
 };

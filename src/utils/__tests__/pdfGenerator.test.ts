@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  buildComparePdf,
+  buildEmployerCostPdf,
   buildFgtsPdf,
   buildGenericSimulationPdf,
   buildHolidaysPdf,
@@ -9,25 +11,41 @@ import {
   buildPrint3DPdf,
   buildTerminationPdf,
   buildThirteenthPdf,
+  buildUnemploymentPdf,
   buildVacationPdf,
+  buildWorkSchedule6x1Pdf,
   generateComparePdf,
+  generateEmployerCostPdf,
+  generateFgtsPdf,
   generateGenericSimulationPdf,
   generateHolidaysPdf,
   generateIrpfPdf,
+  generateOvertimePdf,
+  generatePayslipPdf,
   generatePrint3DPdf,
+  generateTerminationPdf,
+  generateThirteenthPdf,
+  generateUnemploymentPdf,
+  generateVacationPdf,
+  generateWorkSchedule6x1Pdf,
+  openPdfInNewTab,
   pdfFilename,
+  safeSavePdf,
   type HolidayPdfItem,
   type Print3DInputsData,
   type Print3DSimulationData,
+  type WorkSchedule6x1PdfPayload,
 } from '../pdfGenerator';
 import type {
   CalculationResult,
+  EmployerCostDetailedResult,
   FgtsResult,
   IrpfResult,
   OvertimeResult,
   PjResult,
   TerminationResult,
   ThirteenthResult,
+  UnemploymentResult,
   VacationResult,
 } from '../../types';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
@@ -244,7 +262,7 @@ describe('pdfGenerator — PDF de impressão 3D', () => {
 
     expect(() => generatePrint3DPdf(simFixture, inputsFixture)).not.toThrow();
     expect(anchor.click).toHaveBeenCalled();
-    expect(anchor.download).toBe('Custo_Impressao_3D_2026.pdf');
+    expect(anchor.download).toBe(`Custo_Impressao_3D_${ACTIVE_YEAR}.pdf`);
   });
 
   it('"Imprimir / PDF" gera o mesmo documento que o "Baixar PDF"', () => {
@@ -629,7 +647,7 @@ describe('pdfGenerator — genérico e cabeçalho/rodapé compartilhados', () =>
       ])
     ).not.toThrow();
     expect(anchor.click).toHaveBeenCalled();
-    expect(anchor.download).toBe('Simulacao_simulacao_curta_2026.pdf');
+    expect(anchor.download).toBe(`Simulacao_simulacao_curta_${ACTIVE_YEAR}.pdf`);
   });
 });
 
@@ -659,10 +677,10 @@ describe('pdfGenerator — "Imprimir / PDF" do financiamento e do MCMV (A4/A5)',
   const pageUrl = 'https://calculadorasalariobr.com.br/financiamento-imobiliario';
 
   it('genérico com as linhas do financiamento traz os valores da simulação', () => {
-    const doc = buildGenericSimulationPdf('Financiamento Imobiliário 2026', pageUrl, financingRows);
+    const doc = buildGenericSimulationPdf(`Financiamento Imobiliário ${ACTIVE_YEAR}`, pageUrl, financingRows);
     const text = pdfText(doc);
 
-    expect(text).toContain('FINANCIAMENTO IMOBILIÁRIO 2026');
+    expect(text).toContain(`FINANCIAMENTO IMOBILIÁRIO ${ACTIVE_YEAR}`);
     expect(text).toContain(brl(350000));
     expect(text).toContain(brl(70000));
     expect(text).toContain('360 meses');
@@ -672,13 +690,13 @@ describe('pdfGenerator — "Imprimir / PDF" do financiamento e do MCMV (A4/A5)',
 
   it('genérico com as linhas do MCMV traz faixa, subsídio, taxa e parcela', () => {
     const doc = buildGenericSimulationPdf(
-      'Minha Casa, Minha Vida 2026',
+      `Minha Casa, Minha Vida ${ACTIVE_YEAR}`,
       'https://calculadorasalariobr.com.br/minha-casa-minha-vida',
       mcmvRows
     );
     const text = pdfText(doc);
 
-    expect(text).toContain('MINHA CASA, MINHA VIDA 2026');
+    expect(text).toContain(`MINHA CASA, MINHA VIDA ${ACTIVE_YEAR}`);
     expect(text).toContain('Faixa 2 (R$ 2.850,01 a R$ 4.700)');
     expect(text).toContain(brl(220000));
     expect(text).toContain(brl(28000));
@@ -697,8 +715,8 @@ describe('pdfGenerator — "Imprimir / PDF" do financiamento e do MCMV (A4/A5)',
         .replace(/Gerado em [^|]+\|/g, 'Gerado em |')
         .replace(/\/ID \[ <[0-9A-F]+> <[0-9A-F]+> \]/g, '/ID []')
         .replace(/\/CreationDate \(D:[^)]+\)/g, '/CreationDate ()');
-    const printed = buildGenericSimulationPdf('Financiamento Imobiliário 2026', pageUrl, financingRows);
-    const downloaded = buildGenericSimulationPdf('Financiamento Imobiliário 2026', pageUrl, financingRows);
+    const printed = buildGenericSimulationPdf(`Financiamento Imobiliário ${ACTIVE_YEAR}`, pageUrl, financingRows);
+    const downloaded = buildGenericSimulationPdf(`Financiamento Imobiliário ${ACTIVE_YEAR}`, pageUrl, financingRows);
 
     expect(pageCount(downloaded)).toBe(pageCount(printed));
     expect(normalizePdfBytes(pdfText(downloaded))).toBe(normalizePdfBytes(pdfText(printed)));
@@ -749,7 +767,7 @@ describe('pdfGenerator — PDF dedicado de feriados (M3)', () => {
     const text = flatText(doc);
 
     expect(pageCount(doc)).toBe(1);
-    expect(text).toContain('FERIADOS 2026');
+    expect(text).toContain(`FERIADOS ${ACTIVE_YEAR}`);
     expect(text).toContain('Somente Nacionais e Facultativos');
     expect(text).toContain('3 feriados listados');
     expect(text).toContain('01/01/2026');
@@ -798,7 +816,7 @@ describe('pdfGenerator — PDF dedicado de feriados (M3)', () => {
 
     expect(() => generateHolidaysPdf(filteredHolidays, scopeLabel)).not.toThrow();
     expect(anchor.click).toHaveBeenCalled();
-    expect(anchor.download).toBe('Feriados_nacional_2026.pdf');
+    expect(anchor.download).toBe(`Feriados_nacional_${ACTIVE_YEAR}.pdf`);
   });
 
   it('o sufixo do nome do arquivo segue a UF selecionada', () => {
@@ -811,7 +829,7 @@ describe('pdfGenerator — PDF dedicado de feriados (M3)', () => {
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
 
     generateHolidaysPdf(filteredHolidays, scopeLabel, 'brasil-completo');
-    expect(anchor.download).toBe('Feriados_brasil_completo_2026.pdf');
+    expect(anchor.download).toBe(`Feriados_brasil_completo_${ACTIVE_YEAR}.pdf`);
   });
 });
 
@@ -1339,5 +1357,922 @@ describe('PDF genérico com rows enriquecidas (I7)', () => {
     for (const needle of needles) {
       expect(text).toContain(needle);
     }
+  });
+});
+
+// Fase 4 — I3/M8/M9: `safeSavePdf` retorna sucesso/falha, com fallback para
+// iOS (sem suporte a `download` abre em nova aba) e `revokeObjectURL` em 60 s.
+describe('pdfGenerator — Fase 4: safeSavePdf com retorno e fallback iOS (I3/M8/M9)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  // jsPDF de mentira: só o que o `safeSavePdf` usa (`output('blob')` e
+  // `save`). O `output` devolve um blob qualquer; o `createObjectURL`
+  // mockado devolve uma URL falsa.
+  const fakeDoc = (overrides: { output?: () => unknown; save?: () => void } = {}) => ({
+    output: vi.fn(() => new Blob(['fake-pdf'])),
+    save: vi.fn(),
+    ...overrides,
+  });
+
+  const stubDownloadEnv = (anchor: Record<string, unknown>) => {
+    vi.stubGlobal('document', {
+      createElement: () => anchor,
+      body: { appendChild: vi.fn(), removeChild: vi.fn() },
+    });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fake');
+    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+  };
+
+  it('save com sucesso retorna true e dispara o download por âncora', () => {
+    const anchor = { click: vi.fn(), href: '', download: '' };
+    stubDownloadEnv(anchor);
+    const doc = fakeDoc();
+
+    expect(safeSavePdf(doc as never, 'Teste_2026.pdf')).toBe(true);
+    expect(doc.output).toHaveBeenCalledWith('blob');
+    expect(anchor.click).toHaveBeenCalled();
+    expect(anchor.download).toBe('Teste_2026.pdf');
+  });
+
+  it('o caminho público generatePayslipPdf retorna true no sucesso', () => {
+    const anchor = { click: vi.fn(), href: '', download: '' };
+    stubDownloadEnv(anchor);
+    const calcBase: CalculationResult = {
+      grossSalary: 5000,
+      insalubrityValue: 0,
+      dangerousnessValue: 0,
+      appliedHazardType: 'none',
+      alimonyDiscount: 0,
+      totalExtras: 0,
+      extrasBreakdown: { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 },
+      inss: 501.51,
+      irpf: 0,
+      dependentsDeduction: 0,
+      transportVoucher: 0,
+      healthInsurance: 0,
+      otherDiscounts: 0,
+      familySalary: 0,
+      netSalary: 4498.49,
+      totalDiscounts: 501.51,
+      effectiveRate: 0,
+      fgtsMonthly: 400,
+      totalConsignableMargin: 0,
+      availableConsignableMargin: 0,
+      cardMargin: 0,
+      consignedDiscount: 0,
+      finalNetSalary: 4498.49,
+    };
+    expect(generatePayslipPdf(calcBase)).toBe(true);
+    expect(anchor.click).toHaveBeenCalled();
+  });
+
+  it('`output("blob")` falhando cai no `doc.save` e retorna true', () => {
+    const anchor = { click: vi.fn(), href: '', download: '' };
+    stubDownloadEnv(anchor);
+    const doc = fakeDoc({ output: () => { throw new Error('blob falhou'); } });
+
+    expect(safeSavePdf(doc as never, 'Teste_2026.pdf')).toBe(true);
+    expect(doc.save).toHaveBeenCalledWith('Teste_2026.pdf');
+  });
+
+  it('`output` e `save` falhando retorna false e não explode', () => {
+    const anchor = { click: vi.fn(), href: '', download: '' };
+    stubDownloadEnv(anchor);
+    const doc = fakeDoc({
+      output: () => { throw new Error('blob falhou'); },
+      save: () => { throw new Error('save falhou'); },
+    });
+
+    expect(() => safeSavePdf(doc as never, 'Teste_2026.pdf')).not.toThrow();
+    expect(safeSavePdf(doc as never, 'Teste_2026.pdf')).toBe(false);
+  });
+
+  it('clique na âncora falhando cai no `doc.save`', () => {
+    const anchor = {
+      click: () => { throw new Error('click bloqueado'); },
+      href: '',
+      download: '',
+    };
+    stubDownloadEnv(anchor);
+    const doc = fakeDoc();
+
+    expect(safeSavePdf(doc as never, 'Teste_2026.pdf')).toBe(true);
+    expect(doc.save).toHaveBeenCalledWith('Teste_2026.pdf');
+  });
+
+  it('sem suporte a `download` (iOS) abre nova aba em vez de tentar o download', () => {
+    // A âncora SEM a propriedade `download` simula o iOS Safari.
+    const anchor = { click: vi.fn(), href: '' };
+    stubDownloadEnv(anchor);
+    const openMock = vi.fn(() => ({} as unknown as WindowProxy));
+    vi.stubGlobal('window', { open: openMock });
+    const doc = fakeDoc();
+
+    expect(safeSavePdf(doc as never, 'Teste_2026.pdf')).toBe(true);
+    expect(openMock).toHaveBeenCalledWith('blob:fake', '_blank', 'noopener');
+    // Nenhuma tentativa de download por âncora nesse caminho.
+    expect(anchor.click).not.toHaveBeenCalled();
+    expect(doc.save).not.toHaveBeenCalled();
+  });
+
+  it('sem suporte a `download` e com a aba bloqueada, cai no download por âncora', () => {
+    const anchor: { click: ReturnType<typeof vi.fn>; href: string; [key: string]: unknown } = {
+      click: vi.fn(),
+      href: '',
+    };
+    stubDownloadEnv(anchor);
+    const openMock = vi.fn(() => null);
+    vi.stubGlobal('window', { open: openMock });
+    const doc = fakeDoc();
+
+    expect(safeSavePdf(doc as never, 'Teste_2026.pdf')).toBe(true);
+    expect(openMock).toHaveBeenCalled();
+    expect(anchor.click).toHaveBeenCalled();
+    expect(anchor.download).toBe('Teste_2026.pdf');
+  });
+
+  it('o revokeObjectURL só acontece após ~60 s (não mais 1,5 s)', () => {
+    vi.useFakeTimers();
+    const anchor = { click: vi.fn(), href: '', download: '' };
+    stubDownloadEnv(anchor);
+    const revokeMock = vi.mocked(URL.revokeObjectURL);
+    const doc = fakeDoc();
+
+    expect(safeSavePdf(doc as never, 'Teste_2026.pdf')).toBe(true);
+    expect(revokeMock).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(59999);
+    expect(revokeMock).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(revokeMock).toHaveBeenCalledWith('blob:fake');
+  });
+});
+
+// Fase 4 — I10/M11: `openPdfInNewTab`, o util compartilhado pelos 4 botões
+// "Imprimir / PDF" (3D, financiamento, MCMV, feriados).
+describe('pdfGenerator — Fase 4: openPdfInNewTab (I10/M11)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  const fakeDoc = { output: vi.fn(() => new Blob(['fake-pdf'])) };
+
+  it('aba aberta: não chama o fallback e revoga a URL após 60 s', () => {
+    vi.useFakeTimers();
+    const openMock = vi.fn(() => ({} as unknown as WindowProxy));
+    vi.stubGlobal('window', { open: openMock });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fake');
+    const revokeMock = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const fallback = vi.fn();
+
+    openPdfInNewTab(fakeDoc as never, fallback);
+    expect(openMock).toHaveBeenCalledWith('blob:fake', '_blank', 'noopener');
+    expect(fallback).not.toHaveBeenCalled();
+    expect(revokeMock).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(60000);
+    expect(revokeMock).toHaveBeenCalledWith('blob:fake');
+  });
+
+  it('aba bloqueada (null): revoga na hora e chama o fallback de download', () => {
+    const openMock = vi.fn(() => null);
+    vi.stubGlobal('window', { open: openMock });
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:fake');
+    const revokeMock = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    const fallback = vi.fn();
+
+    openPdfInNewTab(fakeDoc as never, fallback);
+    expect(revokeMock).toHaveBeenCalledWith('blob:fake');
+    expect(fallback).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Fase 4 — I11: conteúdo dos 11 geradores dedicados que ainda não tinham
+// teste de conteúdo (3D e feriados já tinham; holerite e IRPF só tinham o
+// teste de NaN da Fase 2). Cada teste confere os valores principais da
+// tela e os rótulos — uma regressão de conteúdo não passa despercebida.
+describe('pdfGenerator — Fase 4: conteúdo dos dedicados restantes (I11)', () => {
+  const extrasZero = {
+    value50: 0,
+    value100: 0,
+    valueNight: 0,
+    valueStandby: 0,
+    valueInterjornada: 0,
+    valueDsr: 0,
+    total: 0,
+  };
+
+  const calcBase: CalculationResult = {
+    grossSalary: 5000,
+    insalubrityValue: 0,
+    dangerousnessValue: 0,
+    appliedHazardType: 'none',
+    alimonyDiscount: 0,
+    totalExtras: 0,
+    extrasBreakdown: extrasZero,
+    inss: 501.51,
+    irpf: 0,
+    dependentsDeduction: 0,
+    transportVoucher: 300,
+    healthInsurance: 0,
+    otherDiscounts: 0,
+    familySalary: 0,
+    netSalary: 4498.49,
+    totalDiscounts: 801.51,
+    effectiveRate: 0,
+    fgtsMonthly: 400,
+    totalConsignableMargin: 1750,
+    availableConsignableMargin: 1750,
+    cardMargin: 250,
+    consignedDiscount: 0,
+    finalNetSalary: 4498.49,
+  };
+
+  it('holerite: salário base, INSS, vale-transporte, FGTS e líquido', () => {
+    const doc = buildPayslipPdf(calcBase);
+    const text = pdfText(doc);
+
+    expect(text).toContain('HOLERITE SIMULADO');
+    expect(text).toContain('Salário Base');
+    expect(text).toContain(brl(5000));
+    expect(text).toContain('INSS');
+    expect(text).toContain(brl(501.51));
+    expect(text).toContain('Vale-Transporte');
+    expect(text).toContain(brl(300));
+    expect(text).toContain('FGTS Mensal (8%)');
+    expect(text).toContain(brl(400));
+    expect(text).toContain('LÍQUIDO:');
+    expect(text).toContain(brl(4498.49));
+  });
+
+  it('13º: bruto, 1ª e 2ª parcelas e total líquido', () => {
+    const thirteenth: ThirteenthResult = {
+      totalGross: 5409.09,
+      totalExtrasAverage: 409.09,
+      extrasBreakdown: { ...extrasZero, total: 409.09 },
+      totalNet: 4435.56,
+      parcel1: { value: 2704.55 },
+      parcel2: {
+        grossReference: 5409.09,
+        inss: 558.79,
+        irpf: 114.74,
+        discountAdvance: 2704.55,
+        value: 2031.01,
+        totalConsignableMargin: 0,
+        availableConsignableMargin: 0,
+        cardMargin: 0,
+        consignedDiscount: 300,
+        finalValue: 1731.01,
+      },
+      finalTotalNet: 4435.56,
+    };
+    const doc = buildThirteenthPdf(thirteenth);
+    const text = pdfText(doc);
+
+    expect(text).toContain('DÉCIMO TERCEIRO');
+    expect(text).toContain('13º Salário Bruto Total');
+    expect(text).toContain(brl(5409.09));
+    expect(text).toContain('1ª Parcela (Adiantamento sem descontos)');
+    expect(text).toContain(brl(2704.55));
+    expect(text).toContain('2ª Parcela (Líquida antes do consignado)');
+    expect(text).toContain(brl(2031.01));
+    expect(text).toContain('Empréstimo Consignado');
+    expect(text).toContain(brl(300));
+    expect(text).toContain(`VALOR TOTAL LÍQUIDO (1ª + 2ª PARCELA): ${brl(4435.56)}`);
+  });
+
+  it('férias: brutas, 1/3, abono e líquido', () => {
+    const vacation: VacationResult = {
+      baseSalary: 3000,
+      entitledDays: 30,
+      maxDaysSold: 10,
+      effectiveDaysTaken: 20,
+      effectiveDaysSold: 10,
+      vacationGross: 2000,
+      vacationThird: 666.67,
+      allowanceGross: 1000,
+      allowanceThird: 333.33,
+      advanceThirteenth: 1500,
+      totalGross: 5500,
+      extrasBreakdown: extrasZero,
+      discountInss: 215.69,
+      discountIr: 0,
+      totalDiscounts: 215.69,
+      totalNet: 4984.31,
+      totalConsignableMargin: 0,
+      availableConsignableMargin: 0,
+      cardMargin: 0,
+      consignedDiscount: 300,
+      finalNetVacation: 4984.31,
+    };
+    const doc = buildVacationPdf(vacation);
+    const text = pdfText(doc);
+
+    expect(text).toContain('RECIBO DE FÉRIAS');
+    expect(text).toContain('Férias Brutas (20 dias)');
+    expect(text).toContain(brl(2000));
+    expect(text).toContain('1/3 Constitucional');
+    expect(text).toContain(brl(666.67));
+    expect(text).toContain('Abono Pecuniário (10 dias)');
+    expect(text).toContain(brl(1000));
+    expect(text).toContain(`LÍQUIDO DE FÉRIAS: ${brl(4984.31)}`);
+  });
+
+  it('rescisão: verbas, detalhamento FGTS e total do TRCT', () => {
+    const termination: TerminationResult = {
+      balanceSalary: 5000,
+      noticeWarning: 6500,
+      noticeDeduction: 0,
+      vacationProportional: 5000,
+      vacationMonths: 12,
+      vacationPeriodLabel: '12/12',
+      vacationExpired: 10000,
+      vacationThird: 5000,
+      thirteenthProportional: 5000,
+      thirteenthMonths: 12,
+      thirteenthPeriodLabel: '12/12',
+      thirteenthAdvanceDeduction: 2500,
+      fgtsFine: 7520,
+      fgtsFineRate: 0.4,
+      canWithdrawFgts: true,
+      fgtsWithdrawRate: 1,
+      estimatedFgtsBalance: 18800,
+      totalFgts: 26320,
+      totalGross: 36500,
+      totalExtrasAverage: 0,
+      extrasBreakdown: extrasZero,
+      discountInss: 1003.02,
+      discountIr: 0,
+      irBreakdown: { salary: 0, thirteenth: 0, vacation: 0, total: 0 },
+      totalDiscounts: 3503.02,
+      totalNet: 32996.98,
+      totalConsignableMargin: 0,
+      availableConsignableMargin: 0,
+      cardMargin: 0,
+      consignedDiscount: 5000,
+      remainingLoanBalance: 0,
+      warrantyUsed: 0,
+      fineUsed: 0,
+      totalFgtsDeduction: 0,
+      finalFgtsToWithdraw: 26320,
+      finalNetTermination: 27996.98,
+    };
+    const doc = buildTerminationPdf(termination);
+    const text = pdfText(doc);
+
+    expect(text).toContain('SIMULAÇÃO DE RESCISÃO');
+    expect(text).toContain('Saldo de Salário');
+    expect(text).toContain(brl(5000));
+    expect(text).toContain('13º Salário Proporcional');
+    expect(text).toContain('Férias Vencidas');
+    expect(text).toContain(brl(10000));
+    expect(text).toContain('Detalhamento FGTS');
+    expect(text).toContain(brl(26320));
+    expect(text).toContain(`TOTAL LÍQUIDO RESCISÃO (TRCT): ${brl(27996.98)}`);
+  });
+
+  it('IRPF: base, deduções, alíquota efetiva e imposto final', () => {
+    const irpf: IrpfResult = {
+      baseSalary: 10000,
+      inssDeduction: 951.62,
+      dependentsDeduction: 379.18,
+      otherDeductionsTotal: 0,
+      standardDeduction: 607.2,
+      legalBase: 8669.2,
+      simplifiedBase: 9392.8,
+      appliedBase: 8669.2,
+      isSimplifiedBest: false,
+      deductibleAmount: 1330.8,
+      preliminaryTax: 1300,
+      redutor2026: 0,
+      taxValue: 1300,
+      nominalRate: 27.5,
+      effectiveRate: 13.5,
+      brackets: [],
+    };
+    const doc = buildIrpfPdf(irpf);
+    const text = pdfText(doc);
+
+    expect(text).toContain('SIMULADOR IRPF');
+    expect(text).toContain('Rendimento Tributável Bruto');
+    expect(text).toContain(brl(10000));
+    expect(text).toContain('Dedução INSS');
+    expect(text).toContain(brl(951.62));
+    expect(text).toContain('Base Aplicada (Mais Vantajosa)');
+    expect(text).toContain(brl(8669.2));
+    expect(text).toContain('ALÍQUOTA EFETIVA: 13,50%');
+    expect(text).toContain(`IMPOSTO DE RENDA FINAL: ${brl(1300)}`);
+  });
+
+  it('comparativo: brutos, líquidos, pró-labore e veredito anual', () => {
+    const pj: PjResult = {
+      netMonthly: 8500,
+      taxValue: 1200,
+      taxRate: 12,
+      regimeLabel: 'Simples Nacional Anexo III',
+      totalMonthlyExpenses: 300,
+      annualNet: 102000,
+      annualTax: 14400,
+      annualExpenses: 3600,
+      monthlyAverageReal: 8500,
+      meiLimitExceeded: false,
+      proLaboreGross: 2800,
+      proLaboreInss: 308,
+      proLaboreIrpf: 0,
+    };
+    const doc = buildComparePdf({
+      grossClt: 5500.5,
+      cltBenefits: 800,
+      resultClt: { ...calcBase, grossSalary: 5500.5, netSalary: 4999, finalNetSalary: 4999 },
+      grossPj: 10000,
+      resultPj: pj,
+      cltAnnualTotal: 65000,
+    });
+    const text = pdfText(doc);
+
+    expect(text).toContain('COMPARATIVO CLT vs PJ');
+    expect(text).toContain('Bruto Mensal');
+    expect(text).toContain(brl(5500.5));
+    expect(text).toContain(brl(10000));
+    expect(text).toContain('Pró-Labore (28% Fator R)');
+    expect(text).toContain(brl(2800));
+    expect(text).toContain('Líquido Mensal Base');
+    expect(text).toContain(brl(4999));
+    expect(text).toContain(brl(8500));
+    expect(text).toContain('Total Acumulado Anual');
+    expect(text).toContain(brl(65000));
+    expect(text).toContain(brl(102000));
+    expect(text).toContain(`VEREDITO ANUAL: PJ gera vantagem de ${brl(37000)}/ano`);
+  });
+
+  it('comparativo com CLT vencendo traz o veredito CLT', () => {
+    const pj: PjResult = {
+      netMonthly: 4000,
+      taxValue: 1200,
+      taxRate: 12,
+      regimeLabel: 'Simples Nacional Anexo III',
+      totalMonthlyExpenses: 300,
+      annualNet: 48000,
+      annualTax: 14400,
+      annualExpenses: 3600,
+      monthlyAverageReal: 4000,
+      meiLimitExceeded: false,
+      proLaboreGross: 0,
+      proLaboreInss: 0,
+      proLaboreIrpf: 0,
+    };
+    const doc = buildComparePdf({
+      grossClt: 5500.5,
+      cltBenefits: 800,
+      resultClt: calcBase,
+      grossPj: 10000,
+      resultPj: pj,
+      cltAnnualTotal: 65000,
+    });
+    const text = pdfText(doc);
+
+    expect(text).toContain(`VEREDITO ANUAL: CLT gera vantagem de ${brl(17000)}/ano`);
+    expect(text).not.toContain('Pró-Labore');
+  });
+
+  it('seguro-desemprego: elegível traz parcelas, valor e total', () => {
+    const unemployment: UnemploymentResult = {
+      eligible: true,
+      reasonMessage: 'Elegível: 5 parcelas concedidas.',
+      averageSalary: 3000,
+      installmentValue: 2518.65,
+      parcelsCount: 5,
+      totalBenefit: 12593.25,
+    };
+    const doc = buildUnemploymentPdf(unemployment);
+    const text = pdfText(doc);
+
+    expect(text).toContain('SEGURO-DESEMPREGO');
+    expect(text).toContain('Média dos Últimos Salários');
+    expect(text).toContain(brl(3000));
+    expect(text).toContain('Situação de Elegibilidade');
+    expect(text).toContain('Elegível');
+    expect(text).toContain('5 parcelas');
+    expect(text).toContain(brl(2518.65));
+    expect(text).toContain('Total Estimado do Benefício');
+    expect(text).toContain(brl(12593.25));
+    expect(text).toContain('Elegível: 5 parcelas concedidas.');
+  });
+
+  it('seguro-desemprego: inelegível traz "Não Elegível" e total zerado', () => {
+    const unemployment: UnemploymentResult = {
+      eligible: false,
+      reasonMessage: 'Não elegível: menos de 12 meses trabalhados.',
+      averageSalary: 3000,
+      installmentValue: 0,
+      parcelsCount: 0,
+      totalBenefit: 0,
+    };
+    const doc = buildUnemploymentPdf(unemployment);
+    const text = pdfText(doc);
+
+    expect(text).toContain('Não Elegível');
+    expect(text).toContain('0 parcelas');
+    expect(text).toContain(brl(0));
+    expect(text).toContain('Não elegível: menos de 12 meses trabalhados.');
+  });
+
+  it('horas extras: valores-hora, DSR, líquido e reflexos', () => {
+    const overtime: OvertimeResult = {
+      hourlyRate: 22.73,
+      value50: 340.91,
+      value100: 363.64,
+      valueNight: 207.77,
+      effectiveNightHours: 45.71,
+      valueStandby: 75.76,
+      valueInterjornada: 170.45,
+      subtotalExtras: 1158.53,
+      dsrValue: 231.71,
+      totalGrossExtras: 1390.24,
+      additionalInss: 194.64,
+      additionalIrpf: 477.22,
+      netExtras: 718.38,
+      fgtsReflection: 111.22,
+      vacationThirdReflection: 154.47,
+      thirteenthReflection: 115.85,
+      totalLaborImpact: 0,
+    };
+    const doc = buildOvertimePdf(overtime);
+    const text = pdfText(doc);
+
+    expect(text).toContain('HORAS EXTRAS E DSR');
+    expect(text).toContain('Salário-Hora Normal');
+    expect(text).toContain(brl(22.73));
+    expect(text).toContain('Horas Extras 50%');
+    expect(text).toContain(brl(340.91));
+    expect(text).toContain('Horas Extras 100%');
+    expect(text).toContain(brl(363.64));
+    expect(text).toContain('Adicional Noturno (45,71h)');
+    expect(text).toContain('Total Bruto das Extras');
+    expect(text).toContain(brl(1390.24));
+    expect(text).toContain('Líquido Extra no Bolso');
+    expect(text).toContain(brl(718.38));
+    expect(text).toContain('Reflexo em Férias + 1/3 + 13º + FGTS');
+    expect(text).toContain(brl(111.22 + 154.47 + 115.85));
+  });
+
+  it('FGTS: depósito, saldo projetado, saque-aniversário e rescisão', () => {
+    const fgts: FgtsResult = {
+      monthlyDeposit: 280,
+      projectedBalance: 12302.73,
+      totalDeposited: 11720,
+      totalInterestEarned: 582.73,
+      birthdayBracketLabel: 'De R$ 10.000,01 a R$ 15.000,00',
+      birthdayRatePercent: 15,
+      birthdayAdditionalParcel: 1150,
+      birthdayWithdrawalCurrent: 1650,
+      birthdayWithdrawalProjected: 2995.41,
+      fine40Current: 2000,
+      fine20Current: 1000,
+      terminationTotalWithdraw40: 7000,
+      terminationTotalWithdraw20: 5000,
+    };
+    const doc = buildFgtsPdf(fgts);
+    const text = pdfText(doc);
+
+    expect(text).toContain('SIMULADOR FGTS');
+    expect(text).toContain('Depósito Mensal');
+    expect(text).toContain(brl(280));
+    expect(text).toContain('Saldo Projetado Final');
+    expect(text).toContain(brl(12302.73));
+    expect(text).toContain('Saque-Aniversário Atual');
+    expect(text).toContain(brl(1650));
+    expect(text).toContain('Saque-Aniversário sobre Saldo Projetado');
+    expect(text).toContain(brl(2995.41));
+    expect(text).toContain('Total Saque na Rescisão (Saldo + 40%)');
+    expect(text).toContain(brl(7000));
+  });
+
+  it('custo do funcionário: encargos, provisões e totais mensal/anual', () => {
+    const employerCost: EmployerCostDetailedResult = {
+      grossSalary: 5000,
+      inssPatronal: 1000,
+      ratValue: 150,
+      terceirosValue: 290,
+      fgtsMonthly: 400,
+      provision13th: 416.67,
+      provisionVacationThird: 555.56,
+      chargesOnProvisions: 291.67,
+      fgtsFineReserve: 160,
+      benefitsTotal: 800,
+      totalChargesAndProvisions: 1823.9,
+      totalMonthlyCost: 9064.57,
+      totalAnnualCost: 108774.84,
+      costMultiplier: 1.81,
+      overheadPercent: 81.29,
+    };
+    const doc = buildEmployerCostPdf(employerCost);
+    const text = pdfText(doc);
+
+    expect(text).toContain('CUSTO DO FUNCIONÁRIO CLT');
+    expect(text).toContain('Salário Bruto Mensal');
+    expect(text).toContain(brl(5000));
+    expect(text).toContain('INSS Patronal');
+    expect(text).toContain(brl(1000));
+    expect(text).toContain('Provisão Mensal de 13º Salário');
+    expect(text).toContain(brl(416.67));
+    expect(text).toContain('Reserva Multa 40% FGTS');
+    expect(text).toContain(brl(160));
+    expect(text).toContain('Custo Mensal Total da Empresa');
+    expect(text).toContain(brl(9064.57));
+    expect(text).toContain('Custo Anual Total (12 meses)');
+    expect(text).toContain(brl(108774.84));
+  });
+
+  it('escala 6x1: indicadores, custos e calendário semanal por turmas', () => {
+    const payload: WorkSchedule6x1PdfPayload = {
+      employees: 6,
+      avgSalary: 2500,
+      scaleLabel: '5x2',
+      suggestedShift: '08:00 às 17:00',
+      lunchMinutes: 60,
+      companyOpenDays: 7,
+      totalWeeklyDemand: 264,
+      newWeeklyCapacity: 220,
+      weeklyGapHours: 44,
+      extraEmployeesNeeded: 2,
+      currentTeamMonthlyCost: 15000,
+      extraHiringMonthlyCost: 5000,
+      monthlyOvertimeCost: 6600,
+      unitMonthlyCost: 2500,
+      weeklyRows: [
+        { group: 'Turma A', days: ['F', 'F', 'T', 'T', 'T', 'T', 'T'] },
+        { group: 'Turma B', days: ['T', 'T', 'F', 'F', 'T', 'T', 'T'] },
+      ],
+    };
+    const doc = buildWorkSchedule6x1Pdf(payload);
+    const text = pdfText(doc);
+
+    expect(text).toContain('SIMULADOR ESCALA 6x1');
+    expect(text).toContain('Funcionários na Escala');
+    expect(text).toContain('6 colaboradores');
+    expect(text).toContain('Nova Escala Simulada');
+    expect(text).toContain('5x2');
+    expect(text).toContain('Déficit Semanal de Horas');
+    expect(text).toContain('44h/semana');
+    expect(text).toContain('Reforço Necessário (Contratação)');
+    expect(text).toContain('2 vaga(s) (+R$ 5.000,00/mês)');
+    expect(text).toContain('Alternativa: Hora Extra 50%');
+    expect(text).toContain(brl(6600));
+    expect(text).toContain('Novo Custo Total com Reforço / Mês');
+    expect(text).toContain(brl(20000));
+    expect(text).toContain('Calendário Semanal Sugerido por Turmas (Seg a Dom)');
+    expect(text).toContain('Turma A');
+    expect(text).toContain('Turma B');
+  });
+});
+
+// Fase 4 — I11: nomes de arquivo dos 9 dedicados que ainda não tinham
+// cobertura de nome (3D, genérico, feriados, IRPF e comparativo já tinham).
+describe('pdfGenerator — Fase 4: nomes de arquivo dos dedicados (I11)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const extrasZero = {
+    value50: 0,
+    value100: 0,
+    valueNight: 0,
+    valueStandby: 0,
+    valueInterjornada: 0,
+    valueDsr: 0,
+    total: 0,
+  };
+
+  const calcBase: CalculationResult = {
+    grossSalary: 5000,
+    insalubrityValue: 0,
+    dangerousnessValue: 0,
+    appliedHazardType: 'none',
+    alimonyDiscount: 0,
+    totalExtras: 0,
+    extrasBreakdown: extrasZero,
+    inss: 501.51,
+    irpf: 0,
+    dependentsDeduction: 0,
+    transportVoucher: 0,
+    healthInsurance: 0,
+    otherDiscounts: 0,
+    familySalary: 0,
+    netSalary: 4498.49,
+    totalDiscounts: 501.51,
+    effectiveRate: 0,
+    fgtsMonthly: 400,
+    totalConsignableMargin: 0,
+    availableConsignableMargin: 0,
+    cardMargin: 0,
+    consignedDiscount: 0,
+    finalNetSalary: 4498.49,
+  };
+
+  it('holerite, 13º, férias e rescisão', () => {
+    expect(captureDownloadName(() => generatePayslipPdf(calcBase))).toBe(
+      `Holerite_${ACTIVE_YEAR}_Simulado.pdf`
+    );
+    expect(
+      captureDownloadName(() =>
+        generateThirteenthPdf({
+          totalGross: 5000,
+          totalExtrasAverage: 0,
+          extrasBreakdown: extrasZero,
+          totalNet: 4000,
+          parcel1: { value: 2500 },
+          parcel2: {
+            grossReference: 5000,
+            inss: 500,
+            irpf: 0,
+            discountAdvance: 2500,
+            value: 2000,
+            totalConsignableMargin: 0,
+            availableConsignableMargin: 0,
+            cardMargin: 0,
+            consignedDiscount: 0,
+            finalValue: 2000,
+          },
+          finalTotalNet: 4000,
+        })
+      )
+    ).toBe(`Decimo_Terceiro_${ACTIVE_YEAR}.pdf`);
+    expect(
+      captureDownloadName(() =>
+        generateVacationPdf({
+          baseSalary: 3000,
+          entitledDays: 30,
+          maxDaysSold: 0,
+          effectiveDaysTaken: 30,
+          effectiveDaysSold: 0,
+          vacationGross: 3000,
+          vacationThird: 1000,
+          allowanceGross: 0,
+          allowanceThird: 0,
+          advanceThirteenth: 0,
+          totalGross: 4000,
+          extrasBreakdown: extrasZero,
+          discountInss: 300,
+          discountIr: 0,
+          totalDiscounts: 300,
+          totalNet: 3700,
+          totalConsignableMargin: 0,
+          availableConsignableMargin: 0,
+          cardMargin: 0,
+          consignedDiscount: 0,
+          finalNetVacation: 3700,
+        })
+      )
+    ).toBe(`Ferias_${ACTIVE_YEAR}_Simulado.pdf`);
+    expect(
+      captureDownloadName(() =>
+        generateTerminationPdf({
+          balanceSalary: 5000,
+          noticeWarning: 0,
+          noticeDeduction: 0,
+          vacationProportional: 5000,
+          vacationMonths: 12,
+          vacationPeriodLabel: '12/12',
+          vacationExpired: 0,
+          vacationThird: 1666.67,
+          thirteenthProportional: 5000,
+          thirteenthMonths: 12,
+          thirteenthPeriodLabel: '12/12',
+          thirteenthAdvanceDeduction: 0,
+          fgtsFine: 0,
+          fgtsFineRate: 0,
+          canWithdrawFgts: false,
+          fgtsWithdrawRate: 0,
+          estimatedFgtsBalance: 0,
+          totalFgts: 0,
+          totalGross: 16666.67,
+          totalExtrasAverage: 0,
+          extrasBreakdown: extrasZero,
+          discountInss: 1000,
+          discountIr: 0,
+          irBreakdown: { salary: 0, thirteenth: 0, vacation: 0, total: 0 },
+          totalDiscounts: 1000,
+          totalNet: 15666.67,
+          totalConsignableMargin: 0,
+          availableConsignableMargin: 0,
+          cardMargin: 0,
+          consignedDiscount: 0,
+          remainingLoanBalance: 0,
+          warrantyUsed: 0,
+          fineUsed: 0,
+          totalFgtsDeduction: 0,
+          finalFgtsToWithdraw: 0,
+          finalNetTermination: 15666.67,
+        })
+      )
+    ).toBe(`Rescisao_${ACTIVE_YEAR}_Simulada.pdf`);
+  });
+
+  it('seguro-desemprego, horas extras e FGTS', () => {
+    expect(
+      captureDownloadName(() =>
+        generateUnemploymentPdf({
+          eligible: true,
+          reasonMessage: 'Elegível.',
+          averageSalary: 3000,
+          installmentValue: 2000,
+          parcelsCount: 5,
+          totalBenefit: 10000,
+        })
+      )
+    ).toBe(`Seguro_Desemprego_${ACTIVE_YEAR}.pdf`);
+    expect(
+      captureDownloadName(() =>
+        generateOvertimePdf({
+          hourlyRate: 22.73,
+          value50: 0,
+          value100: 0,
+          valueNight: 0,
+          effectiveNightHours: 0,
+          valueStandby: 0,
+          valueInterjornada: 0,
+          subtotalExtras: 0,
+          dsrValue: 0,
+          totalGrossExtras: 0,
+          additionalInss: 0,
+          additionalIrpf: 0,
+          netExtras: 0,
+          fgtsReflection: 0,
+          vacationThirdReflection: 0,
+          thirteenthReflection: 0,
+          totalLaborImpact: 0,
+        })
+      )
+    ).toBe(`Horas_Extras_${ACTIVE_YEAR}.pdf`);
+    expect(
+      captureDownloadName(() =>
+        generateFgtsPdf({
+          monthlyDeposit: 400,
+          projectedBalance: 5000,
+          totalDeposited: 4800,
+          totalInterestEarned: 200,
+          birthdayBracketLabel: 'Até R$ 500,00',
+          birthdayRatePercent: 50,
+          birthdayAdditionalParcel: 50,
+          birthdayWithdrawalCurrent: 300,
+          birthdayWithdrawalProjected: 2550,
+          fine40Current: 2000,
+          fine20Current: 1000,
+          terminationTotalWithdraw40: 7000,
+          terminationTotalWithdraw20: 6000,
+        })
+      )
+    ).toBe(`Simulacao_FGTS_${ACTIVE_YEAR}.pdf`);
+  });
+
+  it('custo do funcionário e escala 6x1', () => {
+    expect(
+      captureDownloadName(() =>
+        generateEmployerCostPdf({
+          grossSalary: 5000,
+          inssPatronal: 1000,
+          ratValue: 150,
+          terceirosValue: 290,
+          fgtsMonthly: 400,
+          provision13th: 416.67,
+          provisionVacationThird: 555.56,
+          chargesOnProvisions: 291.67,
+          fgtsFineReserve: 160,
+          benefitsTotal: 800,
+          totalChargesAndProvisions: 1823.9,
+          totalMonthlyCost: 9064.57,
+          totalAnnualCost: 108774.84,
+          costMultiplier: 1.81,
+          overheadPercent: 81.29,
+        })
+      )
+    ).toBe(`Custo_Funcionario_CLT_${ACTIVE_YEAR}.pdf`);
+    expect(
+      captureDownloadName(() =>
+        generateWorkSchedule6x1Pdf({
+          employees: 6,
+          avgSalary: 2500,
+          scaleLabel: '5x2',
+          suggestedShift: '08:00 às 17:00',
+          lunchMinutes: 60,
+          companyOpenDays: 7,
+          totalWeeklyDemand: 264,
+          newWeeklyCapacity: 220,
+          weeklyGapHours: 44,
+          extraEmployeesNeeded: 2,
+          currentTeamMonthlyCost: 15000,
+          extraHiringMonthlyCost: 5000,
+          monthlyOvertimeCost: 6600,
+          unitMonthlyCost: 2500,
+          weeklyRows: [{ group: 'Turma A', days: ['F', 'F', 'T', 'T', 'T', 'T', 'T'] }],
+        })
+      )
+    ).toBe(`Simulacao_Escala_6x1_${ACTIVE_YEAR}.pdf`);
   });
 });

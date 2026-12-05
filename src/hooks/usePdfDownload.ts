@@ -70,6 +70,52 @@ export function buildGenericPdfRows(simulation: SimulationShareData | null): [st
  * Toda a geração passa por try/catch, com estado de loading e mensagem
  * de erro para o usuário — o botão nunca falha em silêncio.
  */
+export type PdfDownloadResult = 'ok' | 'error' | 'busy';
+
+/**
+ * Núcleo testável do fluxo de download (sem estado React): o hook só
+ * traduz o resultado em `isDownloading`/`error`. Extraído para os testes
+ * cobrirem o que antes só existia dentro do hook — erro no gerador
+ * dedicado, falha no import dinâmico, fallback de scrape e a trava de
+ * duplo clique (`inFlight` compartilhado com o hook).
+ *
+ * - `'ok'`: o PDF foi gerado e a entrega iniciada.
+ * - `'error'`: o gerador dedicado sinalizou falha (`false`), o import
+ *   dinâmico rejeitou, ou o gerador genérico não conseguiu salvar — o
+ *   hook mostra a mensagem de erro ao usuário.
+ * - `'busy'`: já há um download em andamento — o segundo clique é um
+ *   no-op e NÃO vira erro.
+ */
+export async function executePdfDownload(
+  simulation: SimulationShareData | null,
+  root: HTMLDivElement | null,
+  inFlight: { current: boolean },
+  loadPdfGenerator: () => Promise<typeof import('../utils/pdfGenerator')> = () =>
+    import('../utils/pdfGenerator')
+): Promise<PdfDownloadResult> {
+  if (inFlight.current) return 'busy';
+  inFlight.current = true;
+  try {
+    if (simulation?.downloadPdf) {
+      const delivered = await simulation.downloadPdf();
+      return delivered === false ? 'error' : 'ok';
+    }
+    const mod = await loadPdfGenerator();
+    const title = simulation?.title ?? document.title ?? 'Simulação';
+    let rows: [string, string][] = simulation ? buildGenericPdfRows(simulation) : [];
+    if (rows.length === 0) {
+      rows = scrapeDomRows(root);
+    }
+    const saved = mod.generateGenericSimulationPdf(title, window.location.href, rows);
+    return saved === false ? 'error' : 'ok';
+  } catch (err) {
+    console.error('[PDF] Falha ao gerar o PDF da simulação', err);
+    return 'error';
+  } finally {
+    inFlight.current = false;
+  }
+}
+
 export function usePdfDownload(rootRef?: RefObject<HTMLDivElement | null>) {
   const { simulation } = useSimulationShare();
   const [isDownloading, setIsDownloading] = useState(false);
@@ -78,28 +124,13 @@ export function usePdfDownload(rootRef?: RefObject<HTMLDivElement | null>) {
 
   const downloadPdf = useCallback(async () => {
     if (inFlightRef.current) return;
-    inFlightRef.current = true;
     setIsDownloading(true);
     setError(null);
-    try {
-      if (simulation?.downloadPdf) {
-        await simulation.downloadPdf();
-        return;
-      }
-      const mod = await import('../utils/pdfGenerator');
-      const title = simulation?.title ?? document.title ?? 'Simulação';
-      let rows: [string, string][] = simulation ? buildGenericPdfRows(simulation) : [];
-      if (rows.length === 0) {
-        rows = scrapeDomRows(rootRef?.current ?? null);
-      }
-      mod.generateGenericSimulationPdf(title, window.location.href, rows);
-    } catch (err) {
-      console.error('[PDF] Falha ao gerar o PDF da simulação', err);
+    const result = await executePdfDownload(simulation, rootRef?.current ?? null, inFlightRef);
+    if (result === 'error') {
       setError('Não foi possível gerar o PDF. Tente novamente em instantes.');
-    } finally {
-      inFlightRef.current = false;
-      setIsDownloading(false);
     }
+    setIsDownloading(false);
   }, [simulation, rootRef]);
 
   return { downloadPdf, isDownloading, error };

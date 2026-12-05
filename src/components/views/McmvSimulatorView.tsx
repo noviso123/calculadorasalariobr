@@ -4,6 +4,7 @@ import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
+import { usePrintPdf } from '../../hooks/usePrintPdf';
 import Schema from '../Schema';
 import { Home, Download, Printer, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
@@ -170,19 +171,18 @@ const McmvSimulatorView: React.FC = () => {
   // de lá; se o navegador bloquear a aba, baixa o arquivo como fallback.
   // O window.print() antigo imprimia a página inteira (formulário + alertas
   // de enquadramento), um documento sem sentido comparado ao PDF da simulação.
+  // Endurecido com o `usePrintPdf` (M11): trava de duplo clique, loading e
+  // mensagem visível se o import dinâmico falhar.
+  const { printPdf, isPrinting, printError } = usePrintPdf();
   const handlePrintPdf = useCallback(() => {
-    import('../../utils/pdfGenerator').then((mod) => {
-      const doc = mod.buildGenericSimulationPdf(simulationTitle, window.location.href, simulationRows);
-      const url = URL.createObjectURL(doc.output('blob'));
-      const opened = window.open(url, '_blank', 'noopener');
-      if (opened) {
-        setTimeout(() => URL.revokeObjectURL(url), 60000);
-      } else {
-        URL.revokeObjectURL(url);
-        mod.generateGenericSimulationPdf(simulationTitle, window.location.href, simulationRows);
-      }
+    void printPdf(async () => {
+      const mod = await import('../../utils/pdfGenerator');
+      mod.openPdfInNewTab(
+        mod.buildGenericSimulationPdf(simulationTitle, window.location.href, simulationRows),
+        () => mod.generateGenericSimulationPdf(simulationTitle, window.location.href, simulationRows)
+      );
     });
-  }, [simulationTitle, simulationRows]);
+  }, [printPdf, simulationTitle, simulationRows]);
 
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
@@ -492,12 +492,19 @@ const McmvSimulatorView: React.FC = () => {
             <button
               type="button"
               onClick={handlePrintPdf}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-black shadow-sm transition-colors cursor-pointer"
+              disabled={isPrinting}
+              aria-live="polite"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-black shadow-sm transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
             >
               <Printer size={14} />
-              Imprimir / PDF
+              {isPrinting ? 'Gerando PDF...' : 'Imprimir / PDF'}
             </button>
           </div>
+          {printError && (
+            <p role="alert" className="text-[11px] font-bold text-red-600 print:hidden">
+              {printError}
+            </p>
+          )}
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
             <h2 className="text-base font-black text-slate-800 mb-3">
