@@ -53,6 +53,12 @@ const ConsignedView: React.FC = () => {
         ['Margem consignável total', formatCurrency(result.totalConsignableMargin)],
         ['Margem disponível', formatCurrency(result.availableConsignableMargin)],
         ['Margem cartão', formatCurrency(result.cardMargin)],
+        // A parcela já comprometida, exibida na tela ("Após descontar
+        // parcela de ..."). O líquido base já chega ao PDF via campo
+        // canônico (item I2). Sem parcela informada a linha não existe.
+        ...(result.consignedDiscount > 0
+          ? [['Parcela já comprometida', formatCurrency(result.consignedDiscount)] as [string, string]]
+          : []),
       ],
     });
     return () => clearSimulation();

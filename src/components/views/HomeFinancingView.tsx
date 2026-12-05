@@ -48,6 +48,12 @@ const HomeFinancingView: React.FC = () => {
       ['Prazo', `${sim.n} meses`],
       ['SAC (1ª parcela)', formatCurrency(sim.sacFirst)],
       ['Price (parcela)', formatCurrency(sim.priceInstallment)],
+      // Totais e economia exibidos na tela: antes só as parcelas iam
+      // para o PDF (e para o "Imprimir / PDF", que usa estas rows).
+      ['Última parcela (SAC)', formatCurrency(sim.sacLast)],
+      ['Total pago (SAC)', formatCurrency(sim.sacTotal)],
+      ['Total pago (Price)', formatCurrency(sim.priceTotal)],
+      ['Economia no SAC', formatCurrency(sim.priceTotal - sim.sacTotal)],
     ],
     [sim, propertyValue, downPayment]
   );

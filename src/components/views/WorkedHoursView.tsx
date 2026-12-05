@@ -178,10 +178,21 @@ const WorkedHoursView: React.FC = () => {
         ['Saldo acumulado', bankSummary.accumulatedFormatted],
         ['Valor estimado do saldo', formatBRL(bankSummary.estimatedValue)],
         ['Saldo do período', periodSim.netPeriodFormatted],
+        // Resumo do período e o extrato dia a dia da tela: antes só os
+        // saldos agregados iam para o PDF.
+        ['Dias de folga equivalentes (período)', `${periodSim.equivalentDaysOff.toFixed(1)} dias`],
+        ['Valor estimado do saldo do período', formatBRL(periodSim.estimatedPayout)],
+        ...entries.map(
+          (item) =>
+            [
+              `Dia — ${item.label}`,
+              `${item.dayType === 'normal' ? 'Útil (1:1)' : item.dayType === 'holiday' ? 'Feriado (2:1)' : 'Folga'} · ${formatDuration(item.workedMinutes)} trabalhado · saldo ${formatDuration(item.balanceMinutes, true)}`,
+            ] as [string, string],
+        ),
       ],
     });
     return () => clearSimulation();
-  }, [sim, bankSummary, periodSim, registerSimulation, clearSimulation]);
+  }, [sim, bankSummary, periodSim, entries, registerSimulation, clearSimulation]);
 
   const handleAddEntry = () => {
     const label = entryLabel.trim() || `Dia ${String(entries.length + 1).padStart(2, '0')}`;

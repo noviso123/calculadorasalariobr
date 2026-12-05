@@ -121,6 +121,20 @@ const Seasonal2027View: React.FC<Props> = ({ mode }) => {
         ['Líquido 2026', formatCurrency(comparison.sim2026.finalNetSalary)],
         ['Líquido 2027', formatCurrency(comparison.sim2027.finalNetSalary)],
         ['Dif. 2027 vs 2026', `${comparison.diffNet >= 0 ? '+' : ''}${formatCurrency(comparison.diffNet)}`],
+        // O quadro comparativo 2026 × 2027 da tela e o INSS por ano:
+        // antes só o líquido comparativo ia para o PDF.
+        ['INSS 2026', formatCurrency(comparison.inss2026)],
+        ['INSS 2027', formatCurrency(comparison.inss2027)],
+        ['Salário mínimo 2026', formatCurrency(PARAMS_2026.minimumWage)],
+        ['Salário mínimo 2027 (projeção)', formatCurrency(PARAMS_2027.minimumWage)],
+        ['Teto INSS 2026', formatCurrency(PARAMS_2026.inssCeiling)],
+        ['Teto INSS 2027 (projeção)', formatCurrency(PARAMS_2027.inssCeiling)],
+        ['Desconto máx. INSS 2026', formatCurrency(PARAMS_2026.inssMaxContribution)],
+        ['Desconto máx. INSS 2027 (projeção)', formatCurrency(PARAMS_2027.inssMaxContribution)],
+        ['Isenção mensal IRRF 2026', formatCurrency(PARAMS_2026.irExemptionLimit)],
+        ['Isenção mensal IRRF 2027', formatCurrency(PARAMS_2027.irExemptionLimit)],
+        ['DAS-MEI serviços 2026', formatCurrency(PARAMS_2026.meiDas.services)],
+        ['DAS-MEI serviços 2027 (projeção)', formatCurrency(PARAMS_2027.meiDas.services)],
       ],
     });
     return () => clearSimulation();

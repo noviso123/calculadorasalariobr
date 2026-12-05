@@ -45,6 +45,20 @@ const PisPasepView: React.FC = () => {
         ['Valor do abono', formatCurrency(result.benefitValue)],
         ['Proporção', result.parcelsRatioLabel],
         ['Mês de liberação', result.paymentMonthLabel],
+        // As 2 tabelas da tela, com os mesmos valores e fórmulas: a
+        // proporcional por meses trabalhados e o calendário por mês de
+        // nascimento. Antes só o resultado do usuário ia para o PDF.
+        ...Array.from({ length: 12 }, (_, i) => i + 1).map(
+          (m) =>
+            [
+              `Abono — ${m} ${m === 1 ? 'mês' : 'meses'} trabalhados`,
+              formatCurrency(Math.round((PIS_MAX_VALUE / 12) * m * 100) / 100),
+            ] as [string, string],
+        ),
+        ...PIS_PAYMENT_CALENDAR.map(
+          (row) =>
+            [`Calendário — nascidos em ${row.birthMonths}`, row.paymentMonth] as [string, string],
+        ),
       ],
     });
     return () => clearSimulation();

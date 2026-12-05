@@ -214,10 +214,29 @@ export default function WaterBillView() {
         ['Água', formatCurrency(sim.billing.waterCost)],
         ['Esgoto', formatCurrency(sim.billing.sewageCost)],
         ['Economia possível por mês', formatCurrency(sim.monthlySavings)],
+        // "Distribuição do Consumo por Uso" (só no modo hábitos, onde a
+        // tela a exibe) e o "Detalhamento Progressivo da Fatura": antes
+        // só os totais iam para o PDF.
+        ...(mode === 'habits'
+          ? sim.breakdown.map(
+              (b) =>
+                [
+                  `Consumo — ${b.label}`,
+                  `${Math.round(b.liters).toLocaleString('pt-BR')} L (${b.percent.toFixed(1)}%)`,
+                ] as [string, string],
+            )
+          : []),
+        ...sim.billing.bands.map(
+          (band, idx) =>
+            [
+              `Tarifa — ${band.name}`,
+              `${band.m3InBand.toFixed(1)} m³ · ${idx === 0 ? `fixa R$ ${band.unitRate.toFixed(2)}` : `R$ ${band.unitRate.toFixed(2)}/m³`} = R$ ${band.subtotal.toFixed(2)}`,
+            ] as [string, string],
+        ),
       ],
     });
     return () => clearSimulation();
-  }, [sim, registerSimulation, clearSimulation]);
+  }, [sim, mode, registerSimulation, clearSimulation]);
 
   const unTargetBadge =
     sim.litersPerPersonDay <= 110

@@ -88,10 +88,27 @@ const AppDriverProfitView: React.FC = () => {
         ['Lucro líquido / km', formatCurrency(sim.perKm)],
         ['Projeção mensal líquida', formatCurrency(sim.monthlyProjected)],
         ['Custo total diário', formatCurrency(sim.totalDailyCost)],
+        // Composição de custos do "Detalhamento Diário Item a Item" da
+        // tela: antes só os totais iam para o PDF.
+        ['Faturamento bruto / dia', formatCurrency(grossEarnings)],
+        ['Combustível / dia', formatCurrency(sim.fuelCost)],
+        ...((vehicleMode === 'rented'
+          ? [
+              [
+                `Aluguel do carro / dia (${formatCurrency(weeklyRent)} / ${daysPerWeek} dias)`,
+                formatCurrency(sim.dailyRentCost),
+              ],
+            ]
+          : [
+              ['Manutenção e depreciação / dia', formatCurrency(sim.dailyMaintenanceCost)],
+              ['Seguro + IPVA / dia', formatCurrency(sim.dailyInsuranceCost)],
+            ]) as [string, string][]),
+        ['Alimentação e internet / dia', formatCurrency(dailyFoodExtra)],
+        ['DAS-MEI / dia', formatCurrency(sim.dailyMeiCost)],
       ],
     });
     return () => clearSimulation();
-  }, [sim, registerSimulation, clearSimulation]);
+  }, [sim, grossEarnings, vehicleMode, weeklyRent, daysPerWeek, dailyFoodExtra, registerSimulation, clearSimulation]);
 
   const pageTitle = `Lucro Motorista de App ${ACTIVE_YEAR} | Uber, 99 e iFood`;
   const pageDesc = `Calcule o lucro líquido real na Uber, 99 e iFood com carro alugado ou próprio em ${ACTIVE_YEAR}: combustível, aluguel semanal, manutenção, MEI, lucro por hora e por km.`;

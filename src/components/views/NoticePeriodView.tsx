@@ -38,6 +38,10 @@ const NoticePeriodView: React.FC = () => {
         ['Dias de aviso', `${sim.days} dias (${sim.safeYears} anos de casa)`],
         ['Valor do aviso', formatCurrency(sim.value)],
         ['Tipo', noticeType],
+        // "Valor por dia" (ResultCard) e o detalhamento da tela: antes só
+        // o valor total do aviso ia para o PDF.
+        ['Valor por dia', formatCurrency(sim.safeGross > 0 ? sim.safeGross / 30 : 0)],
+        ['Salário bruto mensal', formatCurrency(sim.safeGross)],
       ],
     });
     return () => clearSimulation();

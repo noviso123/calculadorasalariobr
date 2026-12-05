@@ -30,20 +30,35 @@ import type {
   ThirteenthResult,
   VacationResult,
 } from '../../types';
-import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../formatters';
+import { calculateSalary } from '../../services/taxService';
+import { buildGenericPdfRows } from '../../hooks/usePdfDownload';
 
 // Extrai o texto bruto do PDF gerado (jsPDF grava o texto como literais
 // WinAnsi no stream de conteúdo; latin1 preserva os bytes acentuados, o
 // NBSP do Intl é normalizado para espaço e os parênteses escapados \( \) do
-// PDF são desescapados antes das asserções).
+// PDF são desescapados antes das asserções). A pontuação WinAnsi (travessão,
+// aspas curvas, reticências, bullet) vem como bytes de controle C1 e é
+// mapeada de volta para o caractere Unicode correspondente.
+const WINANSI_PUNCT: Array<[RegExp, string]> = [
+  [/\u0085/g, '…'],
+  [/\u0091/g, '‘'],
+  [/\u0092/g, '’'],
+  [/\u0093/g, '“'],
+  [/\u0094/g, '”'],
+  [/\u0095/g, '•'],
+  [/\u0096/g, '–'],
+  [/\u0097/g, '—'],
+];
+const normalizePdfText = (s: string): string => {
+  let out = s.replace(/\u00A0/g, ' ').replace(/\\\(/g, '(').replace(/\\\)/g, ')');
+  for (const [re, ch] of WINANSI_PUNCT) out = out.replace(re, ch);
+  return out;
+};
 function pdfText(doc: { output: (type: 'arraybuffer') => ArrayBuffer }): string {
   const bytes = Buffer.from(doc.output('arraybuffer'));
-  return bytes
-    .toString('latin1')
-    .replace(/\u00A0/g, ' ')
-    .replace(/\\\(/g, '(')
-    .replace(/\\\)/g, ')');
+  return normalizePdfText(bytes.toString('latin1'));
 }
 
 // formatCurrency usa NBSP (U+00A0) entre "R$" e o número; o texto extraído
@@ -60,10 +75,7 @@ const pageCount = (doc: { output: (type: 'arraybuffer') => ArrayBuffer }): numbe
 // não mostraria em que página cada trecho está).
 const pageText = (doc: { output: (type: 'arraybuffer') => ArrayBuffer }, n: number): string => {
   const pages = (doc as unknown as { internal: { pages: string[] } }).internal.pages;
-  return String(pages[n] ?? '')
-    .replace(/\u00A0/g, ' ')
-    .replace(/\\\(/g, '(')
-    .replace(/\\\)/g, ')');
+  return normalizePdfText(String(pages[n] ?? ''));
 };
 
 // Captura o nome do arquivo de um caminho público `generate*` (o stub de
@@ -1117,5 +1129,215 @@ describe('pdfGenerator — Fase 2: nomes de arquivo centralizados (I9)', () => {
       })
     );
     expect(name).toBe(`Simulacao_IRPF_${ACTIVE_YEAR}.pdf`);
+  });
+});
+
+// Fase 3 — I2/M13: o PDF genérico inclui os campos canônicos
+// (bruto/INSS/IRRF/líquido) que antes só iam para o WhatsApp. Valores
+// calculados com o mesmo `calculateSalary` das views, não fixtures.
+describe('PDF genérico com campos canônicos (I2/M13)', () => {
+  const baseInput = (grossSalary: number) => ({
+    grossSalary,
+    includeDependents: false,
+    dependents: 0,
+    otherDiscounts: 0,
+    healthInsurance: 0,
+    transportVoucherPercent: 6,
+    includeTransportVoucher: false,
+    includeExtras: false,
+    extras: {
+      workload: 220,
+      hours50: 0,
+      hours100: 0,
+      hoursNight: 0,
+      hoursStandby: 0,
+      hoursInterjornada: 0,
+      includeDsr: false,
+    },
+    includeConsigned: false,
+    consigned: { monthlyInstallment: 0, outstandingBalance: 0, hasFgtsWarranty: false, fgtsBalance: 0 },
+  });
+
+  it.each([
+    ['tabela-inss-irrf', `Tabela INSS e IRRF ${ACTIVE_YEAR}`, 4500],
+    ['salario-minimo', `Salário Mínimo ${ACTIVE_YEAR}`, MINIMUM_WAGE],
+    ['salario-liquido/3000', `Salário Líquido ${ACTIVE_YEAR}`, 3000],
+  ])('%s: bruto/INSS/IRRF/líquido entram no PDF, não só o FGTS', (slug, title, gross) => {
+    const result = calculateSalary(baseInput(gross));
+    const rows = buildGenericPdfRows({
+      title,
+      gross,
+      inss: result.inss,
+      irrf: result.irpf,
+      net: result.finalNetSalary,
+      rows: [['FGTS mensal', brl(result.fgtsMonthly)]],
+    });
+    const doc = buildGenericSimulationPdf(title, `https://calculadorasalariobr.com.br/${slug}`, rows);
+    const text = pdfText(doc);
+    expect(text).toContain('Salário Bruto');
+    expect(text).toContain(brl(gross));
+    expect(text).toContain('INSS');
+    expect(text).toContain(brl(result.inss));
+    expect(text).toContain('IRRF');
+    expect(text).toContain(brl(result.irpf));
+    expect(text).toContain('Salário Líquido');
+    expect(text).toContain(brl(result.finalNetSalary));
+    expect(text).toContain('FGTS mensal');
+    expect(text).toContain(brl(result.fgtsMonthly));
+  });
+});
+
+// Fase 3 — I7: as rows enriquecidas de cada grupo de views aparecem no
+// PDF genérico. Valores longos são conferidos por um trecho curto: a
+// tabela do PDF quebra a célula em linhas e o texto extraído não traz a
+// string inteira numa só linha.
+describe('PDF genérico com rows enriquecidas (I7)', () => {
+  const cases: Array<[string, [string, string][], string[]]> = [
+    [
+      'cartões (catálogo)',
+      [
+        ['Vencimento', 'Dia 10'],
+        [
+          'Cartão: Cartão Digital Zero Anuidade',
+          'Anuidade R$ 0,00 (Grátis) · Sem anuidade + cartão virtual · Renda mínima Sem comprovação mínima',
+        ],
+      ],
+      ['Cartão: Cartão Digital Zero', 'R$ 0,00 (Grátis)', 'comprovação mínima'],
+    ],
+    [
+      'texto convertido',
+      [['Texto atual', 'OLÁ MUNDO']],
+      ['Texto atual', 'OLÁ MUNDO'],
+    ],
+    [
+      'financiamento imobiliário (totais SAC/Price)',
+      [
+        ['Total pago (SAC)', brl(100000)],
+        ['Total pago (Price)', brl(120000)],
+        ['Economia no SAC', brl(20000)],
+      ],
+      ['Total pago (SAC)', 'Total pago (Price)', 'Economia no SAC'],
+    ],
+    [
+      'adicional noturno (detalhamento)',
+      [
+        ['Valor da hora normal (220h)', brl(22.73)],
+        ['Adicional noturno (10,5h reduzidas)', brl(47.73)],
+        ['Periculosidade (30%)', brl(1500)],
+      ],
+      ['Valor da hora normal (220h)', 'Adicional noturno', 'Periculosidade (30%)'],
+    ],
+    [
+      'motorista de app (composição de custos)',
+      [
+        ['Faturamento bruto / dia', brl(380)],
+        ['Combustível / dia', brl(121.8)],
+        ['DAS-MEI / dia', brl(2.5)],
+      ],
+      ['Faturamento bruto / dia', 'Combustível / dia', 'DAS-MEI / dia'],
+    ],
+    [
+      'renda fixa (lucros líquidos)',
+      [
+        ['Lucro líquido CDB (IR 20%)', brl(892)],
+        ['Lucro líquido LCI/LCA (isento de IR)', brl(1000)],
+      ],
+      ['Lucro líquido CDB (IR 20%)', 'Lucro líquido LCI/LCA (isento de IR)'],
+    ],
+    [
+      'consignado (parcela comprometida)',
+      [['Parcela já comprometida', brl(600)]],
+      ['Parcela já comprometida', brl(600)],
+    ],
+    [
+      'conversor de juros (montantes + equivalência)',
+      [
+        ['Capital em 24 meses', `${brl(10000)} -> ${brl(12682.42)}`],
+        ['Capital em 36 meses', `${brl(10000)} -> ${brl(14307.69)}`],
+        ['Taxa equivalente — Mensal (a.m.)', 'Compostos 1,0000% · Simples 1,0000%'],
+      ],
+      ['Capital em 24 meses', 'Capital em 36 meses', 'Taxa equivalente', 'Compostos 1,0000%'],
+    ],
+    [
+      'aposentadoria (referências)',
+      [
+        ['INSS sobre o salário mínimo', brl(121.58)],
+        ['INSS máximo mensal (travado no teto)', brl(951.62)],
+      ],
+      ['INSS sobre o salário mínimo', 'INSS máximo mensal (travado no teto)'],
+    ],
+    [
+      'pis/pasep (tabelas)',
+      [
+        ['Abono — 12 meses trabalhados', brl(1621)],
+        ['Calendário — nascidos em Janeiro e Fevereiro', 'Fevereiro'],
+      ],
+      ['Abono — 12 meses trabalhados', 'Calendário — nascidos em Janeiro e Fevereiro'],
+    ],
+    [
+      'horas trabalhadas (extrato)',
+      [['Dia — Dia 01', 'Útil (1:1) · 08:00 trabalhado · saldo +00:30']],
+      ['Dia — Dia 01', 'Útil (1:1)', 'saldo +00:30'],
+    ],
+    [
+      'conta de água (distribuição + tarifas)',
+      [
+        ['Consumo — Banho (Chuveiro)', '3.000 L (50,0%)'],
+        ['Tarifa — Faixa 1', '10,0 m³ · fixa R$ 10,00 = R$ 10,00'],
+      ],
+      ['Consumo — Banho (Chuveiro)', '3.000 L (50,0%)', 'Tarifa — Faixa 1'],
+    ],
+    [
+      'trocar de emprego (FGTS + totais)',
+      [
+        ['FGTS mensal novo (8%)', brl(480)],
+        ['Total geral nova proposta (líquido + benefícios + FGTS)', brl(7000)],
+      ],
+      ['FGTS mensal novo (8%)', 'Total geral nova proposta'],
+    ],
+    [
+      'orçamento (metas da regra)',
+      [['50% Essenciais (moradia, mercado, contas)', brl(2500)]],
+      ['50% Essenciais (moradia, mercado, contas)'],
+    ],
+    [
+      'aviso prévio (valor por dia)',
+      [['Valor por dia', brl(166.67)]],
+      ['Valor por dia', brl(166.67)],
+    ],
+    [
+      'inss autônomo (referências)',
+      [
+        ['Salário mínimo vigente', brl(1621)],
+        ['Teto INSS vigente', brl(7932.41)],
+      ],
+      ['Salário mínimo vigente', 'Teto INSS vigente'],
+    ],
+    [
+      'salário reverso (FGTS)',
+      [['FGTS mensal (empresa)', brl(400)]],
+      ['FGTS mensal (empresa)', brl(400)],
+    ],
+    [
+      'comparativo 2027 (parâmetros + INSS por ano)',
+      [
+        ['INSS 2027', brl(500)],
+        ['Salário mínimo 2027 (projeção)', brl(1741)],
+        ['Teto INSS 2027 (projeção)', brl(8933.23)],
+      ],
+      ['INSS 2027', 'Salário mínimo 2027 (projeção)', 'Teto INSS 2027 (projeção)'],
+    ],
+  ];
+
+  it.each(cases)('%s: rows enriquecidas aparecem no PDF', (_name, rows, needles) => {
+    const doc = buildGenericSimulationPdf(
+      'Simulação de teste',
+      'https://calculadorasalariobr.com.br/teste',
+      rows
+    );
+    const text = pdfText(doc);
+    for (const needle of needles) {
+      expect(text).toContain(needle);
+    }
   });
 });

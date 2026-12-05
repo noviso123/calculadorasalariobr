@@ -45,6 +45,10 @@ const FixedIncomeView: React.FC = () => {
         ['Valor aplicado', `${formatCurrency(amount)} em ${months} meses`],
         ['CDB', `${cdbPctCdi}% CDI = ${formatCurrency(sim.cdbNetFinal)}`],
         ['LCI', `${lciPctCdi}% CDI = ${formatCurrency(sim.lciNetFinal)}`],
+        // Lucros líquidos exibidos na tela: antes só os montantes finais
+        // iam para o PDF e a alíquota de IR do CDB se perdia.
+        [`Lucro líquido CDB (IR ${sim.irRatePct}%)`, formatCurrency(sim.cdbNetProfit)],
+        ['Lucro líquido LCI/LCA (isento de IR)', formatCurrency(sim.lciNetProfit)],
       ],
     });
     return () => clearSimulation();

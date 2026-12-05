@@ -79,6 +79,13 @@ const JobOfferCompareView: React.FC = () => {
         ['Líquido novo', formatCurrency(comp.resB.finalNetSalary)],
         ['Benefícios', `${formatCurrency(benefitsA)} → ${formatCurrency(benefitsB)}`],
         ['Diferença mensal', formatCurrency(comp.diffMonthly)],
+        // FGTS de cada oferta e os pacotes totais da tela: antes só o
+        // líquido e os benefícios iam para o PDF.
+        ['FGTS mensal atual (8%)', formatCurrency(comp.resA.fgtsMonthly)],
+        ['FGTS mensal novo (8%)', formatCurrency(comp.resB.fgtsMonthly)],
+        ['Total geral atual (líquido + benefícios + FGTS)', formatCurrency(comp.totalA)],
+        ['Total geral nova proposta (líquido + benefícios + FGTS)', formatCurrency(comp.totalB)],
+        ['Diferença anual estimada (com 13º e férias)', formatCurrency(comp.diffAnnual)],
       ],
     });
     return () => clearSimulation();

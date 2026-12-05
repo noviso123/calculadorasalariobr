@@ -62,24 +62,33 @@ const CreditCardsView: React.FC = () => {
     return d;
   }, [dueDay]);
 
+  const filtered = useMemo(
+    () => (category === 'todos' ? CARD_OPTIONS : CARD_OPTIONS.filter((c) => c.category === category)),
+    [category]
+  );
+
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  // O catálogo filtrado entra nas rows: antes só a mini-calculadora de
+  // vencimento ia para o PDF e os 4 perfis de cartão sumiam.
   useEffect(() => {
     registerSimulation({
       title: `Cartões de Crédito e Melhor Dia de Compra ${ACTIVE_YEAR}`,
       rows: [
         ['Vencimento', `Dia ${dueDay}`],
         ['Melhor dia de compra', `Dia ${bestBuyDay}`],
+        ...filtered.map(
+          (card) =>
+            [
+              `Cartão: ${card.name}`,
+              `Anuidade ${card.annualFee} · ${card.reward} · Renda mínima ${card.minIncome}`,
+            ] as [string, string],
+        ),
       ],
     });
     return () => clearSimulation();
-  }, [dueDay, bestBuyDay, registerSimulation, clearSimulation]);
-
-  const filtered = useMemo(
-    () => (category === 'todos' ? CARD_OPTIONS : CARD_OPTIONS.filter((c) => c.category === category)),
-    [category]
-  );
+  }, [dueDay, bestBuyDay, filtered, registerSimulation, clearSimulation]);
 
   const pageTitle = `Melhores Cartões de Crédito ${ACTIVE_YEAR} & Melhor Dia de Compra`;
   const pageDesc = `Compare categorias de cartão de crédito em ${ACTIVE_YEAR} (sem anuidade, cashback, milhas) e calcule o melhor dia de compra pela data de vencimento.`;

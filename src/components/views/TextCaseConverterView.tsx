@@ -61,6 +61,9 @@ export default function TextCaseConverterView() {
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
+  // O texto atual (já convertido) entra nas rows: antes só as estatísticas
+  // iam para o PDF e a saída da ferramenta sumia. Texto longo é truncado
+  // para o documento não virar um bloco infinito.
   useEffect(() => {
     registerSimulation({
       title: `Conversor de Texto`,
@@ -69,10 +72,18 @@ export default function TextCaseConverterView() {
         ['Caracteres sem espaços', `${stats.charsNoSpaces}`],
         ['Palavras', `${stats.words}`],
         ['Linhas', `${stats.lines}`],
+        ...(text.trim()
+          ? [
+              [
+                'Texto atual',
+                text.length > 500 ? `${text.slice(0, 500)}…` : text,
+              ] as [string, string],
+            ]
+          : []),
       ],
     });
     return () => clearSimulation();
-  }, [stats, registerSimulation, clearSimulation]);
+  }, [stats, text, registerSimulation, clearSimulation]);
 
   const handleCopy = async () => {
     try {

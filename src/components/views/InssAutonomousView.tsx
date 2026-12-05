@@ -59,6 +59,10 @@ const InssAutonomousView: React.FC = () => {
         ['Base de contribuição', formatCurrency(result.base)],
         ['Guia mensal', formatCurrency(result.inss)],
         ['Contribuição anual', formatCurrency(result.annual)],
+        // Linhas de referência exibidas na tela: antes só o resultado da
+        // guia ia para o PDF.
+        ['Salário mínimo vigente', formatCurrency(MINIMUM_WAGE)],
+        ['Teto INSS vigente', formatCurrency(INSS_CEILING)],
       ],
     });
     return () => clearSimulation();

@@ -81,6 +81,11 @@ const RetirementView: React.FC = () => {
         ['Contribuição mensal (INSS)', formatCurrency(sim.result.inss)],
         ['Contribuição em 12 meses', formatCurrency(sim.result.inss * 12)],
         ['FGTS mensal', formatCurrency(sim.result.fgtsMonthly)],
+        // A tabela "Referências de contribuição" da tela: antes só a
+        // contribuição do salário informado ia para o PDF.
+        ['INSS sobre o salário mínimo', formatCurrency(sim.inssMin)],
+        ['INSS sobre o teto', formatCurrency(sim.inssCeiling)],
+        ['INSS máximo mensal (travado no teto)', formatCurrency(INSS_MAX_CONTRIBUTION)],
       ],
     });
     return () => clearSimulation();

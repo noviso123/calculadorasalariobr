@@ -92,6 +92,12 @@ const ReverseSalaryView: React.FC = () => {
       rows: [
         ['Líquido desejado', formatCurrency(desiredNet)],
         ['Bruto necessário', formatCurrency(sim.gross)],
+        // Detalhamento do bruto encontrado, exibido na tela: o INSS e o
+        // IRRF também chegam ao PDF via campos canônicos (item I2); o
+        // FGTS só existe aqui.
+        ['INSS', formatCurrency(sim.result.inss)],
+        ['IRRF', formatCurrency(sim.result.irpf)],
+        ['FGTS mensal (empresa)', formatCurrency(sim.result.fgtsMonthly)],
       ],
     });
     return () => clearSimulation();

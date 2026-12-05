@@ -100,10 +100,15 @@ const BudgetPlannerView: React.FC = () => {
         ['Contas', `${formatCurrency(sim.totalBills)} (${sim.committedPct.toFixed(0)}% da renda)`],
         ['Saldo livre', formatCurrency(sim.freeBalance)],
         ['Disponível por dia', formatCurrency(sim.dailyAllowance)],
+        // As metas da regra ativa, exibidas na tela: antes só os totais
+        // iam para o PDF.
+        [`${Math.round(activeRule.essentials * 100)}% Essenciais (moradia, mercado, contas)`, formatCurrency(sim.essentialsTarget)],
+        [`${Math.round(activeRule.lifestyle * 100)}% Lazer e desejos pessoais`, formatCurrency(sim.lifestyleTarget)],
+        [`${Math.round(activeRule.invest * 100)}% Reserva e investimentos`, formatCurrency(sim.investTarget)],
       ],
     });
     return () => clearSimulation();
-  }, [sim, monthlyIncome, registerSimulation, clearSimulation]);
+  }, [sim, monthlyIncome, activeRule, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Orçamento Pessoal ${ACTIVE_YEAR} | Regra 50-30-20`;
   const pageDesc = `Organize seu orçamento mensal em ${ACTIVE_YEAR}: compare renda vs contas fixas, aplique as regras 50-30-20 ou 60-20-20 e simule quanto acumula em 1, 5 e 10 anos.`;

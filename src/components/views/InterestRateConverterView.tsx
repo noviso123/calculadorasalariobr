@@ -65,6 +65,17 @@ const InterestRateConverterView: React.FC = () => {
         ['Taxa mensal', `${sim.monthlyCompoundPct.toFixed(2)}% a.m.`],
         ['Taxa anual equivalente', `${sim.annualCompoundPct.toFixed(2)}% a.a.`],
         ['Capital em 12 meses', `${formatCurrency(capital)} → ${formatCurrency(sim.m12)}`],
+        // Montantes de 24/36 meses e a "Tabela de Equivalência Completa"
+        // da tela: antes só o montante de 12 meses ia para o PDF.
+        ['Capital em 24 meses', `${formatCurrency(capital)} → ${formatCurrency(sim.m24)}`],
+        ['Capital em 36 meses', `${formatCurrency(capital)} → ${formatCurrency(sim.m36)}`],
+        ...sim.rows.map(
+          (row) =>
+            [
+              `Taxa equivalente — ${row.label}`,
+              `Compostos ${row.compound.toFixed(4)}% · Simples ${row.simple.toFixed(4)}%`,
+            ] as [string, string],
+        ),
       ],
     });
     return () => clearSimulation();

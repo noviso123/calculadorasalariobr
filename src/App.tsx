@@ -190,16 +190,24 @@ const CalculatorPage = ({
             Salve ou envie esta simulação agora mesmo:
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={downloadPdf}
-              disabled={isDownloading}
-              aria-live="polite"
-              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 disabled:cursor-wait text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
-            >
-              <Download size={15} />
-              {isDownloading ? 'Gerando PDF...' : 'Baixar PDF'}
-            </button>
+            {/* I6/M10/M12 — o "Baixar PDF" só existe quando a view ativa
+                registrou uma simulação: rotas sem simulação (gerador de
+                senhas, calendário, renda extra...) não oferecem um
+                PDF-lixo via scrape, e views com gerador dedicado não
+                oferecem o botão antes do 1º cálculo. O WhatsApp continua
+                sempre disponível (ele tem mensagem de fallback). */}
+            {simulation && (
+              <button
+                type="button"
+                onClick={downloadPdf}
+                disabled={isDownloading}
+                aria-live="polite"
+                className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-60 disabled:cursor-wait text-white text-xs font-black inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Download size={15} />
+                {isDownloading ? 'Gerando PDF...' : 'Baixar PDF'}
+              </button>
+            )}
             <button
               type="button"
               onClick={handleShareWhatsapp}

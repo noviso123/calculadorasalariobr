@@ -45,10 +45,16 @@ const NightHazardView: React.FC = () => {
         ['Salário-base', formatCurrency(baseSalary)],
         ['Adicionais', formatCurrency(calc.totalAdditions)],
         ['Bruto com adicionais', formatCurrency(calc.totalGross)],
+        // Detalhamento da "Memória de Cálculo" da tela: antes tudo era
+        // agregado numa única linha "Adicionais".
+        ['Valor da hora normal (220h)', formatCurrency(calc.hourlyRate)],
+        [`Adicional noturno (${calc.nightReducedHours.toFixed(1)}h reduzidas)`, formatCurrency(calc.nightBonus)],
+        [`Insalubridade (${insalubrity}%)`, formatCurrency(calc.insalubrityValue)],
+        ['Periculosidade (30%)', formatCurrency(calc.dangerousnessValue)],
       ],
     });
     return () => clearSimulation();
-  }, [calc, baseSalary, registerSimulation, clearSimulation]);
+  }, [calc, baseSalary, insalubrity, registerSimulation, clearSimulation]);
 
   const pageTitle = `Adicional Noturno, Insalubridade e Periculosidade ${ACTIVE_YEAR}`;
   const pageDesc = `Calcule adicional noturno (20% com hora reduzida de 52m30s), insalubridade (10%, 20%, 40%) e periculosidade (30%) atualizados em ${ACTIVE_YEAR}.`;
