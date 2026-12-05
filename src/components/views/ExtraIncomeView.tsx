@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import Schema from '../Schema';
 import { Link } from 'react-router-dom';
 import {
   Wallet,
@@ -31,6 +32,18 @@ export default function ExtraIncomeView() {
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/como-ganhar-renda-extra" />
       </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'Como Ganhar Renda Extra 2026: Ideias e Simulador de Meta',
+          description: 'Simule sua meta mensal de renda extra e descubra ideias práticas para complementar o salário nos fins de semana ou no tempo livre.',
+          url: 'https://calculadorasalariobr.com.br/como-ganhar-renda-extra',
+          applicationCategory: 'FinanceApplication',
+          operatingSystem: 'All',
+        }}
+      />
       {/* Cabeçalho + Calculadora de Meta */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
         <div className="flex items-center gap-3 mb-4">

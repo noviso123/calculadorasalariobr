@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import Schema from '../Schema';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeftRight,
@@ -151,6 +152,18 @@ const ConsignedPortabilityView: React.FC = () => {
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/portabilidade-consignado" />
       </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: `Portabilidade de Consignado ${ACTIVE_YEAR} | Compare Juros e Parcela`,
+          description: `Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}. Compare juros, nova parcela, economia total, margem de 35% e documentos necessários.`,
+          url: 'https://calculadorasalariobr.com.br/portabilidade-consignado',
+          applicationCategory: 'FinanceApplication',
+          operatingSystem: 'All',
+        }}
+      />
 
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 md:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">

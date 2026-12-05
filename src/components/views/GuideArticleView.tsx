@@ -65,15 +65,23 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
       </header>
 
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-        {article.sections.map((sec) => (
-          <section key={sec.heading} className="space-y-2.5">
-            <h2 className="text-xl font-black text-slate-900">{sec.heading}</h2>
-            {sec.paragraphs.map((p, idx) => (
-              <p key={idx} className="text-sm sm:text-base text-slate-700 leading-relaxed">
-                {p}
-              </p>
-            ))}
-          </section>
+        {article.sections.map((sec, secIdx) => (
+          <React.Fragment key={sec.heading}>
+            <section className="space-y-2.5">
+              <h2 className="text-xl font-black text-slate-900">{sec.heading}</h2>
+              {sec.paragraphs.map((p, idx) => (
+                <p key={idx} className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                  {p}
+                </p>
+              ))}
+            </section>
+            {/* In-article no meio do guia (após ~metade das seções): a
+                posição anterior, no fim do artigo, quase nunca entrava na
+                viewport. Mesmo slot, mesma densidade (1 por guia). */}
+            {secIdx === Math.floor(article.sections.length / 2) - 1 && (
+              <AdUnit key={`guide-${article.slug}`} slotId={ADSENSE_SLOTS.inArticle} format="auto" placement="in-article" />
+            )}
+          </React.Fragment>
         ))}
 
         <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
@@ -110,8 +118,6 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
       <p className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 leading-relaxed">
         Aviso: os valores e exemplos deste guia são estimativas informativas, sem valor oficial. Confira o resultado na calculadora correspondente e confirme com RH, contador ou advogado antes de tomar qualquer decisão.
       </p>
-
-      <AdUnit key={`guide-${article.slug}`} slotId={ADSENSE_SLOTS.inArticle} format="auto" placement="in-article" />
     </article>
   );
 };
