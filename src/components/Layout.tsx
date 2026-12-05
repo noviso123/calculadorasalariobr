@@ -132,7 +132,7 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
 // Open Graph por rota, copiado verbatim das views (título/descrição que cada
 // página já emitia). Rotas fora deste mapa usam o título do breadcrumb
 // (`${title} | Calculadora Salário BR`) e a descrição gerada
-// (`Simule ${title} grátis na Calculadora Salário BR, ...`), exceto as
+// (`Simule ${title} grátis na Calculadora Salário BR.`), exceto as
 // institucionais, que usam a descrição padrão do portal. Extensível: basta
 // adicionar uma entrada para cada rota nova.
 const ROUTE_OG_META: Record<string, { ogTitle: string; ogDescription: string }> = {
@@ -191,6 +191,21 @@ const ROUTE_OG_META: Record<string, { ogTitle: string; ogDescription: string }> 
   '/sobre': {
     ogTitle: `Sobre Nós e Metodologia | Calculadora Salário ${ACTIVE_YEAR}`,
     ogDescription: `Conheça a missão, metodologia, fontes oficiais e independência editorial do Calculadora Salário BR ${ACTIVE_YEAR}.`,
+  },
+  '/termos': {
+    ogTitle: 'Termos de Uso e Isenções Legais - Calculadora Salário 2026',
+    ogDescription:
+      'Termos de Uso e limitações de responsabilidade do Calculadora Salário BR 2026 para todos os simuladores e guias do portal.',
+  },
+  '/politica-privacidade': {
+    ogTitle: 'Política de Privacidade e LGPD - Calculadora Salário 2026',
+    ogDescription:
+      'Política de Privacidade do Calculadora Salário BR 2026: conformidade LGPD (Lei 13.709/2018), Marco Civil e Consent Mode v2.',
+  },
+  '/politica-de-cookies': {
+    ogTitle: 'Política de Cookies | Calculadora Salário BR 2026',
+    ogDescription:
+      'Política de Cookies do Calculadora Salário BR 2026: Consent Mode v2, localStorage, preferências e conformidade com a LGPD.',
   },
   '/contato': {
     ogTitle: `Contato | Calculadora Salário BR ${ACTIVE_YEAR}`,
@@ -265,6 +280,17 @@ const ROUTES_WITH_OWN_OG = new Set([
   '/salario-liquido/5000',
   '/salario-liquido/10000',
 ]);
+
+// Imagem Open Graph por rota. Rotas fora deste mapa usam a imagem padrão do
+// portal. O Layout é o emissor único de og:image/twitter:image: tags de
+// imagem emitidas também pela view duplicam no HTML pré-renderizado, pois
+// o Helmet não deduplica meta property entre Layout e view no SSR.
+const ROUTE_OG_IMAGE: Record<string, { image: string; alt: string }> = {
+  '/ferias': {
+    image: 'https://calculadorasalariobr.com.br/marketing/feed-ferias.png',
+    alt: 'Férias 2026: vender 10 dias ou descansar 30 dias — descubra quanto você ganha a mais',
+  },
+};
 
 const DEFAULT_OG_TITLE = `Calculadora Salário BR ${ACTIVE_YEAR} | Salário Líquido, INSS e IRRF`;
 const DEFAULT_OG_DESCRIPTION = `Simule Salário Líquido ${ACTIVE_YEAR}, Férias, 13º, Rescisão, FGTS, PIS, Seguro-Desemprego e IRPF com tabelas oficiais e comparativo 2027.`;
@@ -520,6 +546,10 @@ const Layout: React.FC = () => {
   // og:description e og:url, exceto nas rotas de ROUTES_WITH_OWN_OG, cujas
   // views emitem o próprio OG. Cada tag OG sai exatamente 1× por página.
   const routeBreadcrumb = ROUTE_BREADCRUMBS[location.pathname];
+  // Sem anúncios na página de erro (NotFoundView): o AdSense não deve
+  // exibir anúncios em páginas de erro/404. Toda rota válida (exceto "/")
+  // está em ROUTE_BREADCRUMBS, então qualquer outro pathname é 404.
+  const isKnownRoute = location.pathname === '/' || Boolean(ROUTE_BREADCRUMBS[location.pathname]);
   const routeOgMeta = ROUTE_OG_META[location.pathname];
   const hasOwnOg = ROUTES_WITH_OWN_OG.has(location.pathname);
   const ogUrl = location.pathname === '/' ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}${location.pathname}`;
@@ -528,8 +558,12 @@ const Layout: React.FC = () => {
   const ogDescription =
     routeOgMeta?.ogDescription ??
     (routeBreadcrumb && routeBreadcrumb.category !== 'Institucional'
-      ? `Simule ${routeBreadcrumb.title} grátis na Calculadora Salário BR, com as tabelas oficiais vigentes.`
+      ? `Simule ${routeBreadcrumb.title} grátis na Calculadora Salário BR.`
       : DEFAULT_OG_DESCRIPTION);
+  const routeOgImage = ROUTE_OG_IMAGE[location.pathname];
+  const ogImage = routeOgImage?.image ?? OG_IMAGE_URL;
+  const ogImageAlt =
+    routeOgImage?.alt ?? `Calculadora Salário BR ${ACTIVE_YEAR} — Simuladores Trabalhistas e Financeiros`;
 
   const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
@@ -626,11 +660,13 @@ const Layout: React.FC = () => {
         )}
         <meta property="og:site_name" content={`Calculadora Salário BR ${ACTIVE_YEAR}`} />
         <meta property="og:locale" content="pt_BR" />
-        <meta property="og:image" content={OG_IMAGE_URL} />
-        <meta property="og:image:alt" content={`Calculadora Salário BR ${ACTIVE_YEAR} — Simuladores Trabalhistas e Financeiros`} />
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:alt" content={ogImageAlt} />
+        <meta property="og:image:width" content="1024" />
+        <meta property="og:image:height" content="1024" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@calc_salariobr" />
-        <meta name="twitter:image" content={OG_IMAGE_URL} />
+        <meta name="twitter:image" content={ogImage} />
         <script type="application/ld+json">{JSON.stringify(GLOBAL_ORG_SCHEMA)}</script>
         {location.pathname !== '/' && ROUTE_BREADCRUMBS[location.pathname] && (
           <script type="application/ld+json">
@@ -852,7 +888,7 @@ const Layout: React.FC = () => {
           )}
         </nav>
 
-        {!isSidebarCollapsed && (
+        {!isSidebarCollapsed && isKnownRoute && (
           <div className="px-4 py-2 hidden lg:block">
             <div className="bg-white/5 p-3 rounded-2xl border border-white/10 backdrop-blur-md">
               <AdUnit
@@ -963,13 +999,15 @@ const Layout: React.FC = () => {
             </nav>
           )}
           <Outlet />
-          <AdUnit
-            key={`footer-${location.pathname}`}
-            slotId={ADSENSE_SLOTS.footer}
-            format="auto"
-            placement="footer"
-            className="mt-8"
-          />
+          {isKnownRoute && (
+            <AdUnit
+              key={`footer-${location.pathname}`}
+              slotId={ADSENSE_SLOTS.footer}
+              format="auto"
+              placement="footer"
+              className="mt-8"
+            />
+          )}
         </div>
 
         {/* RODAPÉ DIRETORIO SEO COMPLETO (4 COLUNAS) */}
