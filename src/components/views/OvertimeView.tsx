@@ -128,7 +128,7 @@ const OvertimeView: React.FC = () => {
           Horas Extras e <span className="text-orange-600">DSR {ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Calcule o valor exato da sua hora trabalhada, adicionais de 50%, 100%, adicional noturno (52m30s), DSR e os reflexos no 13º, férias e FGTS.
+          Calcule uma estimativa do valor da sua hora trabalhada, adicionais de 50%, 100%, adicional noturno (52m30s), DSR e os reflexos no 13º, férias e FGTS.
         </p>
       </header>
 

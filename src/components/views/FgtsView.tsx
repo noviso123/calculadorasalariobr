@@ -81,7 +81,7 @@ const FgtsView: React.FC = () => {
         applicationCategory: 'FinanceApplication',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
         description:
-          'Simule o depósito mensal do FGTS (8% CLT ou 2% aprendiz), projeção de saldo com juros e o valor exato do Saque-Aniversário pelas 7 faixas da Lei nº 13.932/2019.',
+          'Simule o depósito mensal do FGTS (8% CLT ou 2% aprendiz), projete seu saldo com juros e veja uma estimativa do Saque-Aniversário pelas 7 faixas da Lei nº 13.932/2019. Estimativa informativa, sem valor oficial — confirme no extrato da Caixa.',
       },
     ],
   };
@@ -92,7 +92,7 @@ const FgtsView: React.FC = () => {
         <title>{`Calculadora de FGTS ${ACTIVE_YEAR} | Saque-Aniversário e Multa`}</title>
         <meta
           name="description"
-          content={`Calcule quanto a empresa deposita no seu FGTS por mês (8%), projete seu saldo futuro, simule a multa de 40% e veja o valor exato do Saque-Aniversário ${ACTIVE_YEAR}.`}
+          content={`Calcule quanto a empresa deposita no seu FGTS por mês (8%), projete seu saldo futuro, simule a multa de 40% e veja uma estimativa do Saque-Aniversário ${ACTIVE_YEAR}.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/fgts" />
       </Helmet>

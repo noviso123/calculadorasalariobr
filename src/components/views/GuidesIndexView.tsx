@@ -68,6 +68,10 @@ const GuidesIndexView: React.FC = () => {
         }}
       />
 
+      <p className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 leading-relaxed">
+        Aviso: os valores e exemplos deste guia são estimativas informativas, sem valor oficial. Confira o resultado na calculadora correspondente e confirme com RH, contador ou advogado antes de tomar qualquer decisão.
+      </p>
+
       <header className="space-y-3">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider">
           <BookOpen size={14} /> Guias Práticos {ACTIVE_YEAR}

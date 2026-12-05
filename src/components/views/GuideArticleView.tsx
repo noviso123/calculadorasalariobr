@@ -107,6 +107,10 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
         </ul>
       </section>
 
+      <p className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 leading-relaxed">
+        Aviso: os valores e exemplos deste guia são estimativas informativas, sem valor oficial. Confira o resultado na calculadora correspondente e confirme com RH, contador ou advogado antes de tomar qualquer decisão.
+      </p>
+
       <AdUnit key={`guide-${article.slug}`} slotId={ADSENSE_SLOTS.inArticle} format="auto" placement="in-article" />
     </article>
   );

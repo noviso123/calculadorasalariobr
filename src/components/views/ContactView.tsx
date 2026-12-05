@@ -35,6 +35,12 @@ const ContactView: React.FC = () => {
         <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-10 -mt-10 opacity-50"></div>
 
         <div className="prose prose-slate prose-lg max-w-none text-slate-600 relative z-10">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
+            <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] m-0">
+              Última atualização: 02 de dezembro de 2026
+            </p>
+          </div>
+
           <section className="mb-10">
             <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight flex items-center gap-2">
               <Mail size={22} className="text-blue-600 shrink-0" />
@@ -58,8 +64,11 @@ const ContactView: React.FC = () => {
               Prazo de resposta
             </h2>
             <p className="leading-relaxed">
-              Respondemos as mensagens em alguns dias úteis, conforme a demanda. Não prometemos um prazo exato: cada
-              mensagem é lida e respondida por ordem de chegada. Se a sua dúvida for urgente, consulte primeiro os
+              Respondemos as mensagens em alguns dias úteis, conforme a demanda, por ordem de chegada. Solicitações de
+              direitos previstos na LGPD (acesso, correção, eliminação, revogação de consentimento e demais direitos do
+              Art. 18 da Lei nº 13.709/2018) são respondidas nos prazos previstos na LGPD, incluindo até 15 dias para a
+              declaração completa nos termos do Art. 19, II, quando aplicável, conforme nossa Política de Privacidade.
+              Se a sua dúvida for urgente, consulte primeiro os
               nossos <Link to="/termos" className="text-blue-600 font-semibold hover:underline">Termos de Uso</Link>{' '}
               e a página <Link to="/sobre" className="text-blue-600 font-semibold hover:underline">Sobre o Projeto</Link>,
               onde explicamos a metodologia e as fontes oficiais de cada cálculo.

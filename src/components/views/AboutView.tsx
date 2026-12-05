@@ -30,6 +30,12 @@ const AboutView: React.FC = () => {
         <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-10 -mt-10 opacity-50"></div>
 
         <div className="prose prose-slate prose-lg max-w-none text-slate-600 relative z-10">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
+            <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] m-0">
+              Última atualização: 02 de dezembro de 2026
+            </p>
+          </div>
+
           <section className="mb-10">
             <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">Propósito, Alcance e Organização</h2>
             <p className="leading-relaxed">
