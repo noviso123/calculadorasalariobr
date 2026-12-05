@@ -21,7 +21,7 @@ const TermsView: React.FC = () => {
           Termos de <span className="text-blue-600">Uso e Isenções</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Condições gerais de acesso, proteção jurídica, transparência metodológica e limitações de responsabilidade aplicáveis a todas as 68 calculadoras, conversores e guias do portal.
+          Condições gerais de acesso, proteção jurídica, transparência metodológica e limitações de responsabilidade aplicáveis a todas as calculadoras, conversores e guias do portal.
         </p>
       </header>
 
@@ -32,7 +32,7 @@ const TermsView: React.FC = () => {
               Última atualização: 02 de dezembro de 2026 • Vigência {ACTIVE_YEAR}
             </p>
             <span className="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
-              Portal Informativo Independente • 68 Ferramentas
+              Portal Informativo Independente
             </span>
           </div>
 
@@ -83,6 +83,9 @@ const TermsView: React.FC = () => {
             </li>
             <li>
               <strong>Plataformas Digitais e Aplicativos Mencionados nos Guias:</strong> Google/YouTube/AdSense, TikTok, Kwai, Twitch, Uber, 99, inDrive, iFood, Mercado Livre, Shopee, Amazon, Wise ou Payoneer. Todas as marcas citadas pertencem aos respectivos titulares e são referidas estritamente em caráter informativo.
+            </li>
+            <li>
+              <strong>Empregador e Certificadora do Autor:</strong> Senior Sistemas e Service Core. As marcas Senior Sistemas e Service Core pertencem aos respectivos titulares; a menção ao vínculo empregatício e às certificações do autor tem caráter exclusivamente informativo e não implica endosso, patrocínio ou validação deste portal por essas empresas.
             </li>
           </ul>
 
@@ -136,6 +139,9 @@ const TermsView: React.FC = () => {
           <p className="mt-3">
             O usuário compromete-se a utilizar as informações de modo diligente e a manter os mantenedores indenes de reclamações de terceiros originadas de uso fraudulento, comercialização indevida ou violação destes Termos.
           </p>
+          <p className="mt-3">
+            Todos os valores exibidos pelos simuladores, tabelas e guias são estimativas calculadas a partir dos dados digitados pelo próprio usuário e da base oficial vigente indicada em cada página, sem garantia de exatidão, completude ou atualização em tempo real. O resultado de uma simulação pode divergir do valor real apurado em folha de pagamento, rescisão, declaração fiscal ou análise de crédito, e essa divergência não gera direito a indenização ou compensação de qualquer natureza.
+          </p>
 
           <h2 className="font-black text-slate-800 mb-4 mt-10 uppercase tracking-widest text-sm">
             7. Propriedade Intelectual (Lei nº 9.610/1998) e Canal de Retificação
@@ -152,7 +158,7 @@ const TermsView: React.FC = () => {
             8. Independência das Cláusulas, Vigência e Legislação Aplicável
           </h2>
           <p>
-            Estes Termos podem ser atualizados a qualquer momento, passando a vigorar a partir de sua publicação nesta página com a respectiva data de revisão. Se qualquer disposição for considerada inválida ou inexequível por autoridade competente, as demais cláusulas permanecerão em pleno vigor e efeito (independência das cláusulas). Aplica-se integralmente a legislação da República Federativa do Brasil — em especial o Código Civil (Lei nº 10.406/2002), o Marco Civil da Internet (Lei nº 12.965/2014), a LGPD (Lei nº 13.709/2018) e, no que couber, o Código de Defesa do Consumidor — elegendo-se o foro competente na forma da lei brasileira.
+            Estes Termos podem ser atualizados a qualquer momento. As alterações serão publicadas nesta página, com a respectiva data de revisão no cabeçalho, e passarão a vigorar 15 (quinze) dias após a publicação, salvo quando exigidas por lei ou por determinação de autoridade competente, hipótese em que vigorarão imediatamente. O uso continuado do portal após o término desse prazo implica aceitação das alterações; caso discorde, o usuário deverá interromper o uso imediatamente. Se qualquer disposição for considerada inválida ou inexequível por autoridade competente, as demais cláusulas permanecerão em pleno vigor e efeito (independência das cláusulas). Aplica-se integralmente a legislação da República Federativa do Brasil — em especial o Código Civil (Lei nº 10.406/2002), o Marco Civil da Internet (Lei nº 12.965/2014), a LGPD (Lei nº 13.709/2018) e, no que couber, o Código de Defesa do Consumidor — elegendo-se o foro da comarca de Vitória/ES, domicílio do responsável pelo portal, com renúncia expressa a qualquer outro, por mais privilegiado que seja, ressalvado ao usuário consumidor o direito de demandar no foro de seu próprio domicílio, na forma da lei brasileira. O responsável pelo portal Calculadora Salário BR (<code>calculadorasalariobr.com.br</code>) é Jhonatan Satiro, criador e mantenedor do portal, contatável pelo e-mail jtsatiro@hotmail.com.
           </p>
         </div>
       </div>

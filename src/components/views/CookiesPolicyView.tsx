@@ -8,11 +8,11 @@ import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 
 const COOKIES_INVENTORY = [
   {
-    name: 'cookie_consent_2026_v3',
+    name: 'cookie_consent_2026_v4 (armazenado em localStorage, não em cookie HTTP)',
     provider: 'Calculadora Salário BR (Próprio)',
     category: 'Estritamente Necessário',
     purpose: 'Armazena sua escolha granular de privacidade (analytics, publicidade, personalização), versão da política e data/hora do consentimento.',
-    retention: '12 meses ou até alteração/limpeza pelo usuário',
+    retention: 'Sem expiração automática; até alteração pelo usuário ou limpeza dos dados do navegador',
   },
   {
     name: 'calc_salario_br_saved_gross',
@@ -102,7 +102,7 @@ const CookiesPolicyView: React.FC = () => {
               <div>
                 <h2 className="font-black text-blue-950 text-lg">Gerencie ou Revogue Suas Preferências Agora</h2>
                 <p className="text-sm text-blue-900/80 mt-1 leading-relaxed">
-                  Conforme o Guia da ANPD, o consentimento pode ser ajustado por categoria ou revogado com a mesma facilidade com que foi concedido, sem prejuízo de acesso às mais de 70 calculadoras gratuitas.
+                  Conforme o Guia da ANPD, o consentimento pode ser ajustado por categoria ou revogado com a mesma facilidade com que foi concedido, sem prejuízo de acesso a todas as calculadoras gratuitas.
                 </p>
               </div>
             </div>
@@ -139,7 +139,7 @@ const CookiesPolicyView: React.FC = () => {
           </h2>
           <p>
             <strong>Cookies HTTP</strong> são pequenos arquivos de texto armazenados pelo navegador e lidos em requisições web (como controles de sessão ou mensuração de anúncios autorizados). Já o{' '}
-            <strong>localStorage</strong> é uma área estritamente local no dispositivo do usuário cujos dados <strong>não trafegam automaticamente em cabeçalhos HTTP</strong> para nossos servidores. No Calculadora Salário BR, valores digitados nas calculadoras (salário, peso, consumo de energia/água, senhas) jamais são gravados em cookies.
+            <strong>localStorage</strong> é uma área estritamente local no dispositivo do usuário cujos dados <strong>não trafegam automaticamente em cabeçalhos HTTP</strong> para nossos servidores. No Calculadora Salário BR, valores digitados nas calculadoras (salário, peso, consumo de energia/água, senhas) jamais são gravados em cookies HTTP. O último salário bruto e o histórico de até 5 simulações são salvos apenas no armazenamento local (localStorage) do seu dispositivo, conforme a Seção 3 desta política.
           </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
@@ -153,7 +153,7 @@ const CookiesPolicyView: React.FC = () => {
               <strong>Estritamente Necessários:</strong> indispensáveis para registrar sua preferência de consentimento e manter a segurança básica da navegação. Não realizam rastreamento publicitário nem exigem consentimento opcional (Art. 7º, V e IX, LGPD).
             </li>
             <li>
-              <strong>Desempenho e Análise (<code>analytics_storage</code> — Vercel Analytics &amp; Speed Insights):</strong> fornecem métricas técnicas agregadas de velocidade (Web Vitals) e estabilidade das mais de 70 calculadoras. Se recusados, permanecem desativados.
+              <strong>Desempenho e Análise (<code>analytics_storage</code> — Vercel Analytics &amp; Speed Insights):</strong> fornecem métricas técnicas agregadas de velocidade (Web Vitals) e estabilidade de todas as calculadoras. Se recusados, permanecem desativados.
             </li>
             <li>
               <strong>Publicidade e Mensuração (<code>ad_storage</code> e <code>ad_user_data</code> — Google AdSense):</strong> viabilizam a exibição gratuita do portal combatendo fraude/cliques inválidos e controlando limite de frequência de anúncios. Quando recusados, enviamos sinal <code>denied</code> e ativamos a redação de dados (<code>ads_data_redaction: true</code>).
@@ -244,6 +244,13 @@ const CookiesPolicyView: React.FC = () => {
               Digital Advertising Alliance (YourAdChoices)
             </a>
             .
+          </p>
+
+          <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
+            5. Alterações desta Política de Cookies
+          </h2>
+          <p>
+            Esta Política de Cookies pode ser atualizada periodicamente. As alterações serão publicadas nesta página, com a respectiva data de revisão no cabeçalho, e passarão a vigorar 15 (quinze) dias após a publicação, salvo quando exigidas por lei ou por determinação de autoridade competente, hipótese em que vigorarão imediatamente.
           </p>
 
           <div className="mt-10 p-6 rounded-2xl bg-slate-50 border border-slate-200 not-prose flex flex-col sm:flex-row sm:items-center justify-between gap-4">

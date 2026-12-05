@@ -1,5 +1,13 @@
 import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 import { ADSENSE_SLOTS_VERSION } from '../config/adSlots';
+import { readCookieConsent, subscribeCookieConsent } from '../utils/cookieConsent';
+
+// Mesmo padrão de ConsentAwareTelemetry (entry-client.tsx): o AdSense só
+// é exibido/carregado quando o consentimento de publicidade
+// (cookie_consent_2026_v4, categoria "advertising") foi concedido.
+function isAdvertisingAllowed(): boolean {
+  return readCookieConsent()?.advertising === true;
+}
 
 interface AdUnitProps {
   slotId: string;
@@ -40,8 +48,14 @@ const AdUnit: React.FC<AdUnitProps> = ({
     () => resolvedMinWidth <= 0
   );
 
+  const advertisingAllowed = useSyncExternalStore(
+    subscribeCookieConsent,
+    isAdvertisingAllowed,
+    () => false
+  );
+
   useEffect(() => {
-    if (isPlaceholder || !canRender || pushedRef.current) return;
+    if (isPlaceholder || !canRender || !advertisingAllowed || pushedRef.current) return;
 
     const tryPushAd = () => {
       const container = containerRef.current;
@@ -87,9 +101,11 @@ const AdUnit: React.FC<AdUnitProps> = ({
       window.clearTimeout(timeoutId);
       observer?.disconnect();
     };
-  }, [slotId, isPlaceholder, canRender]);
+  }, [slotId, isPlaceholder, canRender, advertisingAllowed]);
 
-  if (!canRender) return null;
+  // Sem consentimento de publicidade (recusado ou ausente): espaço vazio,
+  // sem <ins> e sem push() — nenhuma requisição ao Google Ads.
+  if (!canRender || !advertisingAllowed) return null;
 
   if (isPlaceholder) {
     return (

@@ -8,8 +8,6 @@
     <!-- DNS Prefetch & Preconnects (Fonts) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
-    <link rel="dns-prefetch" href="https://googleads.g.doubleclick.net">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&family=Outfit:wght@700;900&display=swap"
       rel="stylesheet" media="print" onload="this.media='all'">
     <noscript>
@@ -73,11 +71,42 @@
     <!-- Configuração Google AdSense (tag oficial assíncrona no head) -->
     <meta name="google-adsense-account" content="ca-pub-9013233807727287">
     <meta name="yandex-verification" content="02fd9c0d623d32e8" />
-    <script
-      async
-      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9013233807727287"
-      crossorigin="anonymous"
-    ></script>
+    <!-- AdSense carregado SOMENTE após consentimento de publicidade
+         (cookie_consent_2026_v4, categoria "advertising", lida de
+         localStorage) — mesmo padrão de ConsentAwareTelemetry /
+         cookieConsent.ts. Sem aceite, nenhuma requisição ao Google Ads
+         é feita nesta página. O carregamento também é reavaliado quando
+         o consentimento muda (evento "cookie-consent-change" / "storage"),
+         para o caso de o visitante aceitar depois do carregamento inicial. -->
+    <script>
+      (function () {
+        var ADSENSE_SCRIPT_ID = 'adsense-script';
+        var ADSENSE_SRC = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9013233807727287';
+        function isAdvertisingAllowed() {
+          try {
+            var raw = localStorage.getItem('cookie_consent_2026_v4');
+            if (!raw) return false;
+            var parsed = JSON.parse(raw);
+            return parsed && parsed.advertising === true;
+          } catch (e) {
+            return false;
+          }
+        }
+        function loadAdSenseIfAllowed() {
+          if (!isAdvertisingAllowed()) return;
+          if (document.getElementById(ADSENSE_SCRIPT_ID)) return;
+          var s = document.createElement('script');
+          s.id = ADSENSE_SCRIPT_ID;
+          s.async = true;
+          s.src = ADSENSE_SRC;
+          s.setAttribute('crossorigin', 'anonymous');
+          document.head.appendChild(s);
+        }
+        loadAdSenseIfAllowed();
+        window.addEventListener('cookie-consent-change', loadAdSenseIfAllowed);
+        window.addEventListener('storage', loadAdSenseIfAllowed);
+      })();
+    </script>
 
     <!-- WebApp / PWA optimization -->
     <link rel="manifest" href="/manifest.json" />
