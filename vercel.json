@@ -125,7 +125,6 @@
       ]
     }
   ],
-  "_comment_rewrites": "P0-1: o rewrite do SPA era catch-all e devolvia /index.html (200) para qualquer URL, inclusive inexistentes. Agora ele cobre apenas a home e as rotas validas do App.tsx; paths inexistentes caem no public/404.html com HTTP 404 real. Ao criar uma rota nova, adicione-a aqui.",
   "rewrites": [
     {
       "source": "/",
