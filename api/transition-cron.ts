@@ -2,11 +2,11 @@ import {
   loadServerlessTransitionManager,
   persistServerlessTransitionManager,
   shouldTriggerDeployHook,
-} from './_stateStore';
+} from './_stateStore.js';
 import {
   runOfficialSourcesMonitor,
   toMonitorCheckRecord,
-} from '../src/services/officialSourcesMonitor';
+} from '../src/services/officialSourcesMonitor.js';
 
 interface VercelLikeRequest {
   method?: string;

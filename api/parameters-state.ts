@@ -1,4 +1,4 @@
-import { loadServerlessTransitionManager } from './_stateStore';
+import { loadServerlessTransitionManager } from './_stateStore.js';
 
 interface VercelLikeRequest {
   method?: string;

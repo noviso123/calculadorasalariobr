@@ -5,8 +5,8 @@ import {
   PersistedTransitionState,
   SaoPauloDateParts,
   TransitionStateManager,
-} from '../src/config/yearTransitionEngine';
-import { createFileStorageAdapter } from '../src/config/nodeTransitionStorage';
+} from '../src/config/yearTransitionEngine.js';
+import { createFileStorageAdapter } from '../src/config/nodeTransitionStorage.js';
 
 export type PersistenceMode = 'persistent_kv' | 'persistent_file' | 'ephemeral_tmp';
 

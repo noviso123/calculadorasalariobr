@@ -10,7 +10,7 @@ import {
   REGISTRY_2027,
   VersionedParameter,
   cloneRegistry,
-} from './taxParametersRegistry';
+} from './taxParametersRegistry.js';
 
 export const REQUIRED_TIMEZONE = 'America/Sao_Paulo';
 export const TRANSITION_SCHEDULED_AT = '2027-01-01T00:01:00-03:00';

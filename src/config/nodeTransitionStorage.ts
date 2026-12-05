@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { PersistedTransitionState, TransitionStorageAdapter } from './yearTransitionEngine';
+import { PersistedTransitionState, TransitionStorageAdapter } from './yearTransitionEngine.js';
 
 /**
  * Adaptador de persistência em disco para ambientes Node.js (testes, scripts CLI e servidor).

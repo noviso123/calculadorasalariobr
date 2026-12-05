@@ -1,4 +1,4 @@
-import { MonitorCheckRecord } from '../config/yearTransitionEngine';
+import { MonitorCheckRecord } from '../config/yearTransitionEngine.js';
 
 export interface SourceProbeResult {
   id: string;
