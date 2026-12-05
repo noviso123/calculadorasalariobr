@@ -128,10 +128,16 @@
     <!--app-head-end-->
     <meta name="theme-color" content="#1e3a8a" />
 
-    <!-- Favicon (URL real rastreável pelo Google Search) -->
+    <!-- Favicon (URL real rastreável pelo Google Search). O Google exige
+         um favicon múltiplo de 48px e procura /favicon.ico na raiz: por
+         isso há o ICO clássico (48/32/16) e o PNG 48x48, além dos ícones
+         192/512 do PWA. Sem o favicon.ico, o Google exibia o ícone genérico
+         de globo nos resultados de pesquisa. -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
-    <link rel="shortcut icon" href="/icon-192.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
   </head>
 
   <body>

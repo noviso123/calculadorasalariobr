@@ -474,7 +474,7 @@ const GLOBAL_ORG_SCHEMA = {
       '@type': 'Organization',
       name: 'Calculadora Salário BR',
       url: 'https://calculadorasalariobr.com.br/',
-      logo: 'https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png',
+      logo: 'https://calculadorasalariobr.com.br/icon-512.png',
       founder: { '@id': 'https://calculadorasalariobr.com.br/sobre#autor' },
     },
     {
