@@ -76,30 +76,63 @@ const AdUnit: React.FC<AdUnitProps> = ({
       }
     };
 
-    const rafId = requestAnimationFrame(() => {
-      tryPushAd();
-    });
+    // Lazy loading por viewability: o push() só acontece quando o bloco
+    // está perto da viewport (200px de margem), para não gastar
+    // impressões nem prejudicar o Active View com anúncios abaixo da dobra
+    // que o visitante nunca vê. Sem IntersectionObserver, mantém o
+    // comportamento anterior (push imediato com retry por ResizeObserver).
+    let resizeObserver: ResizeObserver | undefined;
+    let intersectionObserver: IntersectionObserver | undefined;
+    let rafId = 0;
+    let timeoutId = 0;
 
-    const timeoutId = window.setTimeout(() => {
-      if (!pushedRef.current) {
-        tryPushAd();
-      }
-    }, 450);
-
-    let observer: ResizeObserver | undefined;
-    if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
-      observer = new ResizeObserver(() => {
+    const attachResizeRetry = () => {
+      if (typeof ResizeObserver === 'undefined' || !containerRef.current) return;
+      resizeObserver = new ResizeObserver(() => {
         if (!pushedRef.current && tryPushAd()) {
-          observer?.disconnect();
+          resizeObserver?.disconnect();
         }
       });
-      observer.observe(containerRef.current);
+      resizeObserver.observe(containerRef.current);
+    };
+
+    const pushWhenVisible = () => {
+      if (tryPushAd()) return;
+      // Container ainda estreito demais (< 200px): tenta de novo quando o
+      // layout estabilizar (ex.: sidebar abrindo, fonte carregando).
+      attachResizeRetry();
+    };
+
+    if (typeof IntersectionObserver !== 'undefined' && containerRef.current) {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            intersectionObserver?.disconnect();
+            pushWhenVisible();
+          }
+        },
+        { rootMargin: '200px 0px' }
+      );
+      intersectionObserver.observe(containerRef.current);
+    } else {
+      rafId = requestAnimationFrame(() => {
+        pushWhenVisible();
+      });
+
+      timeoutId = window.setTimeout(() => {
+        if (!pushedRef.current) {
+          pushWhenVisible();
+        }
+      }, 450);
+
+      attachResizeRetry();
     }
 
     return () => {
       cancelAnimationFrame(rafId);
       window.clearTimeout(timeoutId);
-      observer?.disconnect();
+      intersectionObserver?.disconnect();
+      resizeObserver?.disconnect();
     };
   }, [slotId, isPlaceholder, canRender, advertisingAllowed]);
 
