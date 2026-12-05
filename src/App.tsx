@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Routes, Route, Navigate, Link } from 'react-router-dom';
+import { Routes, Route, Link } from 'react-router-dom';
 import { Download, Share2 } from 'lucide-react';
 
 import Layout from './components/Layout';
@@ -82,6 +82,8 @@ import GuideArticleView from './components/views/GuideArticleView';
 import CookiesPolicyView from './components/views/CookiesPolicyView';
 import TermsView from './components/views/TermsView';
 import AboutView from './components/views/AboutView';
+import ContactView from './components/views/ContactView';
+import NotFoundView from './components/views/NotFoundView';
 import MaintenanceView from './components/views/MaintenanceView';
 import { TaxRuntimeProvider, useTaxRuntime } from './context/TaxRuntimeContext';
 import { ViewType } from './types';
@@ -276,7 +278,15 @@ const App: React.FC = () => {
           <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
           <Route path="termos" element={<TermsView />} />
           <Route path="sobre" element={<AboutView />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="contato" element={<ContactView />} />
+          {/*
+            P0-1: rota "*" renderiza a página 404 real (NotFoundView, com noindex)
+            em vez de redirecionar para "/". O redirect antigo escondia URLs
+            quebradas dos buscadores e do usuário; agora o SPA devolve a página
+            de erro e o vercel.json só reescreve rotas válidas para o index.html,
+            de modo que paths inexistentes caiam no 404.html estático (HTTP 404).
+          */}
+          <Route path="*" element={<NotFoundView />} />
         </Route>
       </Routes>
       </TaxRuntimeProvider>

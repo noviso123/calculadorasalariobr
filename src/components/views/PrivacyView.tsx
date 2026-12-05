@@ -132,6 +132,18 @@ const PrivacyView: React.FC = () => {
             Para financiar 100% gratuitamente todas as calculadoras, veiculamos publicidade pelo <strong>Google AdSense</strong> (Google LLC) e monitoramos Web Vitals via <strong>Vercel Analytics &amp; Speed Insights</strong> (Vercel Inc.). O Google respeita em tempo real os 4 sinais do padrão oficial <strong>Google Consent Mode v2</strong> (<code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code> e <code>analytics_storage</code>). Quando o visitante recusa publicidade ou personalização, os sinais são enviados como <code>denied</code> e ativamos a redação técnica de dados (<code>ads_data_redaction</code>).
           </p>
           <p className="mt-3">
+            Os fornecedores terceiros, incluindo o Google, usam cookies para exibir anúncios com base nas visitas anteriores do usuário a este site ou a outros sites. Saiba mais em{' '}
+            <a
+              href="https://policies.google.com/technologies/ads"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 font-bold hover:underline"
+            >
+              Políticas de Publicidade do Google
+            </a>
+            . Você pode desativar a publicidade personalizada nas Configurações de Anúncios do Google, conforme indicado abaixo.
+          </p>
+          <p className="mt-3">
             Como Google LLC e Vercel Inc. mantêm servidores distribuídos globalmente (incluindo Estados Unidos e União Europeia), cabeçalhos técnicos HTTP ou identificadores publicitários autorizados podem envolver transferência internacional de dados conforme o Art. 33 da LGPD, amparada por cláusulas contratuais padrão, criptografia em trânsito e políticas globais de privacidade desses provedores.
           </p>
           <p className="mt-3">

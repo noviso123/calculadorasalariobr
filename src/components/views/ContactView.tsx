@@ -1,0 +1,107 @@
+import React from 'react';
+import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
+import { Mail, Clock, ShieldCheck, ListChecks } from 'lucide-react';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
+import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
+
+// E-mail de contato já utilizado no site (ver /sobre, Termos e Política de Privacidade).
+// Não há formulário com backend: o contato é feito por e-mail (mailto).
+const CONTACT_EMAIL = 'jtsatiro@hotmail.com';
+
+const ContactView: React.FC = () => {
+  const pageTitle = `Contato | Calculadora Salário BR ${ACTIVE_YEAR}`;
+  const pageDesc = `Fale com a equipe do Calculadora Salário BR ${ACTIVE_YEAR}: correções de cálculo, sugestões de novas calculadoras, dúvidas e solicitações LGPD pelo e-mail ${CONTACT_EMAIL}.`;
+
+  return (
+    <div className="w-full max-w-4xl mx-auto pb-24 animate-fade-in-up">
+      <Helmet>
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDesc} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDesc} />
+        <meta property="og:url" content={`${CANONICAL_ORIGIN}/contato`} />
+        <link rel="canonical" href={`${CANONICAL_ORIGIN}/contato`} />
+      </Helmet>
+
+      <header className="mb-10 md:mb-14">
+        <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
+          Fale <span className="text-blue-600">Conosco</span>
+        </h1>
+        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+          Correção de cálculo, sugestão de nova calculadora, dúvida sobre uma simulação ou solicitação de direitos
+          (LGPD): escreva para o nosso canal oficial de contato.
+        </p>
+      </header>
+
+      <div className="glass-card p-6 sm:p-8 md:p-12 rounded-[2.5rem] border-none shadow-2xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-10 -mt-10 opacity-50"></div>
+
+        <div className="prose prose-slate prose-lg max-w-none text-slate-600 relative z-10">
+          <section className="mb-10">
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight flex items-center gap-2">
+              <Mail size={22} className="text-blue-600 shrink-0" />
+              Canal oficial de contato
+            </h2>
+            <p className="leading-relaxed">
+              Não utilizamos formulário no site: o contato é feito diretamente por e-mail. Clique no endereço abaixo
+              para abrir o seu aplicativo de e-mail com o destinatário já preenchido.
+            </p>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="inline-flex items-center gap-3 bg-white border border-slate-200 px-6 py-4 rounded-2xl font-black text-blue-600 hover:border-blue-500 hover:shadow-lg transition-all active:scale-95 group not-prose mt-4"
+            >
+              {CONTACT_EMAIL}
+            </a>
+          </section>
+
+          <section className="mb-10">
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight flex items-center gap-2">
+              <Clock size={22} className="text-blue-600 shrink-0" />
+              Prazo de resposta
+            </h2>
+            <p className="leading-relaxed">
+              Respondemos as mensagens em alguns dias úteis, conforme a demanda. Não prometemos um prazo exato: cada
+              mensagem é lida e respondida por ordem de chegada. Se a sua dúvida for urgente, consulte primeiro os
+              nossos <Link to="/termos" className="text-blue-600 font-semibold hover:underline">Termos de Uso</Link>{' '}
+              e a página <Link to="/sobre" className="text-blue-600 font-semibold hover:underline">Sobre o Projeto</Link>,
+              onde explicamos a metodologia e as fontes oficiais de cada cálculo.
+            </p>
+          </section>
+
+          <section className="mb-10">
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight flex items-center gap-2">
+              <ListChecks size={22} className="text-blue-600 shrink-0" />
+              O que incluir na sua mensagem
+            </h2>
+            <p className="leading-relaxed">
+              Para agilizar a resposta, inclua:
+            </p>
+            <ul>
+              <li><strong>Qual calculadora ou página:</strong> o nome da calculadora e o link da página (ex.: /ferias, /tabela-inss-irrf).</li>
+              <li><strong>O que aconteceu:</strong> descreva o problema, a dúvida ou a sugestão com o máximo de detalhes.</li>
+              <li><strong>Os valores usados:</strong> os números que você digitou e o resultado exibido (quando for uma correção de cálculo).</li>
+              <li><strong>Print da tela (opcional):</strong> uma captura ajuda a identificar o problema mais rápido.</li>
+              <li><strong>Para solicitações LGPD:</strong> indique qual direito deseja exercer (acesso, correção, eliminação etc.) conforme a nossa <Link to="/politica-privacidade" className="text-blue-600 font-semibold hover:underline">Política de Privacidade</Link>.</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight flex items-center gap-2">
+              <ShieldCheck size={22} className="text-blue-600 shrink-0" />
+              Não envie dados sensíveis
+            </h2>
+            <p className="leading-relaxed">
+              Nunca envie CPF, RG, senhas, dados bancários, holerites ou documentos por e-mail. Nossas calculadoras
+              processam os valores no seu navegador e não pedimos nenhum dado pessoal para responder a uma dúvida.
+              Mensagens com esse tipo de informação serão descartadas sem resposta, para a sua própria segurança.
+            </p>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ContactView;

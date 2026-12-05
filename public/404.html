@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!--
+    Página 404 estática servida pela Vercel quando nenhum arquivo e nenhum
+    rewrite correspondem ao caminho pedido (ver vercel.json: o rewrite do SPA
+    só cobre as rotas válidas listadas). Mantém o HTTP 404 real, com noindex,
+    em vez de devolver a home com status 200.
+  -->
+  <title>Página não encontrada (404) | Calculadora Salário BR</title>
+  <meta name="robots" content="noindex, follow" />
+  <meta
+    name="description"
+    content="A página que você tentou acessar não existe ou foi movida. Volte para a página inicial ou use uma das calculadoras trabalhistas e financeiras mais acessadas."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&family=Outfit:wght@700;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f0f4f8;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #1e3a8a;
+      color: #fff;
+      padding: 1rem 1.5rem;
+      font-family: 'Outfit', 'Inter', sans-serif;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      font-size: 0.95rem;
+    }
+    header a { color: #fff; text-decoration: none; }
+    header a span { color: #93c5fd; }
+    main {
+      flex: 1;
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: 4rem 1.5rem;
+      text-align: center;
+    }
+    .eyebrow {
+      font-size: 0.75rem;
+      font-weight: 900;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #2563eb;
+    }
+    h1 {
+      font-family: 'Outfit', 'Inter', sans-serif;
+      font-size: clamp(1.75rem, 5vw, 2.5rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      margin-top: 0.5rem;
+    }
+    p { color: #64748b; margin-top: 0.75rem; line-height: 1.6; }
+    .links {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.625rem;
+    }
+    .links a {
+      display: inline-block;
+      padding: 0.625rem 1rem;
+      border-radius: 0.75rem;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      color: #1d4ed8;
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .links a:hover { background: #eff6ff; }
+    .home-btn {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: 0.875rem 1.5rem;
+      border-radius: 1rem;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.875rem;
+      text-decoration: none;
+      box-shadow: 0 10px 15px -3px rgba(29, 78, 216, 0.3);
+    }
+    .home-btn:hover { background: #1e40af; }
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      border-top: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/">Calculadora <span>Salário BR</span></a>
+  </header>
+
+  <main>
+    <p class="eyebrow">Erro 404</p>
+    <h1>Página não encontrada</h1>
+    <p>
+      O endereço não existe ou foi movido. Escolha uma das calculadoras mais
+      acessadas abaixo ou volte para a página inicial.
+    </p>
+
+    <nav class="links" aria-label="Calculadoras mais acessadas">
+      <a href="/">Salário Líquido</a>
+      <a href="/ferias">Férias CLT</a>
+      <a href="/decimo-terceiro">13º Salário</a>
+      <a href="/rescisao">Rescisão CLT</a>
+      <a href="/horas-extras">Horas Extras &amp; DSR</a>
+      <a href="/seguro-desemprego">Seguro-Desemprego</a>
+      <a href="/fgts">FGTS</a>
+      <a href="/irpf-simulador">Simulador IRPF</a>
+      <a href="/tabela-inss-irrf">Tabelas INSS e IRRF</a>
+      <a href="/financiamento-imobiliario">Financiamento Imobiliário</a>
+    </nav>
+
+    <a class="home-btn" href="/">Voltar para a página inicial</a>
+  </main>
+
+  <footer>
+    Calculadora Salário BR — Portal informativo independente, sem vínculo governamental.
+  </footer>
+</body>
+</html>

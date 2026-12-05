@@ -26,7 +26,6 @@ import { ADSENSE_SLOTS } from '../config/adSlots';
 import { ROUTE_GUIDES } from '../data/routeGuides';
 import { CATEGORY_BLOG_ARTICLES } from '../data/categoryArticles';
 import { ROUTE_DEEP_CONTENT } from '../data/routeDeepContent';
-import { ROUTE_FOUNDATIONS } from '../data/routeFoundations';
 
 const InternalLink = ({ to, label }: { to: string; label: string }) => (
   <Link
@@ -418,6 +417,24 @@ const CATEGORY_DEEP_DIVE: Record<
       'Comparar salário CLT mensal com proposta PJ sem incluir 13º, férias + 1/3, FGTS e INSS.',
     ],
   },
+};
+
+// P0-2 — páginas-pilares (as 14 com contentMap próprio: salary, vacation, thirteenth,
+// termination, overtime, unemployment, fgts, pis, consigned, consigned_portability, compare,
+// irpf, employer_cost, tables). Rotas fora do contentMap não recebem mais o artigo completo
+// da categoria: recebem só 1 parágrafo (intro) + link para a página-pilar correspondente.
+// Categorias sem pilar dedicado (veiculos, tempo, utilidades, saude, conversores) apontam
+// para a página-pilar principal (salário líquido) até ganharem pilar próprio.
+const PILLAR_LINK: Record<RouteCategory, { to: string; label: string }> = {
+  clt: { to: '/', label: `Salário Líquido ${ACTIVE_YEAR}` },
+  financiamento: { to: '/consignado', label: 'Consignado CLT' },
+  investimentos: { to: '/irpf-simulador', label: `Simulador IRPF ${ACTIVE_YEAR}` },
+  veiculos: { to: '/', label: `Salário Líquido ${ACTIVE_YEAR}` },
+  tempo: { to: '/', label: `Salário Líquido ${ACTIVE_YEAR}` },
+  utilidades: { to: '/', label: `Salário Líquido ${ACTIVE_YEAR}` },
+  saude: { to: '/', label: `Salário Líquido ${ACTIVE_YEAR}` },
+  renda_digital: { to: '/comparar', label: `CLT vs PJ ${ACTIVE_YEAR}` },
+  conversores: { to: '/', label: `Salário Líquido ${ACTIVE_YEAR}` },
 };
 
 const MethodologyFooter = ({ isGeneric }: { isGeneric?: boolean }) => (
@@ -856,7 +873,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     ],
   };
 
-  const rawFaqs = faqMap[view as ViewType] ?? ROUTE_GUIDES[view]?.faqs ?? faqMap.salary;
+  // P0-2: sem fallback para faqMap.salary. Antes, rotas sem FAQ próprio (ex.: porcentagem,
+  // cashback) herdavam as 10 FAQs de salário líquido/INSS/IRRF. Prefere-se não exibir FAQ
+  // a exibir FAQ errado; as rotas trabalhistas/tributárias já têm FAQ próprio (faqMap ou guia).
+  const rawFaqs = faqMap[view as ViewType] ?? ROUTE_GUIDES[view]?.faqs ?? [];
   const category = getRouteCategory(view);
   const CATEGORY_EXTRA_FAQS: Partial<Record<RouteCategory, { q: string; a: string }[]>> = {
     renda_digital: [
@@ -892,12 +912,20 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       },
     ],
   };
+  // P0-2: os 3 itens de salário/INSS/IRRF/2027 abaixo só entram no pool quando a rota é da
+  // categoria CLT; antes eram injetados em todas as páginas (ex.: "teto INSS" e "alíquota
+  // efetiva" no FAQ de conversor de texto, IMC e gerador de senhas). Os demais itens do
+  // pool são neutros (privacidade local, exportação, gratuidade etc.) e valem para todas.
   const EXTRA_FAQS_POOL: { q: string; a: string }[] = [
     ...(CATEGORY_EXTRA_FAQS[category] ?? []),
-    {
-      q: `Os cálculos desta ferramenta já estão atualizados para ${ACTIVE_YEAR}?`,
-      a: `Sim. Todas as fórmulas, alíquotas e referências do portal seguem os parâmetros vigentes de ${ACTIVE_YEAR} (como Salário Mínimo de R$ 1.621,00, teto INSS de R$ 8.475,55 e Lei nº 15.270/2025 do IRRF).`,
-    },
+    ...(category === 'clt'
+      ? [
+          {
+            q: `Os cálculos desta ferramenta já estão atualizados para ${ACTIVE_YEAR}?`,
+            a: `Sim. Todas as fórmulas, alíquotas e referências do portal seguem os parâmetros vigentes de ${ACTIVE_YEAR} (como Salário Mínimo de R$ 1.621,00, teto INSS de R$ 8.475,55 e Lei nº 15.270/2025 do IRRF).`,
+          },
+        ]
+      : []),
     {
       q: 'Os valores digitados na calculadora ficam salvos ou são enviados a algum servidor?',
       a: 'Não. Todos os cálculos são executados localmente no seu navegador (Client-Side), sem cadastro e sem envio de dados financeiros ou pessoais a servidores externos.',
@@ -910,10 +938,14 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       q: 'Como comparar diferentes cenários antes de tomar uma decisão financeira?',
       a: 'Altere os campos de entrada livremente (valores, prazos, taxas ou descontos) e observe a atualização em tempo real dos cards e do detalhamento item a item.',
     },
-    {
-      q: 'Qual a diferença entre alíquota nominal e alíquota efetiva nos descontos?',
-      a: 'A alíquota nominal é o percentual máximo da faixa em que o valor se enquadra; já a alíquota efetiva é o percentual real descontado sobre o total após a aplicação progressiva e eventuais redutores.',
-    },
+    ...(category === 'clt'
+      ? [
+          {
+            q: 'Qual a diferença entre alíquota nominal e alíquota efetiva nos descontos?',
+            a: 'A alíquota nominal é o percentual máximo da faixa em que o valor se enquadra; já a alíquota efetiva é o percentual real descontado sobre o total após a aplicação progressiva e eventuais redutores.',
+          },
+        ]
+      : []),
     {
       q: 'Os resultados têm validade oficial ou substituem um contador?',
       a: 'O portal tem caráter educativo e de planejamento financeiro. Para fechamento contábil, folha oficial, contratos ou declarações fiscais, confirme sempre com um contador ou com a instituição responsável.',
@@ -930,10 +962,14 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       q: 'O uso das calculadoras é totalmente gratuito?',
       a: 'Sim, todas as simulações, exportações em PDF/CSV e guias explicativos do portal são 100% gratuitos e sem limite de uso.',
     },
-    {
-      q: 'Como funciona a virada automática de tabelas para 2027?',
-      a: 'Até 31/12/2026 às 23h59 (horário de Brasília), todas as simulações utilizam exclusivamente a Base Oficial de 2026. Parâmetros de 2027 ficam separados na página comparativa até publicação oficial.',
-    },
+    ...(category === 'clt'
+      ? [
+          {
+            q: 'Como funciona a virada automática de tabelas para 2027?',
+            a: 'Até 31/12/2026 às 23h59 (horário de Brasília), todas as simulações utilizam exclusivamente a Base Oficial de 2026. Parâmetros de 2027 ficam separados na página comparativa até publicação oficial.',
+          },
+        ]
+      : []),
   ];
   const seenQuestions = new Set(rawFaqs.map((item) => item.q));
   const faqs = [...rawFaqs];
@@ -1113,7 +1149,9 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         </div>
         <div>
           <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight leading-none">
-            {ROUTE_GUIDES[view]
+            {/* P0-2: "Guia Trabalhista" só para rotas CLT sem guia (pilares); porcentagem/cashback
+                exibiam esse título trabalhista indevidamente. */}
+            {ROUTE_GUIDES[view] || category !== 'clt'
               ? `Guia Completo & Metodologia ${ACTIVE_YEAR}`
               : `Guia Trabalhista & Base Legal ${ACTIVE_YEAR}`}
           </h2>
@@ -1121,7 +1159,8 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         </div>
       </div>
 
-      <Schema data={getFaqSchema()} />
+      {/* P0-2: schema de FAQ só quando há FAQ a exibir (sem FAQ errado, sem FAQPage vazio). */}
+      {faqs.length > 0 && <Schema data={getFaqSchema()} />}
 
       <div className="space-y-6">
         {contentMap[view as ViewType] ??
@@ -1224,16 +1263,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
               );
             })()
           ) : (
-            <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-4">
-              <h2 className="text-2xl font-black text-slate-800">
-                Guia Prático e Metodologia de Cálculo ({ACTIVE_YEAR})
-              </h2>
-              <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-                Este simulador utiliza fórmulas matemáticas, leis vigentes e parâmetros de referência de {ACTIVE_YEAR} para
-                oferecer estimativas rápidas, gratuitas e transparentes diretamente no seu navegador. Compare cenários,
-                ajuste os valores de entrada e utilize as calculadoras relacionadas abaixo para planejar suas finanças.
-              </p>
-            </article>
+            // P0-2: removido o parágrafo genérico ("Guia Prático e Metodologia de Cálculo")
+            // que era exibido em rotas sem contentMap nem guia (porcentagem, cashback). Essas
+            // rotas agora ficam só com o resumo da categoria (1 parágrafo + link para a página-pilar) abaixo.
+            null
           ))}
 
         {/* COMO INTERPRETAR E ERROS COMUNS (TODAS AS 54 ROTAS) */}
@@ -1265,183 +1298,40 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         {/* IN-ARTICLE AD SLOT NO MEIO DO CONTEÚDO EDITORIAL */}
         <AdUnit key={`in-article-${view}`} slotId={ADSENSE_SLOTS.inArticle} format="auto" placement="in-article" />
 
-        {/* ARTIGO EDITORIAL COMPLETO (BLOG POST TEMÁTICO) */}
+        {/* P0-2: ARTIGO DE CATEGORIA — SÓ RESUMO. O artigo completo da categoria (seções,
+            glossário, tabela comparativa, passo a passo, fontes) era injetado idêntico em
+            todas as rotas sem contentMap (~54), ex.: Celsius/KB/IOF numa página de texto.
+            Páginas-pilares (contentMap) já têm conteúdo próprio e não entram aqui; as demais
+            mostram só a introdução (1 parágrafo) + link para a página-pilar correspondente. */}
         {(() => {
           const blog = CATEGORY_BLOG_ARTICLES[getRouteCategory(view)];
           if (contentMap[view as ViewType]) return null;
+          const pillar = PILLAR_LINK[getRouteCategory(view)];
           return (
-            <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
-              <Schema
-                data={{
-                  '@context': 'https://schema.org',
-                  '@type': 'Article',
-                  headline: blog.headline,
-                  description: blog.intro,
-                  inLanguage: 'pt-BR',
-                  dateModified: '2026-12-02',
-                  publisher: { '@type': 'Organization', name: 'Calculadora Salário BR' },
-                }}
-              />
-              <div className="space-y-2 border-b border-slate-100 pb-4">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-black border border-indigo-200/80">
-                  Artigo Completo • {blog.readTime} • Atualizado {ACTIVE_YEAR}
-                </span>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">{blog.headline}</h2>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{blog.intro}</p>
-              </div>
-
-              {/* COMEÇAR DO ZERO: DO BÁSICO AO AVANÇADO */}
-              {(() => {
-                const foundation = ROUTE_FOUNDATIONS[view] ?? blog.foundations;
-                return (
-                  <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-4">
-                    <div className="space-y-2">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-blue-700">
-                        Comece do Zero • Do Básico ao Avançado
-                      </span>
-                      <h3 className="text-base sm:text-lg font-black text-slate-900">
-                        {foundation.whatIsTitle}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                        {foundation.whatIsBody}
-                      </p>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        <strong className="text-slate-800">Quem usa / Quem tem direito:</strong>{' '}
-                        {foundation.whoHasRightOrUses}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-                      {blog.foundations.levels.map((lvl) => {
-                        const badgeClass =
-                          lvl.level === 'Básico'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : lvl.level === 'Intermediário'
-                              ? 'bg-blue-50 text-blue-700 border-blue-200'
-                              : 'bg-indigo-50 text-indigo-700 border-indigo-200';
-                        return (
-                          <div
-                            key={lvl.question}
-                            className="p-4 rounded-2xl bg-white border border-slate-200/80 space-y-2"
-                          >
-                            <span
-                              className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black border ${badgeClass}`}
-                            >
-                              Nível {lvl.level}
-                            </span>
-                            <h4 className="text-xs sm:text-sm font-black text-slate-800 leading-snug">
-                              {lvl.question}
-                            </h4>
-                            <p className="text-xs text-slate-600 leading-relaxed">{lvl.answer}</p>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {blog.sections.map((sec) => (
-                  <div key={sec.heading} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
-                    <h3 className="text-sm font-black text-slate-800 leading-snug">{sec.heading}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{sec.body}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-200/70 space-y-1.5">
-                <h3 className="text-xs sm:text-sm font-black text-indigo-900">{blog.practicalExample.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">{blog.practicalExample.scenario}</p>
-                <p className="text-xs font-bold text-indigo-800 pt-1">{blog.practicalExample.takeaway}</p>
-              </div>
-
-              <div className="space-y-2.5">
-                <h3 className="text-sm sm:text-base font-black text-slate-800">{blog.comparisonTable.title}</h3>
-                <div className="responsive-table-wrap rounded-2xl border border-slate-200/80">
-                  <table className="w-full text-left border-collapse text-xs sm:text-sm min-w-[480px]">
-                    <thead className="bg-slate-100 text-slate-800 font-black">
-                      <tr>
-                        {blog.comparisonTable.columns.map((col) => (
-                          <th key={col} className="px-4 py-3 border-b border-slate-200">
-                            {col}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {blog.comparisonTable.rows.map((row) => (
-                        <tr key={row[0]} className="hover:bg-slate-50/70">
-                          <td className="px-4 py-2.5 font-bold text-slate-800">{row[0]}</td>
-                          <td className="px-4 py-2.5 text-slate-600">{row[1]}</td>
-                          <td className="px-4 py-2.5 text-slate-600">{row[2]}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div className="space-y-2.5 pt-2 border-t border-slate-100">
-                <h3 className="text-xs font-black uppercase tracking-wider text-slate-500">
-                  Glossário Rápido do Tema
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  {blog.glossary.map((g) => (
-                    <div key={g.term} className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
-                      <p className="text-xs font-black text-slate-800">{g.term}</p>
-                      <p className="text-xs text-slate-600 mt-1 leading-relaxed">{g.meaning}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-                <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-2.5">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
-                    Passo a Passo para Aplicar na Prática
-                  </h3>
-                  <ol className="space-y-2 text-xs sm:text-sm text-slate-700">
-                    {blog.stepByStep.map((step, index) => (
-                      <li key={step} className="flex items-start gap-2.5">
-                        <span className="w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center shrink-0 mt-0.5">
-                          {index + 1}
-                        </span>
-                        <span className="leading-relaxed">{step}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-
-                <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/40 border border-blue-200/70 space-y-2.5">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-blue-900">
-                    Fontes Oficiais e Referências ({ACTIVE_YEAR})
-                  </h3>
-                  <div className="space-y-2">
-                    {blog.officialSources.map((src) => (
-                      <div key={src.name} className="text-xs text-slate-700 leading-relaxed">
-                        <p className="font-black text-slate-900">{src.name}</p>
-                        <p className="text-slate-600">{src.note}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
+            <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-4">
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-tight">{blog.headline}</h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{blog.intro}</p>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Página-pilar relacionada: <InternalLink to={pillar.to} label={pillar.label} />
+              </p>
             </article>
           );
         })()}
 
         {/* FAQ ESTRUTURADO COM MARKUP VISÍVEL PARA CRAWLER E AUTO ADS */}
-        <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10">
-          <h3 className="text-lg sm:text-xl font-black text-slate-800 mb-3">Perguntas Frequentes (FAQ {ACTIVE_YEAR})</h3>
-          <div>
-            {faqs.map((item) => (
-              <FaqDetails key={item.q} title={item.q}>
-                <p>{item.a}</p>
-              </FaqDetails>
-            ))}
-          </div>
-        </section>
+        {/* P0-2: só renderiza quando há FAQ (próprio ou neutro); sem FAQ errado, sem seção vazia. */}
+        {faqs.length > 0 && (
+          <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10">
+            <h3 className="text-lg sm:text-xl font-black text-slate-800 mb-3">Perguntas Frequentes (FAQ {ACTIVE_YEAR})</h3>
+            <div>
+              {faqs.map((item) => (
+                <FaqDetails key={item.q} title={item.q}>
+                  <p>{item.a}</p>
+                </FaqDetails>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* BUSCAS POPULARES CONTEXTUAIS (SOMENTE QUANDO ESPECÍFICAS DA ROTA) */}
         {(() => {
@@ -1498,15 +1388,16 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-base sm:text-lg font-black text-slate-800">
-              {ROUTE_GUIDES[view]
+              {/* P0-2: "e Tabelas" (INSS/IRRF) só para pilares CLT; porcentagem/cashback caíam aqui. */}
+              {ROUTE_GUIDES[view] || category !== 'clt'
                 ? `Outras Calculadoras Relacionadas ${ACTIVE_YEAR}`
                 : `Outras Calculadoras e Tabelas ${ACTIVE_YEAR}`}
             </h3>
             <Link
-              to={ROUTE_GUIDES[view] ? '/juros-compostos' : '/tabela-inss-irrf'}
+              to={ROUTE_GUIDES[view] || category !== 'clt' ? '/juros-compostos' : '/tabela-inss-irrf'}
               className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1"
             >
-              {ROUTE_GUIDES[view] ? 'Simuladores financeiros' : 'Ver todas as tabelas'} <ArrowRight size={12} />
+              {ROUTE_GUIDES[view] || category !== 'clt' ? 'Simuladores financeiros' : 'Ver todas as tabelas'} <ArrowRight size={12} />
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1531,7 +1422,9 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       </div>
 
       <div className="pb-6">
-        <MethodologyFooter isGeneric={Boolean(ROUTE_GUIDES[view])} />
+        {/* P0-2: rodapé legal (CLT/INSS/IRRF) só para rotas CLT; antes, porcentagem/cashback
+            (sem guia) recebiam o texto legal trabalhista por caírem no ramo `isGeneric=false`. */}
+        <MethodologyFooter isGeneric={Boolean(ROUTE_GUIDES[view]) || category !== 'clt'} />
       </div>
     </div>
   );

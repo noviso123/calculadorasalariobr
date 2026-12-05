@@ -89,6 +89,7 @@ const routesToPrerender = [
   '/politica-de-cookies',
   '/termos',
   '/sobre',
+  '/contato',
 ];
 
 const headBlockRegex = /<!--app-head-start-->[\s\S]*?<!--app-head-end-->/;

@@ -204,6 +204,18 @@ const CookiesPolicyView: React.FC = () => {
             <li><strong>Mozilla Firefox:</strong> Configurações → Privacidade e Segurança → Cookies e dados de sites.</li>
           </ul>
           <p className="mt-3">
+            Os fornecedores terceiros, incluindo o Google, usam cookies para exibir anúncios com base nas visitas anteriores do usuário a este site ou a outros sites. Saiba mais em{' '}
+            <a
+              href="https://policies.google.com/technologies/ads"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-blue-600 font-bold hover:underline"
+            >
+              Políticas de Publicidade do Google
+            </a>
+            . Você pode desativar a publicidade personalizada nas Configurações de Anúncios do Google, indicadas abaixo.
+          </p>
+          <p className="mt-3">
             Para gerenciar preferências de anúncios em toda a internet, utilize os portais oficiais:{' '}
             <a
               href="https://adssettings.google.com"

@@ -107,6 +107,7 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/politica-de-cookies': { category: 'Institucional', title: 'Política de Cookies' },
   '/termos': { category: 'Institucional', title: 'Termos de Uso' },
   '/sobre': { category: 'Institucional', title: 'Sobre o Projeto' },
+  '/contato': { category: 'Institucional', title: 'Contato' },
 };
 
 interface NavEntry {
@@ -269,6 +270,21 @@ const GLOBAL_ORG_SCHEMA = {
       name: 'Calculadora Salário BR',
       url: 'https://calculadorasalariobr.com.br/',
       logo: 'https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png',
+      // TODO: vincular ao autor real quando os dados forem preenchidos em /sobre.
+      founder: { '@id': 'https://calculadorasalariobr.com.br/sobre#autor' },
+    },
+    {
+      // P0-4: estrutura Person com placeholders TODO — nenhum dado do autor
+      // foi inventado. Preencher nome, bio, foto e perfis reais em /sobre e
+      // aqui; sameAs fica vazio até haver URLs reais (ex.: LinkedIn do autor).
+      '@type': 'Person',
+      '@id': 'https://calculadorasalariobr.com.br/sobre#autor',
+      name: 'TODO: nome completo do autor',
+      url: 'https://calculadorasalariobr.com.br/sobre',
+      jobTitle: 'TODO: cargo/função do autor',
+      description: 'TODO: mini-bio do autor',
+      // TODO: e-mail institucional do autor (não usar o e-mail pessoal aqui).
+      sameAs: [],
     },
   ],
 };
@@ -665,6 +681,8 @@ const Layout: React.FC = () => {
             <div className="mt-4 text-center flex flex-wrap justify-center gap-x-2.5 gap-y-1 text-[10px]">
               <Link to="/sobre" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Sobre</Link>
               <span className="text-white/20">|</span>
+              <Link to="/contato" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Contato</Link>
+              <span className="text-white/20">|</span>
               <Link to="/politica-privacidade" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Privacidade</Link>
               <span className="text-white/20">|</span>
               <Link to="/politica-de-cookies" onClick={closeMobileMenu} className="text-blue-300 hover:text-white underline">Cookies</Link>
@@ -769,6 +787,7 @@ const Layout: React.FC = () => {
               <p className="font-black text-slate-700 uppercase tracking-wider mb-3">Institucional & Suporte</p>
               <ul className="space-y-2">
                 <li><Link to="/sobre" className="hover:text-blue-600 transition-colors">Sobre Nós & Metodologia</Link></li>
+                <li><Link to="/contato" className="hover:text-blue-600 transition-colors">Contato</Link></li>
                 <li><Link to="/politica-privacidade" className="hover:text-blue-600 transition-colors">Política de Privacidade (LGPD)</Link></li>
                 <li><Link to="/politica-de-cookies" className="hover:text-blue-600 transition-colors">Política de Cookies</Link></li>
                 <li><Link to="/termos" className="hover:text-blue-600 transition-colors">Termos de Uso & Isenções</Link></li>
