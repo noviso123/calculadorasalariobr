@@ -151,7 +151,18 @@ const AdUnit: React.FC<AdUnitProps> = ({
     );
   }
 
-  const minHeight = format === 'rectangle' ? '250px' : '90px';
+  // Reserva de espaço contra CLS: o criativo responsivo "auto" serve
+  // 970×250/300×250 no desktop — reservar só 90px fazia o slot crescer ao
+  // preencher e empurrar o conteúdo abaixo (CLS 1,034 no /ferias desktop).
+  // No mobile o criativo típico é 320×100, por isso a reserva menor abaixo
+  // de lg. "rectangle" (sidebar, 300×250) e "horizontal" (728×90) já tinham
+  // a reserva certa e não mudam.
+  const minHeightClass =
+    format === 'rectangle'
+      ? 'min-h-[250px]'
+      : format === 'auto'
+        ? 'min-h-[90px] lg:min-h-[250px]'
+        : 'min-h-[90px]';
   const isSidebar = placement === 'sidebar';
 
   return (
@@ -165,14 +176,13 @@ const AdUnit: React.FC<AdUnitProps> = ({
       </span>
       <div
         ref={containerRef}
-        className={`w-full min-w-0 flex items-center justify-center rounded-2xl overflow-hidden border ${
+        className={`w-full min-w-0 flex items-center justify-center rounded-2xl overflow-hidden border ${minHeightClass} ${
           isSidebar ? 'bg-white/10 border-white/15' : 'bg-white/70 border-slate-200/70'
         }`}
-        style={{ minHeight }}
       >
         <ins
-          className="adsbygoogle"
-          style={{ display: 'block', width: '100%', minHeight }}
+          className={`adsbygoogle ${minHeightClass}`}
+          style={{ display: 'block', width: '100%' }}
           data-ad-client="ca-pub-9013233807727287"
           data-ad-slot={slotId}
           data-slots-version={ADSENSE_SLOTS_VERSION}

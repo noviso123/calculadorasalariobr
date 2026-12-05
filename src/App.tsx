@@ -8,87 +8,123 @@ import ErrorBoundary from './components/ErrorBoundary';
 import AdUnit from './components/AdUnit';
 import { ADSENSE_SLOTS } from './config/adSlots';
 
-import SalaryView from './components/views/SalaryView';
-import VacationView from './components/views/VacationView';
-import ThirteenthView from './components/views/ThirteenthView';
-import TerminationView from './components/views/TerminationView';
-import UnemploymentView from './components/views/UnemploymentView';
-import OvertimeView from './components/views/OvertimeView';
-import FgtsView from './components/views/FgtsView';
-import PisPasepView from './components/views/PisPasepView';
-import ConsignedView from './components/views/ConsignedView';
-import ConsignedPortabilityView from './components/views/ConsignedPortabilityView';
-import CompareView from './components/views/CompareView';
-import IrpfView from './components/views/IrpfView';
-import EmployerCostView from './components/views/EmployerCostView';
-import TaxTablesView from './components/views/TaxTablesView';
-import SalaryRaiseView from './components/views/SalaryRaiseView';
-import NightHazardView from './components/views/NightHazardView';
-import InssAutonomousView from './components/views/InssAutonomousView';
-import Calendar2027View from './components/views/Calendar2027View';
-import JobOfferCompareView from './components/views/JobOfferCompareView';
-import WorkSchedule6x1View from './components/views/WorkSchedule6x1View';
-import CompoundInterestView from './components/views/CompoundInterestView';
-import FinancingView from './components/views/FinancingView';
-import SavingsYieldView from './components/views/SavingsYieldView';
-import IpvaView from './components/views/IpvaView';
-import DaysBetweenDatesView from './components/views/DaysBetweenDatesView';
-import AnnualSalaryView from './components/views/AnnualSalaryView';
-import PercentageView from './components/views/PercentageView';
-import SimpleInterestView from './components/views/SimpleInterestView';
-import FuelCompareView from './components/views/FuelCompareView';
-import RuleOfThreeView from './components/views/RuleOfThreeView';
-import EnergyCostView from './components/views/EnergyCostView';
-import CashbackView from './components/views/CashbackView';
-import AgeCalculatorView from './components/views/AgeCalculatorView';
-import CreditCardsView from './components/views/CreditCardsView';
-import AirConditionerView from './components/views/AirConditionerView';
-import BmiCalculatorView from './components/views/BmiCalculatorView';
-import FixedIncomeView from './components/views/FixedIncomeView';
-import DiscountView from './components/views/DiscountView';
-import InterestRateConverterView from './components/views/InterestRateConverterView';
-import McmvSimulatorView from './components/views/McmvSimulatorView';
-import HomeFinancingView from './components/views/HomeFinancingView';
-import CarFinancingView from './components/views/CarFinancingView';
-import IpcaCorrectionView from './components/views/IpcaCorrectionView';
-import BudgetPlannerView from './components/views/BudgetPlannerView';
-import EmergencyFundView from './components/views/EmergencyFundView';
-import WeekdayCountdownView from './components/views/WeekdayCountdownView';
-import WorkedHoursView from './components/views/WorkedHoursView';
-import HourlyRateView from './components/views/HourlyRateView';
-import MealVoucherDailyView from './components/views/MealVoucherDailyView';
-import AppDriverProfitView from './components/views/AppDriverProfitView';
-import SellingPriceView from './components/views/SellingPriceView';
-import Print3DCostView from './components/views/Print3DCostView';
-import NationalHolidaysView from './components/views/NationalHolidaysView';
-import AlimonyView from './components/views/AlimonyView';
-import CashVsInstallmentsView from './components/views/CashVsInstallmentsView';
-import RemoteForeignSalaryView from './components/views/RemoteForeignSalaryView';
-import CreatorIncomeView from './components/views/CreatorIncomeView';
-import CurrencyConverterView from './components/views/CurrencyConverterView';
-import UnitConverterView from './components/views/UnitConverterView';
-import TextCaseConverterView from './components/views/TextCaseConverterView';
-import StandardCalculatorView from './components/views/StandardCalculatorView';
-import MakeMoneyOnlineView from './components/views/MakeMoneyOnlineView';
-import MakeMoney2027View from './components/views/MakeMoney2027View';
-import ExtraIncomeView from './components/views/ExtraIncomeView';
-import WaterIntakeView from './components/views/WaterIntakeView';
-import CalorieMacrosView from './components/views/CalorieMacrosView';
-import PasswordGeneratorView from './components/views/PasswordGeneratorView';
-import WaterBillView from './components/views/WaterBillView';
-import PrivacyView from './components/views/PrivacyView';
-import Seasonal2027View from './components/views/Seasonal2027View';
-import GuideArticleView from './components/views/GuideArticleView';
-import GuidesIndexView from './components/views/GuidesIndexView';
-import ReverseSalaryView from './components/views/ReverseSalaryView';
-import RetirementView from './components/views/RetirementView';
-import NoticePeriodView from './components/views/NoticePeriodView';
-import MinimumWageView from './components/views/MinimumWageView';
-import NetSalaryBandView from './components/views/NetSalaryBandView';
-import CookiesPolicyView from './components/views/CookiesPolicyView';
-import TermsView from './components/views/TermsView';
-import AboutView from './components/views/AboutView';
-import ContactView from './components/views/ContactView';
+// Code splitting por rota: cada view é um chunk lazy carregado sob demanda.
+// Os loaders ficam registrados para (a) pré-carregar todas as views no
+// prerender SSR (entry-server), para o HTML estático sair com o conteúdo
+// completo, e (b) pré-carregar a view da rota atual antes da hidratação no
+// cliente (entry-client), para não exibir o fallback no primeiro acesso.
+// NotFoundView e MaintenanceView continuam estáticas (pequenas e críticas).
+const viewLoaders: Array<() => Promise<unknown>> = [];
+const viewLoaderByPath = new Map<string, () => Promise<unknown>>();
+
+function lazyRouteView<P extends object>(
+  paths: string[],
+  loader: () => Promise<{ default: React.ComponentType<P> }>,
+): React.LazyExoticComponent<React.ComponentType<P>> {
+  viewLoaders.push(loader);
+  for (const path of paths) viewLoaderByPath.set(path, loader);
+  return React.lazy(loader);
+}
+
+export function preloadAllViews(): Promise<unknown[]> {
+  return Promise.all(viewLoaders.map((load) => load()));
+}
+
+export function preloadViewForPath(pathname: string): Promise<unknown> | null {
+  const loader = viewLoaderByPath.get(pathname);
+  return loader ? loader() : null;
+}
+
+// Fallback das rotas lazy: esqueleto com altura reservada, no mesmo estilo
+// dos fallbacks de gráfico/IA das views (sem mudar o layout ao carregar).
+const RouteFallback: React.FC = () => (
+  <div className="min-h-[60vh] animate-pulse" aria-busy="true" aria-label="Carregando página">
+    <div className="h-8 w-2/3 rounded-xl bg-slate-200 mb-4" />
+    <div className="h-64 rounded-2xl bg-slate-100 border border-slate-200" />
+  </div>
+);
+
+const SalaryView = lazyRouteView(['/'], () => import('./components/views/SalaryView'));
+const VacationView = lazyRouteView(['/ferias'], () => import('./components/views/VacationView'));
+const ThirteenthView = lazyRouteView(['/decimo-terceiro'], () => import('./components/views/ThirteenthView'));
+const TerminationView = lazyRouteView(['/rescisao'], () => import('./components/views/TerminationView'));
+const UnemploymentView = lazyRouteView(['/seguro-desemprego'], () => import('./components/views/UnemploymentView'));
+const OvertimeView = lazyRouteView(['/horas-extras'], () => import('./components/views/OvertimeView'));
+const FgtsView = lazyRouteView(['/fgts'], () => import('./components/views/FgtsView'));
+const PisPasepView = lazyRouteView(['/pis-pasep'], () => import('./components/views/PisPasepView'));
+const ConsignedView = lazyRouteView(['/consignado'], () => import('./components/views/ConsignedView'));
+const ConsignedPortabilityView = lazyRouteView(['/portabilidade-consignado'], () => import('./components/views/ConsignedPortabilityView'));
+const CompareView = lazyRouteView(['/comparar'], () => import('./components/views/CompareView'));
+const IrpfView = lazyRouteView(['/irpf-simulador'], () => import('./components/views/IrpfView'));
+const EmployerCostView = lazyRouteView(['/custo-funcionario'], () => import('./components/views/EmployerCostView'));
+const TaxTablesView = lazyRouteView(['/tabela-inss-irrf'], () => import('./components/views/TaxTablesView'));
+const SalaryRaiseView = lazyRouteView(['/reajuste-salarial'], () => import('./components/views/SalaryRaiseView'));
+const NightHazardView = lazyRouteView(['/adicional-noturno-insalubridade'], () => import('./components/views/NightHazardView'));
+const InssAutonomousView = lazyRouteView(['/inss-autonomo-mei'], () => import('./components/views/InssAutonomousView'));
+const Calendar2027View = lazyRouteView(['/calendario-trabalhista'], () => import('./components/views/Calendar2027View'));
+const JobOfferCompareView = lazyRouteView(['/trocar-emprego'], () => import('./components/views/JobOfferCompareView'));
+const WorkSchedule6x1View = lazyRouteView(['/escala-6x1'], () => import('./components/views/WorkSchedule6x1View'));
+const CompoundInterestView = lazyRouteView(['/juros-compostos'], () => import('./components/views/CompoundInterestView'));
+const FinancingView = lazyRouteView(['/financiamento-price-sac'], () => import('./components/views/FinancingView'));
+const SavingsYieldView = lazyRouteView(['/rendimento-poupanca'], () => import('./components/views/SavingsYieldView'));
+const IpvaView = lazyRouteView(['/simulador-ipva'], () => import('./components/views/IpvaView'));
+const DaysBetweenDatesView = lazyRouteView(['/dias-entre-datas'], () => import('./components/views/DaysBetweenDatesView'));
+const AnnualSalaryView = lazyRouteView(['/salario-anual'], () => import('./components/views/AnnualSalaryView'));
+const PercentageView = lazyRouteView(['/porcentagem'], () => import('./components/views/PercentageView'));
+const SimpleInterestView = lazyRouteView(['/juros-simples'], () => import('./components/views/SimpleInterestView'));
+const FuelCompareView = lazyRouteView(['/alcool-ou-gasolina'], () => import('./components/views/FuelCompareView'));
+const RuleOfThreeView = lazyRouteView(['/regra-de-tres'], () => import('./components/views/RuleOfThreeView'));
+const EnergyCostView = lazyRouteView(['/consumo-energia'], () => import('./components/views/EnergyCostView'));
+const CashbackView = lazyRouteView(['/cashback'], () => import('./components/views/CashbackView'));
+const AgeCalculatorView = lazyRouteView(['/calculadora-idade'], () => import('./components/views/AgeCalculatorView'));
+const CreditCardsView = lazyRouteView(['/melhores-cartoes-credito'], () => import('./components/views/CreditCardsView'));
+const AirConditionerView = lazyRouteView(['/ar-condicionado'], () => import('./components/views/AirConditionerView'));
+const BmiCalculatorView = lazyRouteView(['/calculadora-imc'], () => import('./components/views/BmiCalculatorView'));
+const FixedIncomeView = lazyRouteView(['/simulador-cdb-lci'], () => import('./components/views/FixedIncomeView'));
+const DiscountView = lazyRouteView(['/calculadora-desconto'], () => import('./components/views/DiscountView'));
+const InterestRateConverterView = lazyRouteView(['/conversor-juros'], () => import('./components/views/InterestRateConverterView'));
+const McmvSimulatorView = lazyRouteView(['/minha-casa-minha-vida'], () => import('./components/views/McmvSimulatorView'));
+const HomeFinancingView = lazyRouteView(['/financiamento-imobiliario'], () => import('./components/views/HomeFinancingView'));
+const CarFinancingView = lazyRouteView(['/financiamento-veiculo'], () => import('./components/views/CarFinancingView'));
+const IpcaCorrectionView = lazyRouteView(['/correcao-ipca'], () => import('./components/views/IpcaCorrectionView'));
+const BudgetPlannerView = lazyRouteView(['/orcamento-pessoal'], () => import('./components/views/BudgetPlannerView'));
+const EmergencyFundView = lazyRouteView(['/reserva-emergencia'], () => import('./components/views/EmergencyFundView'));
+const WeekdayCountdownView = lazyRouteView(['/dia-da-semana'], () => import('./components/views/WeekdayCountdownView'));
+const WorkedHoursView = lazyRouteView(['/horas-trabalhadas'], () => import('./components/views/WorkedHoursView'));
+const HourlyRateView = lazyRouteView(['/salario-por-hora'], () => import('./components/views/HourlyRateView'));
+const MealVoucherDailyView = lazyRouteView(['/vale-refeicao-diario'], () => import('./components/views/MealVoucherDailyView'));
+const AppDriverProfitView = lazyRouteView(['/lucro-motorista-app'], () => import('./components/views/AppDriverProfitView'));
+const SellingPriceView = lazyRouteView(['/preco-de-venda'], () => import('./components/views/SellingPriceView'));
+const Print3DCostView = lazyRouteView(['/custo-impressao-3d'], () => import('./components/views/Print3DCostView'));
+const NationalHolidaysView = lazyRouteView(['/feriados-nacionais'], () => import('./components/views/NationalHolidaysView'));
+const AlimonyView = lazyRouteView(['/pensao-alimenticia'], () => import('./components/views/AlimonyView'));
+const CashVsInstallmentsView = lazyRouteView(['/vista-ou-parcelado'], () => import('./components/views/CashVsInstallmentsView'));
+const RemoteForeignSalaryView = lazyRouteView(['/salario-exterior-home-office'], () => import('./components/views/RemoteForeignSalaryView'));
+const CreatorIncomeView = lazyRouteView(['/ganhos-youtube-tiktok'], () => import('./components/views/CreatorIncomeView'));
+const CurrencyConverterView = lazyRouteView(['/conversor-moedas'], () => import('./components/views/CurrencyConverterView'));
+const UnitConverterView = lazyRouteView(['/conversor-medidas'], () => import('./components/views/UnitConverterView'));
+const TextCaseConverterView = lazyRouteView(['/conversor-texto'], () => import('./components/views/TextCaseConverterView'));
+const StandardCalculatorView = lazyRouteView(['/calculadora-normal'], () => import('./components/views/StandardCalculatorView'));
+const MakeMoneyOnlineView = lazyRouteView(['/como-ganhar-dinheiro-na-internet'], () => import('./components/views/MakeMoneyOnlineView'));
+const MakeMoney2027View = lazyRouteView(['/como-ganhar-dinheiro-2027'], () => import('./components/views/MakeMoney2027View'));
+const ExtraIncomeView = lazyRouteView(['/como-ganhar-renda-extra'], () => import('./components/views/ExtraIncomeView'));
+const WaterIntakeView = lazyRouteView(['/calculadora-agua'], () => import('./components/views/WaterIntakeView'));
+const CalorieMacrosView = lazyRouteView(['/calculadora-calorias'], () => import('./components/views/CalorieMacrosView'));
+const PasswordGeneratorView = lazyRouteView(['/gerador-senhas'], () => import('./components/views/PasswordGeneratorView'));
+const WaterBillView = lazyRouteView(['/consumo-agua'], () => import('./components/views/WaterBillView'));
+const PrivacyView = lazyRouteView(['/politica-privacidade'], () => import('./components/views/PrivacyView'));
+const Seasonal2027View = lazyRouteView(['/salario-minimo-2027', '/tabela-inss-2027', '/salario-liquido-2027'], () => import('./components/views/Seasonal2027View'));
+const GuideArticleView = lazyRouteView(['/guia/salario-liquido-2026', '/guia/ferias-clt', '/guia/decimo-terceiro-2026', '/guia/rescisao-clt', '/guia/horas-extras-dsr'], () => import('./components/views/GuideArticleView'));
+const GuidesIndexView = lazyRouteView(['/guias'], () => import('./components/views/GuidesIndexView'));
+const ReverseSalaryView = lazyRouteView(['/salario-bruto-reverso'], () => import('./components/views/ReverseSalaryView'));
+const RetirementView = lazyRouteView(['/aposentadoria'], () => import('./components/views/RetirementView'));
+const NoticePeriodView = lazyRouteView(['/aviso-previo'], () => import('./components/views/NoticePeriodView'));
+const MinimumWageView = lazyRouteView(['/salario-minimo'], () => import('./components/views/MinimumWageView'));
+const NetSalaryBandView = lazyRouteView(['/salario-liquido/2000', '/salario-liquido/3000', '/salario-liquido/5000', '/salario-liquido/10000'], () => import('./components/views/NetSalaryBandView'));
+const CookiesPolicyView = lazyRouteView(['/politica-de-cookies'], () => import('./components/views/CookiesPolicyView'));
+const TermsView = lazyRouteView(['/termos'], () => import('./components/views/TermsView'));
+const AboutView = lazyRouteView(['/sobre'], () => import('./components/views/AboutView'));
+const ContactView = lazyRouteView(['/contato'], () => import('./components/views/ContactView'));
 import NotFoundView from './components/views/NotFoundView';
 import MaintenanceView from './components/views/MaintenanceView';
 import { TaxRuntimeProvider, useTaxRuntime } from './context/TaxRuntimeContext';
@@ -138,7 +174,7 @@ const CalculatorPage = ({
   return (
     <>
       <div ref={calcRef} className="flex-1 min-w-0">
-        {children}
+        <React.Suspense fallback={<RouteFallback />}>{children}</React.Suspense>
       </div>
 
       <div className="mt-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 print:hidden">
@@ -276,7 +312,7 @@ const App: React.FC = () => {
           <Route path="salario-minimo-2027" element={<CalculatorPage view="salario-minimo-2027"><Seasonal2027View mode="salario-minimo-2027" /></CalculatorPage>} />
           <Route path="tabela-inss-2027" element={<CalculatorPage view="tabela-inss-2027"><Seasonal2027View mode="tabela-inss-2027" /></CalculatorPage>} />
           <Route path="salario-liquido-2027" element={<CalculatorPage view="salario-liquido-2027"><Seasonal2027View mode="salario-liquido-2027" /></CalculatorPage>} />
-          <Route path="guias" element={<GuidesIndexView />} />
+          <Route path="guias" element={<React.Suspense fallback={<RouteFallback />}><GuidesIndexView /></React.Suspense>} />
           <Route path="salario-bruto-reverso" element={<CalculatorPage view="salario-bruto-reverso"><ReverseSalaryView /></CalculatorPage>} />
           <Route path="aposentadoria" element={<CalculatorPage view="aposentadoria"><RetirementView /></CalculatorPage>} />
           <Route path="aviso-previo" element={<CalculatorPage view="aviso-previo"><NoticePeriodView /></CalculatorPage>} />
@@ -285,16 +321,16 @@ const App: React.FC = () => {
           <Route path="salario-liquido/3000" element={<CalculatorPage view="salario-liquido-3000"><NetSalaryBandView gross={3000} /></CalculatorPage>} />
           <Route path="salario-liquido/5000" element={<CalculatorPage view="salario-liquido-5000"><NetSalaryBandView gross={5000} /></CalculatorPage>} />
           <Route path="salario-liquido/10000" element={<CalculatorPage view="salario-liquido-10000"><NetSalaryBandView gross={10000} /></CalculatorPage>} />
-          <Route path="guia/salario-liquido-2026" element={<GuideArticleView slug="salario-liquido-2026" />} />
-          <Route path="guia/ferias-clt" element={<GuideArticleView slug="ferias-clt" />} />
-          <Route path="guia/decimo-terceiro-2026" element={<GuideArticleView slug="decimo-terceiro-2026" />} />
-          <Route path="guia/rescisao-clt" element={<GuideArticleView slug="rescisao-clt" />} />
-          <Route path="guia/horas-extras-dsr" element={<GuideArticleView slug="horas-extras-dsr" />} />
-          <Route path="politica-privacidade" element={<PrivacyView />} />
-          <Route path="politica-de-cookies" element={<CookiesPolicyView />} />
-          <Route path="termos" element={<TermsView />} />
-          <Route path="sobre" element={<AboutView />} />
-          <Route path="contato" element={<ContactView />} />
+          <Route path="guia/salario-liquido-2026" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="salario-liquido-2026" /></React.Suspense>} />
+          <Route path="guia/ferias-clt" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="ferias-clt" /></React.Suspense>} />
+          <Route path="guia/decimo-terceiro-2026" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="decimo-terceiro-2026" /></React.Suspense>} />
+          <Route path="guia/rescisao-clt" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="rescisao-clt" /></React.Suspense>} />
+          <Route path="guia/horas-extras-dsr" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="horas-extras-dsr" /></React.Suspense>} />
+          <Route path="politica-privacidade" element={<React.Suspense fallback={<RouteFallback />}><PrivacyView /></React.Suspense>} />
+          <Route path="politica-de-cookies" element={<React.Suspense fallback={<RouteFallback />}><CookiesPolicyView /></React.Suspense>} />
+          <Route path="termos" element={<React.Suspense fallback={<RouteFallback />}><TermsView /></React.Suspense>} />
+          <Route path="sobre" element={<React.Suspense fallback={<RouteFallback />}><AboutView /></React.Suspense>} />
+          <Route path="contato" element={<React.Suspense fallback={<RouteFallback />}><ContactView /></React.Suspense>} />
           {/*
             P0-1: rota "*" renderiza a página 404 real (NotFoundView, com noindex)
             em vez de redirecionar para "/". O redirect antigo escondia URLs

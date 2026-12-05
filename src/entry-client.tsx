@@ -4,7 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
-import App from './App';
+import App, { preloadViewForPath } from './App';
 import { isAnalyticsAllowed, subscribeCookieConsent } from './utils/cookieConsent';
 import './index.css';
 
@@ -42,6 +42,18 @@ const appTree = (
 );
 
 if (hasStaticContent) {
+  // Pré-carrega o chunk lazy da view da rota atual antes de hidratar, para a
+  // hidratação encontrar o componente já resolvido (sem fallback e sem
+  // mismatch com o HTML estático). Se falhar ou demorar, a hidratação segue
+  // normalmente e o React resolve o chunk via Suspense.
+  try {
+    await Promise.race([
+      preloadViewForPath(window.location.pathname) ?? Promise.resolve(),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ]);
+  } catch {
+    // segue para a hidratação; o Suspense resolve o chunk depois
+  }
   ReactDOM.hydrateRoot(container, appTree);
 } else {
   ReactDOM.createRoot(container).render(appTree);

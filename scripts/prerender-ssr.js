@@ -109,7 +109,7 @@ const headBlockRegex = /<!--app-head-start-->[\s\S]*?<!--app-head-end-->/;
   for (const url of routesToPrerender) {
     console.log(`⚡ Prerendering: ${url}`);
 
-    const { html: rawAppHtml, helmet } = render(url);
+    const { html: rawAppHtml, helmet } = await render(url);
 
     // React 19 + react-helmet-async v3 emits <title>, <meta>, and <link> tags at the start of
     // the rendered string when rendering #root rather than the full <html> document.
@@ -129,7 +129,17 @@ const headBlockRegex = /<!--app-head-start-->[\s\S]*?<!--app-head-end-->/;
           .join('\n    ')
       : '';
 
-    const headTags = helmetHeadTags || hoistedHeadTags;
+    // react-helmet-async v3 gerencia no cliente apenas tags com data-rh="true".
+    // As tags içadas pelo renderToString não trazem o atributo — sem ele, o
+    // Helmet do cliente insere tags novas e o documento fica com title, meta,
+    // link/canonical e JSON-LD duplicados (SEO 92 nas páginas internas).
+    // O helmet.toString() já inclui o atributo; as tags içadas, não — por
+    // isso marcamos aqui quando ele está ausente.
+    const markHelmetTags = (tags) =>
+      tags.includes('data-rh')
+        ? tags
+        : tags.replace(/<(title|meta|link|script|base|noscript|style)([\s/>])/g, '<$1 data-rh="true"$2');
+    const headTags = markHelmetTags(helmetHeadTags || hoistedHeadTags);
 
     let finalHtml = template.replace('<!--app-html-->', appHtml);
 

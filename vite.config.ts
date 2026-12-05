@@ -11,42 +11,27 @@ export default defineConfig(({ isSsrBuild }) => ({
   build: {
     target: 'es2022',
     sourcemap: !isSsrBuild,
-    modulePreload: {
-      resolveDependencies: (_filename, deps) =>
-        deps.filter(
-          (d) =>
-            !d.includes('vendor-pdf') &&
-            !d.includes('vendor-charts') &&
-            !d.includes('vendor-markdown')
-        ),
-    },
     rollupOptions: isSsrBuild
       ? {
           input: 'src/entry-server.tsx',
         }
       : {
           output: {
-            manualChunks(id) {
-              if (!id.includes('node_modules')) return undefined;
-              if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/react-is/') || id.includes('\\react\\') || id.includes('\\react-dom\\') || id.includes('\\react-is\\')) {
-                return 'vendor-react';
-              }
-              if (id.includes('react-router') || id.includes('react-helmet-async')) {
-                return 'vendor-router';
-              }
-              if (id.includes('recharts') || id.includes('d3-')) {
-                return 'vendor-charts';
-              }
-              if (id.includes('jspdf') || id.includes('html2canvas') || id.includes('canvg')) {
-                return 'vendor-pdf';
-              }
-              if (id.includes('react-markdown') || id.includes('remark') || id.includes('unified') || id.includes('micromark') || id.includes('mdast') || id.includes('hast')) {
-                return 'vendor-markdown';
-              }
-              if (id.includes('lucide-react') || id.includes('clsx') || id.includes('tailwind-merge')) {
-                return 'vendor-ui';
-              }
-              return undefined;
+            // codeSplitting (rolldown) no lugar de manualChunks: o manualChunks
+            // era ignorado/fundido pelo Rolldown para módulos CJS (o React CJS
+            // ia parar dentro de vendor-charts) e o helper __vitePreload ia
+            // parar dentro de vendor-pdf — com isso o entry importava
+            // vendor-pdf/vendor-charts estaticamente em TODA página (~1,2 MB).
+            // Grupos mantidos só para as libs estáticas do entry. jsPDF,
+            // Recharts e react-markdown NÃO têm grupo: cada lib é embutida no
+            // chunk lazy que a usa (pdfGenerator, CompareChart/PieChartVisual,
+            // AIAdvisor) e só baixa quando o recurso é usado.
+            codeSplitting: {
+              groups: [
+                { name: 'vendor-react', test: /[/\\]react[/\\]|[/\\]react-dom[/\\]|[/\\]react-is[/\\]/ },
+                { name: 'vendor-router', test: /react-router|react-helmet-async/ },
+                { name: 'vendor-ui', test: /lucide-react|clsx|tailwind-merge/ },
+              ],
             },
           },
         },
