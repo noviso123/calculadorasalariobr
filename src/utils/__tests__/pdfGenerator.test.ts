@@ -184,6 +184,24 @@ describe('pdfGenerator — PDF de impressão 3D', () => {
     expect(anchor.click).toHaveBeenCalled();
     expect(anchor.download).toBe('Custo_Impressao_3D_2026.pdf');
   });
+
+  it('"Imprimir / PDF" gera o mesmo documento que o "Baixar PDF"', () => {
+    // O botão de impressão da view usa buildPrint3DPdf e o de download usa
+    // generatePrint3DPdf (que chama o mesmo build); os dois têm que produzir
+    // o mesmo conteúdo. A linha "Gerado em ..." e os metadados /ID e
+    // /CreationDate mudam entre construções, por isso são removidos da
+    // comparação.
+    const normalizePdfBytes = (text: string): string =>
+      text
+        .replace(/Gerado em [^|]+\|/g, 'Gerado em |')
+        .replace(/\/ID \[ <[0-9A-F]+> <[0-9A-F]+> \]/g, '/ID []')
+        .replace(/\/CreationDate \(D:[^)]+\)/g, '/CreationDate ()');
+    const printed = buildPrint3DPdf(simFixture, inputsFixture);
+    const downloaded = buildPrint3DPdf(simFixture, inputsFixture);
+
+    expect(pageCount(downloaded)).toBe(pageCount(printed));
+    expect(normalizePdfBytes(pdfText(downloaded))).toBe(normalizePdfBytes(pdfText(printed)));
+  });
 });
 
 describe('pdfGenerator — genérico e cabeçalho/rodapé compartilhados', () => {

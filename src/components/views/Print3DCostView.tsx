@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
@@ -192,12 +192,88 @@ const Print3DCostView: React.FC = () => {
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
+  const printerName = useMemo(
+    () => PRINTER_CATALOG.find((p) => p.id === selectedPrinterId)?.name || 'Impressora 3D',
+    [selectedPrinterId]
+  );
+  const itemName = useMemo(
+    () =>
+      ITEM_PRESETS.find((i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes)?.label ||
+      `Peca Personalizada (${partWeightGrams}g)`,
+    [partWeightGrams, printHours, printMinutes]
+  );
+
+  // Payload único do PDF dedicado — os mesmos dados do "Baixar PDF" e do
+  // "Imprimir / PDF", para os dois nunca divergirem.
+  const pdfInputs = useMemo(
+    () => ({
+      printerName,
+      itemName,
+      quantity,
+      filamentPricePerKg,
+      partWeightGrams,
+      wastePercent,
+      printHours,
+      printMinutes,
+      printerWatts,
+      kwhPrice,
+      printerPrice,
+      printerLifespanHours,
+      maintenancePerHour,
+      failureRatePercent,
+      laborMinutes,
+      laborHourlyRate,
+      packagingCost,
+      marketplaceFeePercent,
+      taxPercent,
+      desiredProfitPercent,
+      discountPercent,
+    }),
+    [
+      printerName,
+      itemName,
+      quantity,
+      filamentPricePerKg,
+      partWeightGrams,
+      wastePercent,
+      printHours,
+      printMinutes,
+      printerWatts,
+      kwhPrice,
+      printerPrice,
+      printerLifespanHours,
+      maintenancePerHour,
+      failureRatePercent,
+      laborMinutes,
+      laborHourlyRate,
+      packagingCost,
+      marketplaceFeePercent,
+      taxPercent,
+      desiredProfitPercent,
+      discountPercent,
+    ]
+  );
+
+  // "Imprimir / PDF" abre o MESMO PDF dedicado numa nova aba, para imprimir
+  // de lá; se o navegador bloquear a aba, baixa o arquivo como fallback.
+  // O window.print() antigo imprimia a página inteira (calculadora + guia),
+  // um documento sem sentido comparado ao PDF dedicado.
+  const handlePrintPdf = useCallback(() => {
+    import('../../utils/pdfGenerator').then((mod) => {
+      const doc = mod.buildPrint3DPdf(sim, pdfInputs);
+      const url = URL.createObjectURL(doc.output('blob'));
+      const opened = window.open(url, '_blank', 'noopener');
+      if (opened) {
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+      } else {
+        URL.revokeObjectURL(url);
+        mod.generatePrint3DPdf(sim, pdfInputs);
+      }
+    });
+  }, [sim, pdfInputs]);
+
   // Expõe a simulação para o PDF e o WhatsApp unificados da barra genérica.
   useEffect(() => {
-    const printerName = PRINTER_CATALOG.find((p) => p.id === selectedPrinterId)?.name || 'Impressora 3D';
-    const itemName =
-      ITEM_PRESETS.find((i) => i.weight === partWeightGrams && i.hours === printHours && i.minutes === printMinutes)?.label ||
-      `Peca Personalizada (${partWeightGrams}g)`;
     registerSimulation({
       title: `Custo de Impressão 3D ${ACTIVE_YEAR}`,
       rows: [
@@ -206,59 +282,10 @@ const Print3DCostView: React.FC = () => {
         ['Preço de venda sugerido', formatCurrency(sim.suggestedPrice)],
         ['Lucro real', `${formatCurrency(sim.netProfitValue)} (${sim.realNetMarginPct.toFixed(1)}%)`],
       ],
-      downloadPdf: () =>
-        import('../../utils/pdfGenerator').then((mod) =>
-          mod.generatePrint3DPdf(sim, {
-            printerName,
-            itemName,
-            quantity,
-            filamentPricePerKg,
-            partWeightGrams,
-            wastePercent,
-            printHours,
-            printMinutes,
-            printerWatts,
-            kwhPrice,
-            printerPrice,
-            printerLifespanHours,
-            maintenancePerHour,
-            failureRatePercent,
-            laborMinutes,
-            laborHourlyRate,
-            packagingCost,
-            marketplaceFeePercent,
-            taxPercent,
-            desiredProfitPercent,
-            discountPercent,
-          })
-        ),
+      downloadPdf: () => import('../../utils/pdfGenerator').then((mod) => mod.generatePrint3DPdf(sim, pdfInputs)),
     });
     return () => clearSimulation();
-  }, [
-    sim,
-    partWeightGrams,
-    printHours,
-    printMinutes,
-    quantity,
-    selectedPrinterId,
-    filamentPricePerKg,
-    wastePercent,
-    printerWatts,
-    kwhPrice,
-    printerPrice,
-    printerLifespanHours,
-    maintenancePerHour,
-    failureRatePercent,
-    laborMinutes,
-    laborHourlyRate,
-    packagingCost,
-    marketplaceFeePercent,
-    taxPercent,
-    desiredProfitPercent,
-    discountPercent,
-    registerSimulation,
-    clearSimulation,
-  ]);
+  }, [sim, pdfInputs, partWeightGrams, printHours, registerSimulation, clearSimulation]);
 
   const handleExportCsv = () => {
     const fmt = (v: number) => v.toFixed(2).replace('.', ',');
@@ -589,7 +616,7 @@ const Print3DCostView: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={handlePrintPdf}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-black shadow-sm transition-colors cursor-pointer"
             >
               <Printer size={14} />
