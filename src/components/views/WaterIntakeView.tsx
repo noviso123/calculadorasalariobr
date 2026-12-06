@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { Droplets, Sun, Activity } from 'lucide-react';
@@ -60,7 +61,7 @@ export default function WaterIntakeView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Calculadora de Água Diária 2026: Litros Ideais por Dia</title>
+        <title>{`Calculadora de Água Diária ${ACTIVE_YEAR}: Litros Ideais por Dia`}</title>
         <meta
           name="description"
           content="Descubra quantos litros e copos de água você deve beber por dia de acordo com seu peso, idade, nível de atividade física e clima."
@@ -72,7 +73,7 @@ export default function WaterIntakeView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Calculadora de Água Diária 2026: Litros Ideais por Dia',
+          name: `Calculadora de Água Diária ${ACTIVE_YEAR}: Litros Ideais por Dia`,
           description: 'Descubra quantos litros e copos de água você deve beber por dia de acordo com seu peso, idade, nível de atividade física e clima.',
           url: 'https://calculadorasalariobr.com.br/calculadora-agua',
           applicationCategory: 'HealthApplication',
@@ -96,7 +97,7 @@ export default function WaterIntakeView() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="water-intake-peso-atual-kg">
               Peso Atual (kg)
             </label>
             <input
@@ -106,12 +107,11 @@ export default function WaterIntakeView() {
               step="0.5"
               value={weight}
               onChange={(e) => setWeight(Number(e.target.value) || 0)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none"
-            />
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none" id="water-intake-peso-atual-kg" />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="water-intake-idade-anos">
               Idade (anos)
             </label>
             <input
@@ -120,19 +120,18 @@ export default function WaterIntakeView() {
               max="120"
               value={age}
               onChange={(e) => setAge(Number(e.target.value) || 0)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none"
-            />
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:ring-2 focus:ring-sky-500 outline-none" id="water-intake-idade-anos" />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="water-intake-atividade-fisica">
               Atividade Física
             </label>
             <select
               value={activity}
               onChange={(e) => setActivity(e.target.value as ActivityOption)}
               className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-sky-500 outline-none"
-            >
+             id="water-intake-atividade-fisica">
               <option value="sedentary">Sedentário (sem treino)</option>
               <option value="light">Leve (caminhada / 1–2x sem)</option>
               <option value="moderate">Moderado (3–5x semana)</option>

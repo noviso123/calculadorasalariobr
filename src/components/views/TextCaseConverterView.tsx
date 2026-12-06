@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { Type, Copy, Check, Trash2 } from 'lucide-react';
@@ -65,7 +66,7 @@ export default function TextCaseConverterView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Conversor de Texto: Maiúsculas, Minúsculas e Título 2026</title>
+        <title>{`Conversor de Texto: Maiúsculas, Minúsculas e Título ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
           content="Converta textos para maiúsculas, minúsculas, Primeira Letra Maiúscula, Título ou alternado com contador de palavras e caracteres."
@@ -77,7 +78,7 @@ export default function TextCaseConverterView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Conversor de Texto: Maiúsculas, Minúsculas e Título 2026',
+          name: `Conversor de Texto: Maiúsculas, Minúsculas e Título ${ACTIVE_YEAR}`,
           description: 'Converta textos para maiúsculas, minúsculas, Primeira Letra Maiúscula, Título ou alternado com contador de palavras e caracteres.',
           url: 'https://calculadorasalariobr.com.br/conversor-texto',
           applicationCategory: 'UtilitiesApplication',
@@ -102,6 +103,7 @@ export default function TextCaseConverterView() {
         <textarea
           rows={7}
           value={text}
+          aria-label="Texto para converter"
           onChange={(e) => setText(e.target.value)}
           placeholder="Cole ou digite seu texto aqui..."
           className="w-full p-4 rounded-2xl border border-slate-200 text-slate-800 font-medium focus:ring-2 focus:ring-violet-500 outline-none resize-y"

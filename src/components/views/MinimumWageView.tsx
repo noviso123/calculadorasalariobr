@@ -130,11 +130,10 @@ const MinimumWageView: React.FC = () => {
           <Coins size={14} /> Piso Nacional {ACTIVE_YEAR}
         </span>
         <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
-          Salário mínimo {ACTIVE_YEAR}: {formatCurrency(MINIMUM_WAGE_2026)}
+          Salário mínimo {ACTIVE_YEAR}: {formatCurrency(MINIMUM_WAGE)}
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-3xl leading-relaxed">
-          O salário mínimo nacional vigente em {ACTIVE_YEAR} é de {formatCurrency(MINIMUM_WAGE_2026)}, fixado pelo
-          Decreto nº 12.797/2025. É o piso da remuneração do empregado, da contribuição ao INSS e de vários benefícios.
+          O salário mínimo nacional vigente em {ACTIVE_YEAR} é de {formatCurrency(MINIMUM_WAGE)}. É o piso da remuneração do empregado, da contribuição ao INSS e de vários benefícios.
         </p>
       </header>
 

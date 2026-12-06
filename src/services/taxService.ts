@@ -1192,6 +1192,18 @@ export const calculateIrpfSimulated = (
     highIncomeEffectiveRate = roundHelper(Math.min(params.irHighIncomeMaxRate, Math.max(0, ratio) * params.irHighIncomeMaxRate) * 100);
     highIncomeMinimumTaxAnnual = roundHelper(annualProjected * (highIncomeEffectiveRate / 100));
   }
+  // Adicional estimado do IRPF mínimo (Fase 6 — M22): do imposto mínimo de
+  // referência deduzem-se o IR devido, o IRRF retido e o redutor (art. 16-A,
+  // §3º da Lei nº 15.270/2025) — o adicional só existe quando o imposto já
+  // pago no ano fica abaixo do mínimo. Estimativa: IRRF anual já pago ≈
+  // imposto mensal devido (taxValue) × 12; piso zero. Para renda
+  // exclusivamente salarial o adicional costuma ser zero (o IRRF de 27,5%
+  // supera o mínimo de até 10%), mas o valor bruto nunca deve ser exibido
+  // como "devido no ajuste anual".
+  const highIncomeAdditionalTaxAnnual =
+    highIncomeMinimumTaxAnnual > 0
+      ? roundHelper(Math.max(0, highIncomeMinimumTaxAnnual - taxValue * 12))
+      : 0;
 
   return {
     baseSalary: grossIncome,
@@ -1211,6 +1223,7 @@ export const calculateIrpfSimulated = (
     effectiveRate,
     highIncomeMinimumTaxAnnual,
     highIncomeEffectiveRate,
+    highIncomeAdditionalTaxAnnual,
     brackets: bracketsBreakdown,
   };
 };

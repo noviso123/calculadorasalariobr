@@ -922,7 +922,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       ? [
           {
             q: `Os cálculos desta ferramenta já estão atualizados para ${ACTIVE_YEAR}?`,
-            a: `Sim. Todas as fórmulas, alíquotas e referências do portal seguem os parâmetros vigentes de ${ACTIVE_YEAR} (como Salário Mínimo de R$ 1.621,00, teto INSS de R$ 8.475,55 e Lei nº 15.270/2025 do IRRF).`,
+            a: `Sim. Todas as fórmulas, alíquotas e referências do portal seguem os parâmetros vigentes de ${ACTIVE_YEAR} (como Salário Mínimo de ${formatCurrency(MINIMUM_WAGE)}, teto INSS de ${formatCurrency(INSS_CEILING)} e Lei nº 15.270/2025 do IRRF).`,
           },
         ]
       : []),
@@ -1119,7 +1119,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-5">
         <h2 className="text-2xl font-black text-slate-800">IRPF {ACTIVE_YEAR}: Isenção até R$ 5.000, Redutor e Tributação Alta Renda</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
-          A Lei nº 15.270/2025 garante em {ACTIVE_YEAR} o redutor que zera o IRRF até <strong>R$ 5.000,00/mês</strong> (R$ 60 mil/ano) e reduz linearmente o tributo até <strong>R$ 7.350,00</strong>, compensado pela alíquota mínima progressiva (até 10%) para rendimentos anuais acima de R$ 600 mil e retenção sobre lucros acima de R$ 50 mil/mês.
+          A Lei nº 15.270/2025 garante em {ACTIVE_YEAR} o redutor que zera o IRRF até <strong>R$ 5.000,00/mês</strong> (e, no ajuste anual, até R$ 60.000/ano, com redutor próprio de até R$ 2.694,15) e reduz linearmente o tributo até <strong>R$ 7.350,00</strong>, compensado pela alíquota mínima progressiva (até 10%) para rendimentos anuais acima de R$ 600 mil e retenção sobre lucros acima de R$ 50 mil/mês.
         </p>
       </article>
     ),

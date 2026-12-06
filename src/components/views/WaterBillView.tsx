@@ -192,7 +192,7 @@ export default function WaterBillView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Calculadora de Conta de Água 2026 | Consumo em m³</title>
+        <title>{`Calculadora de Conta de Água ${ACTIVE_YEAR} | Consumo em m³`}</title>
         <meta
           name="description"
           content="Estime sua conta de água mensal em m³ por hábitos ou leitura do hidrômetro, compare tarifas (Sabesp, Copasa, Sanepar) e identifique vazamentos."
@@ -204,7 +204,7 @@ export default function WaterBillView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Calculadora de Conta de Água 2026 | Consumo em m³',
+          name: `Calculadora de Conta de Água ${ACTIVE_YEAR} | Consumo em m³`,
           description: 'Estime sua conta de água mensal em m³ por hábitos ou leitura do hidrômetro, compare tarifas (Sabesp, Copasa, Sanepar) e identifique vazamentos.',
           url: 'https://calculadorasalariobr.com.br/consumo-agua',
           applicationCategory: 'UtilitiesApplication',
@@ -252,7 +252,7 @@ export default function WaterBillView() {
         {mode === 'habits' ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-moradores-na-casa">
                 Moradores na Casa
               </label>
               <input
@@ -261,12 +261,11 @@ export default function WaterBillView() {
                 max="20"
                 value={residents}
                 onChange={(e) => setResidents(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-moradores-na-casa" />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-banhos-pessoa-dia">
                 Banhos / Pessoa / Dia
               </label>
               <input
@@ -275,12 +274,11 @@ export default function WaterBillView() {
                 max="5"
                 value={showersPerPerson}
                 onChange={(e) => setShowersPerPerson(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-banhos-pessoa-dia" />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-duracao-media-do-banho-min">
                 Duração Média do Banho (min)
               </label>
               <input
@@ -289,19 +287,18 @@ export default function WaterBillView() {
                 max="60"
                 value={showerMinutes}
                 onChange={(e) => setShowerMinutes(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-duracao-media-do-banho-min" />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-tipo-de-chuveiro-l-min">
                 Tipo de Chuveiro (L/min)
               </label>
               <select
                 value={showerFlowLpm}
                 onChange={(e) => setShowerFlowLpm(Number(e.target.value))}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
-              >
+               id="water-bill-tipo-de-chuveiro-l-min">
                 <option value={6}>Elétrico Econômico (6 L/min)</option>
                 <option value={9}>Elétrico Padrão (9 L/min)</option>
                 <option value={15}>Ducha a Gás / Alta Pressão (15 L/min)</option>
@@ -309,7 +306,7 @@ export default function WaterBillView() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-descargas-pessoa-dia">
                 Descargas / Pessoa / Dia
               </label>
               <input
@@ -318,26 +315,25 @@ export default function WaterBillView() {
                 max="15"
                 value={flushesPerPerson}
                 onChange={(e) => setFlushesPerPerson(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-descargas-pessoa-dia" />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-valvula-caixa-de-descarga">
                 Válvula / Caixa de Descarga
               </label>
               <select
                 value={flushLiters}
                 onChange={(e) => setFlushLiters(Number(e.target.value))}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
-              >
+               id="water-bill-valvula-caixa-de-descarga">
                 <option value={6}>Caixa Acoplada Moderna (6 L)</option>
                 <option value={12}>Válvula de Parede Antiga (12 L)</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-lavagens-de-roupa-semana">
                 Lavagens de Roupa / Semana
               </label>
               <input
@@ -346,12 +342,11 @@ export default function WaterBillView() {
                 max="21"
                 value={laundryPerWeek}
                 onChange={(e) => setLaundryPerWeek(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-lavagens-de-roupa-semana" />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-litros-por-ciclo-da-maquina">
                 Litros por Ciclo da Máquina
               </label>
               <input
@@ -360,12 +355,11 @@ export default function WaterBillView() {
                 max="300"
                 value={laundryLiters}
                 onChange={(e) => setLaundryLiters(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-litros-por-ciclo-da-maquina" />
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-torneira-louca-min-dia">
                 Torneira Louça (min/dia)
               </label>
               <input
@@ -374,15 +368,14 @@ export default function WaterBillView() {
                 max="120"
                 value={dishMinutesPerDay}
                 onChange={(e) => setDishMinutesPerDay(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-torneira-louca-min-dia" />
               <p className="text-[11px] text-slate-500 mt-1">
                 Considera torneira de {DISH_FLOW_LPM} L/min (valor fixo da estimativa).
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-lavagem-quintal-carro-vezes-mes">
                 Lavagem Quintal/Carro (vezes/mês)
               </label>
               <input
@@ -391,19 +384,18 @@ export default function WaterBillView() {
                 max="30"
                 value={hoseUsesPerMonth}
                 onChange={(e) => setHoseUsesPerMonth(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-lavagem-quintal-carro-vezes-mes" />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-simular-vazamento-oculto-ou-visivel">
                 Simular Vazamento Oculto ou Visível
               </label>
               <select
                 value={leakType}
                 onChange={(e) => setLeakType(e.target.value as LeakType)}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
-              >
+               id="water-bill-simular-vazamento-oculto-ou-visivel">
                 {(Object.keys(LEAK_LITERS_PER_DAY) as LeakType[]).map((key) => (
                   <option key={key} value={key}>
                     {LEAK_LITERS_PER_DAY[key].label}
@@ -415,7 +407,7 @@ export default function WaterBillView() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-leitura-anterior-m3">
                 Leitura Anterior (m³)
               </label>
               <input
@@ -423,11 +415,10 @@ export default function WaterBillView() {
                 min="0"
                 value={previousReading}
                 onChange={(e) => setPreviousReading(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-leitura-anterior-m3" />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-leitura-atual-m3">
                 Leitura Atual (m³)
               </label>
               <input
@@ -435,11 +426,10 @@ export default function WaterBillView() {
                 min="0"
                 value={currentReading}
                 onChange={(e) => setCurrentReading(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-leitura-atual-m3" />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-moradores-para-media-pessoa">
                 Moradores (para média/pessoa)
               </label>
               <input
@@ -448,8 +438,7 @@ export default function WaterBillView() {
                 max="20"
                 value={residents}
                 onChange={(e) => setResidents(Math.max(1, Number(e.target.value) || 1))}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900" id="water-bill-moradores-para-media-pessoa" />
             </div>
           </div>
         )}
@@ -457,14 +446,14 @@ export default function WaterBillView() {
         {/* Configuração Tarifária */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5 pt-5 border-t border-slate-100">
           <div className="sm:col-span-2">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-companhia-estrutura-tarifaria">
               Companhia / Estrutura Tarifária
             </label>
             <select
               value={presetKey}
               onChange={(e) => handlePresetChange(e.target.value as TariffPresetKey)}
               className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
-            >
+             id="water-bill-companhia-estrutura-tarifaria">
               {(Object.keys(TARIFF_PRESETS) as Exclude<TariffPresetKey, 'custom'>[]).map((k) => (
                 <option key={k} value={k}>
                   {TARIFF_PRESETS[k].label}
@@ -475,14 +464,14 @@ export default function WaterBillView() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1" htmlFor="water-bill-taxa-de-esgoto">
               Taxa de Esgoto (%)
             </label>
             <select
               value={sewagePercent}
               onChange={(e) => setSewagePercent(Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
-            >
+             id="water-bill-taxa-de-esgoto">
               <option value={100}>100% sobre Água (Padrão SP/MG)</option>
               <option value={80}>80% sobre Água (Padrão PR)</option>
               <option value={74}>74% sobre Água (Copasa — esgoto dinâmico)</option>
@@ -494,26 +483,24 @@ export default function WaterBillView() {
           {presetKey === 'custom' && (
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 mb-1">Mín. 10 m³ (R$)</label>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1" htmlFor="water-bill-min-10-m3-r">Mín. 10 m³ (R$)</label>
                 <input
                   type="number"
                   min="0"
                   step="0.5"
                   value={customMinFixed}
                   onChange={(e) => setCustomMinFixed(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm"
-                />
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm" id="water-bill-min-10-m3-r" />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 mb-1">Exced. R$/m³</label>
+                <label className="block text-[11px] font-bold text-slate-500 mb-1" htmlFor="water-bill-exced-r-m3">Exced. R$/m³</label>
                 <input
                   type="number"
                   min="0"
                   step="0.5"
                   value={customExcessRate}
                   onChange={(e) => setCustomExcessRate(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm"
-                />
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-sm" id="water-bill-exced-r-m3" />
               </div>
             </div>
           )}

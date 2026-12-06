@@ -454,6 +454,7 @@ const WorkedHoursView: React.FC = () => {
               <input
                 type="text"
                 value={entryLabel}
+                aria-label="Rótulo do dia (ex.: Segunda 02/12)"
                 onChange={(e) => setEntryLabel(e.target.value)}
                 placeholder="Ex: Segunda 02/12"
                 className="px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 w-36"
@@ -482,6 +483,7 @@ const WorkedHoursView: React.FC = () => {
             <span className="text-xs font-black uppercase text-slate-500">Saldo Anterior:</span>
             <select
               value={prevSign}
+              aria-label="Sinal do saldo anterior"
               onChange={(e) => setPrevSign(Number(e.target.value) as 1 | -1)}
               className="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-black text-slate-800"
             >

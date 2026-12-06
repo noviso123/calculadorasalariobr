@@ -108,7 +108,7 @@ export const buildIrpfShare = (
         : []),
       ...((result.highIncomeMinimumTaxAnnual ?? 0) > 0
         ? [
-            `IRPF Mínimo Alta Renda (Lei 15.270): ${formatCurrency(result.highIncomeMinimumTaxAnnual ?? 0)}/ano (alíquota mínima ${result.highIncomeEffectiveRate ?? 0}%)`,
+            `IRPF Mínimo Alta Renda (Lei 15.270): mínimo de referência ${formatCurrency(result.highIncomeMinimumTaxAnnual ?? 0)}/ano (alíquota mínima ${result.highIncomeEffectiveRate ?? 0}%) — adicional estimado no ajuste anual: ${formatCurrency(result.highIncomeAdditionalTaxAnnual ?? 0)}/ano`,
           ]
         : []),
     ].join('\n'),

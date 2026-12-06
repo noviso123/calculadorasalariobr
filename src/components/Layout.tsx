@@ -32,7 +32,7 @@ import CookieConsent from './CookieConsent';
 import { useViewport } from '../hooks/useViewport';
 import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE, PIS_INCOME_LIMIT, PIS_MAX_VALUE } from '../config/taxConstants';
 import { CANONICAL_ORIGIN } from '../utils/siteUrl';
-import { TOTAL_CALCULADORAS } from '../config/siteMetrics';
+import { TOTAL_CALCULADORAS, TOTAL_GUIAS } from '../config/siteMetrics';
 import { useTaxRuntime } from '../context/TaxRuntimeContext';
 import { formatCurrency } from '../utils/formatters';
 import { openCookiePreferencesModal } from '../utils/cookieConsent';
@@ -1016,7 +1016,7 @@ const Layout: React.FC = () => {
             <div className="space-y-3">
               <p className="font-black text-slate-800 text-sm uppercase tracking-wider">Calculadora Salário BR</p>
               <p className="leading-relaxed text-slate-600">
-                {TOTAL_CALCULADORAS} calculadoras, conversores e guias trabalhistas, tributários e financeiros usando os parâmetros oficiais vigentes de {ACTIVE_YEAR} (Decreto nº 12.797/2025, Portaria MPS/MF nº 13/2026, Lei nº 15.270/2025 e EC nº 135/2024), além de comparativo informativo 2026 × 2027 em /tabela-inss-irrf.
+                {TOTAL_CALCULADORAS} calculadoras, conversores e ferramentas trabalhistas, tributários e financeiros usando os parâmetros oficiais vigentes de {ACTIVE_YEAR} (Decreto nº 12.797/2025, Portaria MPS/MF nº 13/2026, Lei nº 15.270/2025 e EC nº 135/2024), além de {TOTAL_GUIAS} guias práticos e do comparativo informativo 2026 × 2027 em /tabela-inss-irrf.
               </p>
             </div>
 

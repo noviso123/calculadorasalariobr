@@ -1,9 +1,10 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { ACTIVE_YEAR } from '../../config/taxConstants';
-import { TOTAL_CALCULADORAS } from '../../config/siteMetrics';
+import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE } from '../../config/taxConstants';
+import { TOTAL_CALCULADORAS, TOTAL_GUIAS } from '../../config/siteMetrics';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
+import { formatCurrency } from '../../utils/formatters';
 
 const AboutView: React.FC = () => {
   const pageTitle = `Sobre Nós e Metodologia | Calculadora Salário ${ACTIVE_YEAR}`;
@@ -22,7 +23,7 @@ const AboutView: React.FC = () => {
           Sobre o <span className="text-blue-600">Projeto</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          Nossa missão é democratizar a educação financeira, trabalhista, tributária e prática no Brasil com {TOTAL_CALCULADORAS} calculadoras, conversores e guias gratuitos e transparentes.
+          Nossa missão é democratizar a educação financeira, trabalhista, tributária e prática no Brasil com {TOTAL_CALCULADORAS} calculadoras, conversores e ferramentas gratuitos e transparentes, além de {TOTAL_GUIAS} guias.
         </p>
       </header>
 
@@ -39,7 +40,7 @@ const AboutView: React.FC = () => {
           <section className="mb-10">
             <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight">Propósito, Alcance e Organização</h2>
             <p className="leading-relaxed">
-              O <strong>Calculadora Salário BR {ACTIVE_YEAR}</strong> nasceu para tornar cálculos complexos simples e auditáveis por qualquer cidadão. Hoje o portal reúne <strong>{TOTAL_CALCULADORAS} calculadoras, conversores e guias organizados em 12 categorias temáticas</strong>: CLT &amp; Salário {ACTIVE_YEAR}, Benefícios &amp; INSS, Empresas &amp; Tabelas, Renda Digital &amp; Extra, Conversores &amp; Utilidades, Crédito &amp; Financiamentos, Investimentos &amp; Finanças, Matemática &amp; Compras, Casa &amp; Energia (incluindo conta de luz e conta de água em m³), Veículos &amp; Mobilidade, Datas &amp; Feriados e Saúde &amp; Bem-Estar.
+              O <strong>Calculadora Salário BR {ACTIVE_YEAR}</strong> nasceu para tornar cálculos complexos simples e auditáveis por qualquer cidadão. Hoje o portal reúne <strong>{TOTAL_CALCULADORAS} calculadoras, conversores e ferramentas organizados em 12 categorias temáticas, além de {TOTAL_GUIAS} guias</strong>: CLT &amp; Salário {ACTIVE_YEAR}, Benefícios &amp; INSS, Empresas &amp; Tabelas, Renda Digital &amp; Extra, Conversores &amp; Utilidades, Crédito &amp; Financiamentos, Investimentos &amp; Finanças, Matemática &amp; Compras, Casa &amp; Energia (incluindo conta de luz e conta de água em m³), Veículos &amp; Mobilidade, Datas &amp; Feriados e Saúde &amp; Bem-Estar.
             </p>
             <p className="mt-4 leading-relaxed">
               Os valores que você digita nas calculadoras são processados no seu navegador e não são enviados aos nossos servidores. Anúncios e métricas podem usar cookies; consulte nossa Política de Cookies para gerenciar suas preferências.
@@ -61,7 +62,7 @@ const AboutView: React.FC = () => {
                 },
                 {
                   title: `Base Oficial ${ACTIVE_YEAR} & Virada 2027`,
-                  desc: `Salário mínimo oficial de R$ 1.621,00 e teto do INSS de R$ 8.475,55 vigentes em ${ACTIVE_YEAR}, com transição programada para 01/01/2027 às 00h01 (America/Sao_Paulo).`,
+                  desc: `Salário mínimo oficial de ${formatCurrency(MINIMUM_WAGE)} e teto do INSS de ${formatCurrency(INSS_CEILING)} vigentes em ${ACTIVE_YEAR}, com transição programada para 01/01/2027 às 00h01 (America/Sao_Paulo).`,
                 },
                 {
                   title: 'Lei nº 15.270/2025 (IRPF)',

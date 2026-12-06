@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { Mail, Clock, ShieldCheck, ListChecks } from 'lucide-react';
+import { Mail, Clock, ShieldCheck, ListChecks, Send } from 'lucide-react';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 
@@ -9,7 +9,26 @@ import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 // Não há formulário com backend: o contato é feito por e-mail (mailto).
 const CONTACT_EMAIL = 'jtsatiro@hotmail.com';
 
+const CONTACT_SUBJECTS = [
+  'Dúvida sobre uma simulação',
+  'Correção de cálculo',
+  'Sugestão de nova calculadora',
+  'Solicitação LGPD — direitos (Art. 18)',
+  'Outro assunto',
+] as const;
+
 const ContactView: React.FC = () => {
+  const [subject, setSubject] = useState<string>(CONTACT_SUBJECTS[0]);
+  const [message, setMessage] = useState('');
+
+  // Fase 6 — F4-B3: sem backend, o formulário monta um `mailto:` com
+  // assunto e corpo já preenchidos e abre o aplicativo de e-mail do
+  // visitante — quem não tem cliente de e-mail configurado ao menos
+  // consegue copiar o endereço e o texto pronto.
+  const mailtoHref =
+    `mailto:${CONTACT_EMAIL}` +
+    `?subject=${encodeURIComponent(`${subject} — Calculadora Salário BR`)}` +
+    `&body=${encodeURIComponent(message)}`;
   const pageTitle = `Contato | Calculadora Salário BR ${ACTIVE_YEAR}`;
   const pageDesc = `Fale com a equipe do Calculadora Salário BR: correções, sugestões, dúvidas e solicitações LGPD pelo e-mail ${CONTACT_EMAIL}.`;
 
@@ -47,15 +66,69 @@ const ContactView: React.FC = () => {
               Canal oficial de contato
             </h2>
             <p className="leading-relaxed">
-              Não utilizamos formulário no site: o contato é feito diretamente por e-mail. Clique no endereço abaixo
-              para abrir o seu aplicativo de e-mail com o destinatário já preenchido.
+              Não enviamos mensagens diretamente pelo site (não há backend): o formulário abaixo monta o e-mail com
+              destinatário, assunto e texto já preenchidos — basta clicar em enviar no seu aplicativo de e-mail. Se
+              preferir, clique no endereço para abrir o e-mail com o assunto já preenchido.
             </p>
             <a
-              href={`mailto:${CONTACT_EMAIL}`}
+              href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Contato — Calculadora Salário BR')}`}
               className="inline-flex items-center gap-3 bg-white border border-slate-200 px-6 py-4 rounded-2xl font-black text-blue-600 hover:border-blue-500 hover:shadow-lg transition-all active:scale-95 group not-prose mt-4"
             >
               {CONTACT_EMAIL}
             </a>
+          </section>
+
+          <section className="mb-10">
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight flex items-center gap-2">
+              <Send size={22} className="text-blue-600 shrink-0" />
+              Escreva sua mensagem
+            </h2>
+            <p className="leading-relaxed">
+              Escolha o assunto e escreva a mensagem: o botão abre o seu aplicativo de e-mail com tudo pronto para
+              enviar. O site não envia a mensagem por conta própria e não armazena o que você digitar aqui.
+            </p>
+            <div className="not-prose mt-4 space-y-4">
+              <div>
+                <label htmlFor="contact-subject" className="block text-xs font-black text-slate-600 uppercase tracking-wider mb-2 ml-1">
+                  Assunto
+                </label>
+                <select
+                  id="contact-subject"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
+                >
+                  {CONTACT_SUBJECTS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="contact-message" className="block text-xs font-black text-slate-600 uppercase tracking-wider mb-2 ml-1">
+                  Mensagem
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={6}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Descreva sua dúvida, sugestão ou solicitação..."
+                  className="w-full p-4 rounded-xl border border-slate-200 text-slate-800 font-medium focus:ring-2 focus:ring-blue-500 outline-none resize-y"
+                />
+              </div>
+              <a
+                href={mailtoHref}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-black text-sm shadow-lg transition-all active:scale-95"
+              >
+                <Send size={16} /> Abrir e-mail com a mensagem pronta
+              </a>
+              <p className="text-xs text-slate-500 leading-relaxed">
+                Se nenhum aplicativo de e-mail abrir, copie o endereço {CONTACT_EMAIL} e cole a sua mensagem
+                manualmente — o assunto sugerido é “{subject} — Calculadora Salário BR”.
+              </p>
+            </div>
           </section>
 
           <section className="mb-10">

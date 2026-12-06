@@ -424,8 +424,9 @@ const AirConditionerView: React.FC = () => {
                 />
               </label>
               <div className="space-y-1">
-                <span className="block text-[11px] font-black uppercase text-slate-500">Incidência de Sol</span>
+                <label htmlFor="air-conditioner-incidencia-de-sol" className="block text-[11px] font-black uppercase text-slate-500">Incidência de Sol</label>
                 <select
+                  id="air-conditioner-incidencia-de-sol"
                   value={sunExposure}
                   onChange={(e) => setSunExposure(e.target.value as 'shade' | 'morning' | 'afternoon')}
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 font-bold text-slate-800 text-xs bg-white"

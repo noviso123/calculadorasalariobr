@@ -492,6 +492,9 @@ export interface IrpfResult {
   effectiveRate: number;
   highIncomeMinimumTaxAnnual?: number;
   highIncomeEffectiveRate?: number;
+  /** Adicional estimado do IRPF mínimo no ajuste anual (Fase 6 — M22):
+   *  mínimo de referência − IRRF anual já pago, piso zero. */
+  highIncomeAdditionalTaxAnnual?: number;
   brackets: {
     limit: number;
     rate: number;

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { ArrowLeftRight, Ruler } from 'lucide-react';
@@ -152,7 +153,7 @@ export default function UnitConverterView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Conversor de Medidas 2026: Peso, Comprimento e Volume</title>
+        <title>{`Conversor de Medidas ${ACTIVE_YEAR}: Peso, Comprimento e Volume`}</title>
         <meta
           name="description"
           content="Converta unidades de temperatura, comprimento, peso, volume, área, velocidade e dados digitais de forma rápida e precisa."
@@ -164,7 +165,7 @@ export default function UnitConverterView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Conversor de Medidas 2026: Peso, Comprimento e Volume',
+          name: `Conversor de Medidas ${ACTIVE_YEAR}: Peso, Comprimento e Volume`,
           description: 'Converta unidades de temperatura, comprimento, peso, volume, área, velocidade e dados digitais de forma rápida e precisa.',
           url: 'https://calculadorasalariobr.com.br/conversor-medidas',
           applicationCategory: 'UtilitiesApplication',
@@ -205,7 +206,7 @@ export default function UnitConverterView() {
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
           <div className="md:col-span-3">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="unit-converter-valor">
               Valor
             </label>
             <input
@@ -213,19 +214,18 @@ export default function UnitConverterView() {
               step="any"
               value={value}
               onChange={(e) => setValue(Number(e.target.value) || 0)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none"
-            />
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none" id="unit-converter-valor" />
           </div>
 
           <div className="md:col-span-4">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="unit-converter-de">
               De
             </label>
             <select
               value={fromUnit}
               onChange={(e) => setFromUnit(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
-            >
+             id="unit-converter-de">
               {currentUnits.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.label}
@@ -246,14 +246,14 @@ export default function UnitConverterView() {
           </div>
 
           <div className="md:col-span-4">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="unit-converter-para">
               Para
             </label>
             <select
               value={toUnit}
               onChange={(e) => setToUnit(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
-            >
+             id="unit-converter-para">
               {currentUnits.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.label}

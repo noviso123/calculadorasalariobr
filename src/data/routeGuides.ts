@@ -546,7 +546,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
       {
         q: 'Quanto custa deixar o ar-condicionado ligado 8 horas por noite no mês?',
-        a: 'Um split Inverter de 9.000 a 12.000 BTUs consome em média 0,6 a 0,9 kWh por hora. Ligado 8h/dia por 30 dias (cerca de 144 a 216 kWh/mês), custa entre R$ 115 e R$ 185 na conta de luz considerando tarifa média de R$ 0,80/kWh.',
+        a: 'Um split Inverter de 9.000 a 12.000 BTUs consome em média 0,6 a 0,9 kWh por hora. Ligado 8h/dia por 30 dias (cerca de 144 a 216 kWh/mês), custa entre R$ 115 e R$ 173 na conta de luz considerando tarifa média de R$ 0,80/kWh.',
       },
     ],
     popularSearches: [
@@ -1713,6 +1713,116 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       { to: '/salario-liquido/5000', label: 'Líquido de R$ 5.000,00' },
       { to: '/salario-liquido/3000', label: 'Líquido de R$ 3.000,00' },
       { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026' },
+    ],
+  },
+  // Fase 6 — M21: as 3 rotas sazonais 2027 não tinham entrada em ROUTE_GUIDES
+  // (sem FAQ no SEOContent). Valores de 2027 são PROJEÇÃO (PLOA/INPC 5,40%),
+  // conferidos no registro (REGISTRY_2027) e no motor: INSS 2027 sobre
+  // R$ 1.741,00 = R$ 130,58; sobre R$ 3.000,00 = R$ 243,89; líquido 2027
+  // sobre R$ 3.000,00 = R$ 2.756,11 (IRRF R$ 0,00).
+  'salario-minimo-2027': {
+    title: 'Salário Mínimo 2027 (Projeção): Valor, Líquido e Comparativo com 2026',
+    summary:
+      'A projeção do salário mínimo 2027 é R$ 1.741,00 (PLOA, aguardando Decreto Presidencial), contra R$ 1.621,00 oficiais em 2026. Veja o líquido estimado e o que muda no INSS, no MEI e na insalubridade.',
+    bullets: [
+      'Salário mínimo 2027 (projeção): R$ 1.741,00 — R$ 120,00 acima do oficial de 2026 (R$ 1.621,00), alta de 7,40%.',
+      'Líquido estimado do mínimo em 2027: R$ 1.610,42 (INSS de R$ 130,58, sem IRRF); em 2026, o líquido do mínimo é R$ 1.499,42.',
+      'O valor de 2027 ainda é uma proposta do PLOA: o oficial só é fixado pelo Decreto Presidencial, publicado em dezembro.',
+      'O piso é a base da primeira faixa do INSS (7,5%), do piso do seguro-desemprego, do DAS do MEI (5% do mínimo) e da insalubridade (10%, 20% ou 40% do mínimo).',
+    ],
+    faqs: [
+      {
+        q: 'Qual é o valor projetado do salário mínimo 2027?',
+        a: 'R$ 1.741,00 por mês, conforme o PLOA 2027 — R$ 120,00 acima do oficial de 2026 (R$ 1.621,00). É uma projeção: o valor oficial só é fixado pelo Decreto Presidencial, publicado em dezembro. Até lá, o valor vigente é o oficial de 2026, R$ 1.621,00.',
+      },
+      {
+        q: 'Quanto sobra líquido de um salário mínimo em 2027 (projeção)?',
+        a: 'Pela projeção, o INSS sobre R$ 1.741,00 é de R$ 130,58 (7,5%) e não há IRRF, restando R$ 1.610,42 líquidos. Em 2026, o líquido do mínimo é R$ 1.499,42 (INSS de R$ 121,58).',
+      },
+      {
+        q: 'O salário mínimo 2027 já está valendo?',
+        a: 'Não. A projeção só passa a valer em 01/01/2027 e apenas se for confirmada pelo Decreto Presidencial. Enquanto o decreto não sai, todas as calculadoras do portal usam o valor oficial de 2026 (R$ 1.621,00).',
+      },
+      {
+        q: 'O que muda com o novo mínimo além do salário?',
+        a: 'A primeira faixa do INSS (7,5% até o mínimo), o piso do seguro-desemprego (nenhuma parcela fica abaixo do mínimo), o DAS do MEI (5% do mínimo) e a base da insalubridade (10%, 20% ou 40% do mínimo) acompanham o piso — todos sobem junto com ele.',
+      },
+    ],
+    popularSearches: [
+      { to: '/salario-minimo', label: 'Salário Mínimo 2026 (Oficial)' },
+      { to: '/salario-liquido-2027', label: 'Salário Líquido 2027 (Projeção)' },
+      { to: '/tabela-inss-2027', label: 'Tabela INSS 2027 (Projeção)' },
+      { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026' },
+    ],
+  },
+  'tabela-inss-2027': {
+    title: 'Tabela INSS 2027 (Projeção): Faixas, Teto e Desconto por Salário',
+    summary:
+      'Projeção da tabela INSS 2027 com reajuste pelo INPC estimado (5,40%): teto de R$ 8.933,23 e desconto máximo de R$ 1.040,96 por mês — compare com a tabela oficial de 2026.',
+    bullets: [
+      'Teto do INSS 2027 (projeção): R$ 8.933,23 — desconto máximo de R$ 1.040,96 por mês (em 2026: teto de R$ 8.475,55 e máximo de R$ 988,09).',
+      'Faixas progressivas projetadas: 7,5% até R$ 1.741,00; 9% até R$ 3.059,59; 12% até R$ 4.589,40; 14% até o teto.',
+      'Sobre R$ 3.000,00, o INSS projetado de 2027 é R$ 243,89 (em 2026: R$ 248,60).',
+      'A tabela de 2027 é projeção e aguarda a Portaria MPS/MF de janeiro de 2027; até a publicação, vale a tabela oficial de 2026.',
+    ],
+    faqs: [
+      {
+        q: 'Qual é o teto do INSS em 2027 (projeção)?',
+        a: 'R$ 8.933,23, com desconto máximo de R$ 1.040,96 por mês. Em 2026, o teto oficial é R$ 8.475,55 e o desconto máximo é R$ 988,09. Os valores de 2027 são projeção (INPC estimado de 5,40%) e aguardam a Portaria MPS/MF de janeiro de 2027.',
+      },
+      {
+        q: 'Quais são as faixas da tabela INSS 2027 (projeção)?',
+        a: '7,5% até R$ 1.741,00; 9% de R$ 1.741,01 a R$ 3.059,59; 12% de R$ 3.059,60 a R$ 4.589,40; e 14% de R$ 4.589,41 até o teto de R$ 8.933,23. Acima do teto, o desconto trava em R$ 1.040,96.',
+      },
+      {
+        q: 'Quanto desconta de INSS quem ganha R$ 3.000 em 2027 (projeção)?',
+        a: 'R$ 243,89 por mês: 7,5% sobre R$ 1.741,00 (R$ 130,58) mais 9% sobre os R$ 1.259,00 restantes (R$ 113,31). Na tabela oficial de 2026, o desconto sobre R$ 3.000,00 é R$ 248,60.',
+      },
+      {
+        q: 'A tabela INSS 2027 já é oficial?',
+        a: 'Não. É uma projeção com base no INPC estimado (5,40%) e no PLOA 2027. A tabela oficial só é fixada pela Portaria Interministerial MPS/MF, publicada em janeiro de 2027. Até lá, as calculadoras usam a tabela oficial de 2026.',
+      },
+    ],
+    popularSearches: [
+      { to: '/tabela-inss-irrf', label: 'Tabela INSS 2026 (Oficial)' },
+      { to: '/salario-liquido-2027', label: 'Salário Líquido 2027 (Projeção)' },
+      { to: '/salario-minimo-2027', label: 'Salário Mínimo 2027 (Projeção)' },
+      { to: '/', label: 'Calculadora de Salário Líquido' },
+    ],
+  },
+  'salario-liquido-2027': {
+    title: 'Salário Líquido 2027 (Projeção): Simule o Líquido com as Tabelas Projetadas',
+    summary:
+      'Simule o salário líquido comparando a base oficial de 2026 com a projeção de 2027 (INSS projetado + IRRF da Lei nº 15.270/2025). Sobre R$ 3.000,00, o líquido estimado de 2027 é R$ 2.756,11, contra R$ 2.751,40 em 2026.',
+    bullets: [
+      'Sobre R$ 3.000,00: líquido estimado de 2027 é R$ 2.756,11 (INSS de R$ 243,89, IRRF R$ 0,00); em 2026, R$ 2.751,40 (INSS de R$ 248,60).',
+      'O IRRF não muda de 2026 para 2027: a Lei nº 15.270/2025 (isenção até R$ 5.000,00 e redutor até R$ 7.350,00) tem vigência contínua.',
+      'O líquido de 2027 sobe levemente porque as faixas do INSS são reajustadas — o desconto cai um pouco em salários médios.',
+      'Todos os valores de 2027 são projeção (PLOA + INPC estimado de 5,40%) e aguardam decreto e portaria oficiais.',
+    ],
+    faqs: [
+      {
+        q: 'Quanto sobra líquido de R$ 3.000 em 2027 (projeção)?',
+        a: 'R$ 2.756,11: INSS projetado de R$ 243,89 e IRRF de R$ 0,00 (o redutor da Lei nº 15.270/2025 zera o imposto até R$ 5.000,00). Na base oficial de 2026, o líquido é R$ 2.751,40 — diferença de R$ 4,71 a favor de 2027.',
+      },
+      {
+        q: 'O IRRF muda em 2027?',
+        a: 'Não, pela regra vigente: a Lei nº 15.270/2025 tem vigência contínua a partir de 2026 — isenção mensal até R$ 5.000,00, redutor linear até R$ 7.350,00 e tributação mínima de alta renda acima de R$ 600 mil/ano. A diferença entre 2026 e 2027 está no INSS (teto e faixas reajustados).',
+      },
+      {
+        q: 'Por que o líquido de 2027 é maior se o teto do INSS subiu?',
+        a: 'Porque as faixas do INSS são reajustadas pelo INPC: a primeira faixa (7,5%) passa a ir até R$ 1.741,00 e a segunda (9%) até R$ 3.059,59. Em salários médios, uma parte maior do salário cai nas faixas de alíquota menor, e o desconto total cai levemente — sobre R$ 3.000,00, de R$ 248,60 para R$ 243,89.',
+      },
+      {
+        q: 'Posso confiar na simulação de 2027 para negociar salário?',
+        a: 'Como estimativa, sim — mas com ressalva: os valores de 2027 são projeção (PLOA + INPC estimado de 5,40%) e só se confirmam com o Decreto Presidencial do salário mínimo e a Portaria MPS/MF do INSS. Use a simulação de 2026 para valores oficiais e a de 2027 como cenário provável.',
+      },
+    ],
+    popularSearches: [
+      { to: '/', label: 'Salário Líquido 2026 (Oficial)' },
+      { to: '/tabela-inss-2027', label: 'Tabela INSS 2027 (Projeção)' },
+      { to: '/salario-minimo-2027', label: 'Salário Mínimo 2027 (Projeção)' },
+      { to: '/tabela-inss-irrf', label: 'Tabelas INSS e IRRF 2026' },
     ],
   },
 };

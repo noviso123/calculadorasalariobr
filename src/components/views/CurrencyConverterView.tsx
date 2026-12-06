@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { ArrowLeftRight, Coins, RefreshCw } from 'lucide-react';
@@ -76,7 +77,7 @@ export default function CurrencyConverterView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Conversor de Moedas 2026: Dólar, Euro, Libra e Bitcoin</title>
+        <title>{`Conversor de Moedas ${ACTIVE_YEAR}: Dólar, Euro, Libra e Bitcoin`}</title>
         <meta
           name="description"
           content="Converta Dólar, Euro, Libra, Iene, Peso e outras moedas para Real com simulação de IOF e taxa personalizada."
@@ -88,7 +89,7 @@ export default function CurrencyConverterView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Conversor de Moedas 2026: Dólar, Euro, Libra e Bitcoin',
+          name: `Conversor de Moedas ${ACTIVE_YEAR}: Dólar, Euro, Libra e Bitcoin`,
           description: 'Converta Dólar, Euro, Libra, Iene, Peso e outras moedas para Real com simulação de IOF e taxa personalizada.',
           url: 'https://calculadorasalariobr.com.br/conversor-moedas',
           applicationCategory: 'FinanceApplication',
@@ -112,7 +113,7 @@ export default function CurrencyConverterView() {
 
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
           <div className="md:col-span-3">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="currency-converter-valor">
               Valor
             </label>
             <input
@@ -121,12 +122,11 @@ export default function CurrencyConverterView() {
               step="any"
               value={amount}
               onChange={(e) => setAmount(Number(e.target.value) || 0)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none"
-            />
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 outline-none" id="currency-converter-valor" />
           </div>
 
           <div className="md:col-span-4">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="currency-converter-de-moeda-de-origem">
               De (Moeda de Origem)
             </label>
             <select
@@ -136,7 +136,7 @@ export default function CurrencyConverterView() {
                 setCustomRate('');
               }}
               className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
-            >
+             id="currency-converter-de-moeda-de-origem">
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.code} — {c.name} ({c.symbol})
@@ -157,7 +157,7 @@ export default function CurrencyConverterView() {
           </div>
 
           <div className="md:col-span-4">
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="currency-converter-para-moeda-de-destino">
               Para (Moeda de Destino)
             </label>
             <select
@@ -167,7 +167,7 @@ export default function CurrencyConverterView() {
                 setCustomRate('');
               }}
               className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
-            >
+             id="currency-converter-para-moeda-de-destino">
               {CURRENCIES.map((c) => (
                 <option key={c.code} value={c.code}>
                   {c.code} — {c.name} ({c.symbol})
@@ -179,7 +179,7 @@ export default function CurrencyConverterView() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="currency-converter-cotacao-personalizada-opcional-padrao">
               Cotação Personalizada (opcional — padrão: {effectiveRate.toFixed(4)})
             </label>
             <div className="flex gap-2">
@@ -188,8 +188,7 @@ export default function CurrencyConverterView() {
                 placeholder={`Ex: ${effectiveRate.toFixed(2)}`}
                 value={customRate}
                 onChange={(e) => setCustomRate(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none" id="currency-converter-cotacao-personalizada-opcional-padrao" />
               {customRate && (
                 <button
                   type="button"
@@ -203,14 +202,14 @@ export default function CurrencyConverterView() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="currency-converter-iof-spread-bancario">
               IOF / Spread Bancário
             </label>
             <select
               value={iofPercent}
               onChange={(e) => setIofPercent(Number(e.target.value))}
               className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
-            >
+             id="currency-converter-iof-spread-bancario">
               <option value={0}>0% — Cotação Comercial Pura</option>
               <option value={IOF_REFERENCE.standardPct}>
                 3,5% — Espécie, Cartão Crédito/Débito, Pré-pago ou Remessa (disponibilidade)

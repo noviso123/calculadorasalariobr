@@ -26,7 +26,7 @@ export default function MakeMoneyOnlineView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Como Ganhar Dinheiro na Internet 2026: Guia e Simulador</title>
+        <title>{`Como Ganhar Dinheiro na Internet ${ACTIVE_YEAR}: Guia e Simulador`}</title>
         <meta
           name="description"
           content="Simule sua meta de ganhos online por hora e veja caminhos reais para trabalhar pela internet com serviços, conteúdo e vendas."
@@ -38,7 +38,7 @@ export default function MakeMoneyOnlineView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Como Ganhar Dinheiro na Internet 2026: Guia e Simulador',
+          name: `Como Ganhar Dinheiro na Internet ${ACTIVE_YEAR}: Guia e Simulador`,
           description: 'Simule sua meta de ganhos online por hora e veja caminhos reais para trabalhar pela internet com serviços, conteúdo e vendas.',
           url: 'https://calculadorasalariobr.com.br/como-ganhar-dinheiro-na-internet',
           applicationCategory: 'FinanceApplication',
@@ -67,26 +67,24 @@ export default function MakeMoneyOnlineView() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-1">Meta Mensal (R$)</label>
+              <label className="block text-xs font-bold text-slate-500 mb-1" htmlFor="make-money-online-meta-mensal-r">Meta Mensal (R$)</label>
               <input
                 type="number"
                 min="100"
                 step="100"
                 value={monthlyGoal}
                 onChange={(e) => setMonthlyGoal(Number(e.target.value) || 0)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 bg-white"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 bg-white" id="make-money-online-meta-mensal-r" />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-500 mb-1">Horas dedicadas / dia (22 dias)</label>
+              <label className="block text-xs font-bold text-slate-500 mb-1" htmlFor="make-money-online-horas-dedicadas-dia-22-dias">Horas dedicadas / dia (22 dias)</label>
               <input
                 type="number"
                 min="1"
                 max="16"
                 value={hoursPerDay}
                 onChange={(e) => setHoursPerDay(Number(e.target.value) || 1)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 bg-white"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900 bg-white" id="make-money-online-horas-dedicadas-dia-22-dias" />
             </div>
             <div className="p-3 rounded-xl bg-emerald-100 text-emerald-950">
               <div className="text-xs font-bold">Você precisa gerar:</div>

@@ -15,7 +15,7 @@ const CALENDAR_EVENTS = [
   },
   {
     title: `2ª Parcela do 13º Salário ${ACTIVE_YEAR}`,
-    date: `Até 20 de dezembro de ${ACTIVE_YEAR}`,
+    date: `Até 20 de dezembro de ${ACTIVE_YEAR} — se cair em fim de semana ou feriado, antecipar para o dia útil anterior`,
     detail: 'Desconta INSS e IRRF sobre o valor total do 13º salário.',
     to: '/decimo-terceiro',
   },

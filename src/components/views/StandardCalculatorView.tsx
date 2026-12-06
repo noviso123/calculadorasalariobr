@@ -133,7 +133,7 @@ export default function StandardCalculatorView() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <Helmet>
-        <title>Calculadora Online Normal e Científica com Histórico 2026</title>
+        <title>{`Calculadora Online Normal e Científica com Histórico ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
           content="Calculadora online gratuita com modo padrão e científico, suporte a teclado, memória (M+, M-, MR) e histórico de operações."
@@ -145,7 +145,7 @@ export default function StandardCalculatorView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Calculadora Online Normal e Científica com Histórico 2026',
+          name: `Calculadora Online Normal e Científica com Histórico ${ACTIVE_YEAR}`,
           description: 'Calculadora online gratuita com modo padrão e científico, suporte a teclado, memória (M+, M-, MR) e histórico de operações.',
           url: 'https://calculadorasalariobr.com.br/calculadora-normal',
           applicationCategory: 'UtilitiesApplication',

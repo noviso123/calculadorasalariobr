@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { KeyRound, RefreshCw, Copy, Check, ShieldCheck } from 'lucide-react';
@@ -80,7 +81,7 @@ export default function PasswordGeneratorView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Gerador de Senhas Seguras e Fortes Online 2026</title>
+        <title>{`Gerador de Senhas Seguras e Fortes Online ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
           content="Gere senhas aleatórias, fortes e seguras com letras maiúsculas, minúsculas, números e símbolos. Proteja suas contas com criptografia local."
@@ -92,7 +93,7 @@ export default function PasswordGeneratorView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Gerador de Senhas Seguras e Fortes Online 2026',
+          name: `Gerador de Senhas Seguras e Fortes Online ${ACTIVE_YEAR}`,
           description: 'Gere senhas aleatórias, fortes e seguras com letras maiúsculas, minúsculas, números e símbolos. Proteja suas contas com criptografia local.',
           url: 'https://calculadorasalariobr.com.br/gerador-senhas',
           applicationCategory: 'UtilitiesApplication',
@@ -155,7 +156,7 @@ export default function PasswordGeneratorView() {
         <div className="mt-6 space-y-4">
           <div>
             <div className="flex justify-between items-center mb-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <label className="text-xs font-bold uppercase tracking-wider text-slate-500" htmlFor="password-generator-comprimento-da-senha">
                 Comprimento da Senha
               </label>
               <span className="text-sm font-black text-indigo-700">{length} caracteres</span>
@@ -167,13 +168,13 @@ export default function PasswordGeneratorView() {
                 max="64"
                 value={length}
                 onChange={(e) => setLength(Number(e.target.value))}
-                className="w-full accent-indigo-600"
-              />
+                className="w-full accent-indigo-600" id="password-generator-comprimento-da-senha" />
               <input
                 type="number"
                 min="6"
                 max="64"
                 value={length}
+                aria-label="Comprimento da senha (número)"
                 onChange={(e) => setLength(Math.min(64, Math.max(6, Number(e.target.value) || 6)))}
                 className="w-20 px-3 py-2 rounded-xl border border-slate-200 font-bold text-center text-slate-900"
               />

@@ -239,7 +239,15 @@ const IrpfView: React.FC = () => {
                   </span>
                   <p className="text-sm text-amber-950 pt-1">
                     Projeção anual de <strong>{formatCurrency(result.baseSalary * 12)}</strong> supera R$ 600.000/ano: alíquota mínima de referência{' '}
-                    <strong>{result.highIncomeEffectiveRate}%</strong> ({formatCurrency(result.highIncomeMinimumTaxAnnual ?? 0)}/ano no ajuste anual).
+                    <strong>{result.highIncomeEffectiveRate}%</strong>, ou seja, imposto mínimo de referência de{' '}
+                    <strong>{formatCurrency(result.highIncomeMinimumTaxAnnual ?? 0)}/ano</strong> — antes das deduções legais.
+                  </p>
+                  <p className="text-sm text-amber-950">
+                    Desse mínimo deduzem-se o IR devido, o IRRF já retido no ano e o redutor (art. 16-A, §3º): com IRRF
+                    estimado de <strong>{formatCurrency(result.taxValue * 12)}/ano</strong> já pago, o{' '}
+                    <strong>adicional estimado no ajuste anual é de {formatCurrency(result.highIncomeAdditionalTaxAnnual ?? 0)}/ano</strong>
+                    {(result.highIncomeAdditionalTaxAnnual ?? 0) === 0 &&
+                      ' — nenhum adicional a pagar, pois o imposto já retido supera o mínimo de referência.'}
                   </p>
                 </div>
               )}

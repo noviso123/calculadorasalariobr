@@ -3,7 +3,11 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 
-const POPULAR_LINKS: { to: string; label: string }[] = [
+// Fase 6 — F4-B1: lista única de links populares da 404. O `public/404.html`
+// (estático, servido pela Vercel) deve espelhar exatamente estes destinos —
+// o teste `phase6Content.test.ts` trava a igualdade entre as duas listas,
+// para que uma mudança aqui não fique só de um lado.
+export const POPULAR_LINKS: { to: string; label: string }[] = [
   { to: '/', label: 'Salário Líquido' },
   { to: '/ferias', label: 'Férias CLT' },
   { to: '/decimo-terceiro', label: '13º Salário' },

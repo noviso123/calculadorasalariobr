@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { Flame } from 'lucide-react';
@@ -59,7 +60,7 @@ export default function CalorieMacrosView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Calculadora de Calorias e Macronutrientes (TMB / TDEE) 2026</title>
+        <title>{`Calculadora de Calorias e Macronutrientes (TMB / TDEE) ${ACTIVE_YEAR}`}</title>
         <meta
           name="description"
           content="Calcule sua Taxa Metabólica Basal (TMB), gasto calórico diário (TDEE) e divisão ideal de proteínas, carboidratos e gorduras para emagrecer ou ganhar massa."
@@ -71,7 +72,7 @@ export default function CalorieMacrosView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Calculadora de Calorias e Macronutrientes (TMB / TDEE) 2026',
+          name: `Calculadora de Calorias e Macronutrientes (TMB / TDEE) ${ACTIVE_YEAR}`,
           description: 'Calcule sua Taxa Metabólica Basal (TMB), gasto calórico diário (TDEE) e divisão ideal de proteínas, carboidratos e gorduras para emagrecer ou ganhar massa.',
           url: 'https://calculadorasalariobr.com.br/calculadora-calorias',
           applicationCategory: 'HealthApplication',
@@ -95,7 +96,7 @@ export default function CalorieMacrosView() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="calorie-macros-peso-kg">
               Peso (kg)
             </label>
             <input
@@ -105,12 +106,11 @@ export default function CalorieMacrosView() {
               step="0.5"
               value={weight}
               onChange={(e) => setWeight(Number(e.target.value) || 0)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900"
-            />
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900" id="calorie-macros-peso-kg" />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="calorie-macros-altura-cm">
               Altura (cm)
             </label>
             <input
@@ -119,12 +119,11 @@ export default function CalorieMacrosView() {
               max="250"
               value={heightCm}
               onChange={(e) => setHeightCm(Number(e.target.value) || 0)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900"
-            />
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900" id="calorie-macros-altura-cm" />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="calorie-macros-idade-anos">
               Idade (anos)
             </label>
             <input
@@ -133,33 +132,32 @@ export default function CalorieMacrosView() {
               max="110"
               value={age}
               onChange={(e) => setAge(Number(e.target.value) || 0)}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900"
-            />
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 font-bold text-slate-900" id="calorie-macros-idade-anos" />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="calorie-macros-sexo-biologico">
               Sexo Biológico
             </label>
             <select
               value={sex}
               onChange={(e) => setSex(e.target.value as SexOption)}
               className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
-            >
+             id="calorie-macros-sexo-biologico">
               <option value="M">Masculino</option>
               <option value="F">Feminino</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="calorie-macros-nivel-de-atividade">
               Nível de Atividade
             </label>
             <select
               value={activity}
               onChange={(e) => setActivity(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
-            >
+             id="calorie-macros-nivel-de-atividade">
               <option value="1.2">Sedentário (1,2)</option>
               <option value="1.375">Leve — 1 a 3x/sem (1,375)</option>
               <option value="1.55">Moderado — 3 a 5x/sem (1,55)</option>
@@ -168,14 +166,14 @@ export default function CalorieMacrosView() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5" htmlFor="calorie-macros-objetivo">
               Objetivo
             </label>
             <select
               value={goal}
               onChange={(e) => setGoal(e.target.value as GoalOption)}
               className="w-full px-4 py-3 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
-            >
+             id="calorie-macros-objetivo">
               <option value="cut">Emagrecer (−400 kcal/dia)</option>
               <option value="maintain">Manter Peso (TDEE)</option>
               <option value="bulk">Ganhar Massa (+350 kcal/dia)</option>

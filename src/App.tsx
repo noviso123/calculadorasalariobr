@@ -287,7 +287,11 @@ const CalculatorPage = ({
 };
 
 const App: React.FC = () => {
-  const isMaintenance = false;
+  // Fase 6 — F4-B2: modo manutenção via variável de ambiente
+  // (VITE_MAINTENANCE_MODE=true no .env ou nas env vars da Vercel).
+  // O valor é embutido no build pelo Vite — ligar/desligar exige novo
+  // deploy, mas nenhuma alteração de código.
+  const isMaintenance = import.meta.env.VITE_MAINTENANCE_MODE === 'true';
 
   if (isMaintenance) {
     return <MaintenanceView />;

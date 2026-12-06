@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { Link } from 'react-router-dom';
@@ -25,7 +26,7 @@ export default function ExtraIncomeView() {
   return (
     <div className="space-y-6">
       <Helmet>
-        <title>Como Ganhar Renda Extra 2026: Ideias e Simulador de Meta</title>
+        <title>{`Como Ganhar Renda Extra ${ACTIVE_YEAR}: Ideias e Simulador de Meta`}</title>
         <meta
           name="description"
           content="Simule sua meta mensal de renda extra e descubra ideias práticas para complementar o salário nos fins de semana ou no tempo livre."
@@ -37,7 +38,7 @@ export default function ExtraIncomeView() {
         data={{
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
-          name: 'Como Ganhar Renda Extra 2026: Ideias e Simulador de Meta',
+          name: `Como Ganhar Renda Extra ${ACTIVE_YEAR}: Ideias e Simulador de Meta`,
           description: 'Simule sua meta mensal de renda extra e descubra ideias práticas para complementar o salário nos fins de semana ou no tempo livre.',
           url: 'https://calculadorasalariobr.com.br/como-ganhar-renda-extra',
           applicationCategory: 'FinanceApplication',
@@ -66,23 +67,22 @@ export default function ExtraIncomeView() {
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
             <div>
-              <label className="block text-xs font-bold text-emerald-800 mb-1">Quanto quer fazer por mês (R$)?</label>
+              <label className="block text-xs font-bold text-emerald-800 mb-1" htmlFor="extra-income-quanto-quer-fazer-por-mes-r">Quanto quer fazer por mês (R$)?</label>
               <input
                 type="number"
                 min="100"
                 step="100"
                 value={extraGoal}
                 onChange={(e) => setExtraGoal(Number(e.target.value) || 0)}
-                className="w-full px-4 py-2.5 rounded-xl border border-emerald-200 font-bold text-slate-900 bg-white"
-              />
+                className="w-full px-4 py-2.5 rounded-xl border border-emerald-200 font-bold text-slate-900 bg-white" id="extra-income-quanto-quer-fazer-por-mes-r" />
             </div>
             <div>
-              <label className="block text-xs font-bold text-emerald-800 mb-1">Disponibilidade</label>
+              <label className="block text-xs font-bold text-emerald-800 mb-1" htmlFor="extra-income-disponibilidade">Disponibilidade</label>
               <select
                 value={weekendsOnly ? 'weekends' : 'daily'}
                 onChange={(e) => setWeekendsOnly(e.target.value === 'weekends')}
                 className="w-full px-4 py-2.5 rounded-xl border border-emerald-200 font-semibold text-slate-800 bg-white"
-              >
+               id="extra-income-disponibilidade">
                 <option value="daily">Todos os dias úteis (~22 dias/mês)</option>
                 <option value="weekends">Apenas fins de semana (~8 dias/mês)</option>
               </select>
