@@ -10,6 +10,23 @@ import {
   calculatePisPasep,
 } from '../taxService';
 
+const EMPTY_EXTRAS = {
+  workload: 220,
+  hours50: 0,
+  hours100: 0,
+  hoursNight: 0,
+  hoursStandby: 0,
+  hoursInterjornada: 0,
+  includeDsr: true,
+};
+
+const EMPTY_CONSIGNED = {
+  monthlyInstallment: 0,
+  outstandingBalance: 0,
+  hasFgtsWarranty: false,
+  fgtsBalance: 0,
+};
+
 const assertAllFinite = (obj: unknown): void => {
   if (typeof obj === 'number') {
     expect(Number.isFinite(obj)).toBe(true);
@@ -79,10 +96,14 @@ describe('Bateria Massiva: Valores Picados e Extremos nos Motores de Cálculo (2
   it.each(edgeSalaries)('calculateSalary com salário picado R$ %s', (salary) => {
     const res = calculateSalary({
       grossSalary: salary,
+      includeDependents: true,
       dependents: 1,
       otherDiscounts: 0.08,
-      benefits: { vt: false, va: 0, vr: 0, healthPlan: 0 },
+      healthInsurance: 0,
+      transportVoucherPercent: 0,
+      includeTransportVoucher: false,
       alimony: 0,
+      includeExtras: true,
       extras: {
         workload: 220,
         hours50: 0.8,
@@ -90,10 +111,10 @@ describe('Bateria Massiva: Valores Picados e Extremos nos Motores de Cálculo (2
         hoursNight: 1.09,
         hoursStandby: 0,
         hoursInterjornada: 0,
-        hazardPay: 0,
-        insalubrity: 0,
+        includeDsr: true,
       },
-      useSimplifiedDiscount: true,
+      includeConsigned: false,
+      consigned: EMPTY_CONSIGNED,
     });
     assertAllFinite(res);
     expect(res.netSalary).toBeGreaterThanOrEqual(0);
@@ -103,9 +124,13 @@ describe('Bateria Massiva: Valores Picados e Extremos nos Motores de Cálculo (2
     const res = calculateThirteenth({
       grossSalary: salary,
       monthsWorked: 7,
+      includeDependents: false,
       dependents: 0,
       alimony: 0,
-      advancePaid: 0.08,
+      includeExtras: false,
+      extras: EMPTY_EXTRAS,
+      includeConsigned: false,
+      consigned: EMPTY_CONSIGNED,
     });
     assertAllFinite(res);
   });
@@ -113,11 +138,17 @@ describe('Bateria Massiva: Valores Picados e Extremos nos Motores de Cálculo (2
   it.each(edgeSalaries)('calculateVacation com salário picado R$ %s', (salary) => {
     const res = calculateVacation({
       grossSalary: salary,
-      days: 20,
-      sellTenDays: true,
+      includeDependents: true,
       dependents: 1,
+      daysTaken: 20,
+      sellDays: true,
+      daysSold: 10,
       advanceThirteenth: false,
       alimony: 0,
+      includeExtras: false,
+      extras: EMPTY_EXTRAS,
+      includeConsigned: false,
+      consigned: EMPTY_CONSIGNED,
     });
     assertAllFinite(res);
   });
@@ -125,14 +156,19 @@ describe('Bateria Massiva: Valores Picados e Extremos nos Motores de Cálculo (2
   it.each(edgeSalaries)('calculateTermination com salário picado R$ %s', (salary) => {
     const res = calculateTermination({
       grossSalary: salary,
-      reason: 'without_cause',
-      noticeType: 'indemnified',
-      daysWorkedInMonth: 13,
-      monthsWorkedInYear: 6,
-      yearsWorked: 2,
-      fgtsBalance: salary * 1.5,
-      dependents: 0,
+      startDate: '2024-01-10',
+      endDate: '2026-12-03',
+      reason: 'dismissal_no_cause',
+      noticeStatus: 'indemnified',
       hasExpiredVacation: false,
+      thirteenthAdvancePaid: false,
+      includeDependents: false,
+      dependents: 0,
+      includeExtras: false,
+      extras: EMPTY_EXTRAS,
+      includeConsigned: false,
+      consigned: EMPTY_CONSIGNED,
+      fgtsBalanceOverride: salary * 1.5,
     });
     assertAllFinite(res);
   });
@@ -143,26 +179,36 @@ describe('Bateria Massiva: Valores Picados e Extremos nos Motores de Cálculo (2
       workload: 220,
       hours50: 1.09,
       hours100: 0.08,
+      hoursNight: 0,
+      hoursStandby: 0,
+      hoursInterjornada: 0,
+      applyNightHourReduction: false,
       businessDays: 22,
-      sundaysAndHolidays: 4,
+      restDays: 4,
+      includeDsr: true,
+      dependents: 0,
     });
     assertAllFinite(res);
   });
 
   it.each(edgeSalaries)('calculateUnemploymentBenefit com salário picado R$ %s', (salary) => {
     const res = calculateUnemploymentBenefit({
-      avgSalaryLast3Months: salary,
-      monthsWorkedLast36: 18,
-      timesRequested: 0,
+      salary1: salary,
+      salary2: salary,
+      salary3: salary,
+      monthsWorked: 18,
+      requestNumber: 1,
     });
     assertAllFinite(res);
   });
 
   it.each(edgeSalaries)('calculatePisPasep com salário picado R$ %s', (salary) => {
     const res = calculatePisPasep({
-      avgMonthlyIncome: salary,
-      monthsWorked: 8,
+      averageMonthlySalary: salary,
+      monthsWorkedInBaseYear: 8,
       yearsRegistered: 6,
+      employerReportedEsocial: true,
+      birthMonth: 1,
     });
     assertAllFinite(res);
   });

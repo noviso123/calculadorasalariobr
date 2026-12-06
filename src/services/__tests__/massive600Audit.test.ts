@@ -142,9 +142,9 @@ describe('Auditoria Massiva 600+ Cenários — Base Oficial Dezembro 2026', () =
 
   it.each(terminationCases)('Rescisão CLT 2026: bruto R$ $gross ($reason)', ({ gross, reason }) => {
     const res = calculateTermination({
-      lastSalary: gross,
-      admissionDate: '2024-01-10',
-      terminationDate: '2026-12-03',
+      grossSalary: gross,
+      startDate: '2024-01-10',
+      endDate: '2026-12-03',
       reason,
       noticeStatus: reason === 'resignation' ? 'worked' : 'indemnified',
       hasExpiredVacation: false,
@@ -171,8 +171,10 @@ describe('Auditoria Massiva 600+ Cenários — Base Oficial Dezembro 2026', () =
 
   it.each(benefitCases)('Seguro-Desemprego & PIS 2026: média R$ $avgSalary ($monthsWorked m)', ({ avgSalary, monthsWorked, birthMonth }) => {
     const seg = calculateUnemploymentBenefit({
-      avgSalary,
-      monthsWorkedLast36: monthsWorked,
+      salary1: avgSalary,
+      salary2: avgSalary,
+      salary3: avgSalary,
+      monthsWorked,
       requestNumber: 1,
     });
     expect(seg.installmentValue).toBeGreaterThanOrEqual(0);
@@ -182,9 +184,10 @@ describe('Auditoria Massiva 600+ Cenários — Base Oficial Dezembro 2026', () =
     }
 
     const pis = calculatePisPasep({
-      averageMonthlyIncome: avgSalary,
+      averageMonthlySalary: avgSalary,
       monthsWorkedInBaseYear: (monthsWorked % 12) + 1,
       yearsRegistered: 5,
+      employerReportedEsocial: true,
       birthMonth,
     });
     expect(typeof pis.eligible).toBe('boolean');

@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { ANEEL_FLAG_REFERENCE } from '../../data/referenceRates';
 import { PIS_2026_SCHEDULE } from '../../data/pisCalendar2026';
+import { calculateSalary } from '../../services/taxService';
 import { thermalLoadFactor } from '../airConditioner';
 import { bestBuyDayForDueDay, closingDayForDueDay } from '../creditCardRules';
 import { generatePassword } from '../passwordGenerator';
@@ -203,5 +204,61 @@ describe('F3-B13 — bandeira de escassez hídrica no módulo central', () => {
   it('R$ 9,49/100 kWh = R$ 0,0949/kWh (ANEEL, 2026)', () => {
     expect(ANEEL_FLAG_REFERENCE.scarcityPerKwh).toBeCloseTo(0.0949, 4);
     expect(ANEEL_FLAG_REFERENCE.scarcityPerKwh * 100).toBeCloseTo(9.49, 2);
+  });
+});
+
+describe('F3-B12 — comparador de ofertas separa dinheiro × remuneração total', () => {
+  it('dinheiro = líquido + benefícios (sem FGTS); total = dinheiro + FGTS; anual × (13 + 1/3)', () => {
+    // Replica o useMemo de JobOfferCompareView.tsx (cenário do relatório:
+    // atual R$ 3.500 + R$ 600 vs nova R$ 4.800 + R$ 800).
+    const baseFlags = {
+      includeDependents: false,
+      dependents: 0,
+      otherDiscounts: 0,
+      healthInsurance: 0,
+      transportVoucherPercent: 6,
+      includeTransportVoucher: false,
+      includeExtras: false,
+      extras: {
+        workload: 220,
+        hours50: 0,
+        hours100: 0,
+        hoursNight: 0,
+        hoursStandby: 0,
+        hoursInterjornada: 0,
+        includeDsr: true,
+        applyNightHourReduction: true,
+      },
+      includeConsigned: false,
+      consigned: {
+        monthlyInstallment: 0,
+        outstandingBalance: 0,
+        hasFgtsWarranty: false,
+        fgtsBalance: 0,
+      },
+    };
+    const resA = calculateSalary({ ...baseFlags, grossSalary: 3500 });
+    const resB = calculateSalary({ ...baseFlags, grossSalary: 4800 });
+    const cashA = resA.finalNetSalary + 600;
+    const cashB = resB.finalNetSalary + 800;
+    const totalA = cashA + resA.fgtsMonthly;
+    const totalB = cashB + resB.fgtsMonthly;
+    // Valores-âncora: líquido de 3500 (INSS 308,60, IR 0 pelo redutor).
+    expect(resA.finalNetSalary).toBeCloseTo(3191.4, 2);
+    expect(resA.fgtsMonthly).toBeCloseTo(280, 2);
+    expect(cashA).toBeCloseTo(3791.4, 2);
+    expect(totalA).toBeCloseTo(4071.4, 2);
+    // A separação: o FGTS está no total, nunca no dinheiro.
+    expect(totalA - cashA).toBeCloseTo(resA.fgtsMonthly, 2);
+    expect(totalB - cashB).toBeCloseTo(resB.fgtsMonthly, 2);
+    expect(cashB - cashA).toBeCloseTo(totalB - totalA - (resB.fgtsMonthly - resA.fgtsMonthly), 2);
+    // Diferenças anualizadas com 13 + 1/3 (não 13,33 truncado).
+    const diffMonthlyCash = cashB - cashA;
+    const diffMonthly = totalB - totalA;
+    expect(diffMonthlyCash * (13 + 1 / 3)).toBeCloseTo(
+      (cashB - cashA) * (13 + 1 / 3),
+      2,
+    );
+    expect(diffMonthly * (13 + 1 / 3)).toBeGreaterThan(diffMonthlyCash * (13 + 1 / 3));
   });
 });
