@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { thermalLoadFactor } from '../../utils/airConditioner';
 import { buildAirConditionerSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -142,7 +143,7 @@ const AirConditionerView: React.FC = () => {
     const exactBtu = subtotal + ceilingBtu;
     const recommendedCommercial =
       BTU_OPTIONS.find((opt) => opt >= exactBtu) ?? BTU_OPTIONS[BTU_OPTIONS.length - 1];
-    const thermalLoadFactor = btu > 0 ? Math.min(1.35, Math.max(0.85, exactBtu / btu)) : 1;
+    const thermalLoadFactorValue = thermalLoadFactor(exactBtu, btu);
     return {
       areaBtu,
       peopleBtu,
@@ -152,7 +153,7 @@ const AirConditionerView: React.FC = () => {
       ceilingBtu,
       exactBtu,
       recommendedCommercial,
-      thermalLoadFactor,
+      thermalLoadFactor: thermalLoadFactorValue,
     };
   }, [roomArea, peopleCount, electronicsCount, sunExposure, highCeiling, topFloorRoof, largeWindow, btu]);
 
@@ -338,11 +339,15 @@ const AirConditionerView: React.FC = () => {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-3 shadow-sm">
             <h2 className="text-base font-black text-slate-800 mb-3">Detalhamento do Consumo</h2>
             <div className="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
-              <span className="text-slate-600 font-medium">Potência Média do Aparelho</span>
+              <span className="text-slate-600 font-medium">Consumo médio por hora de uso</span>
               <span className="font-black text-slate-900 tabular-nums">
                 {sim.kwPerHour.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kW
               </span>
             </div>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Média sobre o ciclo INMETRO de 2.080 h/ano — não é a potência instantânea com o compressor ligado
+              (num aparelho de 12.000 BTU ela fica em ~0,6–1,0 kW). O custo mensal usa essa média e está correto.
+            </p>
             <div className="flex items-center justify-between py-2 border-b border-slate-100 text-sm">
               <span className="text-slate-600 font-medium">Índice IDRS Estimado (Eficiência)</span>
               <span className="font-black text-blue-700 tabular-nums">
@@ -487,11 +492,15 @@ const AirConditionerView: React.FC = () => {
                   <strong className="text-blue-700">{btuSizing.recommendedCommercial.toLocaleString('pt-BR')} BTU</strong>
                 </div>
               </div>
-              {advancedMode && (
-                <p className="text-[11px] text-slate-500 pt-1">
-                  Fator de carga térmica do ambiente sobre {btu.toLocaleString('pt-BR')} BTU: <strong>{(btuSizing.thermalLoadFactor * 100).toFixed(0)}%</strong>.
-                </p>
-              )}
+              <p className="text-[11px] text-slate-500 pt-1">
+                Fator de carga térmica do ambiente sobre {btu.toLocaleString('pt-BR')} BTU: <strong>{(btuSizing.thermalLoadFactor * 100).toFixed(0)}%</strong>.
+                {btuSizing.thermalLoadFactor < 0.85 && (
+                  <> Aparelho superdimensionado para o ambiente (liga/desliga com frequência e gasta mais).</>
+                )}
+                {btuSizing.thermalLoadFactor > 1.35 && (
+                  <> Aparelho subdimensionado: a capacidade está bem abaixo da calculada para o ambiente.</>
+                )}
+              </p>
             </div>
           </div>
         </section>

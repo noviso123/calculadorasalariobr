@@ -326,6 +326,12 @@ const WorkedHoursView: React.FC = () => {
             ))}
           </div>
 
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            Convenção desta calculadora: em domingo/feriado, apenas as horas além da meta diária entram dobradas
+            no banco (2:1 sobre o excedente); as horas até a meta contam 1:1. O pagamento do feriado trabalhado
+            em dinheiro (100% sobre o dia) segue a CLT e o acordo coletivo — confira o seu acordo.
+          </p>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label className="inline-flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer select-none">
               <input

@@ -110,19 +110,25 @@ export function buildCompareSummaryText(input: {
   return segments.join('\n');
 }
 
-/** Comparador de empregos: `->` → `→` e ano-base (M3 + baixo). */
+/** Comparador de empregos: `->` → `→` e ano-base (M3 + baixo).
+ * F3-B12: dinheiro na mão separado da remuneração total (com FGTS). */
 export function buildJobOfferSummaryText(input: {
   netCurrent: number;
   netNew: number;
   benefitsCurrent: number;
   benefitsNew: number;
   diffMonthlyTotal: number;
+  diffMonthlyCash?: number;
 }): string {
-  return [
+  const lines = [
     `Comparador de Empregos ${ACTIVE_YEAR}: Salário Líquido Atual ${formatCurrency(input.netCurrent)} vs Novo Líquido ${formatCurrency(input.netNew)}`,
     `Benefícios: ${formatCurrency(input.benefitsCurrent)} → ${formatCurrency(input.benefitsNew)}`,
-    `Diferença Total: ${formatCurrency(input.diffMonthlyTotal)}/mês`,
-  ].join('\n');
+  ];
+  if (typeof input.diffMonthlyCash === 'number') {
+    lines.push(`Diferença em dinheiro na mão: ${formatCurrency(input.diffMonthlyCash)}/mês`);
+  }
+  lines.push(`Diferença na remuneração total (com FGTS): ${formatCurrency(input.diffMonthlyTotal)}/mês`);
+  return lines.join('\n');
 }
 
 /**

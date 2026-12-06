@@ -83,6 +83,10 @@ const EmergencyFundView: React.FC = () => {
             />
           </div>
           <InputGroup label="Quanto Consegue Guardar por Mês (R$)" value={monthlySavings} onChange={(v) => setMonthlySavings(Math.max(0, Number(v)))} isCurrency />
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            Cálculo conservador: o prazo ignora qualquer rendimento sobre o valor guardado (como se ficasse
+            parado). Na prática, aplicado, a reserva cresce com os juros e a meta chega antes.
+          </p>
         </section>
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">

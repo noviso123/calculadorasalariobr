@@ -244,7 +244,9 @@ const CreatorIncomeView: React.FC = () => {
             <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
               DAS pela alíquota efetiva do Anexo III (LC 123/2006) sobre o faturamento anual — 6% até R$ 180 mil/ano,
               subindo por faixa acima disso. Se o Fator R (folha de pagamento ÷ faturamento) for menor que 28%, o
-              enquadramento cai no Anexo V (a partir de 15,5%).
+              enquadramento cai no Anexo V (a partir de 15,5%). Simplificação: o pró-labore é fixo em 28% do
+              faturamento (mínimo para manter o Fator R, limitado ao teto do INSS) — o valor real pode ser maior
+              ou menor conforme a folha da empresa.
             </p>
             <Row
               label={sim.meiEligible ? 'Melhor Cenário: Líquido MEI' : 'Melhor Cenário: Líquido Simples PJ'}

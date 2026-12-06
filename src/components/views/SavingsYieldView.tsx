@@ -105,6 +105,7 @@ const SavingsYieldView: React.FC = () => {
           <InputGroup label="Taxa Selic Anual (%)" value={selicRate} onChange={(v) => setSelicRate(clampNumber(v, 0, 100, SELIC_REFERENCE.annualPct))} warning={selicRate > 20 ? 'Selic acima de 20% a.a. está fora do usual — confira o valor digitado.' : undefined} />
           <p className="text-[11px] text-slate-500 leading-relaxed">
             Selic {SELIC_REFERENCE.annualPct.toLocaleString('pt-BR')}% a.a. — {referenceLabel(SELIC_REFERENCE.source, SELIC_REFERENCE.reference)}.
+            A TR é estimada em ~0,1% a.m. (valor ilustrativo — a TR real varia mês a mês, conforme o Banco Central).
           </p>
         </section>
 

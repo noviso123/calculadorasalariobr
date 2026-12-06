@@ -271,6 +271,12 @@ export default function UnitConverterView() {
               {currentUnits.find((u) => u.id === toUnit)?.label}
             </span>
           </p>
+          {category === 'dados' && (
+            <p className="text-[11px] text-indigo-800 mt-2 leading-relaxed">
+              Dados digitais na base 1024 (padrão de sistemas operacionais — 1 KB = 1.024 B, 1 MB = 1.024 KB).
+              O SI define 1 kB = 1.000 B (nessa convenção, 1 MB = 1.000.000 B).
+            </p>
+          )}
         </div>
       </div>
 

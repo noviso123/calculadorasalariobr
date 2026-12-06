@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { InputGroup, ShareResultActions } from '../Shared';
+import { bestBuyDayForDueDay } from '../../utils/creditCardRules';
 import { buildCreditCardsSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -57,11 +58,7 @@ const CreditCardsView: React.FC = () => {
   const [category, setCategory] = useState<CardCategory>('todos');
   const [dueDay, setDueDay] = useState<number>(10);
 
-  const bestBuyDay = useMemo(() => {
-    // Regra prática: fechamento ocorre ~7 a 10 dias antes do vencimento
-    const d = ((dueDay - 8 + 30) % 30) || 30;
-    return d;
-  }, [dueDay]);
+  const bestBuyDay = useMemo(() => bestBuyDayForDueDay(dueDay), [dueDay]);
 
   const filtered = useMemo(
     () => (category === 'todos' ? CARD_OPTIONS : CARD_OPTIONS.filter((c) => c.category === category)),
@@ -137,6 +134,9 @@ const CreditCardsView: React.FC = () => {
         <div className="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-indigo-950">
           <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 block">Melhor Dia de Compra Estimado</span>
           <span className="text-xl font-black">Dia {bestBuyDay} de cada mês</span>
+          <span className="block text-[11px] font-semibold text-indigo-800 mt-1">
+            Dia seguinte ao fechamento da fatura (cerca de 8 dias antes do vencimento): a compra entra na próxima fatura.
+          </span>
         </div>
       </div>
 

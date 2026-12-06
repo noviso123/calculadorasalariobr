@@ -60,7 +60,10 @@ const RemoteForeignSalaryView: React.FC = () => {
 
     const monthlySavings = netPj - netPf;
     const annualBrl = netPj * 12;
-    const meiEligible = netReceivedBrl * 12 <= 81000;
+    // M19: o limite do MEI incide sobre a RECEITA BRUTA (antes da taxa da
+    // plataforma), não sobre o líquido — antes usava o líquido e podia
+    // mostrar como elegível quem já estourou o teto.
+    const meiEligible = grossBrl * 12 <= 81000;
 
     return {
       grossBrl,
@@ -229,6 +232,12 @@ const RemoteForeignSalaryView: React.FC = () => {
             <Row label="IRRF sobre Pró-Labore" value={-sim.irpfPj} isNegative />
             <Row label="Contabilidade Mensal" value={-accountingFee} isNegative />
             <Row label="Líquido Final no Bolso (PJ)" value={sim.netPj} highlight isPositive />
+            <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
+              Simplificação: a isenção de PIS/COFINS/ISS na exportação de serviços é modelada como uma redução
+              de ~48% na alíquota do Simples (fator 0,52 sobre a alíquota-base) — estimativa, sem fonte oficial
+              única; o valor exato depende da composição do DAS e da atividade. A elegibilidade ao MEI usa a
+              receita bruta anual (limite R$ 81.000/ano).
+            </p>
           </div>
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

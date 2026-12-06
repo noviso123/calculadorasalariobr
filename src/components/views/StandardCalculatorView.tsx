@@ -76,7 +76,9 @@ export default function StandardCalculatorView() {
     const fullExpr = `${expression}${display}`.replace(/×/g, '*').replace(/÷/g, '/');
     try {
       // Safe math evaluation for arithmetic + Math.* functions
-      const sanitized = fullExpr.replace(/[^0-9+\-*/().%\s]/g, '');
+      // F3-B8: o `%` era aceito aqui mas não existe tecla nem atalho para
+      // ele (código morto — `10 % 3` seria resto da divisão em JS).
+      const sanitized = fullExpr.replace(/[^0-9+\-*/().\s]/g, '');
       if (!sanitized.trim()) return;
       const fn = new Function(`"use strict"; return (${sanitized});`);
       const raw = fn();

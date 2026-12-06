@@ -53,15 +53,24 @@ const JobOfferCompareView: React.FC = () => {
   const comp = useMemo(() => {
     const resA = calculateSalary({ ...baseSalaryFlags, grossSalary: salaryA });
     const resB = calculateSalary({ ...baseSalaryFlags, grossSalary: salaryB });
-    const totalA = resA.finalNetSalary + benefitsA + resA.fgtsMonthly;
-    const totalB = resB.finalNetSalary + benefitsB + resB.fgtsMonthly;
+    // F3-B12: separar "dinheiro na mão" (líquido + benefícios) da
+    // "remuneração total" (que soma o FGTS — 8% que não é dinheiro na
+    // mão, fica retido na conta vinculada).
+    const cashA = resA.finalNetSalary + benefitsA;
+    const cashB = resB.finalNetSalary + benefitsB;
+    const totalA = cashA + resA.fgtsMonthly;
+    const totalB = cashB + resB.fgtsMonthly;
     return {
       resA,
       resB,
+      cashA,
+      cashB,
       totalA,
       totalB,
+      diffMonthlyCash: cashB - cashA,
       diffMonthly: totalB - totalA,
       diffAnnual: (totalB - totalA) * (13 + 1 / 3),
+      diffAnnualCash: (cashB - cashA) * (13 + 1 / 3),
     };
   }, [salaryA, benefitsA, salaryB, benefitsB]);
 
@@ -84,8 +93,11 @@ const JobOfferCompareView: React.FC = () => {
         // líquido e os benefícios iam para o PDF.
         ['FGTS mensal atual (8%)', formatCurrency(comp.resA.fgtsMonthly)],
         ['FGTS mensal novo (8%)', formatCurrency(comp.resB.fgtsMonthly)],
-        ['Total geral atual (líquido + benefícios + FGTS)', formatCurrency(comp.totalA)],
-        ['Total geral nova proposta (líquido + benefícios + FGTS)', formatCurrency(comp.totalB)],
+        ['Dinheiro na mão atual (líquido + benefícios)', formatCurrency(comp.cashA)],
+        ['Dinheiro na mão nova proposta (líquido + benefícios)', formatCurrency(comp.cashB)],
+        ['Diferença mensal em dinheiro', formatCurrency(comp.diffMonthlyCash)],
+        ['Remuneração total atual (líquido + benefícios + FGTS)', formatCurrency(comp.totalA)],
+        ['Remuneração total nova proposta (líquido + benefícios + FGTS)', formatCurrency(comp.totalB)],
         ['Diferença anual estimada (com 13º e férias)', formatCurrency(comp.diffAnnual)],
       ],
     });
@@ -153,6 +165,7 @@ const JobOfferCompareView: React.FC = () => {
           netNew: comp.resB.finalNetSalary,
           benefitsCurrent: benefitsA,
           benefitsNew: benefitsB,
+          diffMonthlyCash: comp.diffMonthlyCash,
           diffMonthlyTotal: comp.diffMonthly,
         })}
         shareUrl="https://calculadorasalariobr.com.br/trocar-emprego"
@@ -167,10 +180,18 @@ const JobOfferCompareView: React.FC = () => {
         <Row label="Diferença em Benefícios" value={benefitsB - benefitsA} />
         <Row label="FGTS Mensal Atual (8%)" value={comp.resA.fgtsMonthly} />
         <Row label="Novo FGTS Mensal (8%)" value={comp.resB.fgtsMonthly} isPositive />
-        <Row label="Total Geral Atual (Líquido + Benefícios + FGTS)" value={comp.totalA} />
-        <Row label="Total Geral Nova Proposta (Líquido + Benefícios + FGTS)" value={comp.totalB} highlight />
-        <Row label="Diferença Mensal Total (com benefícios e FGTS)" value={comp.diffMonthly} isPositive={comp.diffMonthly >= 0} />
+        <Row label="Dinheiro na Mão Atual (líquido + benefícios)" value={comp.cashA} />
+        <Row label="Dinheiro na Mão Nova Proposta (líquido + benefícios)" value={comp.cashB} highlight isPositive />
+        <Row label="Diferença Mensal em Dinheiro" value={comp.diffMonthlyCash} isPositive={comp.diffMonthlyCash >= 0} />
+        <Row label="Remuneração Total Atual (líquido + benefícios + FGTS)" value={comp.totalA} />
+        <Row label="Remuneração Total Nova Proposta (líquido + benefícios + FGTS)" value={comp.totalB} highlight />
+        <Row label="Diferença Mensal na Remuneração Total (com FGTS)" value={comp.diffMonthly} isPositive={comp.diffMonthly >= 0} />
         <Row label="Diferença Anual Estimada (com 13º e Férias)" value={comp.diffAnnual} highlight />
+        <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
+          O FGTS (8%) não é dinheiro na mão — fica retido na conta vinculada e só pode ser sacado nas
+          hipóteses legais (demissão sem justa causa, saque-aniversário, compra de imóvel etc.). Compare
+          as ofertas primeiro pelo dinheiro na mão; a remuneração total inclui o FGTS como benefício diferido.
+        </p>
       </div>
     </div>
   );

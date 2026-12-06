@@ -5,6 +5,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { buildPrint3DShare } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
+import { calculatePrint3DCost } from '../../utils/print3dCost';
 import { usePrintPdf } from '../../hooks/usePrintPdf';
 import Schema from '../Schema';
 import { PRINT3D_ITEM_PRESETS as ITEM_PRESETS, Print3DItemPreset as ItemPreset } from '../../data/print3dCatalog';
@@ -20,7 +21,7 @@ interface PrinterPreset {
   maintenancePerHour: number;
 }
 
-const PRINTER_CATALOG: PrinterPreset[] = [
+export const PRINTER_CATALOG: PrinterPreset[] = [
   { id: 'bambu-a1-mini', name: 'Bambu Lab A1 Mini (FDM)', tech: 'FDM', watts: 95, price: 2100, lifespanHours: 3500, maintenancePerHour: 0.55 },
   { id: 'bambu-a1', name: 'Bambu Lab A1 (FDM)', tech: 'FDM', watts: 120, price: 2900, lifespanHours: 3500, maintenancePerHour: 0.65 },
   { id: 'bambu-p1s', name: 'Bambu Lab P1S (FDM Fechada)', tech: 'FDM', watts: 135, price: 4900, lifespanHours: 4000, maintenancePerHour: 0.80 },
@@ -64,8 +65,10 @@ const Print3DCostView: React.FC = () => {
   const [kwhPrice, setKwhPrice] = useState<number>(0.95);
 
   // 3. Desgaste, Manutenção e Taxa de Falha
-  const [printerPrice, setPrinterPrice] = useState<number>(2800);
-  const [printerLifespanHours, setPrinterLifespanHours] = useState<number>(3000);
+  // M15: estado inicial a partir do catálogo — a Bambu A1 selecionada
+  // custa R$ 2.900 com vida útil de 3.500 h (antes: R$ 2.800/3.000 h).
+  const [printerPrice, setPrinterPrice] = useState<number>(2900);
+  const [printerLifespanHours, setPrinterLifespanHours] = useState<number>(3500);
   const [maintenancePerHour, setMaintenancePerHour] = useState<number>(0.65);
   const [failureRatePercent, setFailureRatePercent] = useState<number>(5);
 
@@ -100,78 +103,31 @@ const Print3DCostView: React.FC = () => {
     setPackagingCost(item.packaging);
   };
 
-  const sim = useMemo(() => {
-    const totalPrintHours = Math.max(0.01, printHours + printMinutes / 60);
-
-    // Material com perda/suportes
-    const effectiveGrams = partWeightGrams * (1 + wastePercent / 100);
-    const materialCost = (effectiveGrams / 1000) * filamentPricePerKg;
-
-    // Energia elétrica
-    const kwhUsed = (printerWatts / 1000) * totalPrintHours;
-    const energyCost = kwhUsed * kwhPrice;
-
-    // Depreciação + Manutenção
-    const depreciationPerHour = printerLifespanHours > 0 ? printerPrice / printerLifespanHours : 0;
-    const depreciationCost = depreciationPerHour * totalPrintHours;
-    const maintenanceCost = maintenancePerHour * totalPrintHours;
-
-    // Mão de obra + embalagem
-    const laborCost = (laborMinutes / 60) * laborHourlyRate;
-
-    // Subtotal direto antes de risco de falha
-    const baseProductionCost = materialCost + energyCost + depreciationCost + maintenanceCost + laborCost + packagingCost;
-
-    // Reserva para falhas/refugo sobre material + energia + máquina
-    const failureReserve = (materialCost + energyCost + depreciationCost + maintenanceCost) * (failureRatePercent / 100);
-
-    const totalProductionCost = baseProductionCost + failureReserve;
-
-    // Preço de venda = Custo / (1 - (%Taxas + %Impostos + %MargemLíquida))
-    const totalDeductionPct = marketplaceFeePercent + taxPercent + desiredProfitPercent;
-    const denominator = Math.max(0.05, 1 - totalDeductionPct / 100);
-    const suggestedPrice = totalProductionCost / denominator;
-
-    const effectiveSellingPrice = suggestedPrice * (1 - discountPercent / 100);
-    const marketplaceFeeValue = effectiveSellingPrice * (marketplaceFeePercent / 100);
-    const taxValue = effectiveSellingPrice * (taxPercent / 100);
-    const netProfitValue = effectiveSellingPrice - totalProductionCost - marketplaceFeeValue - taxValue;
-    const realNetMarginPct = effectiveSellingPrice > 0 ? (netProfitValue / effectiveSellingPrice) * 100 : 0;
-    const markupMultiplier = totalProductionCost > 0 ? effectiveSellingPrice / totalProductionCost : 0;
-    const breakEvenPrice =
-      1 - (marketplaceFeePercent + taxPercent) / 100 > 0
-        ? totalProductionCost / (1 - (marketplaceFeePercent + taxPercent) / 100)
-        : totalProductionCost;
-
-    const discountedPrice = effectiveSellingPrice;
-    const discountedNetProfit = netProfitValue;
-    const discountedMarginPct = realNetMarginPct;
-
-    return {
-      totalPrintHours,
-      effectiveGrams,
-      materialCost,
-      kwhUsed,
-      energyCost,
-      depreciationCost,
-      maintenanceCost,
-      laborCost,
-      failureReserve,
-      totalProductionCost,
-      suggestedPrice: effectiveSellingPrice,
-      originalSuggestedPrice: suggestedPrice,
-      marketplaceFeeValue,
-      taxValue,
-      netProfitValue,
-      realNetMarginPct,
-      markupMultiplier,
-      breakEvenPrice,
-      discountedPrice,
-      discountedNetProfit,
-      discountedMarginPct,
-      exceedsMarginCap: totalDeductionPct >= 95,
-    };
-  }, [
+  // Fórmula extraída para `src/utils/print3dCost.ts` (testável) — o
+  // cálculo aqui é só a chamada, com os mesmos inputs da tela.
+  const sim = useMemo(
+    () =>
+      calculatePrint3DCost({
+        filamentPricePerKg,
+        partWeightGrams,
+        wastePercent,
+        printHours,
+        printMinutes,
+        printerWatts,
+        kwhPrice,
+        printerPrice,
+        printerLifespanHours,
+        maintenancePerHour,
+        failureRatePercent,
+        laborMinutes,
+        laborHourlyRate,
+        packagingCost,
+        marketplaceFeePercent,
+        taxPercent,
+        desiredProfitPercent,
+        discountPercent,
+      }),
+    [
     filamentPricePerKg,
     partWeightGrams,
     wastePercent,
@@ -569,6 +525,17 @@ const Print3DCostView: React.FC = () => {
             </div>
           )}
 
+          {sim.exceedsMarginCap && (
+            <div role="alert" className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950 text-xs space-y-1">
+              <p className="font-black uppercase tracking-wider">Atenção: taxas + imposto + margem ≥ 95%</p>
+              <p>
+                Com {marketplaceFeePercent}% de taxa + {taxPercent}% de imposto + {desiredProfitPercent}% de margem,
+                quase todo o preço de venda vai para deduções e o preço sugerido explode (até 20× o custo).
+                Reduza a margem ou as taxas para um preço realista.
+              </p>
+            </div>
+          )}
+
           {discountPercent > 0 && (
             <div
               className={`p-4 rounded-2xl border text-xs space-y-2 ${
@@ -665,7 +632,7 @@ const Print3DCostView: React.FC = () => {
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
             <h2 className="text-base font-black text-slate-800 mb-3">Detalhamento Completo de Custos e Venda</h2>
-            <Row label={`Material (${sim.effectiveGrams.toFixed(1)}g c/ perdas)`} value={sim.materialCost} />
+            <Row label={`Material (${sim.effectiveGrams.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} g c/ perdas)`} value={sim.materialCost} />
             <Row label={`Energia Elétrica (${sim.kwhUsed.toFixed(2)} kWh)`} value={sim.energyCost} />
             <Row label="Depreciação da Impressora" value={sim.depreciationCost} />
             <Row label="Manutenção / Bico / Mesa" value={sim.maintenanceCost} />

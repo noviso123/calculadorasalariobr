@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { KeyRound, RefreshCw, Copy, Check, ShieldCheck } from 'lucide-react';
 import { copyTextWithFallback } from '../../utils/copyText';
+import { generatePassword as generatePasswordPure } from '../../utils/passwordGenerator';
 
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const LOWER = 'abcdefghijklmnopqrstuvwxyz';
@@ -34,14 +35,15 @@ export default function PasswordGeneratorView() {
 
   const generatePassword = useCallback(() => {
     if (typeof window === 'undefined' || !window.crypto?.getRandomValues) return;
-    const arr = new Uint32Array(length);
-    window.crypto.getRandomValues(arr);
-    let res = '';
-    for (let i = 0; i < length; i++) {
-      res += charset[arr[i] % charset.length];
-    }
-    setPassword(res);
-  }, [length, charset]);
+    // M14: 1 caractere garantido de cada classe marcada + embaralhamento
+    // (antes o sorteio do pool unido podia gerar senha sem nenhuma classe
+    // marcada — com 6 caracteres, em ~15–25% dos casos).
+    const random = new Uint32Array(length * 2);
+    window.crypto.getRandomValues(random);
+    setPassword(
+      generatePasswordPure(length, { upper: useUpper, lower: useLower, numbers: useNumbers, symbols: useSymbols, avoidAmbiguous }, random),
+    );
+  }, [length, useUpper, useLower, useNumbers, useSymbols, avoidAmbiguous]);
 
   useEffect(() => {
     const rafId = requestAnimationFrame(() => {
@@ -108,6 +110,7 @@ export default function PasswordGeneratorView() {
             </h1>
             <p className="text-sm text-slate-500">
               Geração 100% local via Web Crypto API — nenhuma senha é enviada ou salva em servidor.
+              Cada senha gerada contém ao menos um caractere de cada classe marcada.
             </p>
           </div>
         </div>

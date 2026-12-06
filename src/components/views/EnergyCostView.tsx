@@ -3,18 +3,22 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
+import { ANEEL_FLAG_REFERENCE, referenceLabel } from '../../data/referenceRates';
 import { buildEnergyCostSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
 import { Zap } from 'lucide-react';
 
-type TariffFlag = 'verde' | 'amarela' | 'vermelha1' | 'vermelha2';
+type TariffFlag = 'verde' | 'amarela' | 'vermelha1' | 'vermelha2' | 'escassez';
 
+// Valores ANEEL 2026 do módulo central (`referenceRates.ts`); a bandeira
+// de escassez hídrica (R$ 9,49/100 kWh) não estava na lista (F3-B13).
 const FLAG_OPTIONS: Record<TariffFlag, { label: string; extraPerKwh: number }> = {
-  verde: { label: 'Bandeira Verde (Sem acréscimo)', extraPerKwh: 0 },
-  amarela: { label: 'Bandeira Amarela (+R$ 0,01885/kWh)', extraPerKwh: 0.01885 },
-  vermelha1: { label: 'Vermelha Patamar 1 (+R$ 0,04463/kWh)', extraPerKwh: 0.04463 },
-  vermelha2: { label: 'Vermelha Patamar 2 (+R$ 0,07877/kWh)', extraPerKwh: 0.07877 },
+  verde: { label: 'Bandeira Verde (Sem acréscimo)', extraPerKwh: ANEEL_FLAG_REFERENCE.greenPerKwh },
+  amarela: { label: 'Bandeira Amarela (+R$ 0,01885/kWh)', extraPerKwh: ANEEL_FLAG_REFERENCE.yellowPerKwh },
+  vermelha1: { label: 'Vermelha Patamar 1 (+R$ 0,04463/kWh)', extraPerKwh: ANEEL_FLAG_REFERENCE.red1PerKwh },
+  vermelha2: { label: 'Vermelha Patamar 2 (+R$ 0,07877/kWh)', extraPerKwh: ANEEL_FLAG_REFERENCE.red2PerKwh },
+  escassez: { label: 'Escassez Hídrica (+R$ 0,0949/kWh)', extraPerKwh: ANEEL_FLAG_REFERENCE.scarcityPerKwh },
 };
 
 const EnergyCostView: React.FC = () => {
@@ -59,7 +63,7 @@ const EnergyCostView: React.FC = () => {
   }, [sim, watts, hoursPerDay, flag, registerSimulation, clearSimulation]);
 
   const pageTitle = `Consumo de Energia (kWh) ${ACTIVE_YEAR} | Conta de Luz e Bandeiras`;
-  const pageDesc = `Calcule quanto um aparelho gasta na conta de luz por mês e por ano em ${ACTIVE_YEAR} com Bandeiras Tarifárias ANEEL (Verde, Amarela e Vermelha).`;
+  const pageDesc = `Calcule quanto um aparelho gasta na conta de luz por mês e por ano em ${ACTIVE_YEAR} com Bandeiras Tarifárias ANEEL (Verde, Amarela, Vermelha e Escassez Hídrica).`;
 
   return (
     <div className="space-y-8 animate-fade-in">
@@ -193,6 +197,12 @@ const EnergyCostView: React.FC = () => {
             <h2 className="text-base font-black text-slate-800">Como funciona o cálculo de energia elétrica (kWh)?</h2>
             <p>
               A fórmula oficial é <strong>kWh = (Potência em Watts × Horas por dia × Dias no mês) ÷ 1.000</strong>. Em seguida, multiplica-se o total de kWh pela tarifa da distribuidora (R$/kWh) e soma-se o adicional da bandeira tarifária vigente da ANEEL.
+            </p>
+            <p className="text-[11px] text-slate-500 leading-relaxed">
+              Bandeiras ANEEL 2026 — {referenceLabel(ANEEL_FLAG_REFERENCE.source, ANEEL_FLAG_REFERENCE.reference)}:
+              verde sem acréscimo; amarela +R$ 0,01885/kWh; vermelha patamar 1 +R$ 0,04463/kWh; vermelha
+              patamar 2 +R$ 0,07877/kWh; escassez hídrica +R$ 0,0949/kWh (R$ 9,49/100 kWh). A escassez
+              hídrica não foi acionada em 2026, mas existe na tabela da ANEEL.
             </p>
             <p>
               <strong>Dica de economia:</strong> aparelhos com resistência elétrica (chuveiro 5.500W, ferro de passar, airfryer) e ar-condicionado representam a maior parte da fatura residencial.

@@ -4,46 +4,7 @@ import Schema from '../Schema';
 import { Type, Copy, Check, Trash2 } from 'lucide-react';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { copyTextWithFallback } from '../../utils/copyText';
-
-function toSentenceCase(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/(^\s*[a-zà-ú])|([.!?]\s+[a-zà-ú])/g, (match) => match.toUpperCase());
-}
-
-function toTitleCase(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/(^|\s)([a-zà-ú])/g, (match) => match.toUpperCase());
-}
-
-function toAlternatingCase(text: string): string {
-  let upper = true;
-  return text
-    .split('')
-    .map((ch) => {
-      if (/[a-zA-Zà-úÀ-Ú]/.test(ch)) {
-        const res = upper ? ch.toUpperCase() : ch.toLowerCase();
-        upper = !upper;
-        return res;
-      }
-      return ch;
-    })
-    .join('');
-}
-
-function removeAccents(text: string): string {
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-}
-
-function toSlug(text: string): string {
-  return removeAccents(text)
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9\s-]/g, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-');
-}
+import { removeAccents, toAlternatingCase, toSentenceCase, toSlug, toTitleCase } from '../../utils/textCase';
 
 export default function TextCaseConverterView() {
   const [text, setText] = useState<string>(

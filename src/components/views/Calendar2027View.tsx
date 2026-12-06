@@ -4,6 +4,7 @@ import { ACTIVE_YEAR } from '../../config/taxConstants';
 import Schema from '../Schema';
 import { Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PIS_2026_SCHEDULE } from '../../data/pisCalendar2026';
 
 const CALENDAR_EVENTS = [
   {
@@ -85,6 +86,45 @@ const Calendar2027View: React.FC = () => {
           </Link>
         ))}
       </div>
+
+      <section className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+        <div>
+          <h2 className="text-lg sm:text-xl font-black text-slate-900">
+            Calendário PIS 2026 por mês de nascimento (ano-base 2024)
+          </h2>
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            Abono salarial pago pela Caixa (PIS) conforme o mês de nascimento; o PASEP (Banco do Brasil)
+            segue o final da inscrição nas mesmas datas. Saque até 30/12/2026. O calendário de 2027 ainda
+            não foi divulgado pelo Codefat.
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500">
+                <th className="py-2 pr-4 font-bold">Nascidos em</th>
+                <th className="py-2 font-bold">Pagamento a partir de</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              {PIS_2026_SCHEDULE.map((row) => (
+                <tr key={row.born}>
+                  <td className="py-2.5 pr-4 font-semibold">{row.born}</td>
+                  <td className="py-2.5 font-bold">{row.date}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="text-[11px] text-slate-500 leading-relaxed">
+          Quando o dia 15 cai em fim de semana, o crédito ocorre no dia útil seguinte — por isso janeiro,
+          fevereiro e novembro/dezembro recebem em 16/02, 16/03 e 17/08/2026. Consulte o valor e a
+          elegibilidade na Carteira de Trabalho Digital ou pelo Alô Trabalho (158).
+        </p>
+        <Link to="/pis-pasep" className="inline-block text-sm font-black text-blue-700 hover:text-blue-800">
+          Simular o valor do PIS/PASEP →
+        </Link>
+      </section>
     </div>
   );
 };

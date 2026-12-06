@@ -76,12 +76,21 @@ const IpcaCorrectionView: React.FC = () => {
         <div className="space-y-3">
           <InputGroup label="Índice Acumulado (%)" value={accumulatedIndex} onChange={(v) => setAccumulatedIndex(Math.max(0, Number(v)))} />
           <PresetChips
-            items={[4.5, 4.8, 5.4, 6.2].map((idx) => ({
-              label: `${idx}%`,
-              active: accumulatedIndex === idx,
-              onClick: () => setAccumulatedIndex(idx),
+            items={[
+              { value: 4.63, label: '4,63% — IPCA 12m até out/2026 (IBGE)' },
+              { value: 4.8, label: '4,8% — cenário' },
+              { value: 5.4, label: '5,4% — cenário' },
+              { value: 6.2, label: '6,2% — cenário' },
+            ].map((idx) => ({
+              label: idx.label,
+              active: accumulatedIndex === idx.value,
+              onClick: () => setAccumulatedIndex(idx.value),
             }))}
           />
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            Referência: IPCA acumulado em 12 meses até out/2026 = 4,63% (IBGE). Os demais valores são
+            cenários para simulação — informe o índice acumulado do seu período (IPCA, INPC ou IGP-M).
+          </p>
         </div>
       </div>
 

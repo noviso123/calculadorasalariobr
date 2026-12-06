@@ -7,53 +7,16 @@ import { formatCurrency } from '../../utils/formatters';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { buildWaterBandValue, buildWaterLeakRow } from '../../utils/sharePhase4C';
 
+import { computeWaterBill, customTariff, TARIFF_PRESETS } from '../../utils/waterTariffs';
+import type { TariffConfig } from '../../utils/waterTariffs';
+
 type CalcMode = 'habits' | 'meter';
 type TariffPresetKey = 'sabesp_normal' | 'sabesp_social' | 'copasa_mg' | 'sanepar_pr' | 'custom';
 type LeakType = 'none' | 'drip' | 'thin_stream' | 'toilet_leak';
 
-interface TariffConfig {
-  label: string;
-  minFixed: number; // up to 10 m3
-  rate11to20: number;
-  rate21to30: number;
-  rate31to50: number;
-  rateOver50: number;
-}
-
-const TARIFF_PRESETS: Record<Exclude<TariffPresetKey, 'custom'>, TariffConfig> = {
-  sabesp_normal: {
-    label: 'Sabesp (SP — Residencial Normal)',
-    minFixed: 41.28,
-    rate11to20: 6.46,
-    rate21to30: 16.12,
-    rate31to50: 16.12,
-    rateOver50: 17.77,
-  },
-  sabesp_social: {
-    label: 'Sabesp (SP — Tarifa Social)',
-    minFixed: 13.5,
-    rate11to20: 2.32,
-    rate21to30: 8.21,
-    rate31to50: 11.71,
-    rateOver50: 12.96,
-  },
-  copasa_mg: {
-    label: 'Copasa (MG — Residencial)',
-    minFixed: 39.8,
-    rate11to20: 6.95,
-    rate21to30: 11.2,
-    rate31to50: 14.9,
-    rateOver50: 16.8,
-  },
-  sanepar_pr: {
-    label: 'Sanepar (PR — Residencial)',
-    minFixed: 49.5,
-    rate11to20: 7.45,
-    rate21to30: 12.35,
-    rate31to50: 12.35,
-    rateOver50: 14.9,
-  },
-};
+// Vazão considerada para a torneira da louça (F3-B15): valor fixo da
+// estimativa, exibido junto ao campo para não ficar invisível.
+const DISH_FLOW_LPM = 6;
 
 const LEAK_LITERS_PER_DAY: Record<LeakType, { label: string; litersPerDay: number }> = {
   none: { label: 'Sem vazamentos visíveis', litersPerDay: 0 },
@@ -61,39 +24,6 @@ const LEAK_LITERS_PER_DAY: Record<LeakType, { label: string; litersPerDay: numbe
   toilet_leak: { label: 'Vaso sanitário disparando (~150 L/dia)', litersPerDay: 150 },
   thin_stream: { label: 'Filete contínuo 2 mm (~320 L/dia)', litersPerDay: 320 },
 };
-
-function computeWaterBill(m3: number, tariff: TariffConfig, sewagePercent: number) {
-  const bands: { name: string; m3InBand: number; unitRate: number; subtotal: number }[] = [];
-
-  const band1M3 = Math.min(m3, 10);
-  bands.push({
-    name: 'Faixa 1 (0 a 10 m³ — Tarifa Mínima)',
-    m3InBand: band1M3,
-    unitRate: tariff.minFixed,
-    subtotal: tariff.minFixed,
-  });
-
-  const addBand = (name: string, from: number, to: number, rate: number) => {
-    const qty = Math.max(0, Math.min(m3, to) - from);
-    bands.push({
-      name,
-      m3InBand: qty,
-      unitRate: rate,
-      subtotal: qty * rate,
-    });
-  };
-
-  addBand('Faixa 2 (11 a 20 m³)', 10, 20, tariff.rate11to20);
-  addBand('Faixa 3 (21 a 30 m³)', 20, 30, tariff.rate21to30);
-  addBand('Faixa 4 (31 a 50 m³)', 30, 50, tariff.rate31to50);
-  addBand('Faixa 5 (Acima de 50 m³)', 50, Infinity, tariff.rateOver50);
-
-  const waterCost = bands.reduce((sum, b) => sum + b.subtotal, 0);
-  const sewageCost = waterCost * (sewagePercent / 100);
-  const totalBill = waterCost + sewageCost;
-
-  return { bands, waterCost, sewageCost, totalBill };
-}
 
 export default function WaterBillView() {
   const [mode, setMode] = useState<CalcMode>('habits');
@@ -123,15 +53,15 @@ export default function WaterBillView() {
 
   const tariff: TariffConfig = useMemo(() => {
     if (presetKey !== 'custom') return TARIFF_PRESETS[presetKey];
-    return {
-      label: 'Tarifa Personalizada',
-      minFixed: customMinFixed,
-      rate11to20: customExcessRate,
-      rate21to30: customExcessRate,
-      rate31to50: customExcessRate,
-      rateOver50: customExcessRate,
-    };
+    return customTariff(customMinFixed, customExcessRate);
   }, [presetKey, customMinFixed, customExcessRate]);
+
+  // Trocar de companhia também ajusta o % de esgoto para o padrão dela
+  // (Sabesp 100%, Copasa 74%, Sanepar 80%) — o usuário pode mudar depois.
+  const handlePresetChange = (next: TariffPresetKey) => {
+    setPresetKey(next);
+    if (next !== 'custom') setSewagePercent(TARIFF_PRESETS[next].defaultSewagePercent);
+  };
 
   const sim = useMemo(() => {
     const safeResidents = Math.max(1, residents);
@@ -139,7 +69,7 @@ export default function WaterBillView() {
     const showerMonthL = safeResidents * showersPerPerson * showerMinutes * showerFlowLpm * 30;
     const flushMonthL = safeResidents * flushesPerPerson * flushLiters * 30;
     const laundryMonthL = laundryPerWeek * laundryLiters * 4.33;
-    const dishMonthL = dishMinutesPerDay * 6 * 30;
+    const dishMonthL = dishMinutesPerDay * DISH_FLOW_LPM * 30;
     const hoseMonthL = hoseUsesPerMonth * 180;
     const leakMonthL = LEAK_LITERS_PER_DAY[leakType].litersPerDay * 30;
 
@@ -160,7 +90,11 @@ export default function WaterBillView() {
     const savedLiters = savedShowerL + leakMonthL;
     const optimizedM3 = Math.max(0, (habitsTotalLiters - savedLiters) / 1000);
     const optimizedBilling = computeWaterBill(optimizedM3, tariff, sewagePercent);
-    const monthlySavings = Math.max(0, billing.totalBill - optimizedBilling.totalBill);
+    // M17: a economia só existe no modo hábitos. No modo hidrômetro ela
+    // compararia bases diferentes (leitura do medidor vs. hábitos
+    // estimados) e uma "economia" fictícia vazaria para o PDF/WhatsApp.
+    const monthlySavings =
+      mode === 'habits' ? Math.max(0, billing.totalBill - optimizedBilling.totalBill) : 0;
 
     const breakdown = [
       { label: 'Banho (Chuveiro)', liters: showerMonthL, color: 'bg-sky-500' },
@@ -220,7 +154,9 @@ export default function WaterBillView() {
         ['Tarifa', tariff.label],
         ['Água', formatCurrency(sim.billing.waterCost)],
         ['Esgoto', formatCurrency(sim.billing.sewageCost)],
-        ['Economia possível por mês', formatCurrency(sim.monthlySavings)],
+        // M17: sem linha de economia no modo hidrômetro — ela compararia
+        // a leitura do medidor com os hábitos estimados.
+        ...(mode === 'habits' ? [['Economia possível por mês', formatCurrency(sim.monthlySavings)] as [string, string]] : []),
         // Média por morador/dia (com a meta da ONU que a tela exibe) e o
         // alerta de vazamento: antes só os totais iam para o PDF.
         ['Média por morador/dia', `${Math.round(sim.litersPerPersonDay)} L/pessoa/dia (meta ONU: até 110 L)`],
@@ -440,6 +376,9 @@ export default function WaterBillView() {
                 onChange={(e) => setDishMinutesPerDay(Math.max(0, Number(e.target.value) || 0))}
                 className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-bold text-slate-900"
               />
+              <p className="text-[11px] text-slate-500 mt-1">
+                Considera torneira de {DISH_FLOW_LPM} L/min (valor fixo da estimativa).
+              </p>
             </div>
 
             <div>
@@ -523,7 +462,7 @@ export default function WaterBillView() {
             </label>
             <select
               value={presetKey}
-              onChange={(e) => setPresetKey(e.target.value as TariffPresetKey)}
+              onChange={(e) => handlePresetChange(e.target.value as TariffPresetKey)}
               className="w-full px-4 py-2.5 rounded-xl border border-slate-200 font-semibold text-slate-800 bg-white"
             >
               {(Object.keys(TARIFF_PRESETS) as Exclude<TariffPresetKey, 'custom'>[]).map((k) => (
@@ -546,6 +485,7 @@ export default function WaterBillView() {
             >
               <option value={100}>100% sobre Água (Padrão SP/MG)</option>
               <option value={80}>80% sobre Água (Padrão PR)</option>
+              <option value={74}>74% sobre Água (Copasa — esgoto dinâmico)</option>
               <option value={50}>50% sobre Água</option>
               <option value={0}>0% (Sem rede de esgoto / Fossa)</option>
             </select>
@@ -578,6 +518,11 @@ export default function WaterBillView() {
             </div>
           )}
         </div>
+
+        <p className="text-[11px] text-slate-500 leading-relaxed mt-3">
+          {tariff.source} Valores de água; o esgoto é calculado sobre o custo da água no percentual acima.
+          Confira sua fatura: tarifas variam por município e categoria (residencial/social).
+        </p>
 
         {/* Resultados Principais */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
