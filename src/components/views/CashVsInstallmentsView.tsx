@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { CDI_REFERENCE, referenceLabel } from '../../data/referenceRates';
 import { clampNumber, MAX_INSTALLMENTS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
 import { buildCashVsInstallmentsSummaryText } from '../../utils/sharePhase4C';
@@ -13,7 +14,7 @@ const CashVsInstallmentsView: React.FC = () => {
   const [cashPrice, setCashPrice] = useState<number>(1800);
   const [installmentsCount, setInstallmentsCount] = useState<number>(10);
   const [installmentPrice, setInstallmentPrice] = useState<number>(200);
-  const [cdiMonthlyPct, setCdiMonthlyPct] = useState<number>(0.85);
+  const [cdiMonthlyPct, setCdiMonthlyPct] = useState<number>(CDI_REFERENCE.monthlyPct);
 
   const sim = useMemo(() => {
     // Fase 1 (H2): nº de parcelas travado em 360 — o `for` do valor
@@ -96,14 +97,17 @@ const CashVsInstallmentsView: React.FC = () => {
         <InputGroup label="Nº de Parcelas" value={installmentsCount} onChange={(v) => setInstallmentsCount(clampNumber(v, 1, MAX_INSTALLMENTS, 10))} />
         <InputGroup label="Valor de Cada Parcela (R$)" value={installmentPrice} onChange={(v) => setInstallmentPrice(Math.max(0, Number(v)))} isCurrency />
         <div className="space-y-2">
-          <InputGroup label="Rendimento Mensal (%)" value={cdiMonthlyPct} onChange={(v) => setCdiMonthlyPct(clampNumber(v, 0, 100, 0.85))} warning={cdiMonthlyPct > 5 ? 'Rendimento acima de 5% a.m. está fora do usual — confira o valor digitado.' : undefined} />
+          <InputGroup label="Rendimento Mensal (%)" value={cdiMonthlyPct} onChange={(v) => setCdiMonthlyPct(clampNumber(v, 0, 100, CDI_REFERENCE.monthlyPct))} warning={cdiMonthlyPct > 5 ? 'Rendimento acima de 5% a.m. está fora do usual — confira o valor digitado.' : undefined} />
           <PresetChips
-            items={[0.5, 0.85, 1.0].map((r) => ({
+            items={[0.5, 1.0, CDI_REFERENCE.monthlyPct].map((r) => ({
               label: `${r}% a.m.`,
               active: cdiMonthlyPct === r,
               onClick: () => setCdiMonthlyPct(r),
             }))}
           />
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            CDI mensal ~{CDI_REFERENCE.monthlyPct.toLocaleString('pt-BR')}% a.m. — {referenceLabel(CDI_REFERENCE.source, CDI_REFERENCE.reference)}.
+          </p>
         </div>
       </div>
 

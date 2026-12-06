@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { SELIC_REFERENCE, referenceLabel } from '../../data/referenceRates';
 import { clampNumber, MAX_LOOP_MONTHS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -12,7 +13,7 @@ const SavingsYieldView: React.FC = () => {
   const [initialDeposit, setInitialDeposit] = useState<number>(5000);
   const [monthlyDeposit, setMonthlyDeposit] = useState<number>(300);
   const [months, setMonths] = useState<number>(12);
-  const [selicRate, setSelicRate] = useState<number>(11.25);
+  const [selicRate, setSelicRate] = useState<number>(SELIC_REFERENCE.annualPct);
 
   const sim = useMemo(() => {
     // Regra oficial da Poupança: Selic > 8,5% -> 0,5% a.m. + TR (~0,1% est.); Selic <= 8,5% -> 70% Selic + TR
@@ -101,7 +102,10 @@ const SavingsYieldView: React.FC = () => {
               onClick: () => setMonths(m),
             }))}
           />
-          <InputGroup label="Taxa Selic Anual (%)" value={selicRate} onChange={(v) => setSelicRate(clampNumber(v, 0, 100, 11.25))} warning={selicRate > 20 ? 'Selic acima de 20% a.a. está fora do usual — confira o valor digitado.' : undefined} />
+          <InputGroup label="Taxa Selic Anual (%)" value={selicRate} onChange={(v) => setSelicRate(clampNumber(v, 0, 100, SELIC_REFERENCE.annualPct))} warning={selicRate > 20 ? 'Selic acima de 20% a.a. está fora do usual — confira o valor digitado.' : undefined} />
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            Selic {SELIC_REFERENCE.annualPct.toLocaleString('pt-BR')}% a.a. — {referenceLabel(SELIC_REFERENCE.source, SELIC_REFERENCE.reference)}.
+          </p>
         </section>
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">

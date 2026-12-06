@@ -43,6 +43,7 @@ const TECHNICAL_LIMITATIONS = [
   'APIs JSON estruturadas oficiais (Banco Central SGS e IBGE Agregados) são consultadas diretamente e retornam séries reais de Selic, IPCA, INPC e Salário Mínimo.',
   'Portarias interministeriais (MPS/MF), decretos no DOU, resoluções do CODEFAT/MTE e tabelas da Receita Federal/Caixa são publicados em HTML/PDF sem API JSON pública oficial padronizada; portanto, este monitor valida disponibilidade HTTP dos portais e sinaliza pendências para revisão/validação matemática antes de qualquer ativação.',
   'Nenhuma mudança oficial entra nas simulações ativas sem publicação confirmada, validação matemática em yearTransitionEngine e aprovação nos testes automatizados.',
+  'MCMV (Portaria MCID nº 333/2026) e IOF de câmbio (Decretos nº 12.466/2025 e nº 12.499/2025) são monitorados por disponibilidade dos portais do Ministério das Cidades, da Caixa e do Planalto — mudanças de faixa, teto, taxa ou alíquota exigem revisão humana e atualização das constantes em mcmvRules.ts / referenceRates.ts.',
 ];
 
 async function fetchWithTimeout(
@@ -249,6 +250,13 @@ export async function runOfficialSourcesMonitor(
         probePortalReachability(fetchImpl, 'gov-receita', 'Receita Federal do Brasil', 'https://www.gov.br/receitafederal/pt-br', timeoutMs),
         probePortalReachability(fetchImpl, 'gov-mte', 'Ministério do Trabalho e Emprego', 'https://www.gov.br/trabalho-e-emprego/pt-br', timeoutMs),
         probePortalReachability(fetchImpl, 'caixa-fgts', 'Caixa Econômica Federal — FGTS', 'https://www.caixa.gov.br/beneficios-trabalhador/fgts/Paginas/default.aspx', timeoutMs),
+        // Fase 2 (H3/H4): o monitor não cobria MCMV nem IOF — a Portaria
+        // MCID nº 333/2026 mudou as regras sem ser detectada. Sondas de
+        // disponibilidade dos portais responsáveis; a leitura normativa
+        // continua humana (ver TECHNICAL_LIMITATIONS).
+        probePortalReachability(fetchImpl, 'gov-cidades-mcmv', 'Ministério das Cidades — Minha Casa, Minha Vida (Portaria MCID nº 333/2026)', 'https://www.gov.br/cidades/pt-br', timeoutMs),
+        probePortalReachability(fetchImpl, 'caixa-mcmv', 'Caixa Econômica Federal — Minha Casa, Minha Vida', 'https://www.caixa.gov.br/voce/habitacao/minha-casa-minha-vida/Paginas/default.aspx', timeoutMs),
+        probePortalReachability(fetchImpl, 'planalto-iof-decreto', 'Planalto — Decreto nº 12.499/2025 (IOF de câmbio)', 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12499.htm', timeoutMs),
       ])
     : [];
 

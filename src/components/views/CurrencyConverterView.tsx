@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import Schema from '../Schema';
 import { ArrowLeftRight, Coins, RefreshCw } from 'lucide-react';
+import { IOF_REFERENCE, USD_REFERENCE, referenceLabel } from '../../data/referenceRates';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 
 interface CurrencyInfo {
@@ -13,7 +14,7 @@ interface CurrencyInfo {
 
 const CURRENCIES: CurrencyInfo[] = [
   { code: 'BRL', name: 'Real Brasileiro', symbol: 'R$', rateToBrl: 1 },
-  { code: 'USD', name: 'Dólar Americano', symbol: 'US$', rateToBrl: 5.75 },
+  { code: 'USD', name: 'Dólar Americano', symbol: 'US$', rateToBrl: USD_REFERENCE.brlRate },
   { code: 'EUR', name: 'Euro', symbol: '€', rateToBrl: 6.20 },
   { code: 'GBP', name: 'Libra Esterlina', symbol: '£', rateToBrl: 7.30 },
   { code: 'CAD', name: 'Dólar Canadense', symbol: 'C$', rateToBrl: 4.10 },
@@ -211,11 +212,24 @@ export default function CurrencyConverterView() {
               className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-800 bg-white focus:ring-2 focus:ring-emerald-500 outline-none"
             >
               <option value={0}>0% — Cotação Comercial Pura</option>
-              <option value={0.38}>0,38% — Recebimento do Exterior / Remessa</option>
-              <option value={1.1}>1,10% — Compra de Moeda em Espécie / Conta Global</option>
-              <option value={3.38}>3,38% — Cartão de Crédito / Débito Internacional (2026+)</option>
-              <option value={5.38}>5,38% — Cartão Internacional + Spread Médio 2%</option>
+              <option value={IOF_REFERENCE.standardPct}>
+                3,5% — Espécie, Cartão Crédito/Débito, Pré-pago ou Remessa (disponibilidade)
+              </option>
+              <option value={IOF_REFERENCE.investmentRemittancePct}>
+                1,10% — Remessa ao Exterior (natureza investimento)
+              </option>
+              <option value={IOF_REFERENCE.inboundResourcesPct}>
+                0,38% — Entrada de Recursos / Recebimento do Exterior
+              </option>
+              <option value={IOF_REFERENCE.cardWithSpread2Pct}>
+                5,50% — Cartão Internacional + Spread Médio 2% (IOF 3,5%)
+              </option>
             </select>
+            <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+              IOF de câmbio unificado em 3,5% para praticamente todas as operações de pessoa
+              física desde jul/2025 ({IOF_REFERENCE.source}; eficácia restabelecida pelo STF em
+              16/07/2025). O cronograma antigo de redução até zero em 2028 foi descontinuado.
+            </p>
           </div>
         </div>
 
@@ -255,9 +269,9 @@ export default function CurrencyConverterView() {
         </div>
 
         <div className="mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-          <strong>Aviso — câmbio sem data de referência:</strong> as cotações usadas são
-          valores fixos de referência, sem data de cotação e sem atualização automática.
-          Os valores são apenas ilustrativos — confira a cotação atual antes de qualquer
+          <strong>Aviso — câmbio sem atualização automática:</strong> as cotações usadas são
+          valores fixos de referência ({referenceLabel(USD_REFERENCE.source, USD_REFERENCE.reference)}),
+          sem atualização automática. Os valores são apenas ilustrativos — confira a cotação atual antes de qualquer
           decisão de compra, venda ou remessa.
         </div>
       </div>

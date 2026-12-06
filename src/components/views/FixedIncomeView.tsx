@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { CDI_REFERENCE, referenceLabel } from '../../data/referenceRates';
 import { clampNumber, MAX_LOOP_MONTHS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { buildFixedIncomeSummaryText } from '../../utils/sharePhase4C';
@@ -12,7 +13,7 @@ import { TrendingUp } from 'lucide-react';
 const FixedIncomeView: React.FC = () => {
   const [amount, setAmount] = useState<number>(10000);
   const [months, setMonths] = useState<number>(12);
-  const [cdiAnnual, setCdiAnnual] = useState<number>(11.15);
+  const [cdiAnnual, setCdiAnnual] = useState<number>(CDI_REFERENCE.annualPct);
   const [cdbPctCdi, setCdbPctCdi] = useState<number>(100);
   const [lciPctCdi, setLciPctCdi] = useState<number>(90);
 
@@ -102,7 +103,10 @@ const FixedIncomeView: React.FC = () => {
               onClick: () => setMonths(m),
             }))}
           />
-          <InputGroup label="CDI Anual (%)" value={cdiAnnual} onChange={(v) => setCdiAnnual(clampNumber(v, 0, 100, 11.15))} warning={cdiAnnual > 30 ? 'CDI acima de 30% a.a. está fora do usual — confira o valor digitado.' : undefined} />
+          <InputGroup label="CDI Anual (%)" value={cdiAnnual} onChange={(v) => setCdiAnnual(clampNumber(v, 0, 100, CDI_REFERENCE.annualPct))} warning={cdiAnnual > 30 ? 'CDI acima de 30% a.a. está fora do usual — confira o valor digitado.' : undefined} />
+          <p className="text-[11px] text-slate-500 leading-relaxed">
+            CDI {CDI_REFERENCE.annualPct.toLocaleString('pt-BR')}% a.a. — {referenceLabel(CDI_REFERENCE.source, CDI_REFERENCE.reference)}.
+          </p>
           <InputGroup label="CDB (% do CDI)" value={cdbPctCdi} onChange={(v) => setCdbPctCdi(clampNumber(v, 0, 1000, 100))} warning={cdbPctCdi > 150 ? 'CDB acima de 150% do CDI está fora do usual — confira o valor digitado.' : undefined} />
           <InputGroup label="LCI/LCA (% do CDI)" value={lciPctCdi} onChange={(v) => setLciPctCdi(clampNumber(v, 0, 1000, 90))} warning={lciPctCdi > 150 ? 'LCI/LCA acima de 150% do CDI está fora do usual — confira o valor digitado.' : undefined} />
         </section>

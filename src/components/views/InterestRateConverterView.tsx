@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { SELIC_REFERENCE } from '../../data/referenceRates';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { InputGroup, ResultCard, ShareResultActions } from '../Shared';
 import { buildInterestRateConverterSummaryText } from '../../utils/sharePhase4C';
@@ -12,7 +13,7 @@ import { ArrowLeftRight, Sparkles } from 'lucide-react';
 type BaseRatePeriod = 'monthly' | 'annual';
 
 const RATE_PRESETS: { label: string; period: BaseRatePeriod; rate: number }[] = [
-  { label: 'Selic / CDI (14,25% a.a.)', period: 'annual', rate: 14.25 },
+  { label: `Selic / CDI (${SELIC_REFERENCE.annualPct.toLocaleString('pt-BR')}% a.a.)`, period: 'annual', rate: SELIC_REFERENCE.annualPct },
   { label: 'Financ. Imobiliário (10,5% a.a.)', period: 'annual', rate: 10.5 },
   { label: 'Consignado CLT (1,80% a.m.)', period: 'monthly', rate: 1.8 },
   { label: 'Rotativo Cartão (12,0% a.m.)', period: 'monthly', rate: 12.0 },
@@ -134,6 +135,9 @@ const InterestRateConverterView: React.FC = () => {
             {p.label}
           </button>
         ))}
+        <span className="text-[11px] text-slate-500">
+          Selic {SELIC_REFERENCE.annualPct.toLocaleString('pt-BR')}% a.a. — ref.: {SELIC_REFERENCE.source}, {SELIC_REFERENCE.reference}.
+        </span>
       </div>
 
       <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-5">

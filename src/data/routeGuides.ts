@@ -808,9 +808,9 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     summary:
       'O programa habitacional oferece prazos de até 420 meses (35 anos), taxas de juros reduzidas e subsídio nas faixas de menor renda conforme a renda familiar bruta mensal.',
     bullets: [
-      'Faixas 1 e 2 (até R$ 4.700): menores taxas de juros do programa e possibilidade de subsídio direto do governo + uso do FGTS na entrada.',
-      'Faixa 3 (até R$ 8.600) e Faixa 4 — Classe Média (até R$ 12.000): sem subsídio, mas com taxas abaixo do mercado tradicional e imóveis de até R$ 350 mil (Faixa 3) ou R$ 500 mil (Faixa 4).',
-      'Comprometimento de renda: em regra a prestação habitacional é limitada a até 30% da renda familiar bruta mensal.',
+      'Faixas 1 e 2 (até R$ 5.000): menores taxas de juros do programa e possibilidade de subsídio direto do governo + uso do FGTS na entrada.',
+      'Faixa 3 (até R$ 9.600) e Faixa 4 — Classe Média (até R$ 13.000): sem subsídio, mas com taxas abaixo do mercado tradicional e imóveis de até R$ 400 mil (Faixa 3) ou R$ 600 mil (Faixa 4).',
+      'Comprometimento de renda: os encargos totais (parcela + seguros) são limitados a 30% da renda familiar bruta mensal (Lei 8.692/1993); na prática, a parcela sozinha fica em até cerca de 25% da renda.',
     ],
     faqs: [
       {
@@ -823,7 +823,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
       {
         q: 'Qual a renda máxima e o prazo do Minha Casa, Minha Vida?',
-        a: 'O programa urbano atende quatro faixas de renda bruta familiar mensal: Faixa 1 até R$ 2.850, Faixa 2 de R$ 2.850,01 a R$ 4.700, Faixa 3 de R$ 4.700,01 a R$ 8.600 e Faixa 4 (Classe Média) de R$ 8.600,01 a R$ 12.000, com prazo de financiamento de até 420 meses (35 anos), conforme regras da Caixa/Ministério das Cidades.',
+        a: 'O programa urbano atende quatro faixas de renda bruta familiar mensal: Faixa 1 até R$ 3.200, Faixa 2 de R$ 3.200,01 a R$ 5.000, Faixa 3 de R$ 5.000,01 a R$ 9.600 e Faixa 4 (Classe Média) de R$ 9.600,01 a R$ 13.000, com prazo de financiamento de até 420 meses (35 anos), conforme regras da Caixa/Ministério das Cidades (Portaria MCID nº 333/2026).',
       },
     ],
     popularSearches: [
@@ -1255,7 +1255,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     summary:
       'Converta valores entre 15 moedas internacionais com simulação de IOF, spread bancário e cotação personalizada.',
     bullets: [
-      'Use a cotação comercial pura para referência de mercado ou adicione o IOF de 0,38% (remessa), 1,10% (espécie/conta global) ou 3,38% (cartão internacional).',
+      'Use a cotação comercial pura para referência de mercado ou adicione o IOF de 3,5% (espécie, cartão, pré-pago, conta global ou remessa), 1,10% (remessa para investimento) ou 0,38% (entrada de recursos no Brasil) — Decretos nº 12.466/2025 e nº 12.499/2025.',
       'A tabela rápida mostra na hora os valores equivalentes para 1, 10, 50, 100, 500, 1.000 e 5.000 unidades.',
     ],
     faqs: [

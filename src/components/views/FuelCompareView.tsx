@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
+import { FUEL_REFERENCE, referenceLabel } from '../../data/referenceRates';
 import { InputGroup, ResultCard, ShareResultActions } from '../Shared';
 import { buildFuelCompareSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -16,8 +17,8 @@ const VEHICLE_PROFILES = [
 ];
 
 const FuelCompareView: React.FC = () => {
-  const [alcoholPrice, setAlcoholPrice] = useState<number>(4.19);
-  const [gasolinePrice, setGasolinePrice] = useState<number>(6.19);
+  const [alcoholPrice, setAlcoholPrice] = useState<number>(FUEL_REFERENCE.ethanolPerLiter);
+  const [gasolinePrice, setGasolinePrice] = useState<number>(FUEL_REFERENCE.gasolinePerLiter);
   const [useCustomConsumption, setUseCustomConsumption] = useState<boolean>(true);
   const [alcoholKmL, setAlcoholKmL] = useState<number>(8.8);
   const [gasolineKmL, setGasolineKmL] = useState<number>(12.6);
@@ -154,6 +155,10 @@ const FuelCompareView: React.FC = () => {
           <InputGroup label="Preço da Gasolina (R$/L)" value={gasolinePrice} onChange={(v) => setGasolinePrice(Math.max(0, Number(v)))} isCurrency />
           <InputGroup label="Rodagem Mensal (km/mês)" value={monthlyKm} onChange={(v) => setMonthlyKm(Math.max(0, Number(v)))} />
         </div>
+        <p className="text-[11px] text-slate-500 leading-relaxed">
+          Preços médios: gasolina R$ {FUEL_REFERENCE.gasolinePerLiter.toFixed(2).replace('.', ',')}/L e etanol R${' '}
+          {FUEL_REFERENCE.ethanolPerLiter.toFixed(2).replace('.', ',')}/L — {referenceLabel(FUEL_REFERENCE.source, FUEL_REFERENCE.reference)}.
+        </p>
 
         {useCustomConsumption && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">

@@ -163,7 +163,7 @@ export const buildMcmvAlerts = (input: McmvShareInput): string[] => [
     : []),
   ...(input.exceedsIncomeLimit
     ? [
-        `Comprometimento de renda ${input.incomeCommitmentPct.toFixed(1)}% (limite 30%)`,
+        `Comprometimento de renda ${input.incomeCommitmentPct.toFixed(1)}% (limite de 25% para a parcela; encargos totais limitados a 30% — Lei 8.692/1993)`,
       ]
     : []),
 ];
@@ -201,7 +201,7 @@ export const buildMcmvShare = (
       ? [
           [
             'Alerta: renda comprometida',
-            `${input.incomeCommitmentPct.toFixed(1)}% — parcela supera o limite de 30% (${formatCurrency(input.maxAllowedInstallment)})`,
+            `${input.incomeCommitmentPct.toFixed(1)}% — parcela supera o limite de 25% da renda (${formatCurrency(input.maxAllowedInstallment)}; encargos totais limitados a 30%)`,
           ] as [string, string],
         ]
       : []),

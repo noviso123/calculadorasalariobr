@@ -681,7 +681,7 @@ export const CATEGORY_BLOG_ARTICLES: Record<
     foundations: {
       whatIsTitle: 'Como Funcionam Conversões Cambiais (IOF), Unidades e Formatação de Texto?',
       whatIsBody:
-        'Na conversão de moedas, além da cotação comercial, operações reais incluem IOF (0,38% em remessas, 1,10% em espécie/conta global ou 3,38% em cartão internacional) e spread bancário. Já nas medidas físicas (temperatura, comprimento, massa, volume e dados), aplicam-se fatores exatos do Sistema Internacional (SI) e escalas termométricas (°C, °F, K).',
+        'Na conversão de moedas, além da cotação comercial, operações reais incluem IOF (3,5% em praticamente todas as operações de câmbio de pessoa física — espécie, cartão, pré-pago, conta global ou remessa; 1,10% na remessa para investimento; 0,38% na entrada de recursos no Brasil — Decretos nº 12.466/2025 e nº 12.499/2025) e spread bancário. Já nas medidas físicas (temperatura, comprimento, massa, volume e dados), aplicam-se fatores exatos do Sistema Internacional (SI) e escalas termométricas (°C, °F, K).',
       whoHasRightOrUses:
         'Viajantes, compradores internacionais, estudantes, engenheiros, redatores, programadores e profissionais de escritório.',
       levels: [
@@ -722,7 +722,7 @@ export const CATEGORY_BLOG_ARTICLES: Record<
     practicalExample: {
       title: 'Exemplo Prático: Compra de US$ 200 no Cartão vs. Conta Global',
       scenario:
-        'Com dólar a R$ 5,75, US$ 200 equivalem a R$ 1.150,00 na cotação pura. No cartão com IOF + spread total de 5,38%, sobe para R$ 1.211,87; já com conta global a 1,10% de IOF, fica em R$ 1.162,65.',
+        'Com dólar a R$ 5,75, US$ 200 equivalem a R$ 1.150,00 na cotação pura. No cartão com IOF de 3,5% + spread de 2% (total de 5,50%), sobe para R$ 1.213,25; já com conta global, que também paga IOF de 3,5%, fica em R$ 1.190,25. A remessa para investimento, com IOF de 1,10%, ficaria em R$ 1.162,65.',
       takeaway:
         'Simular câmbio com IOF/spread ou converter medidas exatas antes de comprar evita erros caros de orçamento e dimensionamento.',
     },

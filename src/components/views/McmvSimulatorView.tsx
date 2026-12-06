@@ -7,6 +7,7 @@ import { buildMcmvShare } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { usePrintPdf } from '../../hooks/usePrintPdf';
 import Schema from '../Schema';
+import { MCMV_SUBSIDY_NOTE, MCMV_INSTALLMENT_INCOME_CAP, MCMV_TOTAL_CHARGES_INCOME_CAP, estimateMcmvSubsidy, getMcmvAnnualRate, getMcmvFaixa, maxFinancedByInstallmentCap } from '../../services/mcmvRules';
 import { Home, Download, Printer, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 type McmvRegion = 'norte_nordeste' | 'sul_sudeste_co';
@@ -30,58 +31,28 @@ const McmvSimulatorView: React.FC = () => {
 
   const sim = useMemo(() => {
     const n = Math.min(420, Math.max(12, Math.round(months)));
-    const isNoNe = region === 'norte_nordeste';
-    const cityFactor = cityTier === 'capital_rm' ? 1.0 : cityTier === 'media' ? 0.85 : 0.7;
-    const socialFactor = hasDependentsOrCoBuyer ? 1.0 : 0.7; // Comprador individual sem dependente tem fator social reduzido
 
-    let faixaId: 1 | 2 | 3 | 4 | 0 = 0;
-    let faixaLabel = 'Fora do MCMV (Acima de R$ 12.000 — SBPE)';
-    let baseRate = 10.99;
-    let maxPropertyCap = 1500000;
-    let rawSubsidy = 0;
+    // Faixas, tetos e taxas pela Portaria MCID nº 333/2026
+    // (mcmvRules.ts — tabela oficial por sub-faixa de renda/região/cotista).
+    const faixa = getMcmvFaixa(familyIncome, cityTier);
+    const faixaId = faixa.id;
+    const faixaLabel = faixa.label;
+    const maxPropertyCap = faixa.maxPropertyCap;
+    const annualRate = faixaId === 0 ? 10.99 : getMcmvAnnualRate(familyIncome, region, isFgtsCotista);
+    const fgtsDiscount = 0; // a tabela oficial já distingue cotista/não cotista
 
-    if (familyIncome <= 2850) {
-      faixaId = 1;
-      faixaLabel = 'Faixa 1 (Até R$ 2.850)';
-      baseRate = isNoNe ? 4.5 : 4.75;
-      maxPropertyCap = cityTier === 'capital_rm' ? 264000 : cityTier === 'media' ? 230000 : 210000;
-      // Subsídio máximo R$ 55.000 decrescente conforme proximidade do teto da faixa
-      const incomeRatio = Math.min(1, Math.max(0, (familyIncome - 1500) / (2850 - 1500)));
-      rawSubsidy = 55000 - incomeRatio * 15000;
-    } else if (familyIncome <= 4700) {
-      faixaId = 2;
-      faixaLabel = 'Faixa 2 (R$ 2.850,01 a R$ 4.700)';
-      if (familyIncome <= 3500) {
-        baseRate = isNoNe ? 5.25 : 5.5;
-      } else {
-        baseRate = isNoNe ? 6.5 : 7.0;
-      }
-      maxPropertyCap = cityTier === 'capital_rm' ? 264000 : cityTier === 'media' ? 230000 : 210000;
-      const incomeRatio = Math.min(1, Math.max(0, (familyIncome - 2850) / (4700 - 2850)));
-      rawSubsidy = 40000 * (1 - incomeRatio * 0.85);
-    } else if (familyIncome <= 8600) {
-      faixaId = 3;
-      faixaLabel = 'Faixa 3 (R$ 4.700,01 a R$ 8.600)';
-      baseRate = 8.16;
-      maxPropertyCap = 350000;
-      rawSubsidy = 0;
-    } else if (familyIncome <= 12000) {
-      faixaId = 4;
-      faixaLabel = 'Faixa 4 — Classe Média (R$ 8.600,01 a R$ 12.000)';
-      baseRate = 10.0;
-      maxPropertyCap = 500000;
-      rawSubsidy = 0;
-    }
-
-    // Desconto de 0,50% a.a. para cotista do FGTS (mínimo 3 anos) nas Faixas 1, 2 e 3
-    const fgtsDiscount = isFgtsCotista && faixaId >= 1 && faixaId <= 3 ? 0.5 : 0;
-    const annualRate = Math.max(4.0, baseRate - fgtsDiscount);
-
-    // Subsídio aplica-se apenas a Faixas 1 e 2 e imóvel dentro do teto
+    // Subsídio ESTIMADO (curva linear — ver mcmvRules.ts): só Faixas 1
+    // e 2 (renda até R$ 4.000) e imóvel dentro do teto.
     const exceedsPropertyCap = faixaId > 0 && propertyValue > maxPropertyCap;
     const estimatedSubsidy =
       (faixaId === 1 || faixaId === 2) && !exceedsPropertyCap
-        ? Math.min(55000, Math.round(rawSubsidy * cityFactor * socialFactor))
+        ? estimateMcmvSubsidy({
+            familyIncome,
+            region,
+            cityTier,
+            propertyCondition,
+            hasDependentsOrCoBuyer,
+          })
         : 0;
 
     // Cota máxima de financiamento (80% imóvel novo; 70% usado em Faixas 1-2, 65% usado em Faixas 3-4)
@@ -89,7 +60,7 @@ const McmvSimulatorView: React.FC = () => {
     const maxFinanceableByLtv = propertyValue * maxLtv;
     const requestedFinanced = Math.max(0, propertyValue - downPayment - estimatedSubsidy);
     const exceedsLtv = requestedFinanced > maxFinanceableByLtv;
-    const minRequiredDownPayment = Math.max(0, propertyValue - maxFinanceableByLtv - estimatedSubsidy);
+    const minDownByLtv = Math.max(0, propertyValue - maxFinanceableByLtv - estimatedSubsidy);
 
     const i = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
 
@@ -107,9 +78,20 @@ const McmvSimulatorView: React.FC = () => {
     const sacTotal = ((sacFirst + sacLast) / 2) * n;
 
     const selectedFirstInstallment = amortSystem === 'price' ? priceInstallment : sacFirst;
-    const maxAllowedInstallment = familyIncome * 0.3;
+    // M5 (Lei 8.692/1993): os ENCARGOS TOTAIS (parcela + seguros) são
+    // limitados a 30% da renda; a parcela sozinha é checada contra
+    // 25%, deixando margem para os seguros dentro dos 30%.
+    const maxAllowedInstallment = familyIncome * MCMV_INSTALLMENT_INCOME_CAP;
+    const maxAllowedTotalCharges = familyIncome * MCMV_TOTAL_CHARGES_INCOME_CAP;
     const incomeCommitmentPct = familyIncome > 0 ? (selectedFirstInstallment / familyIncome) * 100 : 0;
     const exceedsIncomeLimit = selectedFirstInstallment > maxAllowedInstallment;
+
+    // Entrada mínima também pelo teto de renda (M5): o bloqueio mais
+    // comum é a renda — a entrada precisa cobrir o que a parcela de
+    // 25% da renda não financia, além do limite do LTV.
+    const maxFinancedByIncome = maxFinancedByInstallmentCap(maxAllowedInstallment, i, n, amortSystem);
+    const minDownByIncome = Math.max(0, propertyValue - maxFinancedByIncome - estimatedSubsidy);
+    const minRequiredDownPayment = Math.max(minDownByLtv, minDownByIncome);
 
     return {
       n,
@@ -120,8 +102,8 @@ const McmvSimulatorView: React.FC = () => {
       maxPropertyCap,
       exceedsPropertyCap,
       estimatedSubsidy,
-      cityFactor,
-      socialFactor,
+      cityFactor: cityTier === 'capital_rm' ? 1.0 : cityTier === 'media' ? 0.85 : 0.7,
+      socialFactor: hasDependentsOrCoBuyer ? 1.0 : 0.7,
       maxLtv,
       maxFinanceableByLtv,
       financed: requestedFinanced,
@@ -135,6 +117,7 @@ const McmvSimulatorView: React.FC = () => {
       sacTotal,
       selectedFirstInstallment,
       maxAllowedInstallment,
+      maxAllowedTotalCharges,
       incomeCommitmentPct,
       exceedsIncomeLimit,
     };
@@ -264,7 +247,10 @@ const McmvSimulatorView: React.FC = () => {
           Simulador Minha Casa, Minha Vida ({ACTIVE_YEAR})
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
-          Cálculo completo pelas regras vigentes da Caixa (Faixas 1 a 4): subsídio por renda, região, porte da cidade e composição familiar, desconto de cotista FGTS e comparação SAC vs. Price até 420 meses.
+          Cálculo completo pelas regras vigentes da Caixa (Faixas 1 a 4, Portaria MCID nº 333/2026): subsídio por renda, região, porte da cidade e composição familiar, desconto de cotista FGTS e comparação SAC vs. Price até 420 meses.
+        </p>
+        <p className="text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 text-xs leading-relaxed max-w-3xl">
+          <strong>{MCMV_SUBSIDY_NOTE}</strong> A curva exata do subsídio (que considera renda, cidade e tamanho do imóvel) não é publicada como fórmula fechada — o valor exibido é uma aproximação linear (R$ 50.000 para renda até R$ 1.750, descendo até R$ 1.900 com renda de R$ 3.700, zero acima de R$ 4.000).
         </p>
       </header>
 
@@ -352,7 +338,7 @@ const McmvSimulatorView: React.FC = () => {
                 onChange={(e) => setCityTier(e.target.value as CityTier)}
                 className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-600 cursor-pointer"
               >
-                <option value="capital_rm">Capital / Região Metropolitana (Fator 100% · Teto até R$ 264 mil)</option>
+                <option value="capital_rm">Capital / Região Metropolitana (Fator 100% · Teto até R$ 275 mil)</option>
                 <option value="media">Cidade Média — 100 mil a 750 mil hab. (Fator 85%)</option>
                 <option value="pequena">Cidade Pequena — até 100 mil hab. (Fator 70%)</option>
               </select>
@@ -465,14 +451,14 @@ const McmvSimulatorView: React.FC = () => {
               )}
               {sim.exceedsIncomeLimit && (
                 <p>
-                  • <strong>Comprometimento de renda ({sim.incomeCommitmentPct.toFixed(1)}%):</strong> a parcela supera o limite de <strong>30% da renda ({formatCurrency(sim.maxAllowedInstallment)})</strong>. Aumente a entrada, estenda o prazo para 420x ou compare Price vs. SAC.
+                  • <strong>Comprometimento de renda ({sim.incomeCommitmentPct.toFixed(1)}%):</strong> a parcela supera o limite de <strong>25% da renda ({formatCurrency(sim.maxAllowedInstallment)})</strong> — os encargos totais (parcela + seguros) são limitados a 30% pela Lei 8.692/1993. Aumente a entrada, estenda o prazo para 420x ou compare Price vs. SAC.
                 </p>
               )}
             </div>
           ) : (
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2 font-bold">
               <CheckCircle2 size={16} className="shrink-0 text-emerald-600" />
-              Enquadramento compatível: parcela dentro do limite de 30% da renda ({sim.incomeCommitmentPct.toFixed(1)}%) e imóvel dentro do teto da faixa.
+              Enquadramento compatível: parcela dentro do limite de 25% da renda ({sim.incomeCommitmentPct.toFixed(1)}%) e imóvel dentro do teto da faixa. Encargos totais (parcela + seguros) limitados a 30% da renda (Lei 8.692/1993).
             </div>
           )}
 
@@ -510,7 +496,8 @@ const McmvSimulatorView: React.FC = () => {
             <h2 className="text-base font-black text-slate-800 mb-3">
               {sim.faixaLabel} — Taxa Efetiva ~{sim.annualRate.toFixed(2).replace('.', ',')}% a.a.
             </h2>
-            <Row label="Renda Comprometida Máxima (30%)" value={sim.maxAllowedInstallment} />
+            <Row label="Parcela Máxima (25% da renda)" value={sim.maxAllowedInstallment} />
+            <Row label="Encargos Totais Máximos (30% da renda — Lei 8.692/1993)" value={sim.maxAllowedTotalCharges} />
             <Row label="Subsídio Estimado (Fator Cidade × Social)" value={sim.estimatedSubsidy} isPositive />
             <Row label="Parcela Fixa (Tabela Price)" value={sim.priceInstallment} highlight={amortSystem === 'price'} />
             <Row label="1ª Parcela (Tabela SAC)" value={sim.sacFirst} highlight={amortSystem === 'sac'} />

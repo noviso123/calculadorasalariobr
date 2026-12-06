@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MEI_DAS_SERVICES } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { buildAppDriverWhatsappText } from '../../utils/sharePhase4C';
+import { FUEL_REFERENCE, referenceLabel } from '../../data/referenceRates';
 import { InputGroup, ResultCard, Row } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -17,7 +18,7 @@ const AppDriverProfitView: React.FC = () => {
   const [kmDriven, setKmDriven] = useState<number>(220);
   const [hoursWorked, setHoursWorked] = useState<number>(10);
   const [kmPerLiter, setKmPerLiter] = useState<number>(11);
-  const [fuelPrice, setFuelPrice] = useState<number>(6.09);
+  const [fuelPrice, setFuelPrice] = useState<number>(FUEL_REFERENCE.gasolinePerLiter);
 
   // Carro alugado
   const [weeklyRent, setWeeklyRent] = useState<number>(750);
@@ -216,8 +217,11 @@ const AppDriverProfitView: React.FC = () => {
             label="Preço do Combustível (R$/L)"
             value={fuelPrice}
             onChange={(v) => setFuelPrice(Number(v) || 0)}
-            placeholder="6.09"
+            placeholder={FUEL_REFERENCE.gasolinePerLiter.toFixed(2)}
           />
+          <p className="text-[11px] text-slate-500 leading-relaxed sm:col-span-2 lg:col-span-3 -mt-2">
+            Gasolina R$ {FUEL_REFERENCE.gasolinePerLiter.toFixed(2).replace('.', ',')}/L — {referenceLabel(FUEL_REFERENCE.source, FUEL_REFERENCE.reference)}.
+          </p>
 
           {vehicleMode === 'rented' ? (
             <InputGroup
