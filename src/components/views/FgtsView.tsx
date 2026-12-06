@@ -5,6 +5,7 @@ import { AIContext, FgtsInput } from '../../types';
 import { calculateFgts } from '../../services/taxService';
 import { ACTIVE_YEAR, FGTS_BIRTHDAY_BRACKETS, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { clampNumber } from '../../utils/inputLimits';
 import { buildFgtsShare } from '../../utils/shareSummaries';
 import { InputGroup, PresetChips, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -174,7 +175,10 @@ const FgtsView: React.FC = () => {
               <InputGroup
                 label="Rendimento Anual (% a.a.)"
                 value={data.annualInterestPercent}
-                onChange={(v) => setData({ ...data, annualInterestPercent: Math.min(20, Math.max(0, Number(v))) })}
+                // Fase 1 (M27): teto alinhado ao motor (`taxService`
+                // aceita até 30% a.a.; a view travava em 20% sem aviso).
+                onChange={(v) => setData({ ...data, annualInterestPercent: clampNumber(v, 0, 30, 3.5) })}
+                warning={data.annualInterestPercent > 10 ? 'Juros acima de 10% a.a. estão fora do usual para o FGTS (3% a.a. + TR) — confira o valor digitado.' : undefined}
                 isSmall
               />
             </div>

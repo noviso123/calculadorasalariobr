@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { clampNumber, MAX_INSTALLMENTS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
 import { buildCashVsInstallmentsSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -15,12 +16,19 @@ const CashVsInstallmentsView: React.FC = () => {
   const [cdiMonthlyPct, setCdiMonthlyPct] = useState<number>(0.85);
 
   const sim = useMemo(() => {
-    const totalInstallments = installmentsCount * installmentPrice;
+    // Fase 1 (H2): nº de parcelas travado em 360 — o `for` do valor
+    // presente sem teto congelava a aba ao colar ~400 dígitos
+    // (`Infinity`) no campo. `Math.floor` preserva o comportamento
+    // atual para valores fracionados (k <= 10,5 roda 10 vezes).
+    const safeCount = Number.isFinite(installmentsCount)
+      ? Math.min(MAX_INSTALLMENTS, Math.max(1, Math.floor(installmentsCount)))
+      : 1;
+    const totalInstallments = safeCount * installmentPrice;
     const extraPaid = totalInstallments - cashPrice;
     const monthlyRate = cdiMonthlyPct / 100;
     // Valor presente das parcelas descontadas pelo rendimento do CDI
     let presentValue = 0;
-    for (let k = 1; k <= installmentsCount; k++) {
+    for (let k = 1; k <= safeCount; k++) {
       presentValue += installmentPrice / Math.pow(1 + monthlyRate, k);
     }
     const isCashBetter = cashPrice <= presentValue;
@@ -85,10 +93,10 @@ const CashVsInstallmentsView: React.FC = () => {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
         <InputGroup label="Preço à Vista (R$)" value={cashPrice} onChange={(v) => setCashPrice(Math.max(0, Number(v)))} isCurrency />
-        <InputGroup label="Nº de Parcelas" value={installmentsCount} onChange={(v) => setInstallmentsCount(Math.max(1, Number(v)))} />
+        <InputGroup label="Nº de Parcelas" value={installmentsCount} onChange={(v) => setInstallmentsCount(clampNumber(v, 1, MAX_INSTALLMENTS, 10))} />
         <InputGroup label="Valor de Cada Parcela (R$)" value={installmentPrice} onChange={(v) => setInstallmentPrice(Math.max(0, Number(v)))} isCurrency />
         <div className="space-y-2">
-          <InputGroup label="Rendimento Mensal (%)" value={cdiMonthlyPct} onChange={(v) => setCdiMonthlyPct(Math.max(0, Number(v)))} />
+          <InputGroup label="Rendimento Mensal (%)" value={cdiMonthlyPct} onChange={(v) => setCdiMonthlyPct(clampNumber(v, 0, 100, 0.85))} warning={cdiMonthlyPct > 5 ? 'Rendimento acima de 5% a.m. está fora do usual — confira o valor digitado.' : undefined} />
           <PresetChips
             items={[0.5, 0.85, 1.0].map((r) => ({
               label: `${r}% a.m.`,

@@ -39,13 +39,44 @@ export function getShareUrl(pathname: string): string {
 }
 
 /**
+ * Extrai o valor numérico de um salário para validar o deep link (Fase 1
+ * — M29). Aceita número ou string pt-BR ("R$ 5.000", "1.234,56"); devolve
+ * `NaN` quando não há número válido. Local (não importa o parser de
+ * `Shared.tsx`): `siteUrl` é util puro e `Shared` importa contexto React.
+ */
+function parseSalaryValue(salary: number | string): number {
+  if (typeof salary === 'number') return salary;
+  const cleaned = salary.replace(/[^\d.,-]/g, '');
+  if (!cleaned || !/\d/.test(cleaned)) return NaN;
+  const isNegative = cleaned.trim().startsWith('-');
+  const digits = cleaned.replace(/-/g, '');
+  const sign = isNegative ? '-' : '';
+  if (digits.includes(',')) {
+    const [intPart, ...decParts] = digits.split(',');
+    return Number(`${sign}${intPart.replace(/\./g, '') || '0'}.${decParts.join('')}`);
+  }
+  const dotParts = digits.split('.');
+  if (dotParts.length > 2) return Number(`${sign}${dotParts.join('')}`);
+  if (dotParts.length === 2 && dotParts[1].length === 3) {
+    return Number(`${sign}${dotParts.join('')}`);
+  }
+  return Number(`${sign}${digits}`);
+}
+
+/**
  * Link de compartilhamento com deep link de salário (`?salario=`), com o
  * valor codificado — para as views que montam o `shareUrl` com template
  * literal em vez de `getShareUrl` (ex.: `?salario=${salario}`). O
  * destinatário abre a página com o salário já preenchido (`getSavedSalary`).
+ *
+ * Fase 1 (M29): o `?salario=` só é incluído quando o valor é finito e
+ * > 0 — antes, um salário `-` gerava o link com "NaN" literal
+ * (`?salario=NaN`). Sem valor válido, o link sai sem a query.
  */
 export function getSalaryShareUrl(pathname: string, salary: number | string): string {
   const normalizedPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  const value = parseSalaryValue(salary);
+  if (!Number.isFinite(value) || value <= 0) return `${CANONICAL_ORIGIN}${normalizedPath}`;
   return `${CANONICAL_ORIGIN}${normalizedPath}?salario=${encodeURIComponent(String(salary))}`;
 }
 

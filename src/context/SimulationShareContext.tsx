@@ -78,7 +78,10 @@ export const SimulationShareProvider: React.FC<{ children: React.ReactNode }> = 
   const [summary, setSummary] = useState<SimulationSummary | null>(null);
 
   const registerSimulation = useCallback((data: SimulationShareData) => {
-    setSimulation(data);
+    // Fase 1 (H1/A4): valida os canônicos no registro — um `gross`/`net`
+    // `NaN`/`Infinity` vindo do estado cru da view não chega ao PDF
+    // genérico nem ao WhatsApp genérico.
+    setSimulation(sanitizeSimulationShareData(data));
   }, []);
 
   const clearSimulation = useCallback(() => {
@@ -100,6 +103,32 @@ export const SimulationShareProvider: React.FC<{ children: React.ReactNode }> = 
 
   return <SimulationShareContext.Provider value={value}>{children}</SimulationShareContext.Provider>;
 };
+
+/**
+ * Fase 1 (H1/A4): sanitiza os canônicos de uma simulação registrada —
+ * valores não-finitos (`NaN`/`Infinity`) são removidos, então o PDF
+ * genérico e o WhatsApp genérico nunca recebem "R$ NaN". Os demais
+ * campos (título, rótulos, rows) passam intactos; `0` é finito e é
+ * mantido. Função pura e exportada para teste direto.
+ */
+export function sanitizeSimulationShareData(data: SimulationShareData): SimulationShareData {
+  const clean = (v: number | undefined): number | undefined =>
+    v !== undefined && Number.isFinite(v) ? v : undefined;
+  const sanitized: SimulationShareData = { ...data };
+  const gross = clean(data.gross);
+  const inss = clean(data.inss);
+  const irrf = clean(data.irrf);
+  const net = clean(data.net);
+  if (gross === undefined) delete sanitized.gross;
+  else sanitized.gross = gross;
+  if (inss === undefined) delete sanitized.inss;
+  else sanitized.inss = inss;
+  if (irrf === undefined) delete sanitized.irrf;
+  else sanitized.irrf = irrf;
+  if (net === undefined) delete sanitized.net;
+  else sanitized.net = net;
+  return sanitized;
+}
 
 export function useSimulationShare(): SimulationShareContextValue {
   return useContext(SimulationShareContext);

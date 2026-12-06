@@ -24,7 +24,11 @@ const BUDGET_RULES: BudgetRule[] = [
 ];
 
 function futureValueMonthly(monthlyContribution: number, annualRatePct: number, months: number): number {
-  if (monthlyContribution <= 0 || months <= 0) return 0;
+  // Fase 1 (M28): guarda com `Number.isFinite` — `NaN <= 0` é `false`
+  // e o `NaN` passava, gerando projeções `NaN`; taxa não-finita é
+  // tratada como 0% (só acumula os aportes).
+  if (!Number.isFinite(monthlyContribution) || !Number.isFinite(months) || monthlyContribution <= 0 || months <= 0) return 0;
+  if (!Number.isFinite(annualRatePct)) return monthlyContribution * months;
   const r = Math.pow(1 + annualRatePct / 100, 1 / 12) - 1;
   if (r <= 0) return monthlyContribution * months;
   return monthlyContribution * ((Math.pow(1 + r, months) - 1) / r);

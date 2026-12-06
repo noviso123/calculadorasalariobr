@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { clampNumber, MAX_LOOP_MONTHS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { buildFixedIncomeSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -93,7 +94,7 @@ const FixedIncomeView: React.FC = () => {
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
           <InputGroup label="Valor Aplicado (R$)" value={amount} onChange={(v) => setAmount(Math.max(0, Number(v)))} isCurrency />
-          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(Math.max(1, Number(v)))} />
+          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(clampNumber(v, 1, MAX_LOOP_MONTHS, 12))} />
           <PresetChips
             items={[6, 12, 24, 36].map((m) => ({
               label: `${m} meses`,
@@ -101,9 +102,9 @@ const FixedIncomeView: React.FC = () => {
               onClick: () => setMonths(m),
             }))}
           />
-          <InputGroup label="CDI Anual (%)" value={cdiAnnual} onChange={(v) => setCdiAnnual(Math.max(0, Number(v)))} />
-          <InputGroup label="CDB (% do CDI)" value={cdbPctCdi} onChange={(v) => setCdbPctCdi(Math.max(0, Number(v)))} />
-          <InputGroup label="LCI/LCA (% do CDI)" value={lciPctCdi} onChange={(v) => setLciPctCdi(Math.max(0, Number(v)))} />
+          <InputGroup label="CDI Anual (%)" value={cdiAnnual} onChange={(v) => setCdiAnnual(clampNumber(v, 0, 100, 11.15))} warning={cdiAnnual > 30 ? 'CDI acima de 30% a.a. está fora do usual — confira o valor digitado.' : undefined} />
+          <InputGroup label="CDB (% do CDI)" value={cdbPctCdi} onChange={(v) => setCdbPctCdi(clampNumber(v, 0, 1000, 100))} warning={cdbPctCdi > 150 ? 'CDB acima de 150% do CDI está fora do usual — confira o valor digitado.' : undefined} />
+          <InputGroup label="LCI/LCA (% do CDI)" value={lciPctCdi} onChange={(v) => setLciPctCdi(clampNumber(v, 0, 1000, 90))} warning={lciPctCdi > 150 ? 'LCI/LCA acima de 150% do CDI está fora do usual — confira o valor digitado.' : undefined} />
         </section>
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">

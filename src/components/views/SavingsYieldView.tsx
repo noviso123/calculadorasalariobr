@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { clampNumber, MAX_LOOP_MONTHS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -18,11 +19,15 @@ const SavingsYieldView: React.FC = () => {
     const monthlyRate =
       selicRate > 8.5 ? 0.005 + 0.001 : (Math.pow(1 + (selicRate * 0.7) / 100, 1 / 12) - 1) + 0.001;
 
+    // Fase 1 (H2): prazo travado em 1.200 meses — o `for` mês a mês sem
+    // teto congelava a aba ao colar ~400 dígitos (`Infinity`) no prazo.
+    const safeMonths = Math.min(MAX_LOOP_MONTHS, Math.max(0, Math.round(months)));
+
     let balance = initialDeposit;
-    for (let i = 0; i < months; i++) {
+    for (let i = 0; i < safeMonths; i++) {
       balance = balance * (1 + monthlyRate) + monthlyDeposit;
     }
-    const totalInvested = initialDeposit + monthlyDeposit * months;
+    const totalInvested = initialDeposit + monthlyDeposit * safeMonths;
     const totalYield = Math.max(0, balance - totalInvested);
 
     return {
@@ -88,7 +93,7 @@ const SavingsYieldView: React.FC = () => {
         <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
           <InputGroup label="Valor Inicial (R$)" value={initialDeposit} onChange={(v) => setInitialDeposit(Math.max(0, Number(v)))} isCurrency />
           <InputGroup label="Depósito Mensal (R$)" value={monthlyDeposit} onChange={(v) => setMonthlyDeposit(Math.max(0, Number(v)))} isCurrency />
-          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(Math.max(1, Number(v)))} />
+          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(clampNumber(v, 1, MAX_LOOP_MONTHS, 12))} />
           <PresetChips
             items={[6, 12, 24, 36, 60].map((m) => ({
               label: `${m} meses`,
@@ -96,7 +101,7 @@ const SavingsYieldView: React.FC = () => {
               onClick: () => setMonths(m),
             }))}
           />
-          <InputGroup label="Taxa Selic Anual (%)" value={selicRate} onChange={(v) => setSelicRate(Math.max(0, Number(v)))} />
+          <InputGroup label="Taxa Selic Anual (%)" value={selicRate} onChange={(v) => setSelicRate(clampNumber(v, 0, 100, 11.25))} warning={selicRate > 20 ? 'Selic acima de 20% a.a. está fora do usual — confira o valor digitado.' : undefined} />
         </section>
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">

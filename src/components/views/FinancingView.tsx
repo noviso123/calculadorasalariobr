@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { clampNumber, MAX_LOOP_MONTHS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { buildFinancingShare } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -105,8 +106,8 @@ const FinancingView: React.FC = () => {
               onClick: () => setAmount(v),
             }))}
           />
-          <InputGroup label="Taxa de Juros Anual (%)" value={annualRate} onChange={(v) => setAnnualRate(Math.max(0, Number(v)))} />
-          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(Math.max(1, Number(v)))} />
+          <InputGroup label="Taxa de Juros Anual (%)" value={annualRate} onChange={(v) => setAnnualRate(clampNumber(v, 0, 100, 11.5))} warning={annualRate > 30 ? 'Taxa acima de 30% a.a. está fora do usual — confira o valor digitado.' : undefined} />
+          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(clampNumber(v, 1, MAX_LOOP_MONTHS, 48))} />
           <PresetChips
             items={[24, 36, 48, 60, 120, 360, 420].map((m) => ({
               label: `${m}x`,

@@ -49,7 +49,9 @@ describe('Bateria Massiva: Parsing e Formatação pt-BR de Inputs', () => {
     ['-15,75', '-15.75'],
     ['-1.500,25', '-1500.25'],
     ['', ''],
-    ['-', '-'],
+    // Fase 1 (H1): '-' sozinho não propaga NaN — o parser devolve ''
+    // (antes devolvia '-', e `Number('-')` virava `NaN` no estado).
+    ['-', ''],
   ];
 
   it.each(inputCases)('parsePtBrNumberString("%s") === "%s"', (raw, expected) => {

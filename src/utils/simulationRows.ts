@@ -2,6 +2,15 @@ import type { SimulationShareData } from '../context/SimulationShareContext';
 import { formatCurrency } from './formatters';
 
 /**
+ * Fase 1 (H1/A4): canônico não-finito (`NaN`/`Infinity` vindo do estado
+ * cru da view) não entra nas linhas genéricas — antes era formatado
+ * como "R$ NaN" e vazava para o PDF genérico e o WhatsApp genérico. O
+ * guard `safeNum` da Fase 2 de PDF só cobre os geradores dedicados.
+ */
+const safeNum = (v: number | undefined): number | undefined =>
+  v !== undefined && Number.isFinite(v) ? v : undefined;
+
+/**
  * Rótulos dos canônicos nas linhas genéricas. O PDF usa os padrões
  * "Salário Bruto"/"Salário Líquido"; o WhatsApp genérico passa os
  * rótulos da simulação (`grossLabel`/`netLabel`, ou "Bruto"/"Líquido").
@@ -51,26 +60,30 @@ export function buildGenericPdfRows(
   const canonicalByLabel = new Map<string, string>();
   const grossLabel = labels.grossLabel ?? 'Salário Bruto';
   const netLabel = labels.netLabel ?? 'Salário Líquido';
-  if (simulation.gross !== undefined) {
-    const value = formatCurrency(simulation.gross);
+  const gross = safeNum(simulation.gross);
+  if (gross !== undefined) {
+    const value = formatCurrency(gross);
     canonicalValues.add(value);
     canonicalByLabel.set(normalizeShareLabel(grossLabel), value);
     rows.push([grossLabel, value]);
   }
-  if (simulation.inss !== undefined) {
-    const value = formatCurrency(simulation.inss);
+  const inss = safeNum(simulation.inss);
+  if (inss !== undefined) {
+    const value = formatCurrency(inss);
     canonicalValues.add(value);
     canonicalByLabel.set(normalizeShareLabel('INSS'), value);
     rows.push(['INSS', value]);
   }
-  if (simulation.irrf !== undefined) {
-    const value = formatCurrency(simulation.irrf);
+  const irrf = safeNum(simulation.irrf);
+  if (irrf !== undefined) {
+    const value = formatCurrency(irrf);
     canonicalValues.add(value);
     canonicalByLabel.set(normalizeShareLabel('IRRF'), value);
     rows.push(['IRRF', value]);
   }
-  if (simulation.net !== undefined) {
-    const value = formatCurrency(simulation.net);
+  const net = safeNum(simulation.net);
+  if (net !== undefined) {
+    const value = formatCurrency(net);
     canonicalValues.add(value);
     canonicalByLabel.set(normalizeShareLabel(netLabel), value);
     rows.push([netLabel, value]);

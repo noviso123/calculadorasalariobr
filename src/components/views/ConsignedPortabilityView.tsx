@@ -45,8 +45,10 @@ const MODALITY_INFO: Record<
 };
 
 function calcPriceInstallment(principal: number, monthlyRatePercent: number, months: number): number {
-  if (principal <= 0 || months <= 0) return 0;
-  const i = monthlyRatePercent / 100;
+  // Fase 1 (M28): `NaN <= 0` é `false` — o guarda por comparação era
+  // furado por `NaN` (estado que o '-' digitado produzia).
+  if (!Number.isFinite(principal) || !Number.isFinite(months) || principal <= 0 || months <= 0) return 0;
+  const i = Number.isFinite(monthlyRatePercent) ? monthlyRatePercent / 100 : 0;
   if (i <= 0) return principal / months;
   const factor = Math.pow(1 + i, months);
   return (principal * (i * factor)) / (factor - 1);
@@ -67,7 +69,14 @@ const ConsignedPortabilityView: React.FC = () => {
   const [netSalary, setNetSalary] = useState(3500);
 
   const analysis = useMemo(() => {
-    if (outstandingBalance <= 0 || currentInstallment <= 0 || remainingMonths <= 0 || newMonths <= 0) {
+    // Fase 1 (M28): guarda com `Number.isFinite` — `NaN <= 0` é `false`
+    // e o `NaN` passava, gerando "R$ NaN" na tela.
+    if (
+      !Number.isFinite(outstandingBalance) || outstandingBalance <= 0 ||
+      !Number.isFinite(currentInstallment) || currentInstallment <= 0 ||
+      !Number.isFinite(remainingMonths) || remainingMonths <= 0 ||
+      !Number.isFinite(newMonths) || newMonths <= 0
+    ) {
       return null;
     }
 

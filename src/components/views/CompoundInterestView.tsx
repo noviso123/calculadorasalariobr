@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { clampNumber, MAX_LOOP_MONTHS, MAX_LOOP_YEARS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -14,7 +15,10 @@ const CompoundInterestView: React.FC = () => {
   const [years, setYears] = useState<number>(5);
 
   const sim = useMemo(() => {
-    const months = Math.max(0, Math.round(years * 12));
+    // Fase 1 (H2): prazo travado em 100 anos (1.200 meses) — o `for`
+    // mês a mês sem teto congelava a aba ao colar ~400 dígitos
+    // (`Infinity`) ou um número gigante no período.
+    const months = Math.min(MAX_LOOP_MONTHS, Math.max(0, Math.round(years * 12)));
     const monthlyRate = Math.pow(1 + Math.max(0, annualRate) / 100, 1 / 12) - 1;
     let balance = Math.max(0, initialAmount);
     for (let i = 0; i < months; i++) {
@@ -86,7 +90,7 @@ const CompoundInterestView: React.FC = () => {
         <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
           <InputGroup label="Valor Inicial (R$)" value={initialAmount} onChange={(v) => setInitialAmount(Math.max(0, Number(v)))} isCurrency />
           <InputGroup label="Aporte Mensal (R$)" value={monthlyContribution} onChange={(v) => setMonthlyContribution(Math.max(0, Number(v)))} isCurrency />
-          <InputGroup label="Taxa de Juros Anual (%)" value={annualRate} onChange={(v) => setAnnualRate(Math.max(0, Number(v)))} />
+          <InputGroup label="Taxa de Juros Anual (%)" value={annualRate} onChange={(v) => setAnnualRate(clampNumber(v, 0, 100, 12))} warning={annualRate > 30 ? 'Taxa acima de 30% a.a. está fora do usual — confira o valor digitado.' : undefined} />
           <PresetChips
             items={[6, 10, 12, 15].map((r) => ({
               label: `${r}% a.a.`,
@@ -94,7 +98,7 @@ const CompoundInterestView: React.FC = () => {
               onClick: () => setAnnualRate(r),
             }))}
           />
-          <InputGroup label="Período (Anos)" value={years} onChange={(v) => setYears(Math.max(1, Number(v)))} />
+          <InputGroup label="Período (Anos)" value={years} onChange={(v) => setYears(clampNumber(v, 1, MAX_LOOP_YEARS, 5))} />
           <PresetChips
             items={[1, 3, 5, 10, 20].map((y) => ({
               label: `${y} ano${y > 1 ? 's' : ''}`,

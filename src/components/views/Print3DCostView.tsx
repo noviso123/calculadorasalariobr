@@ -338,7 +338,11 @@ const Print3DCostView: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `orcamento-impressao-3d-${quantity}un-${ACTIVE_YEAR}.csv`;
+    // Fase 1 (F6-B2): a quantidade não pode ser `NaN` no nome do arquivo
+    // (`orcamento-impressao-3d-Naunun-2026.csv`). O H1 já impede o `NaN`
+    // no estado (parser); este guarda é defesa local no nome do arquivo.
+    const safeQuantity = Number.isFinite(quantity) ? Math.floor(quantity) : 1;
+    a.download = `orcamento-impressao-3d-${safeQuantity}un-${ACTIVE_YEAR}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

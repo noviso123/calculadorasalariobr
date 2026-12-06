@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { clampNumber } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -88,7 +89,7 @@ const IpvaView: React.FC = () => {
               onClick: () => setFipeValue(v),
             }))}
           />
-          <InputGroup label="Alíquota do Estado (%)" value={ratePercent} onChange={(v) => setRatePercent(Math.max(0, Number(v)))} />
+          <InputGroup label="Alíquota do Estado (%)" value={ratePercent} onChange={(v) => setRatePercent(clampNumber(v, 0, 10, 4))} warning={ratePercent > 4 ? 'Alíquota acima do usual (1% a 4% na maioria dos estados) — confira o valor digitado.' : undefined} />
           <PresetChips
             items={[2, 2.5, 3, 3.5, 4].map((r) => ({
               label: `${r}%`,
@@ -96,7 +97,7 @@ const IpvaView: React.FC = () => {
               onClick: () => setRatePercent(r),
             }))}
           />
-          <InputGroup label="Desconto Cota Única (%)" value={cashDiscountPercent} onChange={(v) => setCashDiscountPercent(Math.max(0, Number(v)))} />
+          <InputGroup label="Desconto Cota Única (%)" value={cashDiscountPercent} onChange={(v) => setCashDiscountPercent(clampNumber(v, 0, 100, 3))} warning={cashDiscountPercent > 15 ? 'Desconto acima do usual (a maioria dos estados oferece até 10%) — confira o valor digitado.' : undefined} />
         </section>
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { clampNumber, MAX_LOOP_MONTHS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, ShareResultActions } from '../Shared';
 import { buildSimpleInterestSummaryText } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
@@ -74,8 +75,8 @@ const SimpleInterestView: React.FC = () => {
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
           <InputGroup label="Capital Inicial (R$)" value={principal} onChange={(v) => setPrincipal(Math.max(0, Number(v)))} isCurrency />
-          <InputGroup label="Taxa Mensal (%)" value={monthlyRate} onChange={(v) => setMonthlyRate(Math.max(0, Number(v)))} />
-          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(Math.max(1, Number(v)))} />
+          <InputGroup label="Taxa Mensal (%)" value={monthlyRate} onChange={(v) => setMonthlyRate(clampNumber(v, 0, 100, 1.5))} warning={monthlyRate > 10 ? 'Taxa acima de 10% a.m. está fora do usual — confira o valor digitado.' : undefined} />
+          <InputGroup label="Prazo (Meses)" value={months} onChange={(v) => setMonths(clampNumber(v, 1, MAX_LOOP_MONTHS, 12))} />
           <PresetChips
             items={[6, 12, 24, 36].map((m) => ({
               label: `${m} meses`,

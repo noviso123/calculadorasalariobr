@@ -2,6 +2,7 @@ import React, { memo, useCallback, useEffect, useId, useRef, useState } from 're
 import { Copy, Check, Share2 } from 'lucide-react';
 import { ExtrasInput } from '../types';
 import { formatCurrency } from '../utils/formatters';
+import { MAX_INPUT_INTEGER_DIGITS } from '../utils/inputLimits';
 import { buildShareMessage } from '../utils/shareMessage';
 import { copyTextWithFallback } from '../utils/copyText';
 import { useSimulationShare } from '../context/SimulationShareContext';
@@ -36,6 +37,8 @@ interface InputGroupProps {
   required?: boolean;
   isSmall?: boolean;
   isCurrency?: boolean;
+  /** Aviso visual abaixo do campo quando o valor sai da faixa usual (Fase 1 — M27). */
+  warning?: string;
 }
 
 export const formatNumberInputPtBr = (val: number): string => {
@@ -49,25 +52,45 @@ export const formatNumberInputPtBr = (val: number): string => {
 export const parsePtBrNumberString = (raw: string): string => {
   const isNegative = raw.trim().startsWith('-');
   const cleaned = raw.replace(/[^\d.,]/g, '');
-  if (!cleaned) return isNegative ? '-' : '';
+  // Fase 1 (H1): um '-' sozinho (ou só com separadores, ex.: '-.') não
+  // é um número — devolver '-' fazia `Number('-')` virar `NaN` e o
+  // `Math.max(0, NaN)` das views propagava o `NaN` para o estado
+  // (a tela exibia "R$ NaN" com o campo parecendo vazio). Vazio vira
+  // `0` no `Number('')` das views.
+  if (!cleaned || !/\d/.test(cleaned)) return '';
   const sign = isNegative ? '-' : '';
   // Se houver vírgula, pontos são separadores de milhar e vírgula é decimal
   if (cleaned.includes(',')) {
     const [intPart, ...decParts] = cleaned.split(',');
     const normalizedInt = intPart.replace(/\./g, '') || '0';
     const normalizedDec = decParts.join('').replace(/\./g, '');
-    return `${sign}${normalizedInt}.${normalizedDec}`;
+    return capIntegerDigits(`${sign}${normalizedInt}.${normalizedDec}`);
   }
   // Se houver múltiplos pontos (ex: 1.000.000), todos são separadores de milhar
   const dotParts = cleaned.split('.');
   if (dotParts.length > 2) {
-    return `${sign}${dotParts.join('')}`;
+    return capIntegerDigits(`${sign}${dotParts.join('')}`);
   }
   // Se houver 1 ponto seguido de exatamente 3 dígitos e parte inteira != '0' (ex: 300.000), trata como milhar
   if (dotParts.length === 2 && dotParts[1].length === 3 && dotParts[0].length >= 1 && dotParts[0] !== '0') {
-    return `${sign}${dotParts.join('')}`;
+    return capIntegerDigits(`${sign}${dotParts.join('')}`);
   }
-  return `${sign}${cleaned}`;
+  return capIntegerDigits(`${sign}${cleaned}`);
+};
+
+/**
+ * Teto de dígitos da parte inteira (Fase 1 — M26): colar ~400 dígitos
+ * virava `Infinity` (`Number('9'.repeat(400)) === Infinity`) e o estado
+ * `Infinity` alimentava loops sem teto e exibia "R$ ∞". 15 dígitos
+ * (R$ 999 trilhões) estão ordens acima de qualquer valor real.
+ */
+const capIntegerDigits = (normalized: string): string => {
+  const sign = normalized.startsWith('-') ? '-' : '';
+  const unsigned = sign ? normalized.slice(1) : normalized;
+  const dotIndex = unsigned.indexOf('.');
+  const intPart = dotIndex === -1 ? unsigned : unsigned.slice(0, dotIndex);
+  const decPart = dotIndex === -1 ? '' : unsigned.slice(dotIndex);
+  return `${sign}${intPart.slice(0, MAX_INPUT_INTEGER_DIGITS)}${decPart}`;
 };
 
 export const InputGroup: React.FC<InputGroupProps> = memo(({
@@ -79,6 +102,7 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
   required,
   isSmall,
   isCurrency,
+  warning,
 }) => {
   const inputId = useId();
   const [isFocused, setIsFocused] = useState(false);
@@ -97,11 +121,14 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
   const formatWhileTyping = (raw: string): string => {
     const isNegative = raw.trim().startsWith('-');
     const cleaned = raw.replace(/[^\d.,]/g, '');
-    if (!cleaned) return isNegative ? '-' : '';
+    // Fase 1 (H1/M26): '-' sozinho não é exibido (vira vazio, como o
+    // estado) e a parte inteira é travada em 15 dígitos para o rascunho
+    // nunca exibir "∞" (`Intl` formata `Infinity`) ao colar muitos dígitos.
+    if (!cleaned || !/\d/.test(cleaned)) return '';
     const sign = isNegative ? '-' : '';
     if (cleaned.includes(',')) {
       const [intPart, ...decParts] = cleaned.split(',');
-      const intDigits = intPart.replace(/\./g, '');
+      const intDigits = intPart.replace(/\./g, '').slice(0, MAX_INPUT_INTEGER_DIGITS);
       const decDigits = decParts.join('').replace(/\./g, '');
       const formattedInt = intDigits ? new Intl.NumberFormat('pt-BR').format(Number(intDigits)) : '0';
       return `${sign}${formattedInt},${decDigits}`;
@@ -112,14 +139,14 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
       return `${sign}0,${decDigits}`;
     }
     if (cleaned.endsWith('.')) {
-      const intDigits = cleaned.slice(0, -1).replace(/\./g, '');
+      const intDigits = cleaned.slice(0, -1).replace(/\./g, '').slice(0, MAX_INPUT_INTEGER_DIGITS);
       const formattedInt = intDigits ? new Intl.NumberFormat('pt-BR').format(Number(intDigits)) : '0';
       return `${sign}${formattedInt}.`;
     }
     if (dotParts.length === 2 && dotParts[1].length < 3) {
       return `${sign}${cleaned}`;
     }
-    const digitsOnly = cleaned.replace(/\./g, '');
+    const digitsOnly = cleaned.replace(/\./g, '').slice(0, MAX_INPUT_INTEGER_DIGITS);
     return digitsOnly ? `${sign}${new Intl.NumberFormat('pt-BR').format(Number(digitsOnly))}` : '';
   };
 
@@ -172,6 +199,11 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
           required={required}
         />
       </div>
+      {warning && (
+        <p className="mt-2 text-[11px] leading-snug font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          {warning}
+        </p>
+      )}
     </div>
   );
 });
