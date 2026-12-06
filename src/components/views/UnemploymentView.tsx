@@ -26,6 +26,16 @@ const UNEMPLOYMENT_SALARY_PRESETS = [
 
 const MONTHS_PRESETS = [6, 9, 12, 18, 24, 36];
 
+// M3 (Fase 4): janela da CARÊNCIA por solicitação (Lei 7.998/1990,
+// art. 4º) — 1ª: 12 meses nos últimos 18; 2ª: 9 nos últimos 12;
+// 3ª+: 6 imediatamente anteriores. O nº de parcelas usa os 36 meses.
+const CARENCIA_WINDOW_MONTHS: Record<1 | 2 | 3, number> = { 1: 18, 2: 12, 3: 6 };
+const CARENCIA_WINDOW_LABEL: Record<1 | 2 | 3, string> = {
+  1: 'Meses Trabalhados nos Últimos 18 Meses (Carência)',
+  2: 'Meses Trabalhados nos Últimos 12 Meses (Carência)',
+  3: 'Meses Trabalhados nos Últimos 6 Meses (Carência)',
+};
+
 const UnemploymentView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
   const [useSingleSalary, setUseSingleSalary] = useState(true);
@@ -34,6 +44,7 @@ const UnemploymentView: React.FC = () => {
     salary2: 0,
     salary3: 0,
     monthsWorked: 18,
+    monthsWorkedRecent: 18,
     requestNumber: 1,
   });
 
@@ -131,7 +142,7 @@ const UnemploymentView: React.FC = () => {
           Seguro-Desemprego <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
         <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
-          O trabalhador formal recebe de <strong>3 a 5 parcelas</strong> conforme meses trabalhados nos últimos 36 meses e o número da solicitação (MTE / Gov.br).
+          O trabalhador formal recebe de <strong>3 a 5 parcelas</strong> conforme os meses trabalhados nos últimos 36 meses (nº de parcelas) e a carência do período recente — 12 meses nos últimos 18 (1ª solicitação), 9 nos últimos 12 (2ª) ou 6 imediatamente anteriores (3ª+) — conforme o número da solicitação (MTE / Gov.br).
         </p>
       </header>
 
@@ -193,7 +204,7 @@ const UnemploymentView: React.FC = () => {
 
             <div className="space-y-2.5">
               <InputGroup
-                label="Meses Trabalhados nos Últimos 36 Meses"
+                label="Meses Trabalhados nos Últimos 36 Meses (nº de parcelas)"
                 value={data.monthsWorked}
                 onChange={(v) => setData({ ...data, monthsWorked: Math.min(36, Math.max(0, Math.floor(Number(v)))) })}
                 isSmall
@@ -206,6 +217,25 @@ const UnemploymentView: React.FC = () => {
                   onClick: () => setData({ ...data, monthsWorked: m }),
                 }))}
               />
+              <InputGroup
+                label={CARENCIA_WINDOW_LABEL[data.requestNumber]}
+                value={data.monthsWorkedRecent ?? data.monthsWorked}
+                onChange={(v) =>
+                  setData({
+                    ...data,
+                    monthsWorkedRecent: Math.min(
+                      CARENCIA_WINDOW_MONTHS[data.requestNumber],
+                      Math.max(0, Math.floor(Number(v)))
+                    ),
+                  })
+                }
+                isSmall
+              />
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                A carência conta só o período recente: quem trabalhou 12 meses há 2 anos (dentro dos 36 meses, fora dos
+                últimos 18) <strong>não</strong> cumpre a carência da 1ª solicitação. O nº de parcelas continua usando
+                os 36 meses.
+              </p>
             </div>
 
             <div>
@@ -215,7 +245,19 @@ const UnemploymentView: React.FC = () => {
               <select
                 id="requestNumber"
                 value={data.requestNumber}
-                onChange={(e) => setData({ ...data, requestNumber: Number(e.target.value) as 1 | 2 | 3 })}
+                onChange={(e) => {
+                  const next = Number(e.target.value) as 1 | 2 | 3;
+                  setData({
+                    ...data,
+                    requestNumber: next,
+                    // A janela de carência muda com a solicitação:
+                    // trava os meses recentes no teto da nova janela.
+                    monthsWorkedRecent: Math.min(
+                      data.monthsWorkedRecent ?? data.monthsWorked,
+                      CARENCIA_WINDOW_MONTHS[next]
+                    ),
+                  });
+                }}
                 className="w-full p-3.5 border border-slate-200 rounded-2xl bg-white font-bold text-slate-700 outline-none focus:ring-2 focus:ring-blue-500 text-sm"
               >
                 <option value={1}>1ª Solicitação (Mín. 12 meses nos últimos 18 meses)</option>

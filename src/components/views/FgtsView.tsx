@@ -261,7 +261,10 @@ const FgtsView: React.FC = () => {
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {FGTS_BIRTHDAY_BRACKETS.map((b) => (
-                        <tr key={b.label} className={b.label === result.birthdayBracketLabel ? 'bg-emerald-50 font-bold text-emerald-900' : ''}>
+                        // B5 (Fase 4): destaca a faixa do SALDO ATUAL —
+                        // o card ao lado é o "Saque-Aniversário Atual";
+                        // antes destacava a faixa do saldo projetado.
+                        <tr key={b.label} className={b.label === result.birthdayBracketLabelCurrent ? 'bg-emerald-50 font-bold text-emerald-900' : ''}>
                           <td className="px-3 py-2">{b.label}</td>
                           <td className="px-3 py-2 text-right">{Math.round(b.rate * 100)}%</td>
                           <td className="px-3 py-2 text-right">{formatCurrency(b.additionalParcel)}</td>
@@ -270,6 +273,10 @@ const FgtsView: React.FC = () => {
                     </tbody>
                   </table>
                 </div>
+                <p className="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                  Faixa destacada: saldo atual ({formatCurrency(data.currentBalance)}). O saque sobre o saldo
+                  projetado ({formatCurrency(result.projectedBalance)}) cai na faixa “{result.birthdayBracketLabel}”.
+                </p>
               </div>
 
               {aiContext && (

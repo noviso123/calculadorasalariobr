@@ -8,6 +8,7 @@ import { useSimulationShare } from '../../context/SimulationShareContext';
 import { usePrintPdf } from '../../hooks/usePrintPdf';
 import Schema from '../Schema';
 import { MCMV_SUBSIDY_NOTE, MCMV_INSTALLMENT_INCOME_CAP, MCMV_TOTAL_CHARGES_INCOME_CAP, estimateMcmvSubsidy, getMcmvAnnualRate, getMcmvFaixa, maxFinancedByInstallmentCap } from '../../services/mcmvRules';
+import { nominalMonthlyRate, priceInstallment, sacFirstInstallment, sacLastInstallment } from '../../services/financingMath';
 import { Home, Download, Printer, AlertTriangle, CheckCircle2 } from 'lucide-react';
 
 type McmvRegion = 'norte_nordeste' | 'sul_sudeste_co';
@@ -62,22 +63,20 @@ const McmvSimulatorView: React.FC = () => {
     const exceedsLtv = requestedFinanced > maxFinanceableByLtv;
     const minDownByLtv = Math.max(0, propertyValue - maxFinanceableByLtv - estimatedSubsidy);
 
-    const i = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
+    // M2 (Fase 4): taxa NOMINAL a.a. (convenção Caixa) — a mensal
+    // é a anual ÷ 12, não a conversão efetiva (1+aa)^(1/12)−1.
+    const i = nominalMonthlyRate(annualRate);
 
     // Tabela Price
-    const priceInstallment =
-      i > 0
-        ? (requestedFinanced * (i * Math.pow(1 + i, n))) / (Math.pow(1 + i, n) - 1)
-        : requestedFinanced / n;
-    const priceTotal = priceInstallment * n;
+    const priceInstallmentValue = priceInstallment(requestedFinanced, i, n);
+    const priceTotal = priceInstallmentValue * n;
 
     // Tabela SAC
-    const sacAmort = requestedFinanced / n;
-    const sacFirst = sacAmort + requestedFinanced * i;
-    const sacLast = sacAmort + sacAmort * i;
+    const sacFirst = sacFirstInstallment(requestedFinanced, i, n);
+    const sacLast = sacLastInstallment(requestedFinanced, i, n);
     const sacTotal = ((sacFirst + sacLast) / 2) * n;
 
-    const selectedFirstInstallment = amortSystem === 'price' ? priceInstallment : sacFirst;
+    const selectedFirstInstallment = amortSystem === 'price' ? priceInstallmentValue : sacFirst;
     // M5 (Lei 8.692/1993): os ENCARGOS TOTAIS (parcela + seguros) são
     // limitados a 30% da renda; a parcela sozinha é checada contra
     // 25%, deixando margem para os seguros dentro dos 30%.
@@ -110,7 +109,7 @@ const McmvSimulatorView: React.FC = () => {
       exceedsLtv,
       minRequiredDownPayment,
       monthlyRate: i,
-      priceInstallment,
+      priceInstallment: priceInstallmentValue,
       priceTotal,
       sacFirst,
       sacLast,
@@ -494,7 +493,7 @@ const McmvSimulatorView: React.FC = () => {
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
             <h2 className="text-base font-black text-slate-800 mb-3">
-              {sim.faixaLabel} — Taxa Efetiva ~{sim.annualRate.toFixed(2).replace('.', ',')}% a.a.
+              {sim.faixaLabel} — Taxa Nominal ~{sim.annualRate.toFixed(2).replace('.', ',')}% a.a. (convenção Caixa: mensal = anual ÷ 12)
             </h2>
             <Row label="Parcela Máxima (25% da renda)" value={sim.maxAllowedInstallment} />
             <Row label="Encargos Totais Máximos (30% da renda — Lei 8.692/1993)" value={sim.maxAllowedTotalCharges} />

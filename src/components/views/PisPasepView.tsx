@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Award, CheckCircle2, XCircle } from 'lucide-react';
 import { PisPasepInput } from '../../types';
-import { calculatePisPasep } from '../../services/taxService';
+import { calculatePisPasep, getPisProportionalValue } from '../../services/taxService';
 import {
   ACTIVE_YEAR,
   MINIMUM_WAGE,
@@ -52,7 +52,9 @@ const PisPasepView: React.FC = () => {
           (m) =>
             [
               `Abono — ${m} ${m === 1 ? 'mês' : 'meses'} trabalhados`,
-              formatCurrency(Math.round((PIS_MAX_VALUE / 12) * m * 100) / 100),
+              // M1 (Fase 4): tabela oficial em reais inteiros (6 meses
+              // = R$ 811,00), não a fração (1621/12)×m.
+              formatCurrency(getPisProportionalValue(m, PIS_MAX_VALUE)),
             ] as [string, string],
         ),
         ...PIS_PAYMENT_CALENDAR.map(
@@ -243,7 +245,7 @@ const PisPasepView: React.FC = () => {
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => (
                       <tr key={m} className={m === data.monthsWorkedInBaseYear ? 'bg-sky-50 font-bold text-sky-900' : ''}>
                         <td className="px-3 py-1.5">{m} {m === 1 ? 'mês' : 'meses'}</td>
-                        <td className="px-3 py-1.5 text-right">{formatCurrency(Math.round((PIS_MAX_VALUE / 12) * m * 100) / 100)}</td>
+                        <td className="px-3 py-1.5 text-right">{formatCurrency(getPisProportionalValue(m, PIS_MAX_VALUE))}</td>
                       </tr>
                     ))}
                   </tbody>

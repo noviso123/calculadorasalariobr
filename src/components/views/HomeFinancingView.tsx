@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
 import { buildHomeFinancingShare } from '../../utils/sharePhase1Misc';
+import { nominalMonthlyRate, priceInstallment, sacFirstInstallment, sacLastInstallment } from '../../services/financingMath';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { usePrintPdf } from '../../hooks/usePrintPdf';
 import Schema from '../Schema';
@@ -17,12 +18,13 @@ const HomeFinancingView: React.FC = () => {
   const sim = useMemo(() => {
     const financed = Math.max(0, propertyValue - downPayment);
     const n = Math.min(420, Math.max(12, Math.round(months)));
-    const i = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
-    const amort = financed / n;
-    const sacFirst = amort + financed * i;
-    const sacLast = amort + amort * i;
-    const priceInstallment =
-      i > 0 ? (financed * (i * Math.pow(1 + i, n))) / (Math.pow(1 + i, n) - 1) : financed / n;
+    // M2 (Fase 4): taxa NOMINAL a.a. (convenção Caixa/SFH) — a
+    // mensal é a anual ÷ 12, não a conversão efetiva
+    // (1+aa)^(1/12)−1. Price 280k/360m/10,5% = R$ 2.561,27.
+    const i = nominalMonthlyRate(annualRate);
+    const sacFirst = sacFirstInstallment(financed, i, n);
+    const sacLast = sacLastInstallment(financed, i, n);
+    const priceInstallmentValue = priceInstallment(financed, i, n);
 
     return {
       financed,
@@ -30,9 +32,9 @@ const HomeFinancingView: React.FC = () => {
       monthlyRate: i,
       sacFirst,
       sacLast,
-      priceInstallment,
+      priceInstallment: priceInstallmentValue,
       sacTotal: ((sacFirst + sacLast) / 2) * n,
-      priceTotal: priceInstallment * n,
+      priceTotal: priceInstallmentValue * n,
     };
   }, [propertyValue, downPayment, annualRate, months]);
 
@@ -155,7 +157,10 @@ const HomeFinancingView: React.FC = () => {
         <section className="w-full lg:w-5/12 glass-card p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-lg space-y-5">
           <InputGroup label="Valor do Imóvel (R$)" value={propertyValue} onChange={(v) => setPropertyValue(Math.max(0, Number(v)))} isCurrency />
           <InputGroup label="Entrada + FGTS (R$)" value={downPayment} onChange={(v) => setDownPayment(Math.max(0, Number(v)))} isCurrency />
-          <InputGroup label="Taxa de Juros Anual (%)" value={annualRate} onChange={(v) => setAnnualRate(Math.max(0, Number(v)))} />
+          <InputGroup label="Taxa de Juros Nominal Anual (% a.a.)" value={annualRate} onChange={(v) => setAnnualRate(Math.max(0, Number(v)))} />
+          <p className="text-[11px] text-slate-500 leading-relaxed -mt-2">
+            Taxa nominal ao ano (convenção Caixa/SFH): a taxa mensal é a anual ÷ 12 — a mesma usada no simulador da Caixa.
+          </p>
           <InputGroup label="Prazo (Meses — até 420)" value={months} onChange={(v) => setMonths(Math.min(420, Math.max(12, Number(v))))} />
           <PresetChips
             items={[

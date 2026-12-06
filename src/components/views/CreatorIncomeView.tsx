@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, INSS_CEILING, MEI_DAS_SERVICES, MINIMUM_WAGE } from '../../config/taxConstants';
 import { getActiveTaxParameters } from '../../config/yearTransitionEngine';
-import { calculateIrpfOnly } from '../../services/taxService';
+import { calculateIrpfOnly, calculateSimplesMonthlyDas } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { CANONICAL_ORIGIN, getShareUrl } from '../../utils/siteUrl';
 import { buildCreatorSummaryText, creatorRegimeLabel } from '../../utils/sharePhase4C';
@@ -45,9 +45,15 @@ const CreatorIncomeView: React.FC = () => {
 
     const platformBrl = netPlatformUsd * exchangeRate;
     const totalGrossBrl = platformBrl + sponsorshipsBrl;
+    const annualBrl = totalGrossBrl * 12;
 
-    // 1. Simples Nacional Anexo III (6% inicial)
-    const dasSimples = totalGrossBrl * 0.06;
+    // 1. Simples Nacional Anexo III — alíquota EFETIVA progressiva
+    // sobre o faturamento anual (LC 123/2006). M4 (Fase 4): o DAS
+    // fixo de 6% subestimava o imposto acima de R$ 180 mil/ano
+    // (R$ 40.000/mês → DAS real R$ 3.930, não R$ 2.400).
+    const simplesDas = calculateSimplesMonthlyDas(totalGrossBrl);
+    const dasSimples = simplesDas.das;
+    const dasEffectiveRatePct = simplesDas.effectiveRatePct;
     const proLabore = Math.min(INSS_CEILING, Math.max(MINIMUM_WAGE, totalGrossBrl * 0.28));
     const inssPj = proLabore * 0.11;
     const irpfPj = calculateIrpfOnly(proLabore - inssPj, proLabore);
@@ -60,7 +66,6 @@ const CreatorIncomeView: React.FC = () => {
 
     // 3. MEI (DAS fixo conforme base vigente se faturamento <= limite anual)
     const activeMei = getActiveTaxParameters().meiDas;
-    const annualBrl = totalGrossBrl * 12;
     const meiEligible = annualBrl <= activeMei.annualLimit;
     const meiDas = activeMei.services || MEI_DAS_SERVICES;
     const netMei = meiEligible ? Math.max(0, totalGrossBrl - meiDas) : netPj;
@@ -72,6 +77,7 @@ const CreatorIncomeView: React.FC = () => {
       platformBrl,
       totalGrossBrl,
       dasSimples,
+      dasEffectiveRatePct,
       inssPj,
       irpfPj,
       netPj,
@@ -233,8 +239,13 @@ const CreatorIncomeView: React.FC = () => {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
             <h2 className="text-base font-black text-slate-800 mb-3">Comparação Tributária no Brasil</h2>
             {sim.meiEligible && <Row label="MEI (DAS fixo estimado)" value={-sim.meiDas} isNegative />}
-            <Row label="Simples Nacional Anexo III (DAS 6% + INSS/IRRF)" value={-(sim.dasSimples + sim.inssPj + sim.irpfPj)} isNegative />
+            <Row label={`Simples Nacional Anexo III (DAS ${sim.dasEffectiveRatePct.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}% efetivo + INSS/IRRF)`} value={-(sim.dasSimples + sim.inssPj + sim.irpfPj)} isNegative />
             <Row label="Pessoa Física Carnê-Leão (INSS 20% + IRPF)" value={-(sim.inssPf + sim.irpfPf)} isNegative />
+            <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
+              DAS pela alíquota efetiva do Anexo III (LC 123/2006) sobre o faturamento anual — 6% até R$ 180 mil/ano,
+              subindo por faixa acima disso. Se o Fator R (folha de pagamento ÷ faturamento) for menor que 28%, o
+              enquadramento cai no Anexo V (a partir de 15,5%).
+            </p>
             <Row
               label={sim.meiEligible ? 'Melhor Cenário: Líquido MEI' : 'Melhor Cenário: Líquido Simples PJ'}
               value={sim.meiEligible ? sim.netMei : sim.netPj}

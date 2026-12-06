@@ -15,44 +15,13 @@ import {
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { buildConsignedWhatsappText } from '../../utils/sharePhase4C';
+import {
+  CONSIGNED_PORTABILITY_MODALITIES,
+  analyzeConsignedPortability,
+  type ConsignedModality,
+} from '../../services/consignedPortabilityRules';
 import { InputGroup } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
-
-type ConsignedModality = 'clt' | 'inss' | 'servidor';
-
-const MODALITY_INFO: Record<
-  ConsignedModality,
-  { label: string; marginPercent: number; typicalRate: number; badge: string }
-> = {
-  clt: {
-    label: 'Consignado CLT (e-Consignado)',
-    marginPercent: 35,
-    typicalRate: 2.49,
-    badge: 'Carteira Assinada • Margem 35%',
-  },
-  inss: {
-    label: 'Consignado INSS',
-    marginPercent: 35,
-    typicalRate: 1.66,
-    badge: 'Aposentado / Pensionista • Teto INSS',
-  },
-  servidor: {
-    label: 'Servidor Público',
-    marginPercent: 35,
-    typicalRate: 1.55,
-    badge: 'SIAPE / Estadual / Municipal',
-  },
-};
-
-function calcPriceInstallment(principal: number, monthlyRatePercent: number, months: number): number {
-  // Fase 1 (M28): `NaN <= 0` é `false` — o guarda por comparação era
-  // furado por `NaN` (estado que o '-' digitado produzia).
-  if (!Number.isFinite(principal) || !Number.isFinite(months) || principal <= 0 || months <= 0) return 0;
-  const i = Number.isFinite(monthlyRatePercent) ? monthlyRatePercent / 100 : 0;
-  if (i <= 0) return principal / months;
-  const factor = Math.pow(1 + i, months);
-  return (principal * (i * factor)) / (factor - 1);
-}
 
 const ConsignedPortabilityView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -68,63 +37,31 @@ const ConsignedPortabilityView: React.FC = () => {
   const [extraCosts, setExtraCosts] = useState(0);
   const [netSalary, setNetSalary] = useState(3500);
 
-  const analysis = useMemo(() => {
-    // Fase 1 (M28): guarda com `Number.isFinite` — `NaN <= 0` é `false`
-    // e o `NaN` passava, gerando "R$ NaN" na tela.
-    if (
-      !Number.isFinite(outstandingBalance) || outstandingBalance <= 0 ||
-      !Number.isFinite(currentInstallment) || currentInstallment <= 0 ||
-      !Number.isFinite(remainingMonths) || remainingMonths <= 0 ||
-      !Number.isFinite(newMonths) || newMonths <= 0
-    ) {
-      return null;
-    }
-
-    const financedPrincipal = outstandingBalance + Math.max(0, extraCosts);
-    const newInstallment = calcPriceInstallment(financedPrincipal, newRate, newMonths);
-
-    const currentTotalRemaining = currentInstallment * remainingMonths;
-    const newTotalPayable = newInstallment * newMonths;
-
-    const monthlySavings = currentInstallment - newInstallment;
-    const totalSavings = currentTotalRemaining - newTotalPayable;
-
-    const currentInterestTotal = Math.max(0, currentTotalRemaining - outstandingBalance);
-    const newInterestTotal = Math.max(0, newTotalPayable - outstandingBalance);
-
-    const maxMargin = netSalary > 0 ? (netSalary * MODALITY_INFO[modality].marginPercent) / 100 : 0;
-    const currentMarginUsed = maxMargin > 0 ? (currentInstallment / netSalary) * 100 : 0;
-    const newMarginUsed = maxMargin > 0 ? (newInstallment / netSalary) * 100 : 0;
-    const freedMargin = Math.max(0, currentInstallment - newInstallment);
-
-    const isWorthIt = totalSavings > 0 && newInstallment <= currentInstallment;
-    const isTrapLongerTerm = newInstallment < currentInstallment && totalSavings < 0;
-
-    return {
-      newInstallment,
-      currentTotalRemaining,
-      newTotalPayable,
-      monthlySavings,
-      totalSavings,
-      currentInterestTotal,
-      newInterestTotal,
-      maxMargin,
-      currentMarginUsed,
-      newMarginUsed,
-      freedMargin,
-      isWorthIt,
-      isTrapLongerTerm,
-    };
-  }, [
-    modality,
-    outstandingBalance,
-    currentInstallment,
-    remainingMonths,
-    newRate,
-    newMonths,
-    extraCosts,
-    netSalary,
-  ]);
+  const analysis = useMemo(
+    () =>
+      analyzeConsignedPortability({
+        modality,
+        outstandingBalance,
+        currentInstallment,
+        remainingMonths,
+        currentRate,
+        newRate,
+        newMonths,
+        extraCosts,
+        netSalary,
+      }),
+    [
+      modality,
+      outstandingBalance,
+      currentInstallment,
+      remainingMonths,
+      currentRate,
+      newRate,
+      newMonths,
+      extraCosts,
+      netSalary,
+    ]
+  );
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
@@ -141,6 +78,10 @@ const ConsignedPortabilityView: React.FC = () => {
         ['Nova parcela', formatCurrency(analysis.newInstallment)],
         ['Economia mensal', formatCurrency(analysis.monthlySavings)],
         ['Economia total', formatCurrency(analysis.totalSavings)],
+        // B2: IOF/custos separados dos juros — não entram em "juros depois".
+        ...(analysis.extraCosts > 0
+          ? [['IOF / custos extras (à parte dos juros)', formatCurrency(analysis.extraCosts)] as [string, string]]
+          : []),
         ['Margem livre ganha', `${formatCurrency(analysis.freedMargin)}/mês`],
       ],
     });
@@ -158,7 +99,7 @@ const ConsignedPortabilityView: React.FC = () => {
         <title>{`Portabilidade de Consignado ${ACTIVE_YEAR} | Compare Juros e Parcela`}</title>
         <meta
           name="description"
-          content={`Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}. Compare juros, nova parcela, economia total, margem de 35% e documentos necessários.`}
+          content={`Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}. Compare juros, nova parcela, economia total, margem consignável por modalidade e documentos necessários.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/portabilidade-consignado" />
       </Helmet>
@@ -168,7 +109,7 @@ const ConsignedPortabilityView: React.FC = () => {
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
           name: `Portabilidade de Consignado ${ACTIVE_YEAR} | Compare Juros e Parcela`,
-          description: `Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}. Compare juros, nova parcela, economia total, margem de 35% e documentos necessários.`,
+          description: `Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}. Compare juros, nova parcela, economia total, margem consignável por modalidade e documentos necessários.`,
           url: 'https://calculadorasalariobr.com.br/portabilidade-consignado',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
@@ -191,19 +132,19 @@ const ConsignedPortabilityView: React.FC = () => {
             </div>
           </div>
           <span className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-200">
-            {MODALITY_INFO[modality].badge}
+            {CONSIGNED_PORTABILITY_MODALITIES[modality].badge}
           </span>
         </div>
 
         {/* Seletor de Modalidade */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-6">
-          {(Object.keys(MODALITY_INFO) as ConsignedModality[]).map((key) => (
+          {(Object.keys(CONSIGNED_PORTABILITY_MODALITIES) as ConsignedModality[]).map((key) => (
             <button
               key={key}
               type="button"
               onClick={() => {
                 setModality(key);
-                setNewRate(MODALITY_INFO[key].typicalRate);
+                setNewRate(CONSIGNED_PORTABILITY_MODALITIES[key].typicalRate);
               }}
               className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
                 modality === key
@@ -211,9 +152,9 @@ const ConsignedPortabilityView: React.FC = () => {
                   : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
               }`}
             >
-              <p className="text-xs font-black">{MODALITY_INFO[key].label}</p>
+              <p className="text-xs font-black">{CONSIGNED_PORTABILITY_MODALITIES[key].label}</p>
               <p className={`text-[11px] mt-0.5 ${modality === key ? 'text-indigo-100' : 'text-slate-500'}`}>
-                Taxa ref.: ~{MODALITY_INFO[key].typicalRate.toFixed(2).replace('.', ',')}% a.m.
+                Taxa ref.: ~{CONSIGNED_PORTABILITY_MODALITIES[key].typicalRate.toFixed(2).replace('.', ',')}% a.m.
               </p>
             </button>
           ))}
@@ -267,7 +208,7 @@ const ConsignedPortabilityView: React.FC = () => {
               </div>
 
               <InputGroup
-                label="Taxa Atual (% ao mês, opcional)"
+                label="Taxa Atual (% ao mês) — usada para conferir o saldo devedor"
                 value={currentRate}
                 onChange={(v) => setCurrentRate(Number(v) || 0)}
                 placeholder="Ex: 2.65"
@@ -321,7 +262,7 @@ const ConsignedPortabilityView: React.FC = () => {
                   placeholder="0"
                 />
                 <InputGroup
-                  label="Salário Líquido (p/ margem 35%)"
+                  label="Salário Líquido (p/ margem consignável)"
                   value={netSalary}
                   onChange={(v) => setNetSalary(Number(v) || 0)}
                   placeholder="Ex: 3500"
@@ -410,25 +351,47 @@ const ConsignedPortabilityView: React.FC = () => {
                 <p className="text-[11px] text-slate-500 mt-1">
                   Juros antes: {formatCurrency(analysis.currentInterestTotal)} | Depois:{' '}
                   {formatCurrency(analysis.newInterestTotal)}
+                  {analysis.extraCosts > 0 && (
+                    <> (IOF/custos de {formatCurrency(analysis.extraCosts)} à parte — não são juros)</>
+                  )}
                 </p>
               </div>
 
               <div className="bg-white p-4 rounded-2xl border border-slate-200/80">
-                <p className="text-xs font-bold text-slate-500">Margem Consignável (35%)</p>
+                <p className="text-xs font-bold text-slate-500">
+                  Renda Comprometida (margem total {CONSIGNED_PORTABILITY_MODALITIES[modality].totalMarginPercent}%)
+                </p>
                 <p className="text-2xl font-black text-slate-800 mt-1">
                   {analysis.newMarginUsed.toFixed(1)}%
                 </p>
                 <p className="text-[11px] text-slate-500 mt-1">
+                  % da renda com a nova parcela ({CONSIGNED_PORTABILITY_MODALITIES[modality].marginBreakdown}).
                   Margem livre ganha: {formatCurrency(analysis.freedMargin)}/mês
                 </p>
               </div>
             </div>
 
+            {analysis.impliedBalanceByRate > 0 && (
+              <p className="text-[11px] text-slate-500 leading-relaxed mt-4">
+                Conferência pela taxa atual ({currentRate.toLocaleString('pt-BR')}% a.m.): a parcela de{' '}
+                {formatCurrency(currentInstallment)} em {remainingMonths} meses corresponde a um saldo devedor de{' '}
+                ~{formatCurrency(analysis.impliedBalanceByRate)} (informado: {formatCurrency(outstandingBalance)}).
+                {Math.abs(analysis.impliedBalanceByRate - outstandingBalance) / outstandingBalance > 0.1 && (
+                  <>
+                    {' '}
+                    <strong className="text-amber-700">
+                      Os valores divergem em mais de 10% — confira o saldo devedor ou a taxa atual informada.
+                    </strong>
+                  </>
+                )}
+              </p>
+            )}
+
             <div className="mt-5 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200/70">
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(
                   buildConsignedWhatsappText({
-                    modalityLabel: MODALITY_INFO[modality].label,
+                    modalityLabel: CONSIGNED_PORTABILITY_MODALITIES[modality].label,
                     currentInstallment,
                     newInstallment: analysis.newInstallment,
                     totalSavings: analysis.totalSavings,
@@ -471,8 +434,9 @@ const ConsignedPortabilityView: React.FC = () => {
             <h3 className="font-black text-slate-800">Como funciona o Consignado CLT (e-Consignado)?</h3>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                <strong>Margem de 35%:</strong> A parcela máxima descontada em folha não pode ultrapassar 35% da
-                remuneração disponível.
+                <strong>Margem consignável total:</strong> INSS 45% (35% empréstimo + 5% cartão de crédito + 5%
+                cartão benefício, Lei 10.820/2003), CLT 40% (35% + 5%) e servidor federal 45% (35% + 5% + 5%, Lei
+                14.509/2022). A parcela de empréstimo não pode ultrapassar 35% da remuneração disponível.
               </li>
               <li>
                 <strong>Garantia FGTS:</strong> Em contratos CLT, é possível utilizar até 10% do saldo do FGTS e

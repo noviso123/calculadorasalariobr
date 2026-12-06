@@ -8,7 +8,7 @@
  *   - Portaria Interministerial MPS/MF nº 13/2026 (Tabela INSS teto R$ 8.475,55 / Salário-Família R$ 67,54)
  *   - Lei nº 15.270/2025 (Isenção IRRF até R$ 5.000,00, redutor linear até R$ 7.350,00 e IRPFM)
  *   - MTE / CODEFAT (Seguro-Desemprego piso R$ 1.621,00 / teto R$ 2.518,65)
- *   - EC nº 135/2024 + Resolução CODEFAT (PIS/PASEP ano-base 2024: limite R$ 2.766,00)
+ *   - EC nº 135/2024 + Resolução CODEFAT (PIS/PASEP ano-base 2024: limite R$ 2.765,93)
  *
  * A partir de 01/01/2027 às 00h01 (America/Sao_Paulo):
  *   Parâmetros de 2027 são ativados de forma independente somente após publicação oficial e validação.

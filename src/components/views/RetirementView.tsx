@@ -263,11 +263,57 @@ const RetirementView: React.FC = () => {
           </p>
           <p>
             <strong>Idade e tempo de contribuição variam por caso.</strong> As regras de aposentadoria mudaram com a
-            reforma da Previdência e incluem regras de transição que dependem do histórico de cada trabalhador. Não há
-            uma idade ou um tempo único que valha para todos: confira sua situação exata no Meu INSS (gov.br) ou com
-            um especialista antes de tomar qualquer decisão.
+            reforma da Previdência (EC nº 103/2019) e incluem regras de transição que dependem do histórico de cada
+            trabalhador. Não há uma idade ou um tempo único que valha para todos — a tabela abaixo traz as referências
+            de {ACTIVE_YEAR}; confira sua situação exata no Meu INSS (gov.br) ou com um especialista antes de tomar
+            qualquer decisão.
           </p>
         </div>
+        <div className="overflow-x-auto rounded-2xl border border-slate-200">
+          <table className="w-full text-xs sm:text-sm text-left">
+            <thead className="bg-slate-50 text-slate-600 uppercase text-[11px]">
+              <tr>
+                <th className="px-4 py-3">Regra (EC nº 103/2019)</th>
+                <th className="px-4 py-3 text-right">Mulher</th>
+                <th className="px-4 py-3 text-right">Homem</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tr>
+                <td className="px-4 py-2.5 font-bold">Regra permanente (quem se filiou após 13/11/2019)</td>
+                <td className="px-4 py-2.5 text-right">62 anos + 15 anos de contribuição</td>
+                <td className="px-4 py-2.5 text-right">65 anos + 20 anos de contribuição*</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-bold">Pontos — transição 2026 (idade + tempo)</td>
+                <td className="px-4 py-2.5 text-right">93 pontos + 30 anos de contribuição</td>
+                <td className="px-4 py-2.5 text-right">103 pontos + 35 anos de contribuição</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-bold">Idade mínima progressiva — transição 2026</td>
+                <td className="px-4 py-2.5 text-right">59 anos e 6 meses + 30 anos de contribuição</td>
+                <td className="px-4 py-2.5 text-right">64 anos e 6 meses + 35 anos de contribuição</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-bold">Pedágio 50% (faltava até 2 anos em 13/11/2019)</td>
+                <td className="px-4 py-2.5 text-right">Sem idade mínima + 50% do tempo restante</td>
+                <td className="px-4 py-2.5 text-right">Sem idade mínima + 50% do tempo restante</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2.5 font-bold">Pedágio 100% (transição)</td>
+                <td className="px-4 py-2.5 text-right">57 anos + 100% do tempo restante</td>
+                <td className="px-4 py-2.5 text-right">60 anos + 100% do tempo restante</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="text-xs text-slate-500 leading-relaxed">
+          * 15 anos de contribuição para o homem que já contribuía antes de 13/11/2019; 20 anos para quem se filiou
+          após a reforma. Pontos e idade progressiva sobem a cada 1º de janeiro (pontos: +1/ano, até 100 mulher e 105
+          homem; idade progressiva: +6 meses/ano, até 62 mulher e 65 homem). As regras de transição valem só para quem
+          já era filiado ao INSS em 13/11/2019. O valor exato do benefício e a melhor regra saem da simulação do Meu
+          INSS (gov.br).
+        </p>
         <div className="pt-2 flex flex-wrap gap-4 text-xs font-black">
           <Link to="/inss-autonomo-mei" className="text-blue-600 hover:underline inline-flex items-center gap-1">
             INSS para autônomo e MEI <ArrowRight size={14} />

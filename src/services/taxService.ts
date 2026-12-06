@@ -512,6 +512,16 @@ export const calculateUnemploymentBenefit = (
   const salaries = [nonNegative(input.salary1), nonNegative(input.salary2), nonNegative(input.salary3)].filter((s) => s > 0);
   const averageSalary = salaries.length > 0 ? roundHelper(salaries.reduce((a, b) => a + b, 0) / salaries.length) : 0;
   const monthsWorked = Math.floor(nonNegative(input.monthsWorked));
+  // M3 (Fase 4): a CARÊNCIA conta só o período recente (12 meses
+  // nos últimos 18 meses na 1ª solicitação; 9 nos últimos 12 na
+  // 2ª; 6 imediatamente anteriores na 3ª+) — não os 36 meses. O
+  // número de PARCELAS continua usando os 36 meses. Quando a
+  // janela recente não é informada, usa-se monthsWorked (compat.
+  // com o comportamento anterior e com os testes antigos).
+  const monthsWorkedRecent =
+    input.monthsWorkedRecent != null
+      ? Math.floor(nonNegative(input.monthsWorkedRecent))
+      : monthsWorked;
   const requestNumber = input.requestNumber;
 
   if (averageSalary <= 0) {
@@ -530,7 +540,7 @@ export const calculateUnemploymentBenefit = (
   let reasonMessage: string;
 
   if (requestNumber === 1) {
-    if (monthsWorked < 12) {
+    if (monthsWorkedRecent < 12) {
       reasonMessage = 'Na 1ª solicitação, são exigidos pelo menos 12 meses trabalhados nos últimos 18 meses.';
     } else {
       eligible = true;
@@ -538,7 +548,7 @@ export const calculateUnemploymentBenefit = (
       reasonMessage = `Elegível na 1ª solicitação (${parcelsCount} parcelas para ${monthsWorked} meses trabalhados).`;
     }
   } else if (requestNumber === 2) {
-    if (monthsWorked < 9) {
+    if (monthsWorkedRecent < 9) {
       reasonMessage = 'Na 2ª solicitação, são exigidos pelo menos 9 meses trabalhados nos últimos 12 meses.';
     } else {
       eligible = true;
@@ -548,7 +558,7 @@ export const calculateUnemploymentBenefit = (
       reasonMessage = `Elegível na 2ª solicitação (${parcelsCount} parcelas para ${monthsWorked} meses trabalhados).`;
     }
   } else {
-    if (monthsWorked < 6) {
+    if (monthsWorkedRecent < 6) {
       reasonMessage = 'A partir da 3ª solicitação, são exigidos pelo menos 6 meses trabalhados imediatamente anteriores à dispensa.';
     } else {
       eligible = true;
@@ -1208,11 +1218,36 @@ export const calculateIrpfSimulated = (
 // ============================================================================
 // PJ CALCULATOR (Com Fator R e Pró-Labore opcional)
 // ============================================================================
-const calculateSimplesEffectiveRate = (rbt12: number, brackets: SimplesBracket[]): number => {
+export const calculateSimplesEffectiveRate = (rbt12: number, brackets: SimplesBracket[]): number => {
   if (rbt12 <= 0) return brackets[0].rate * 100;
   const bracket = brackets.find((b) => rbt12 <= b.limit) ?? brackets[brackets.length - 1];
   const effectiveRate = (rbt12 * bracket.rate - bracket.deduction) / rbt12;
   return Math.max(0, effectiveRate * 100);
+};
+
+/**
+ * DAS mensal do Simples Nacional — Anexo III (LC 123/2006),
+ * alíquota EFETIVA sobre o faturamento anual (RBT12): a alíquota
+ * nominal é progressiva (6% até R$ 180 mil/ano; 11,2% − R$ 9.360
+ * de R$ 180 mil a R$ 360 mil; 13,5% − R$ 17.640 de R$ 360 mil a
+ * R$ 720 mil etc.). Retorna o DAS mensal e a alíquota efetiva
+ * aplicada. M4 (Fase 4): o DAS fixo de 6% subestimava o imposto
+ * acima de R$ 180 mil/ano (R$ 40.000/mês → DAS real R$ 3.930,
+ * não R$ 2.400).
+ */
+export const calculateSimplesMonthlyDas = (
+  monthlyGrossBrl: number,
+  paramsOverride?: ActiveTaxParameters
+): { das: number; effectiveRatePct: number } => {
+  const params = paramsOverride ?? getActiveTaxParameters();
+  const monthlyGross = nonNegative(monthlyGrossBrl);
+  const annualGross = monthlyGross * 12;
+  if (annualGross <= 0) return { das: 0, effectiveRatePct: params.simplesAnexoIII[0].rate * 100 };
+  const effectiveRatePct = calculateSimplesEffectiveRate(annualGross, params.simplesAnexoIII);
+  return {
+    das: roundHelper((monthlyGross * effectiveRatePct) / 100),
+    effectiveRatePct: roundHelper(effectiveRatePct * 100) / 100,
+  };
 };
 
 export const calculatePjTax = (
@@ -1563,6 +1598,10 @@ export const calculateFgts = (
     totalDeposited,
     totalInterestEarned,
     birthdayBracketLabel: projectedBirthday.bracket.label,
+    // B5 (Fase 4): faixa do SALDO ATUAL — a tabela da tela destaca
+    // a faixa do "Saque-Aniversário Atual"; `birthdayBracketLabel`
+    // (projetado) continua existindo para compatibilidade.
+    birthdayBracketLabelCurrent: currentBirthday.bracket.label,
     birthdayRatePercent: roundHelper(projectedBirthday.bracket.rate * 100),
     birthdayAdditionalParcel: projectedBirthday.bracket.additionalParcel,
     birthdayWithdrawalCurrent: currentBirthday.amount,
@@ -1595,6 +1634,27 @@ const findPaymentMonthByBirth = (
   return calendar[6].paymentMonth;
 };
 
+// Tabela oficial do abono proporcional (Res. CODEFAT/MTE nº
+// 1.032/2025, tabela do MTE/gov.br) — valores em REAIS INTEIROS,
+// não a fração (1621/12)×m em centavos: 6 meses = R$ 811,00 (não
+// R$ 810,50). A tabela vale para o máximo de 2026 (R$ 1.621,00);
+// para outros anos (ex.: 2027, máximo projetado de R$ 1.741,00) a
+// tabela oficial ainda não foi publicada pelo MTE — usa-se o
+// arredondamento para o real inteiro mais próximo, sem centavos,
+// e a tabela deve ser substituída quando o MTE publicar a de 2027.
+export const PIS_PROPORTIONAL_TABLE_2026 = [
+  136, 271, 406, 541, 675, 811, 946, 1081, 1216, 1351, 1486, 1621,
+];
+
+export const getPisProportionalValue = (monthsWorked: number, maxValue: number): number => {
+  const m = Math.min(12, Math.max(0, Math.floor(monthsWorked)));
+  if (m <= 0) return 0;
+  if (maxValue === PIS_PROPORTIONAL_TABLE_2026[PIS_PROPORTIONAL_TABLE_2026.length - 1]) {
+    return PIS_PROPORTIONAL_TABLE_2026[m - 1];
+  }
+  return Math.round(Math.min(maxValue, (maxValue / 12) * m));
+};
+
 export const calculatePisPasep = (
   input: PisPasepInput,
   paramsOverride?: ActiveTaxParameters
@@ -1623,9 +1683,9 @@ export const calculatePisPasep = (
   }
 
   const eligible = failingReasons.length === 0;
-  const benefitValue = eligible
-    ? roundHelper(Math.min(params.pisMaxValue, (params.pisMaxValue / 12) * monthsWorked))
-    : 0;
+  // M1 (Fase 4): tabela oficial em reais inteiros — 6 meses =
+  // R$ 811,00, não R$ 810,50 da fração (1621/12)×m.
+  const benefitValue = eligible ? getPisProportionalValue(monthsWorked, params.pisMaxValue) : 0;
 
   return {
     eligible,

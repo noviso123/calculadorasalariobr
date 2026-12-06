@@ -136,6 +136,10 @@ export interface UnemploymentInput {
   salary2: number;
   salary3: number;
   monthsWorked: number;
+  /** Meses trabalhados na janela de carência (18m/12m/6m conforme
+   * a solicitação) — M3 (Fase 4). Opcional: sem ele, a carência
+   * usa `monthsWorked` (comportamento anterior). */
+  monthsWorkedRecent?: number;
   requestNumber: 1 | 2 | 3;
 }
 
@@ -204,6 +208,8 @@ export interface FgtsResult {
   totalDeposited: number;
   totalInterestEarned: number;
   birthdayBracketLabel: string;
+  /** Faixa do saque-aniversário sobre o SALDO ATUAL — B5 (Fase 4). */
+  birthdayBracketLabelCurrent: string;
   birthdayRatePercent: number;
   birthdayAdditionalParcel: number;
   birthdayWithdrawalCurrent: number;

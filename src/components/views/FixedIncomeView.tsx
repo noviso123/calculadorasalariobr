@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
+import { regressiveIncomeTaxRateByMonths } from '../../services/financingMath';
 import { CDI_REFERENCE, referenceLabel } from '../../data/referenceRates';
 import { clampNumber, MAX_LOOP_MONTHS } from '../../utils/inputLimits';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
@@ -22,8 +23,11 @@ const FixedIncomeView: React.FC = () => {
     const cdbGrossRate = (cdiAnnual * (cdbPctCdi / 100)) / 100;
     const cdbGrossFinal = amount * Math.pow(1 + cdbGrossRate, years);
     const cdbGrossProfit = cdbGrossFinal - amount;
-    const days = months * 30;
-    const irRate = days <= 180 ? 0.225 : days <= 360 ? 0.2 : days <= 720 ? 0.175 : 0.15;
+    // M16 (Fase 4): IR regressivo por faixas de MESES (até 6m 22,5%;
+    // até 12m 20%; até 24m 17,5%; acima 15%) — 12 meses = 20%.
+    // Antes: dias = meses × 30, que tratava 12 meses como 360 dias
+    // exatos (12 meses corridos têm ~365 dias).
+    const irRate = regressiveIncomeTaxRateByMonths(months);
     const cdbNetFinal = amount + cdbGrossProfit * (1 - irRate);
 
     const lciRate = (cdiAnnual * (lciPctCdi / 100)) / 100;
@@ -132,6 +136,10 @@ const FixedIncomeView: React.FC = () => {
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
             <Row label={`Lucro Líquido CDB (IR ${sim.irRatePct}%)`} value={sim.cdbNetProfit} isPositive />
             <Row label="Lucro Líquido LCI/LCA (Isento IR)" value={sim.lciNetProfit} isPositive />
+            <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
+              IR regressivo do CDB por prazo em meses: até 6 meses 22,5%; até 12 meses 20%; até 24 meses 17,5%;
+              acima de 24 meses 15%.
+            </p>
           </div>
         </section>
       </div>

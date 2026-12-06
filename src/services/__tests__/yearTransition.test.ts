@@ -509,7 +509,7 @@ describe('Integridade das 67 Calculadoras, 4 Páginas Institucionais e Comparati
 
     // PIS/PASEP ativo deve responder ano-base 2024 em 2026
     const pis = calculatePisPasep({
-      averageMonthlySalary: 2766.00,
+      averageMonthlySalary: 2765.93,
       monthsWorkedInBaseYear: 12,
       yearsRegistered: 6,
       employerReportedEsocial: true,

@@ -69,7 +69,7 @@ const AboutView: React.FC = () => {
                 },
                 {
                   title: 'EC 135, BACEN, ANEEL, Saneamento & OMS',
-                  desc: 'PIS/PASEP (ano-base 2024: R$ 2.766,00), FGTS, Price/SAC, ANEEL, faixas residenciais de água/esgoto, OMS/Lipschitz 60+ e Mifflin-St Jeor.',
+                  desc: 'PIS/PASEP (ano-base 2024: R$ 2.765,93), FGTS, Price/SAC, ANEEL, faixas residenciais de água/esgoto, OMS/Lipschitz 60+ e Mifflin-St Jeor.',
                 },
               ].map((item, i) => (
                 <div key={i} className="p-5 bg-slate-50/70 rounded-2xl border border-slate-100">

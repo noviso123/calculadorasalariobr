@@ -645,7 +645,7 @@ describe('Simuladores 2026 (Horas Extras, FGTS, PIS/PASEP, Custo Patronal, IRPF 
     expect(apprentice.monthlyDeposit).toBe(32.42); // 2%
   });
 
-  it('evaluates official PIS/PASEP 2026 (ano-base 2024: R$ 2.766,00 income limit)', () => {
+  it('evaluates official PIS/PASEP 2026 (ano-base 2024: R$ 2.765,93 income limit)', () => {
     const eligibleFull = calculatePisPasep({
       averageMonthlySalary: 2500,
       monthsWorkedInBaseYear: 12,
@@ -658,14 +658,14 @@ describe('Simuladores 2026 (Horas Extras, FGTS, PIS/PASEP, Custo Patronal, IRPF 
     expect(eligibleFull.paymentMonthLabel).toBe('Abril de 2026');
 
     const eligibleHalf = calculatePisPasep({
-      averageMonthlySalary: 2766.00,
+      averageMonthlySalary: 2765.93,
       monthsWorkedInBaseYear: 6,
       yearsRegistered: 5,
       employerReportedEsocial: true,
       birthMonth: 11,
     });
     expect(eligibleHalf.eligible).toBe(true);
-    expect(eligibleHalf.benefitValue).toBe(810.50);
+    expect(eligibleHalf.benefitValue).toBe(811.00);
 
     const ineligibleIncome = calculatePisPasep({
       averageMonthlySalary: 2900,

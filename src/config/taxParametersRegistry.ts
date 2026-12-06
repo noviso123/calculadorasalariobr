@@ -362,7 +362,7 @@ export const REGISTRY_2026: ParameterRegistry = {
     baseYear: 2026,
     versionId: OFFICIAL_VERSION_2026,
     value: {
-      incomeLimit: 2766.00,
+      incomeLimit: 2765.93,
       baseYear: 2024,
       maxValue: 1621.00,
       calendar: [

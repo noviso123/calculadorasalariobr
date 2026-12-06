@@ -162,23 +162,28 @@ describe('M5 — limite de 30% é dos encargos totais; parcela checada contra 25
   });
 
   it('maxFinancedByInstallmentCap (Price): a parcela do valor máximo é o teto (ida e volta)', () => {
-    const i = Math.pow(1 + 0.05, 1 / 12) - 1;
+    // M2 (Fase 4): taxa NOMINAL a.a. (convenção Caixa) — mensal = 5%/12.
+    const i = 0.05 / 12;
     const maxF = maxFinancedByInstallmentCap(875, i, 360, 'price');
-    expect(maxF).toBeCloseTo(165077.15, 2);
+    expect(maxF).toBeCloseTo(162996.41, 2);
     const factor = Math.pow(1 + i, 360);
     const installment = (maxF * (i * factor)) / (factor - 1);
     expect(installment).toBeCloseTo(875, 2);
   });
 
   it('maxFinancedByInstallmentCap (SAC): 1ª parcela do valor máximo é o teto (ida e volta)', () => {
-    const i = Math.pow(1 + 0.05, 1 / 12) - 1;
+    // M2 (Fase 4): taxa NOMINAL a.a. (convenção Caixa) — mensal = 5%/12.
+    const i = 0.05 / 12;
     const maxF = maxFinancedByInstallmentCap(875, i, 360, 'sac');
     expect(maxF).toBeCloseTo(875 / (1 / 360 + i), 2);
     expect(maxF / 360 + maxF * i).toBeCloseTo(875, 2);
   });
 
-  it('cenário-padrão (renda 3.500, imóvel 220 mil, entrada 25 mil, 360x Price a 5%): parcela R$ 997,39 supera os 25% (R$ 875) — entrada mínima pela renda é R$ 48.089,85, maior que a do LTV (R$ 37.167)', () => {
-    const i = Math.pow(1 + 0.05, 1 / 12) - 1;
+  it('cenário-padrão (renda 3.500, imóvel 220 mil, entrada 25 mil, 360x Price a 5% nominal): parcela R$ 1.010,12 supera os 25% (R$ 875) — entrada mínima pela renda é R$ 50.170,59, maior que a do LTV (R$ 37.167)', () => {
+    // M2 (Fase 4): taxa NOMINAL a.a. (convenção Caixa) — mensal = 5%/12
+    // (antes: conversão efetiva (1,05)^(1/12)−1 → parcela R$ 997,39 e
+    // entrada mínima R$ 48.089,85).
+    const i = 0.05 / 12;
     const subsidy = estimateMcmvSubsidy({
       familyIncome: 3500,
       region: 'sul_sudeste_co',
@@ -190,11 +195,11 @@ describe('M5 — limite de 30% é dos encargos totais; parcela checada contra 25
     const financed = 220000 - 25000 - subsidy;
     const factor = Math.pow(1 + i, 360);
     const installment = (financed * (i * factor)) / (factor - 1);
-    expect(installment).toBeCloseTo(997.39, 2);
+    expect(installment).toBeCloseTo(1010.12, 2);
     expect(installment).toBeGreaterThan(3500 * 0.25);
     const maxF = maxFinancedByInstallmentCap(3500 * 0.25, i, 360, 'price');
     const minDownByIncome = 220000 - maxF - subsidy;
-    expect(minDownByIncome).toBeCloseTo(48089.85, 2);
+    expect(minDownByIncome).toBeCloseTo(50170.59, 2);
     const minDownByLtv = 220000 - 220000 * 0.8 - subsidy;
     expect(minDownByLtv).toBe(37167);
     expect(minDownByIncome).toBeGreaterThan(minDownByLtv);
