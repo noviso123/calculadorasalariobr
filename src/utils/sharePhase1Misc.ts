@@ -425,11 +425,15 @@ export const buildNoticePeriodSummaryText = (
   safeGross: number,
   value: number,
   noticeType: 'indenizado' | 'trabalhado',
+  // Fase 3 — B10: no pedido de demissão o aviso é de 30 dias fixos
+  // (art. 487 CLT); a proporcionalidade (30 + 3/ano até 90) vale só
+  // na dispensa (Lei nº 12.506/2011).
+  reason: 'dismissal' | 'resignation' = 'dismissal',
 ): string =>
   [
     // A base legal da regra 30 + 3 dias por ano (tela) vai na primeira
     // linha — é ela que produz o número de dias.
-    `Aviso prévio ${ACTIVE_YEAR} (Lei nº 12.506/2011): ${days} dias (${safeYears} ${safeYears === 1 ? 'ano' : 'anos'} de casa)`,
+    `Aviso prévio ${ACTIVE_YEAR} (Lei nº 12.506/2011): ${days} dias (${safeYears} ${safeYears === 1 ? 'ano' : 'anos'} de casa)${reason === 'resignation' ? ' — pedido de demissão (30 dias fixos, art. 487 CLT)' : ''}`,
     `Salário: ${formatCurrency(safeGross)}`,
     `Valor do aviso: ${formatCurrency(value)} (${noticeType})`,
   ].join('\n');

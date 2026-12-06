@@ -61,7 +61,7 @@ const JobOfferCompareView: React.FC = () => {
       totalA,
       totalB,
       diffMonthly: totalB - totalA,
-      diffAnnual: (totalB - totalA) * 13.33,
+      diffAnnual: (totalB - totalA) * (13 + 1 / 3),
     };
   }, [salaryA, benefitsA, salaryB, benefitsB]);
 

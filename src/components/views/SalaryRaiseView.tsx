@@ -186,7 +186,7 @@ const SalaryRaiseView: React.FC = () => {
             <ResultCard label="Novo Salário Bruto" value={comparison.newGross} />
             <ResultCard label="Novo Salário Líquido" value={comparison.after.finalNetSalary} isMain />
             <ResultCard label="Ganho Líquido Mensal" value={comparison.netDiff} />
-            <ResultCard label="Ganho Líquido Anual (13,3x)" value={comparison.netDiff * 13.33} />
+            <ResultCard label="Ganho Líquido Anual (13⅓×)" value={comparison.netDiff * (13 + 1 / 3)} />
           </div>
 
           <ShareResultActions

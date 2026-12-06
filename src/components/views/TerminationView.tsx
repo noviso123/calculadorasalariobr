@@ -93,17 +93,19 @@ const TerminationView: React.FC = () => {
 
   const hasInvertedDates = Boolean(data.startDate && data.endDate && data.startDate > data.endDate);
 
+  // Pensão descontada do líquido exibido (e do PDF / WhatsApp) — mesmo
+  // padrão das views de 13º, férias e horas extras. A pensão também entra
+  // na base do IRRF do saldo de salário no serviço (Fase 3 — M9).
+  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
+
   const result = useMemo(
     () =>
       data.grossSalary > 0 && data.startDate && data.endDate && !hasInvertedDates
-        ? calculateTermination(data)
+        ? calculateTermination({ ...data, alimony: effectiveAlimony })
         : null,
-    [data, hasInvertedDates]
+    [data, hasInvertedDates, effectiveAlimony]
   );
 
-  // Pensão descontada do líquido exibido (e do PDF / WhatsApp) — mesmo
-  // padrão das views de 13º, férias e horas extras.
-  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
   const finalNetWithAlimony = result ? Math.max(0, result.finalNetTermination - effectiveAlimony) : 0;
 
   const handleCalc = (e: React.FormEvent) => {
@@ -327,11 +329,14 @@ const TerminationView: React.FC = () => {
               <div className="space-y-1">
                 <InputGroup
                   label={`Saldo Base do FGTS para Multa (${data.reason === 'agreement' ? '20%' : '40%'}) — Opcional`}
-                  value={data.consigned.fgtsBalance}
+                  value={data.fgtsBalanceOverride ?? 0}
                   onChange={(v) =>
                     setData({
                       ...data,
-                      consigned: { ...data.consigned, fgtsBalance: Math.max(0, Number(v)) },
+                      // Fase 3 — H6: o campo alimenta o fgtsBalanceOverride
+                      // lido pelo serviço. O consigned.fgtsBalance continua
+                      // exclusivo da garantia do consignado (10%).
+                      fgtsBalanceOverride: Math.max(0, Number(v)),
                     })
                   }
                   isCurrency
@@ -640,7 +645,7 @@ const TerminationView: React.FC = () => {
                       <h4 className="font-bold text-emerald-800 text-sm md:text-base">Detalhamento FGTS</h4>
                     </div>
                     <span className="text-[10px] bg-white text-emerald-700 px-3 py-1 rounded-full font-bold border border-emerald-100 shadow-sm">
-                      {data.consigned.fgtsBalance > 0 ? 'Base: Informado' : 'Base: Estimado'}
+                      {(data.fgtsBalanceOverride ?? 0) > 0 ? 'Base: Informado' : 'Base: Estimado'}
                     </span>
                   </div>
 

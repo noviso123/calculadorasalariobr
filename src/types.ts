@@ -26,6 +26,10 @@ export interface ExtrasInput {
   hoursInterjornada: number;      // Interjornada (Supressão intervalo - 50%)
   includeDsr: boolean;            // Calcular DSR automático?
   applyNightHourReduction?: boolean; // Redução da hora noturna urbana (52m30s - Art. 73 CLT)
+  // DSR proporcional (Fase 3 — M11): extras ÷ dias úteis × dias de
+  // descanso. Padrão 25/5 (equivale ao reflexo fixo de 20% anterior).
+  businessDays?: number;          // Dias úteis no mês (padrão 25)
+  restDays?: number;              // Dias de descanso no mês (padrão 5)
 }
 
 export interface ExtrasBreakdown {
@@ -76,6 +80,9 @@ export interface ThirteenthInput {
   monthsWorked: number;
   includeDependents: boolean;
   dependents: number;
+  // Pensão alimentícia (Fase 3 — M9): dedutível da base do IRRF do 13º
+  // (tributação exclusiva, IN RFB 1.500/2014), mesmo padrão do holerite.
+  alimony?: number;
   includeExtras: boolean;
   extras: ExtrasInput;
   includeConsigned: boolean;
@@ -94,6 +101,10 @@ export interface TerminationInput {
   thirteenthAdvancePaid: boolean;
   includeDependents: boolean;
   dependents: number;
+  // Pensão alimentícia (Fase 3 — M9): dedutível da base do IRRF do saldo
+  // de salário (a base do 13º, de tributação exclusiva, não a recebe —
+  // a pensão é uma obrigação mensal sobre o salário).
+  alimony?: number;
   includeExtras: boolean;
   extras: ExtrasInput;
   includeConsigned: boolean;
@@ -106,6 +117,9 @@ export interface VacationInput {
   grossSalary: number;
   includeDependents: boolean;
   dependents: number;
+  // Pensão alimentícia (Fase 3 — M9): dedutível da base do IRRF das
+  // férias (base tributável = férias + 1/3), mesmo padrão do holerite.
+  alimony?: number;
   daysTaken: number;
   sellDays: boolean;
   daysSold: number;
@@ -147,6 +161,9 @@ export interface OvertimeInput {
   restDays: number;
   includeDsr: boolean;
   dependents: number;
+  // Pensão alimentícia (Fase 3 — M9): dedutível da base do IRRF (nas duas
+  // bases do cálculo marginal, como no holerite).
+  alimony?: number;
 }
 
 export interface OvertimeResult {
@@ -266,6 +283,11 @@ export interface CalculationResult {
   extrasBreakdown: ExtrasBreakdown;
   inss: number;
   irpf: number;
+  // Redutor gradual da Lei nº 15.270/2025 efetivamente aplicado no IRRF
+  // (Fase 3 — B13): 0 quando o IRRF é 0 sem redutor (ex.: pensão alta).
+  // Opcional até o serviço passar a preenchê-lo; fixtures manuais
+  // (ex.: pdfGenerator.test.ts) não precisam declará-lo.
+  irRedutor?: number;
   dependentsDeduction: number;
   transportVoucher: number;
   healthInsurance: number;
@@ -481,6 +503,20 @@ export interface EmployerCost {
   provisionVacation: number;
   totalCostMonthly: number;
   totalCostAnnual: number;
+}
+
+// Anualização CLT (Fase 3 — M10): mesma função para a view de salário
+// anual e para o comparador CLT × PJ. O 1/3 de férias entra pelo líquido
+// marginal (mês de férias simulado menos o mês normal) e o FGTS por
+// 13 + 1/3 meses.
+export interface AnnualCltResult {
+  grossSalary: number;
+  monthlyNet: number;
+  thirteenthNet: number;
+  vacationThirdNet: number;
+  annualGross: number;
+  annualNet: number;
+  annualFgts: number;
 }
 
 export interface ComparisonChartData {

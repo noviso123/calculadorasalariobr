@@ -18,14 +18,18 @@ const NoticePeriodView: React.FC = () => {
   const [grossSalary, setGrossSalary] = useState<number>(() => getSavedSalary() || 3000);
   const [fullYears, setFullYears] = useState<number>(2);
   const [noticeType, setNoticeType] = useState<'indenizado' | 'trabalhado'>('indenizado');
+  // Fase 3 — B10: a proporcionalidade (30 + 3 dias por ano, até 90) da
+  // Lei nº 12.506/2011 vale só na dispensa pelo empregador; no pedido
+  // de demissão o aviso é de 30 dias (art. 487 CLT).
+  const [reason, setReason] = useState<'dismissal' | 'resignation'>('dismissal');
 
   const sim = useMemo(() => {
     const safeGross = Math.max(0, Number.isFinite(grossSalary) ? grossSalary : 0);
     const safeYears = Math.max(0, Math.floor(Number.isFinite(fullYears) ? fullYears : 0));
-    const days = Math.min(90, 30 + 3 * safeYears);
+    const days = reason === 'resignation' ? 30 : Math.min(90, 30 + 3 * safeYears);
     const value = safeGross > 0 ? (safeGross / 30) * days : 0;
     return { safeGross, safeYears, days, value };
-  }, [grossSalary, fullYears]);
+  }, [grossSalary, fullYears, reason]);
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
@@ -42,7 +46,7 @@ const NoticePeriodView: React.FC = () => {
       net: sim.value,
       netLabel: 'Valor do Aviso',
       rows: [
-        ['Dias de aviso', `${sim.days} dias (${sim.safeYears} anos de casa)`],
+        ['Dias de aviso', `${sim.days} dias (${sim.safeYears} anos de casa)${reason === 'resignation' ? ' — pedido de demissão' : ' — dispensa sem justa causa'}`],
         ['Valor do aviso', formatCurrency(sim.value)],
         ['Tipo', noticeType],
         // "Valor por dia" (ResultCard) e o detalhamento da tela: antes só
@@ -52,7 +56,7 @@ const NoticePeriodView: React.FC = () => {
       ],
     });
     return () => clearSimulation();
-  }, [sim, noticeType, registerSimulation, clearSimulation]);
+  }, [sim, noticeType, reason, registerSimulation, clearSimulation]);
 
   const canonicalUrl = `${CANONICAL_ORIGIN}/aviso-previo`;
 
@@ -89,7 +93,9 @@ const NoticePeriodView: React.FC = () => {
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-3xl leading-relaxed">
           Na dispensa sem justa causa, o aviso prévio é de 30 dias mais 3 dias por ano completo de serviço, até o
-          limite de 90 dias (Lei nº 12.506/2011). Informe o salário e o tempo de casa para calcular.
+          limite de 90 dias (Lei nº 12.506/2011). No pedido de demissão, o aviso é de 30 dias, sem a
+          proporcionalidade por tempo de casa (art. 487 da CLT). Informe o salário, o tempo de casa e o motivo
+          para calcular.
         </p>
       </header>
 
@@ -120,6 +126,41 @@ const NoticePeriodView: React.FC = () => {
             value={fullYears}
             onChange={(v) => setFullYears(Math.max(0, Math.floor(Number(v) || 0)))}
           />
+          <div className="space-y-2">
+            <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
+              Motivo do desligamento
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setReason('dismissal')}
+                className={`px-3 py-2.5 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+                  reason === 'dismissal'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Dispensa sem justa causa
+              </button>
+              <button
+                type="button"
+                onClick={() => setReason('resignation')}
+                className={`px-3 py-2.5 rounded-xl text-xs font-black transition-colors cursor-pointer ${
+                  reason === 'resignation'
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                Pedido de demissão
+              </button>
+            </div>
+            {reason === 'resignation' && (
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                No pedido de demissão o aviso é de 30 dias fixos (art. 487 da CLT) — o tempo de casa não
+                aumenta os dias.
+              </p>
+            )}
+          </div>
           <div className="space-y-2">
             <span className="block text-xs font-black uppercase tracking-wider text-slate-500">
               Tipo de aviso prévio
@@ -178,7 +219,9 @@ const NoticePeriodView: React.FC = () => {
             </div>
             <div className="flex justify-between items-center py-2 gap-3">
               <span className="text-slate-700 font-bold break-words text-xs sm:text-sm min-w-0">
-                Dias de aviso (30 + 3 por ano, máx. 90)
+                {reason === 'resignation'
+                  ? 'Dias de aviso (pedido de demissão: 30 dias fixos)'
+                  : 'Dias de aviso (30 + 3 por ano, máx. 90)'}
               </span>
               <span className="font-black whitespace-nowrap tabular-nums text-xs sm:text-sm text-slate-800">
                 {sim.days} dias
@@ -204,6 +247,7 @@ const NoticePeriodView: React.FC = () => {
               sim.safeGross,
               sim.value,
               noticeType,
+              reason,
             )}
             shareUrl={canonicalUrl}
           />
@@ -257,7 +301,9 @@ const NoticePeriodView: React.FC = () => {
         <p className="text-sm text-slate-700 leading-relaxed">
           Salário de R$ 3.000,00 com 2 anos completos de serviço: aviso de 30 + 3 × 2 = 36 dias, no valor de
           R$ 3.000,00 ÷ 30 × 36 = R$ 3.600,00. Com 20 anos de casa, o aviso chega ao teto de 90 dias
-          (30 + 3 × 20 = 90). Confira a estimativa no simulador acima e o acerto completo na calculadora de rescisão.
+          (30 + 3 × 20 = 90) — mas só na dispensa sem justa causa. No pedido de demissão, com qualquer
+          tempo de casa, o aviso é de 30 dias (R$ 3.000,00 no mesmo salário). Confira a estimativa no
+          simulador acima e o acerto completo na calculadora de rescisão.
         </p>
       </section>
     </div>

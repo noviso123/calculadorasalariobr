@@ -15,7 +15,7 @@ const AlimonyView: React.FC = () => {
   const [alimonyPercent, setAlimonyPercent] = useState<number>(20);
 
   const sim = useMemo(() => {
-    const base = calculateSalary({
+    const salaryInput = (alimony: number) => ({
       grossSalary,
       dependents: 0,
       includeDependents: false,
@@ -25,9 +25,9 @@ const AlimonyView: React.FC = () => {
       includeTransportVoucher: false,
       transportDailyCost: 0,
       workDays: 22,
-      insalubrityGrade: 'none',
+      insalubrityGrade: 'none' as const,
       hasDangerousness: false,
-      alimony: 0,
+      alimony,
       includeExtras: false,
       extras: {
         workload: 220,
@@ -48,8 +48,22 @@ const AlimonyView: React.FC = () => {
       },
     });
 
-    const netBeforeAlimony = base.finalNetSalary;
-    const alimonyValue = (netBeforeAlimony * alimonyPercent) / 100;
+    // Ponto fixo (Fase 3 — M8): a pensão é % do líquido ANTES dela, mas
+    // é dedutível da base do IRRF — com a pensão na base, o IRRF cai, o
+    // líquido-base sobe e a pensão também sobe. Itera até convergir
+    // (contração < 1; ~5 iterações bastam).
+    let alimonyValue = 0;
+    let base = calculateSalary(salaryInput(0));
+    for (let i = 0; i < 10; i++) {
+      const netBeforeAlimony = base.finalNetSalary + base.alimonyDiscount;
+      const next = (netBeforeAlimony * alimonyPercent) / 100;
+      const converged = Math.abs(next - alimonyValue) < 0.005;
+      alimonyValue = next;
+      base = calculateSalary(salaryInput(alimonyValue));
+      if (converged) break;
+    }
+
+    const netBeforeAlimony = base.finalNetSalary + base.alimonyDiscount;
     const remainingNet = Math.max(0, netBeforeAlimony - alimonyValue);
 
     return { base, netBeforeAlimony, alimonyValue, remainingNet };
@@ -163,6 +177,13 @@ const AlimonyView: React.FC = () => {
             <Row label={`Pensão Alimentícia (${alimonyPercent}%)`} value={sim.alimonyValue} isNegative />
             <Row label="Salário Líquido Final" value={sim.remainingNet} highlight />
           </div>
+
+          <p className="text-xs text-slate-500 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <strong>Como a pensão é calculada:</strong> o percentual incide sobre o líquido antes
+            da pensão, já com a pensão descontada da base do IRRF (a pensão reduz o IRRF, o que
+            aumenta o líquido-base). O valor exato depende da sentença — algumas fixam o percentual
+            sobre outra base; confira o que foi determinado judicialmente.
+          </p>
         </section>
       </div>
     </div>

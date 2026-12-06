@@ -69,12 +69,15 @@ const ThirteenthView: React.FC = () => {
     consigned: initialConsigned,
   });
 
+  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
+
+  // A pensão entra na base do IRRF do 13º no serviço (Fase 3 — M9) e
+  // continua sendo descontada do líquido exibido.
   const result = useMemo(
-    () => (data.grossSalary > 0 ? calculateThirteenth(data) : null),
-    [data]
+    () => (data.grossSalary > 0 ? calculateThirteenth({ ...data, alimony: effectiveAlimony }) : null),
+    [data, effectiveAlimony]
   );
 
-  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
   const parcel2NetWithAlimony = result ? Math.max(0, result.parcel2.finalValue - effectiveAlimony) : 0;
   const totalNetWithAlimony = result ? Math.max(0, result.finalTotalNet - effectiveAlimony) : 0;
 

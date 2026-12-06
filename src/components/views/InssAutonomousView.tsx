@@ -22,7 +22,7 @@ const InssAutonomousView: React.FC = () => {
       const inss = MINIMUM_WAGE * 0.05;
       return {
         base: MINIMUM_WAGE,
-        rateLabel: '5% (MEI — Código GPS/DAS)',
+        rateLabel: '5% (MEI — INSS da DAS; DAS total R$ 86,05 com ISS)',
         inss,
         annual: inss * 12,
         benefitNote: 'Dá direito a aposentadoria por idade (1 salário mínimo) e auxílios do INSS.',

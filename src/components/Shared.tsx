@@ -15,15 +15,13 @@ export { buildShareMessage } from '../utils/shareMessage';
 
 /**
  * Exibição uniforme do DSR em todas as views (mesmo nome, regra explícita).
- * O cálculo não muda: reflexo de 20% sobre as extras no salário/contracheque
- * (taxService.calculateExtras) e proporcional (extras ÷ dias úteis × dias de
- * descanso) na calculadora de horas extras (taxService.calculateOvertime).
+ * Regra única (Fase 3 — M11): DSR proporcional — extras ÷ dias úteis × dias
+ * de descanso — no holerite, 13º, férias, rescisão e horas extras. O padrão
+ * 25 úteis / 5 descanso equivale ao reflexo fixo de 20% anterior.
  * A regra aplicada é sempre declarada junto ao rótulo.
  */
 export const DSR_LABEL = 'DSR (Descanso Semanal Remunerado)';
-/** Rótulo do DSR com reflexo fixo de 20% (salário líquido e extras). */
-export const DSR_FLAT_RULE_LABEL = `${DSR_LABEL} — reflexo de 20% sobre as extras`;
-/** Rótulo do DSR proporcional (horas extras): extras ÷ dias úteis × dias de descanso. */
+/** Rótulo do DSR proporcional: extras ÷ dias úteis × dias de descanso. */
 export function dsrProportionalLabel(restDays: number, businessDays: number): string {
   return `${DSR_LABEL} (${restDays}/${businessDays} dias)`;
 }
@@ -316,8 +314,24 @@ export const ExtrasSection: React.FC<ExtrasSectionProps> = memo(({ isActive, onT
               onChange={(e) => onChange({ ...data, includeDsr: e.target.checked })}
               className="h-4 w-4 accent-orange-600 rounded"
             />
-            <span className="text-xs font-bold text-slate-700">Incluir {DSR_FLAT_RULE_LABEL}</span>
+            <span className="text-xs font-bold text-slate-700">Incluir {dsrProportionalLabel(data.restDays ?? 5, data.businessDays ?? 25)}</span>
           </label>
+          {data.includeDsr && (
+            <div className="grid grid-cols-2 gap-3 animate-fade-in">
+              <InputGroup
+                label="Dias úteis no mês"
+                value={data.businessDays ?? 25}
+                onChange={(v) => onChange({ ...data, businessDays: Math.max(1, Math.min(31, Math.floor(Number(v) || 25))) })}
+                isSmall
+              />
+              <InputGroup
+                label="Dias de descanso no mês"
+                value={data.restDays ?? 5}
+                onChange={(v) => onChange({ ...data, restDays: Math.max(0, Math.min(31, Math.floor(Number(v) || 0))) })}
+                isSmall
+              />
+            </div>
+          )}
           <label className="flex items-center gap-3 p-3 rounded-2xl bg-white/80 border border-orange-100 cursor-pointer select-none">
             <input
               type="checkbox"

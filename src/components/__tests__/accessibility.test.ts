@@ -1,10 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import {
-  DSR_FLAT_RULE_LABEL,
-  DSR_LABEL,
-  dsrProportionalLabel,
-} from '../Shared';
+import { DSR_LABEL, dsrProportionalLabel } from '../Shared';
 
 /**
  * Trava a higiene de acessibilidade e exibição (P2 itens 7/8):
@@ -79,8 +75,10 @@ describe('acessibilidade — 16 calculadoras com checkbox', () => {
 describe('DSR — exibição uniforme em todas as views', () => {
   it('usa o mesmo nome canônico com a regra aplicada explícita', () => {
     expect(DSR_LABEL).toBe('DSR (Descanso Semanal Remunerado)');
-    expect(DSR_FLAT_RULE_LABEL).toBe(
-      'DSR (Descanso Semanal Remunerado) — reflexo de 20% sobre as extras'
+    // Regra única proporcional (Fase 3 — M11): o rótulo fixo de 20%
+    // foi removido — o padrão 25/5 equivale aos 20% anteriores.
+    expect(dsrProportionalLabel(5, 25)).toBe(
+      'DSR (Descanso Semanal Remunerado) (5/25 dias)'
     );
     expect(dsrProportionalLabel(4, 22)).toBe(
       'DSR (Descanso Semanal Remunerado) (4/22 dias)'
@@ -89,7 +87,8 @@ describe('DSR — exibição uniforme em todas as views', () => {
 
   it('views usam os rótulos compartilhados, sem texto divergente', () => {
     const shared = fs.readFileSync('src/components/Shared.tsx', 'utf-8');
-    expect(shared).toContain('DSR_FLAT_RULE_LABEL');
+    expect(shared).toContain('dsrProportionalLabel');
+    expect(shared).not.toContain('DSR_FLAT_RULE_LABEL');
     const overtime = fs.readFileSync(
       'src/components/views/OvertimeView.tsx',
       'utf-8'
@@ -100,7 +99,7 @@ describe('DSR — exibição uniforme em todas as views', () => {
       'src/components/views/SalaryView.tsx',
       'utf-8'
     );
-    expect(salary).toContain('DSR_FLAT_RULE_LABEL');
+    expect(salary).toContain('dsrProportionalLabel');
     expect(salary).not.toContain("'DSR sobre Extras'");
   });
 });

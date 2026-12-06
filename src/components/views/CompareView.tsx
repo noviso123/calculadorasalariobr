@@ -4,7 +4,7 @@ import { TrendingUp, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { InputGroup, PresetChips, ShareResultActions } from '../Shared';
 import Schema from '../Schema';
 import { ACTIVE_YEAR, MEI_DAS_SERVICES } from '../../config/taxConstants';
-import { calculateSalary, calculatePjTax, calculateEmployerCost } from '../../services/taxService';
+import { calculateSalary, calculatePjTax, calculateAnnualClt, calculateEmployerCostDetailed } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { SalaryInput, PjInput, PjRegime, ComparisonChartData } from '../../types';
 import { buildCompareSummaryText } from '../../utils/sharePhase4C';
@@ -44,15 +44,23 @@ const CompareView: React.FC = () => {
   const resultClt = useMemo(() => (hasBothInputs ? calculateSalary(cltData) : null), [hasBothInputs, cltData]);
   const resultPj = useMemo(() => (hasBothInputs ? calculatePjTax(pjData) : null), [hasBothInputs, pjData]);
 
+  // Anualização CLT (Fase 3 — M10): mesma função da view de salário
+  // anual — 12× líquido mensal + líquido do 13º + líquido marginal do
+  // 1/3 de férias + FGTS × (13 + 1/3), mais os benefícios informados.
+  const cltAnnual = useMemo(() => {
+    if (!resultClt) return null;
+    return calculateAnnualClt(cltData.grossSalary, cltBenefits);
+  }, [resultClt, cltData.grossSalary, cltBenefits]);
+
   const cltAnnualTotal = useMemo(() => {
-    if (!resultClt) return 0;
-    return resultClt.finalNetSalary * 13 + resultClt.grossSalary / 3 + cltBenefits * 12 + resultClt.fgtsMonthly * 12;
-  }, [resultClt, cltBenefits]);
+    if (!cltAnnual) return 0;
+    return cltAnnual.annualNet + cltAnnual.annualFgts;
+  }, [cltAnnual]);
 
   const cltMonthlyAverage = useMemo(() => cltAnnualTotal / 12, [cltAnnualTotal]);
 
   const chartData = useMemo<ComparisonChartData[]>(() => {
-    if (!resultClt || !resultPj) return [];
+    if (!resultClt || !resultPj || !cltAnnual) return [];
 
     const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
     let cltAcc = 0;
@@ -64,9 +72,11 @@ const CompareView: React.FC = () => {
       pjAcc += resultPj.monthlyAverageReal;
 
       cltAcc += monthlyClt;
-      if (index === 10) cltAcc += resultClt.finalNetSalary / 2;
-      if (index === 11) cltAcc += resultClt.finalNetSalary / 2;
-      if (index === 6) cltAcc += resultClt.grossSalary / 3;
+      // Jul: 1/3 de férias pelo líquido marginal + FGTS sobre o 1/3.
+      if (index === 6) cltAcc += cltAnnual.vacationThirdNet + resultClt.fgtsMonthly / 3;
+      // Nov/Dez: 13º líquido em duas metades; o FGTS sobre o 13º cai em dez.
+      if (index === 10) cltAcc += cltAnnual.thirteenthNet / 2;
+      if (index === 11) cltAcc += cltAnnual.thirteenthNet / 2 + resultClt.fgtsMonthly;
 
       return {
         month,
@@ -74,11 +84,22 @@ const CompareView: React.FC = () => {
         pjCumulative: Math.round(pjAcc),
       };
     });
-  }, [resultClt, resultPj, cltBenefits]);
+  }, [resultClt, resultPj, cltBenefits, cltAnnual]);
 
+  // Custo do empregador detalhado (Fase 3 — M12): com encargos sobre as
+  // provisões e reserva da multa de 40% do FGTS — o custo "simples"
+  // subestimava o custo real em R$ 323,50/mês a R$ 3.000.
   const employerCost = useMemo(() => {
     if (cltData.grossSalary <= 0) return null;
-    return calculateEmployerCost(cltData.grossSalary);
+    return calculateEmployerCostDetailed({
+      grossSalary: cltData.grossSalary,
+      regime: 'lucro_presumido_real',
+      ratPercent: 2,
+      transportVoucherCompanyCost: 0,
+      mealVoucherMonthly: 0,
+      healthPlanMonthly: 0,
+      otherBenefitsMonthly: 0,
+    });
   }, [cltData.grossSalary]);
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
@@ -455,7 +476,7 @@ const CompareView: React.FC = () => {
                       <div className="text-left md:text-right shrink-0 min-w-0">
                         <p className="text-[11px] text-slate-400 uppercase font-black tracking-widest mb-1">Custo Anual Total (CLT)</p>
                         <p className="fluid-metric font-black text-indigo-400 tabular-nums break-words">
-                          {formatCurrency(employerCost.totalCostAnnual)}
+                          {formatCurrency(employerCost.totalAnnualCost)}
                         </p>
                       </div>
                     </div>
@@ -464,25 +485,37 @@ const CompareView: React.FC = () => {
                       <div className="bg-white/5 border border-white/10 p-4 sm:p-5 rounded-2xl hover:bg-white/10 transition-colors min-w-0 overflow-hidden">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Encargos (INSS / RAT / Terceiros)</p>
                         <p className="text-lg sm:text-xl font-black tabular-nums break-words leading-snug text-white">
-                          {formatCurrency(employerCost.inssPatronal + employerCost.rat + employerCost.terceiros)}
+                          {formatCurrency(employerCost.inssPatronal + employerCost.ratValue + employerCost.terceirosValue)}
                         </p>
                       </div>
                       <div className="bg-white/5 border border-white/10 p-4 sm:p-5 rounded-2xl hover:bg-white/10 transition-colors min-w-0 overflow-hidden">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Depósito FGTS (8%)</p>
                         <p className="text-lg sm:text-xl font-black tabular-nums break-words leading-snug text-white">
-                          {formatCurrency(employerCost.fgts)}
+                          {formatCurrency(employerCost.fgtsMonthly)}
                         </p>
                       </div>
                       <div className="bg-white/5 border border-white/10 p-4 sm:p-5 rounded-2xl hover:bg-white/10 transition-colors min-w-0 overflow-hidden">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Provisões (13º / Férias)</p>
                         <p className="text-lg sm:text-xl font-black tabular-nums break-words leading-snug text-white">
-                          {formatCurrency(employerCost.provision13th + employerCost.provisionVacation)}
+                          {formatCurrency(employerCost.provision13th + employerCost.provisionVacationThird)}
+                        </p>
+                      </div>
+                      <div className="bg-white/5 border border-white/10 p-4 sm:p-5 rounded-2xl hover:bg-white/10 transition-colors min-w-0 overflow-hidden">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Encargos sobre Provisões</p>
+                        <p className="text-lg sm:text-xl font-black tabular-nums break-words leading-snug text-white">
+                          {formatCurrency(employerCost.chargesOnProvisions)}
+                        </p>
+                      </div>
+                      <div className="bg-white/5 border border-white/10 p-4 sm:p-5 rounded-2xl hover:bg-white/10 transition-colors min-w-0 overflow-hidden">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Reserva Multa FGTS 40%</p>
+                        <p className="text-lg sm:text-xl font-black tabular-nums break-words leading-snug text-white">
+                          {formatCurrency(employerCost.fgtsFineReserve)}
                         </p>
                       </div>
                       <div className="bg-indigo-500/15 border border-indigo-400/30 p-4 sm:p-5 rounded-2xl min-w-0 overflow-hidden">
                         <p className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider mb-1.5">Margem de Negociação PJ</p>
                         <p className="text-lg sm:text-xl font-black text-indigo-300 tabular-nums break-words leading-snug">
-                          Até {formatCurrency(employerCost.totalCostMonthly)}/mês
+                          Até {formatCurrency(employerCost.totalMonthlyCost)}/mês
                         </p>
                       </div>
                     </div>
@@ -507,7 +540,9 @@ const CompareView: React.FC = () => {
                 {pjData.regime === 'lucro_presumido' && (
                   <div className="mx-4 sm:mx-6 mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
                     <strong>Aviso — Lucro Presumido (simplificação):</strong> aplicamos uma alíquota
-                    efetiva fixa de 14,33% sobre o faturamento, sem decomposição por tributo
+                    efetiva de 14,33% sobre o faturamento, acrescida do adicional de 10% de IRPJ sobre a
+                    parcela da base presumida que exceder R$ 20 mil/mês (faturamento acima de ~R$ 62,5
+                    mil/mês para serviços, presunção de 32%), sem decomposição por tributo
                     (IRPJ, CSLL, PIS, COFINS e ISS). O valor real varia conforme a atividade,
                     a presunção aplicável e o município — confirme com seu contador antes de decidir.
                   </div>
@@ -557,13 +592,25 @@ const CompareView: React.FC = () => {
                           -{formatCurrency(showAnnual ? resultPj.annualExpenses : resultPj.totalMonthlyExpenses)}
                         </td>
                       </tr>
+                      {showAnnual && cltAnnual && (
+                        <tr>
+                          <td className="px-4 sm:px-6 py-4">
+                            <p className="font-bold text-slate-800">IRRF Marginal do 1/3 de Férias</p>
+                            <p className="text-[10px] text-slate-400 mt-0.5">O 1/3 entra no bruto acima, mas é tributado à alíquota marginal.</p>
+                          </td>
+                          <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-blue-50/10 tabular-nums whitespace-nowrap">
+                            -{formatCurrency(cltData.grossSalary / 3 - cltAnnual.vacationThirdNet)}
+                          </td>
+                          <td className="px-4 sm:px-6 py-4 text-center bg-indigo-50/10 opacity-30">—</td>
+                        </tr>
+                      )}
                       <tr>
                         <td className="px-4 sm:px-6 py-4">
                           <p className="font-bold text-slate-800">Benefícios & FGTS</p>
                           <p className="text-[10px] text-slate-400 mt-0.5">FGTS (8%) + VR/VA/Auxílios informados.</p>
                         </td>
                         <td className="px-4 sm:px-6 py-4 text-center text-emerald-600 bg-blue-50/10 font-bold tabular-nums whitespace-nowrap">
-                          +{formatCurrency(showAnnual ? (resultClt.fgtsMonthly + cltBenefits) * 12 : resultClt.fgtsMonthly + cltBenefits)}
+                          +{formatCurrency(showAnnual ? (resultClt.fgtsMonthly * (13 + 1 / 3) + cltBenefits * 12) : resultClt.fgtsMonthly + cltBenefits)}
                         </td>
                         <td className="px-4 sm:px-6 py-4 text-center bg-indigo-50/10 opacity-30">—</td>
                       </tr>

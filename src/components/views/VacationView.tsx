@@ -71,12 +71,15 @@ const VacationView: React.FC = () => {
   const entitledDays = useMemo(() => getVacationEntitledDays(data.unjustifiedAbsences), [data.unjustifiedAbsences]);
   const maxDaysSold = Math.floor(entitledDays / 3);
 
+  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
+
+  // A pensão entra na base do IRRF das férias no serviço (Fase 3 — M9)
+  // e continua sendo descontada do líquido exibido.
   const result = useMemo(
-    () => (data.grossSalary > 0 ? calculateVacation(data) : null),
-    [data]
+    () => (data.grossSalary > 0 ? calculateVacation({ ...data, alimony: effectiveAlimony }) : null),
+    [data, effectiveAlimony]
   );
 
-  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
   const finalNetWithAlimony = result ? Math.max(0, result.finalNetVacation - effectiveAlimony) : 0;
   const totalDiscountsWithAlimony = result ? result.totalDiscounts + result.consignedDiscount + effectiveAlimony : 0;
 
@@ -412,7 +415,7 @@ const VacationView: React.FC = () => {
                 <div className="p-5 sm:p-7 rounded-[2rem] bg-white border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0 overflow-hidden">
                   <div className="space-y-3">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Total Bruto (Férias + 1/3)</p>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Total Bruto (Férias + 1/3{result.allowanceGross > 0 || result.allowanceThird > 0 ? ' + Abono' : ''}{result.advanceThirteenth > 0 ? ' + Adiant. 13º' : ''})</p>
                       <p className="text-xl font-black text-slate-800 tabular-nums mt-0.5">
                         {formatCurrency(result.totalGross)}
                       </p>

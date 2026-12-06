@@ -42,12 +42,15 @@ const OvertimeView: React.FC = () => {
     dependents: 0,
   });
 
+  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
+
+  // A pensão entra na base do IRRF no serviço (Fase 3 — M9) e continua
+  // sendo descontada do líquido exibido.
   const result = useMemo(
-    () => (data.grossSalary > 0 ? calculateOvertime(data) : null),
-    [data]
+    () => (data.grossSalary > 0 ? calculateOvertime({ ...data, alimony: effectiveAlimony }) : null),
+    [data, effectiveAlimony]
   );
 
-  const effectiveAlimony = includeAlimony ? Math.max(0, alimonyAmount) : 0;
   const netExtrasWithAlimony = result ? Math.max(0, result.netExtras - effectiveAlimony) : 0;
 
   const { registerSimulation, clearSimulation } = useSimulationShare();

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
-import { calculateSalary } from '../../services/taxService';
+import { calculateAnnualClt } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
@@ -14,43 +14,18 @@ const AnnualSalaryView: React.FC = () => {
   const [monthlyGross, setMonthlyGross] = useState<number>(() => getSavedSalary() || 3500);
 
   const sim = useMemo(() => {
-    const monthly = calculateSalary({
-      grossSalary: monthlyGross,
-      dependents: 0,
-      includeDependents: false,
-      otherDiscounts: 0,
-      healthInsurance: 0,
-      transportVoucherPercent: 6,
-      includeTransportVoucher: false,
-      transportDailyCost: 0,
-      workDays: 22,
-      insalubrityGrade: 'none',
-      hasDangerousness: false,
-      alimony: 0,
-      includeExtras: false,
-      extras: {
-        workload: 220,
-        hours50: 0,
-        hours100: 0,
-        hoursNight: 0,
-        hoursStandby: 0,
-        hoursInterjornada: 0,
-        includeDsr: true,
-        applyNightHourReduction: true,
-      },
-      includeConsigned: false,
-      consigned: {
-        monthlyInstallment: 0,
-        outstandingBalance: 0,
-        hasFgtsWarranty: false,
-        fgtsBalance: 0,
-      },
-    });
-
-    const annualGross = monthlyGross * 13 + monthlyGross / 3;
-    const annualNet = monthly.finalNetSalary * 13 + monthly.finalNetSalary / 3;
-    const annualFgts = monthly.fgtsMonthly * 13;
-    return { monthly, annualGross, annualNet, annualFgts };
+    // Anualização CLT (Fase 3 — M10): mesma função do comparador —
+    // 12× líquido mensal + líquido do 13º + líquido marginal do 1/3
+    // de férias + FGTS × (13 + 1/3).
+    const annual = calculateAnnualClt(monthlyGross);
+    return {
+      monthlyNet: annual.monthlyNet,
+      thirteenthNet: annual.thirteenthNet,
+      vacationThirdNet: annual.vacationThirdNet,
+      annualGross: annual.annualGross,
+      annualNet: annual.annualNet,
+      annualFgts: annual.annualFgts,
+    };
   }, [monthlyGross]);
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
@@ -134,7 +109,7 @@ const AnnualSalaryView: React.FC = () => {
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <ResultCard label="Bruto Anual (13,3x)" value={sim.annualGross} />
+            <ResultCard label="Bruto Anual (13⅓×)" value={sim.annualGross} />
             <ResultCard label="Líquido Anual Estimado" value={sim.annualNet} isMain />
             <ResultCard label="FGTS Acumulado no Ano" value={sim.annualFgts} />
           </div>
@@ -148,7 +123,9 @@ FGTS Anual: ${formatCurrency(sim.annualFgts)}`}
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">
-            <Row label="Salário Líquido Mensal" value={sim.monthly.finalNetSalary} />
+            <Row label="Salário Líquido Mensal" value={sim.monthlyNet} />
+            <Row label="13º Salário Líquido" value={sim.thirteenthNet} />
+            <Row label="1/3 de Férias (líquido marginal)" value={sim.vacationThirdNet} />
             <Row label="Bruto Anual (12 + 13º + 1/3 Férias)" value={sim.annualGross} />
             <Row label="FGTS Anual Depositado" value={sim.annualFgts} isPositive />
             <Row label="Líquido Anual Total" value={sim.annualNet} highlight />

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
+import { pickHazardAddition } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
@@ -20,16 +21,33 @@ const NightHazardView: React.FC = () => {
     // Hora noturna reduzida (52m30s -> fator 60/52.5 = 1.142857) + adicional de 20%
     const nightReducedHours = nightHours * (60 / 52.5);
     const nightBonus = nightReducedHours * hourlyRate * 0.2;
-    const insalubrityValue = (MINIMUM_WAGE * insalubrity) / 100;
-    const dangerousnessValue = dangerousness ? baseSalary * 0.3 : 0;
-    const totalAdditions = nightBonus + insalubrityValue + dangerousnessValue;
+    const rawInsalubrity = (MINIMUM_WAGE * insalubrity) / 100;
+    const rawDangerousness = dangerousness ? baseSalary * 0.3 : 0;
+    // CLT Art. 193 §2º: insalubridade e periculosidade NÃO se acumulam —
+    // prevalece o maior (mesma regra do holerite — Fase 3, M7).
+    const { insalubrityValue, dangerousnessValue, appliedHazardType } = pickHazardAddition(
+      rawInsalubrity,
+      rawDangerousness
+    );
+    const hazardValue = insalubrityValue + dangerousnessValue;
+    const totalAdditions = nightBonus + hazardValue;
+    const bothSelected = rawInsalubrity > 0 && rawDangerousness > 0;
+    const excludedValue = appliedHazardType === 'dangerousness' ? rawInsalubrity : rawDangerousness;
+    const appliedLabel = appliedHazardType === 'dangerousness' ? 'periculosidade' : 'insalubridade';
 
     return {
       hourlyRate,
       nightReducedHours,
       nightBonus,
+      rawInsalubrity,
+      rawDangerousness,
       insalubrityValue,
       dangerousnessValue,
+      hazardValue,
+      appliedHazardType,
+      bothSelected,
+      excludedValue,
+      appliedLabel,
       totalAdditions,
       totalGross: baseSalary + totalAdditions,
     };
@@ -52,6 +70,11 @@ const NightHazardView: React.FC = () => {
         [`Adicional noturno (${calc.nightReducedHours.toFixed(1)}h reduzidas)`, formatCurrency(calc.nightBonus)],
         [`Insalubridade (${insalubrity}%)`, formatCurrency(calc.insalubrityValue)],
         ['Periculosidade (30%)', formatCurrency(calc.dangerousnessValue)],
+        // Quando ambos estão marcados, só o maior entra no total
+        // (CLT Art. 193 §2º) — o outro é exibido zerado acima.
+        ...(calc.bothSelected
+          ? [[`Aviso — Art. 193 §2º: só o maior adicional (${calc.appliedLabel}) entra no total; ${formatCurrency(calc.excludedValue)} não somados`, ''] as [string, string]]
+          : []),
       ],
     });
     return () => clearSimulation();
@@ -159,10 +182,19 @@ const NightHazardView: React.FC = () => {
             <ResultCard label="Bruto com Adicionais" value={calc.totalGross} isMain />
             <ResultCard label="Adicional Noturno (20%)" value={calc.nightBonus} />
             <ResultCard
-              label="Insalubridade + Periculosidade"
-              value={calc.insalubrityValue + calc.dangerousnessValue}
+              label="Insalubridade ou Periculosidade (maior)"
+              value={calc.hazardValue}
             />
           </div>
+
+          {calc.bothSelected && (
+            <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 leading-relaxed">
+              <strong>CLT Art. 193, §2º — adicionais não se acumulam:</strong> insalubridade e
+              periculosidade foram marcadas juntas, então só o maior adicional entra no cálculo
+              ({calc.appliedLabel}, {formatCurrency(calc.hazardValue)}). Os{' '}
+              {formatCurrency(calc.excludedValue)} do outro adicional não foram somados.
+            </div>
+          )}
 
           <ShareResultActions
             summaryText={`Adicionais CLT ${ACTIVE_YEAR}: Base ${formatCurrency(baseSalary)} + Adicionais ${formatCurrency(calc.totalAdditions)} = Bruto ${formatCurrency(calc.totalGross)}`}

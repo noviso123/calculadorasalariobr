@@ -25,6 +25,7 @@ import {
   PisPasepResult,
   EmployerCostInput,
   EmployerCostDetailedResult,
+  AnnualCltResult,
 } from '../types';
 import {
   INSALUBRITY_RATES,
@@ -90,9 +91,20 @@ export const calculateIrpfOnly = (
   grossForTransition: number,
   paramsOverride?: ActiveTaxParameters
 ): number => {
+  return calculateIrpfBreakdown(taxableBase, grossForTransition, paramsOverride).tax;
+};
+
+// Decompõe o IRRF mensal em imposto preliminar, redutor (Lei nº
+// 15.270/2025) e imposto devido — o redutor efetivo é exposto para o
+// holerite condicionar o banner "Redutor Gradual aplicado" (Fase 3 — B13).
+export const calculateIrpfBreakdown = (
+  taxableBase: number,
+  grossForTransition: number,
+  paramsOverride?: ActiveTaxParameters
+): { preliminaryTax: number; redutor: number; tax: number } => {
   const params = paramsOverride ?? getActiveTaxParameters();
   const safeGross = nonNegative(grossForTransition);
-  if (safeGross <= 0) return 0;
+  if (safeGross <= 0) return { preliminaryTax: 0, redutor: 0, tax: 0 };
 
   // Etapa 1: Melhor opção entre Deduções Legais e Desconto Simplificado (R$ 607,20)
   const taxLegal = calculateProgressiveIr(taxableBase, params).tax;
@@ -103,7 +115,33 @@ export const calculateIrpfOnly = (
   // Etapa 2: Redutor Lei nº 15.270/2025 sobre o rendimento tributável bruto
   const redutor = calculateIrRedutor(preliminaryTax, safeGross, params);
 
-  return roundHelper(Math.max(0, preliminaryTax - redutor));
+  return {
+    preliminaryTax: roundHelper(preliminaryTax),
+    redutor,
+    tax: roundHelper(Math.max(0, preliminaryTax - redutor)),
+  };
+};
+
+// Adicionais de insalubridade/periculosidade: CLT Art. 193 §2º proíbe a
+// acumulação simultânea — prevalece o maior (o holerite e a view de
+// adicional noturno usam a mesma regra; Fase 3 — M7).
+export const pickHazardAddition = (
+  rawInsalubrity: number,
+  rawDangerousness: number
+): {
+  insalubrityValue: number;
+  dangerousnessValue: number;
+  appliedHazardType: 'none' | 'insalubrity' | 'dangerousness';
+} => {
+  const safeInsalubrity = nonNegative(rawInsalubrity);
+  const safeDangerousness = nonNegative(rawDangerousness);
+  if (safeDangerousness > 0 && safeDangerousness >= safeInsalubrity) {
+    return { insalubrityValue: 0, dangerousnessValue: safeDangerousness, appliedHazardType: 'dangerousness' };
+  }
+  if (safeInsalubrity > 0) {
+    return { insalubrityValue: safeInsalubrity, dangerousnessValue: 0, appliedHazardType: 'insalubrity' };
+  }
+  return { insalubrityValue: 0, dangerousnessValue: 0, appliedHazardType: 'none' };
 };
 
 // ============================================================================
@@ -163,7 +201,12 @@ const calculateExtrasValue = (grossSalary: number, extras: ExtrasInput): ExtrasB
   const valInterjornada = hourlyRate * 1.5 * nonNegative(extras.hoursInterjornada);
 
   const subtotal = val50 + val100 + valNight + valStandby + valInterjornada;
-  const valDsr = extras.includeDsr ? subtotal * 0.20 : 0;
+  // DSR proporcional (Fase 3 — M11): extras ÷ dias úteis × dias de
+  // descanso — mesma regra da calculadora de horas extras. O padrão
+  // 25 úteis / 5 descanso equivale ao reflexo fixo de 20% anterior.
+  const safeBusinessDays = Math.max(1, Math.floor(nonNegative(extras.businessDays ?? 25)));
+  const safeRestDays = Math.max(0, Math.floor(nonNegative(extras.restDays ?? 5)));
+  const valDsr = extras.includeDsr ? (subtotal / safeBusinessDays) * safeRestDays : 0;
   const total = subtotal + valDsr;
 
   return {
@@ -228,17 +271,10 @@ export const calculateSalary = (
   const rawInsalubrity = grossSalary > 0 ? roundHelper(params.minimumWage * INSALUBRITY_RATES[grade]) : 0;
   const rawDangerousness = data.hasDangerousness && grossSalary > 0 ? roundHelper(grossSalary * DANGEROUSNESS_RATE) : 0;
 
-  let insalubrityValue = 0;
-  let dangerousnessValue = 0;
-  let appliedHazardType: 'none' | 'insalubrity' | 'dangerousness' = 'none';
-
-  if (rawDangerousness > 0 && rawDangerousness >= rawInsalubrity) {
-    dangerousnessValue = rawDangerousness;
-    appliedHazardType = 'dangerousness';
-  } else if (rawInsalubrity > 0) {
-    insalubrityValue = rawInsalubrity;
-    appliedHazardType = 'insalubrity';
-  }
+  const { insalubrityValue, dangerousnessValue, appliedHazardType } = pickHazardAddition(
+    rawInsalubrity,
+    rawDangerousness
+  );
 
   let extrasBreakdown: ExtrasBreakdown = { value50: 0, value100: 0, valueNight: 0, valueStandby: 0, valueInterjornada: 0, valueDsr: 0, total: 0 };
   if (data.includeExtras && data.extras) {
@@ -252,7 +288,7 @@ export const calculateSalary = (
 
   const deductionVal = data.includeDependents ? dependents * params.deductionPerDependent : 0;
   const irBase = Math.max(0, totalGrossForTax - inss - deductionVal - alimonyDiscount);
-  const irpf = calculateIrpfOnly(irBase, totalGrossForTax, params);
+  const { tax: irpf, redutor: irRedutor } = calculateIrpfBreakdown(irBase, totalGrossForTax, params);
 
   let transportVoucher = 0;
   if (data.includeTransportVoucher) {
@@ -299,6 +335,7 @@ export const calculateSalary = (
     extrasBreakdown,
     inss,
     irpf: Math.max(0, roundHelper(irpf)),
+    irRedutor,
     dependentsDeduction: roundHelper(deductionVal),
     transportVoucher: roundHelper(transportVoucher),
     healthInsurance,
@@ -340,7 +377,9 @@ export const calculateThirteenth = (
 
   const inss = calculateInssOnly(fullValue, params);
   const deductionVal = data.includeDependents ? dependents * params.deductionPerDependent : 0;
-  const irBase = Math.max(0, fullValue - inss - deductionVal);
+  // Pensão alimentícia é dedutível da base do IRRF do 13º (Fase 3 — M9).
+  const alimony = nonNegative(data.alimony);
+  const irBase = Math.max(0, fullValue - inss - deductionVal - alimony);
   const irpf = calculateIrpfOnly(irBase, fullValue, params);
 
   const secondInstallmentNetBase = fullValue - inss - irpf - firstInstallmentValue;
@@ -375,6 +414,90 @@ export const calculateThirteenth = (
       finalValue: secondInstallmentFinal,
     },
     finalTotalNet: Math.max(0, roundHelper(firstInstallmentValue + secondInstallmentNetFixed - consignedDiscount)),
+  };
+};
+
+// ============================================================================
+// ANUALIZAÇÃO CLT (Fase 3 — M10)
+// ============================================================================
+// Mesma função para a view de salário anual e para o comparador CLT × PJ:
+// 12× líquido mensal + líquido do 13º (via calculateThirteenth) + líquido
+// marginal do 1/3 de férias (mês de férias simulado menos o mês normal) +
+// FGTS × (13 + 1/3). O 1/3 é tributado à alíquota marginal — não à média
+// (erro anterior da view anual) nem a zero (erro anterior do comparador).
+export const calculateAnnualClt = (
+  grossSalaryInput: number,
+  benefitsMonthly = 0,
+  paramsOverride?: ActiveTaxParameters
+): AnnualCltResult => {
+  const params = paramsOverride ?? getActiveTaxParameters();
+  const grossSalary = nonNegative(grossSalaryInput);
+  const benefits = nonNegative(benefitsMonthly);
+
+  const baseExtras: ExtrasInput = {
+    workload: 220,
+    hours50: 0,
+    hours100: 0,
+    hoursNight: 0,
+    hoursStandby: 0,
+    hoursInterjornada: 0,
+    includeDsr: true,
+    applyNightHourReduction: true,
+  };
+  const baseConsigned: ConsignedInput = {
+    monthlyInstallment: 0,
+    outstandingBalance: 0,
+    hasFgtsWarranty: false,
+    fgtsBalance: 0,
+  };
+  const salaryInput = (gross: number): SalaryInput => ({
+    grossSalary: gross,
+    includeDependents: false,
+    dependents: 0,
+    otherDiscounts: 0,
+    healthInsurance: 0,
+    transportVoucherPercent: 6,
+    includeTransportVoucher: false,
+    insalubrityGrade: 'none',
+    hasDangerousness: false,
+    alimony: 0,
+    includeExtras: false,
+    extras: baseExtras,
+    includeConsigned: false,
+    consigned: baseConsigned,
+  });
+
+  const monthly = calculateSalary(salaryInput(grossSalary), params);
+  const vacationMonth = calculateSalary(salaryInput(grossSalary + grossSalary / 3), params);
+  const thirteenth = calculateThirteenth(
+    {
+      grossSalary,
+      monthsWorked: 12,
+      includeDependents: false,
+      dependents: 0,
+      includeExtras: false,
+      extras: baseExtras,
+      includeConsigned: false,
+      consigned: baseConsigned,
+    },
+    params
+  );
+
+  const monthlyNet = monthly.finalNetSalary;
+  const thirteenthNet = thirteenth.totalNet;
+  const vacationThirdNet = Math.max(0, roundHelper(vacationMonth.finalNetSalary - monthlyNet));
+  const annualGross = roundHelper(grossSalary * 13 + grossSalary / 3);
+  const annualNet = roundHelper(monthlyNet * 12 + thirteenthNet + vacationThirdNet + benefits * 12);
+  const annualFgts = roundHelper(monthly.fgtsMonthly * (13 + 1 / 3));
+
+  return {
+    grossSalary,
+    monthlyNet,
+    thirteenthNet,
+    vacationThirdNet,
+    annualGross,
+    annualNet,
+    annualFgts,
   };
 };
 
@@ -601,7 +724,9 @@ export const calculateTermination = (
     }
   } else if (data.reason === 'resignation') {
     if (data.noticeStatus === 'not_fulfilled') {
-      noticeDeduction = grossSalary;
+      // Desconto do aviso não cumprido: um mês de remuneração base
+      // (bruto + média de extras), mesma base do aviso indenizado (Fase 3 — B11).
+      noticeDeduction = remunerationBase;
     }
   } else if (data.reason === 'agreement') {
     if (data.noticeStatus === 'indemnified') {
@@ -707,7 +832,11 @@ export const calculateTermination = (
   const totalInss = roundHelper(inssSalary + inss13);
 
   const deductionVal = data.includeDependents ? dependents * params.deductionPerDependent : 0;
-  const irBaseSalary = Math.max(0, balanceSalary - inssSalary - deductionVal);
+  // Pensão alimentícia é dedutível da base do IRRF do saldo de salário
+  // (Fase 3 — M9). A base do 13º (tributação exclusiva) não a recebe:
+  // a pensão é uma obrigação mensal sobre o salário.
+  const alimony = nonNegative(data.alimony);
+  const irBaseSalary = Math.max(0, balanceSalary - inssSalary - deductionVal - alimony);
   const irSalary = calculateIrpfOnly(irBaseSalary, balanceSalary, params);
 
   const irBase13 = Math.max(0, thirteenthProportional - inss13 - deductionVal);
@@ -938,7 +1067,9 @@ export const calculateVacation = (
   const discountInss = calculateInssOnly(taxableBase, params);
 
   const deductionVal = data.includeDependents ? dependents * params.deductionPerDependent : 0;
-  const irBase = Math.max(0, taxableBase - discountInss - deductionVal);
+  // Pensão alimentícia é dedutível da base do IRRF das férias (Fase 3 — M9).
+  const alimony = nonNegative(data.alimony);
+  const irBase = Math.max(0, taxableBase - discountInss - deductionVal - alimony);
   const discountIr = calculateIrpfOnly(irBase, taxableBase, params);
 
   const totalDiscounts = roundHelper(discountInss + discountIr);
@@ -1008,6 +1139,8 @@ export const calculateIrpfSimulated = (
   const chosen = isSimplifiedBest ? progSimplified : progLegal;
   const appliedBase = isSimplifiedBest ? simplifiedBase : legalBase;
 
+  const preliminaryTax = roundHelper(chosen.tax);
+
   const bracketsBreakdown = params.irpfBrackets.map((bracket, index) => {
     const prevLimit = index === 0 ? 0 : params.irpfBrackets[index - 1].limit;
     const slice = Math.max(0, Math.min(appliedBase, bracket.limit) - prevLimit);
@@ -1017,8 +1150,23 @@ export const calculateIrpfSimulated = (
       tax: roundHelper(slice * bracket.rate),
     };
   });
+  // Arredondamento só no total (Fase 3 — B12): a soma das faixas
+  // arredondadas uma a uma diferia R$ 0,01 do imposto preliminar.
+  // Ajusta a última faixa com valor para que a soma feche exatamente.
+  const bracketsSum = roundHelper(bracketsBreakdown.reduce((acc, b) => acc + b.tax, 0));
+  const bracketsDiff = roundHelper(preliminaryTax - bracketsSum);
+  if (bracketsDiff !== 0) {
+    for (let i = bracketsBreakdown.length - 1; i >= 0; i--) {
+      if (bracketsBreakdown[i].tax > 0) {
+        bracketsBreakdown[i] = {
+          ...bracketsBreakdown[i],
+          tax: roundHelper(bracketsBreakdown[i].tax + bracketsDiff),
+        };
+        break;
+      }
+    }
+  }
 
-  const preliminaryTax = roundHelper(chosen.tax);
   const redutor2026 = calculateIrRedutor(preliminaryTax, grossIncome, params);
   const taxValue = roundHelper(Math.max(0, preliminaryTax - redutor2026));
   const effectiveRate = grossIncome > 0 ? roundHelper((taxValue / grossIncome) * 100) : 0;
@@ -1095,10 +1243,18 @@ export const calculatePjTax = (
       taxRate = calculateSimplesEffectiveRate(annualGrossProjected, params.simplesAnexoV);
       regimeLabel = 'Simples Nacional (Anexo V)';
       break;
-    case 'lucro_presumido':
-      taxRate = 14.33;
+    case 'lucro_presumido': {
+      // Alíquota efetiva base 14,33% (IRPJ 4,80% + CSLL 2,88% + PIS 0,65%
+      // + COFINS 3% + ISS 3%) + adicional de 10% de IRPJ sobre a parcela
+      // da base presumida que exceder R$ 20 mil/mês (Fase 3 — B16).
+      // Presunção de serviços (32%): o adicional começa em ~R$ 62,5 mil
+      // de faturamento mensal e soma até 3,2 p.p. à alíquota efetiva.
+      const presumedBase = grossMonthly * 0.32;
+      const additionalIr = Math.max(0, presumedBase - 20000) * 0.1;
+      taxRate = grossMonthly > 0 ? 14.33 + (additionalIr / grossMonthly) * 100 : 14.33;
       regimeLabel = 'Lucro Presumido';
       break;
+    }
   }
 
   let proLaboreGross = 0;
@@ -1312,9 +1468,16 @@ export const calculateOvertime = (
   const additionalInss = roundHelper(Math.max(0, inssWithExtras - inssWithoutExtras));
 
   const depDeduction = dependents * params.deductionPerDependent;
-  const irWithoutExtras = calculateIrpfOnly(Math.max(0, grossSalary - inssWithoutExtras - depDeduction), grossSalary, params);
+  // Pensão alimentícia é dedutível da base do IRRF (Fase 3 — M9): entra
+  // nas duas bases do cálculo marginal, como no holerite.
+  const alimony = nonNegative(input.alimony);
+  const irWithoutExtras = calculateIrpfOnly(
+    Math.max(0, grossSalary - inssWithoutExtras - depDeduction - alimony),
+    grossSalary,
+    params
+  );
   const irWithExtras = calculateIrpfOnly(
-    Math.max(0, grossSalary + totalGrossExtras - inssWithExtras - depDeduction),
+    Math.max(0, grossSalary + totalGrossExtras - inssWithExtras - depDeduction - alimony),
     grossSalary + totalGrossExtras,
     params
   );
@@ -1407,7 +1570,11 @@ export const calculateFgts = (
     fine40Current,
     fine20Current,
     terminationTotalWithdraw40: roundHelper(currentBalance + fine40Current),
-    terminationTotalWithdraw20: roundHelper(currentBalance * 0.80 + fine20Current),
+    // Acordo Art. 484-A (Fase 3 — M6): a multa de 20% é depositada na
+    // conta vinculada antes do saque e integra os depósitos (CLT art.
+    // 484-A §1º + Lei 8.036/1990 art. 20, I-A) — o saque é 80% de
+    // (saldo + multa), igual ao da rescisão.
+    terminationTotalWithdraw20: roundHelper((currentBalance + fine20Current) * 0.8),
   };
 };
 

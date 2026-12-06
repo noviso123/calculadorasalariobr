@@ -234,7 +234,7 @@ const FgtsView: React.FC = () => {
                 <Row label="Rendimento de Juros + TR + Lucros" value={result.totalInterestEarned} isPositive />
                 <Row label="Multa Rescisória 40% (sobre Saldo Atual)" value={result.fine40Current} />
                 <Row label="Total Saque-Rescisão (Demissão s/ Justa Causa)" value={result.terminationTotalWithdraw40} highlight isPositive />
-                <Row label="Acordo Art. 484-A (80% Saldo + 20% Multa)" value={result.terminationTotalWithdraw20} />
+                <Row label="Acordo Art. 484-A (80% de Saldo + Multa)" value={result.terminationTotalWithdraw20} />
 
                 <div className="mt-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
                   <strong>Atenção à regra:</strong> Quem opta pelo Saque-Aniversário perde o direito de sacar o saldo integral na demissão sem justa causa (recebe apenas a multa de 40%), e o retorno ao Saque-Rescisão tem carência de 25 meses.

@@ -7,7 +7,7 @@ import { formatCurrency } from '../../utils/formatters';
 import { buildSalaryShareGross, buildSalaryShareRows, buildSalarySummaryText } from '../../utils/salaryShareRows';
 import { getSavedSalary, saveSalaryLocally } from '../../utils/localSalary';
 import { getSalaryShareUrl } from '../../utils/siteUrl';
-import { InputGroup, ExtrasSection, ResultCard, ShareResultActions, DSR_FLAT_RULE_LABEL } from '../Shared';
+import { InputGroup, ExtrasSection, ResultCard, ShareResultActions, dsrProportionalLabel } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { Check, Calculator } from 'lucide-react';
 import ConsignedSection from '../ConsignedSection';
@@ -453,11 +453,11 @@ const SalaryView: React.FC = () => {
                 </div>
               )}
 
-              {result.grossSalary > 5000 && result.grossSalary <= 7350 && (
+              {result.grossSalary > 5000 && result.grossSalary <= 7350 && (result.irRedutor ?? 0) > 0 && (
                 <div className="flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-bold">
                   <Check size={16} className="text-blue-600 shrink-0" />
                   <span>
-                    Redutor Gradual IRPF {ACTIVE_YEAR} aplicado (Lei nº 15.270/2025 — transição de R$ 5.000 a R$ 7.350).
+                    Redutor Gradual IRPF {ACTIVE_YEAR} aplicado ({formatCurrency(result.irRedutor ?? 0)}) — Lei nº 15.270/2025, transição de R$ 5.000 a R$ 7.350.
                   </span>
                 </div>
               )}
@@ -479,7 +479,7 @@ const SalaryView: React.FC = () => {
                     ...(result.extrasBreakdown.valueNight > 0 ? [{ label: 'Adicional Noturno', value: result.extrasBreakdown.valueNight, type: 'earning' } as PayslipItem] : []),
                     ...(result.extrasBreakdown.valueStandby > 0 ? [{ label: 'Sobreaviso', value: result.extrasBreakdown.valueStandby, type: 'earning' } as PayslipItem] : []),
                     ...(result.extrasBreakdown.valueInterjornada > 0 ? [{ label: 'Interjornada', value: result.extrasBreakdown.valueInterjornada, type: 'earning' } as PayslipItem] : []),
-                    ...(result.extrasBreakdown.valueDsr > 0 ? [{ label: DSR_FLAT_RULE_LABEL, value: result.extrasBreakdown.valueDsr, type: 'earning' } as PayslipItem] : []),
+                    ...(result.extrasBreakdown.valueDsr > 0 ? [{ label: dsrProportionalLabel(data.extras.restDays ?? 5, data.extras.businessDays ?? 25), value: result.extrasBreakdown.valueDsr, type: 'earning' } as PayslipItem] : []),
                   ]}
                   discounts={[
                     { label: 'INSS', value: result.inss, type: 'discount' },
