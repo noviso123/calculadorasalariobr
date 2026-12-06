@@ -284,7 +284,11 @@ export const calculateSalary = (
   const totalGrossForTax = grossSalary + insalubrityValue + dangerousnessValue + extrasBreakdown.total;
 
   const inss = calculateInssOnly(totalGrossForTax, params);
-  const fgtsMonthly = roundHelper(totalGrossForTax * params.fgtsRules.monthlyRate);
+  // FGTS: 8% padrão; 2% para Jovem Aprendiz (Lei nº 8.036/1990, art. 15).
+  // A base é a mesma (remuneração total); só a alíquota muda — o líquido,
+  // o INSS e o IRRF não são afetados.
+  const fgtsRateApplied = data.isApprentice ? params.fgtsRules.apprenticeRate : params.fgtsRules.monthlyRate;
+  const fgtsMonthly = roundHelper(totalGrossForTax * fgtsRateApplied);
 
   const deductionVal = data.includeDependents ? dependents * params.deductionPerDependent : 0;
   const irBase = Math.max(0, totalGrossForTax - inss - deductionVal - alimonyDiscount);
@@ -344,6 +348,7 @@ export const calculateSalary = (
     totalDiscounts,
     effectiveRate: totalGrossForTax > 0 ? roundHelper((totalDiscounts / totalGrossForTax) * 100) : 0,
     fgtsMonthly,
+    fgtsRateApplied,
     totalConsignableMargin: totalMargin,
     availableConsignableMargin: availableMargin,
     cardMargin,
@@ -428,7 +433,8 @@ export const calculateThirteenth = (
 export const calculateAnnualClt = (
   grossSalaryInput: number,
   benefitsMonthly = 0,
-  paramsOverride?: ActiveTaxParameters
+  paramsOverride?: ActiveTaxParameters,
+  isApprentice = false
 ): AnnualCltResult => {
   const params = paramsOverride ?? getActiveTaxParameters();
   const grossSalary = nonNegative(grossSalaryInput);
@@ -460,6 +466,7 @@ export const calculateAnnualClt = (
     includeTransportVoucher: false,
     insalubrityGrade: 'none',
     hasDangerousness: false,
+    isApprentice,
     alimony: 0,
     includeExtras: false,
     extras: baseExtras,

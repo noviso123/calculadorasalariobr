@@ -69,7 +69,7 @@ export const buildSalaryShareRows = (
       ? [['Empréstimo Consignado', formatCurrency(result.consignedDiscount)] as [string, string]]
       : []),
     ['Salário Líquido', formatCurrency(result.finalNetSalary)],
-    ['FGTS Mensal (8%)', formatCurrency(result.fgtsMonthly)],
+    [`FGTS Mensal (${Math.round((result.fgtsRateApplied ?? 0.08) * 100)}%)`, formatCurrency(result.fgtsMonthly)],
     ...(notice ? [notice.row] : []),
   ];
 };

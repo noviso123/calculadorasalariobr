@@ -340,7 +340,7 @@ export const buildPayslipPdf = (result: CalculationResult): jsPDF => {
   const finalY = getFinalY(doc) + 15;
   doc.setFontSize(10);
   doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
-  doc.text(`FGTS Mensal (8%): ${pdfMoney(result.fgtsMonthly)}`, 14, finalY);
+  doc.text(`FGTS Mensal (${Math.round((result.fgtsRateApplied ?? 0.08) * 100)}%): ${pdfMoney(result.fgtsMonthly)}`, 14, finalY);
   doc.text(`Margem Consignável Empréstimo (35%): ${pdfMoney(result.totalConsignableMargin)}`, 14, finalY + 6);
   doc.text(`Margem Disponível p/ Novo Crédito: ${pdfMoney(result.availableConsignableMargin)}`, 14, finalY + 12);
   doc.text(`Margem exclusiva para Cartão (5%): ${pdfMoney(result.cardMargin)}`, 14, finalY + 18);

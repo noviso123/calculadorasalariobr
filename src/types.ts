@@ -68,6 +68,10 @@ export interface SalaryInput {
   workDays?: number;
   insalubrityGrade?: InsalubrityGrade;
   hasDangerousness?: boolean;
+  // Jovem Aprendiz (Lei nº 10.097/2000; FGTS 2% — Lei nº 8.036/1990,
+  // art. 15): só muda a alíquota do FGTS exibida; INSS, IRRF, bruto e
+  // líquido são idênticos aos de qualquer empregado CLT com o mesmo bruto.
+  isApprentice?: boolean;
   alimony?: number;
   includeExtras: boolean;
   extras: ExtrasInput;
@@ -308,6 +312,10 @@ export interface CalculationResult {
   totalDiscounts: number;
   effectiveRate: number;
   fgtsMonthly: number;
+  // Alíquota de FGTS efetivamente aplicada (0,08 padrão; 0,02 quando
+  // isApprentice). Opcional até o serviço passar a preenchê-lo; fixtures
+  // manuais não precisam declará-lo (consumidores usam 0,08 como fallback).
+  fgtsRateApplied?: number;
   totalConsignableMargin: number;
   availableConsignableMargin: number;
   cardMargin: number;

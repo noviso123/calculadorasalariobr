@@ -1614,6 +1614,15 @@ describe('pdfGenerator — Fase 4: conteúdo dos dedicados restantes (I11)', () 
     expect(text).toContain(brl(4498.49));
   });
 
+  it('holerite aprendiz: FGTS Mensal (2%) quando fgtsRateApplied é 0,02', () => {
+    const doc = buildPayslipPdf({ ...calcBase, fgtsMonthly: 100, fgtsRateApplied: 0.02 });
+    const text = pdfText(doc);
+
+    expect(text).toContain('FGTS Mensal (2%)');
+    expect(text).toContain(brl(100));
+    expect(text).not.toContain('FGTS Mensal (8%)');
+  });
+
   it('13º: bruto, 1ª e 2ª parcelas e total líquido', () => {
     const thirteenth: ThirteenthResult = {
       totalGross: 5409.09,

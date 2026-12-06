@@ -63,6 +63,7 @@ const SalaryView: React.FC = () => {
     workDays: 22,
     insalubrityGrade: 'none',
     hasDangerousness: false,
+    isApprentice: false,
     alimony: 0,
     includeExtras: false,
     extras: initialExtras,
@@ -130,6 +131,7 @@ const SalaryView: React.FC = () => {
       workDays: 22,
       insalubrityGrade: 'none',
       hasDangerousness: false,
+      isApprentice: false,
       alimony: 0,
       includeExtras: false,
       extras: initialExtras,
@@ -301,6 +303,28 @@ const SalaryView: React.FC = () => {
                     {formatCurrency(FAMILY_SALARY_THRESHOLD)}.
                   </p>
                 </div>
+              )}
+            </div>
+
+            {/* Jovem Aprendiz (FGTS 2% — Lei nº 8.036/1990, art. 15) */}
+            <div className={`p-5 rounded-3xl border-2 transition-all ${data.isApprentice ? 'bg-teal-50/50 border-teal-100' : 'bg-slate-50/50 border-slate-100'}`}>
+              <label className="flex items-center gap-4 cursor-pointer select-none">
+                <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center transition-all ${data.isApprentice ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-slate-200'}`}>
+                  {data.isApprentice && <Check size={14} strokeWidth={3} />}
+                </div>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={Boolean(data.isApprentice)}
+                  onChange={(e) => setData({ ...data, isApprentice: e.target.checked })}
+                />
+                <span className="text-sm font-bold text-slate-700">Sou Jovem Aprendiz</span>
+              </label>
+              {data.isApprentice && (
+                <p className="mt-4 text-[11px] text-slate-500 font-medium leading-relaxed animate-scale-in">
+                  O FGTS do aprendiz é de 2% (Lei nº 8.036/1990, art. 15), em vez de 8%. INSS e IRRF são iguais
+                  aos dos demais empregados, por isso o salário líquido não muda. 13º e férias proporcionais.
+                </p>
               )}
             </div>
 
@@ -565,9 +589,9 @@ const SalaryView: React.FC = () => {
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5">
-            <h3 className="font-black text-slate-800">4. FGTS (8% — Não Desconta do Salário)</h3>
+            <h3 className="font-black text-slate-800">4. FGTS ({data.isApprentice ? '2%' : '8%'} — Não Desconta do Salário)</h3>
             <p>
-              O depósito mensal de 8% do FGTS é obrigação exclusiva do empregador e não é descontado do seu
+              O depósito mensal de {data.isApprentice ? '2%' : '8%'} do FGTS é obrigação exclusiva do empregador e não é descontado do seu
               salário líquido.
             </p>
           </div>
