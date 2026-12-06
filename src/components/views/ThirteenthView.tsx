@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { Coins } from 'lucide-react';
+import { Coins, Check } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { ThirteenthInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateThirteenth } from '../../services/taxService';
@@ -61,6 +61,7 @@ const ThirteenthView: React.FC = () => {
   const [data, setData] = useState<ThirteenthInput>({
     grossSalary: getSavedSalary(),
     monthsWorked: 12,
+    isApprentice: false,
     includeDependents: false,
     dependents: 0,
     includeExtras: false,
@@ -197,6 +198,29 @@ const ThirteenthView: React.FC = () => {
                   onClick: () => setData({ ...data, monthsWorked: m }),
                 }))}
               />
+            </div>
+
+            {/* Jovem Aprendiz (FGTS 2% — Lei nº 8.036/1990, art. 15) */}
+            <div className={`p-4 rounded-xl border-2 transition-all ${data.isApprentice ? 'bg-teal-50/50 border-teal-100' : 'bg-slate-50/50 border-slate-100'}`}>
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center transition-all ${data.isApprentice ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-slate-200'}`}>
+                  {data.isApprentice && <Check size={14} strokeWidth={3} />}
+                </div>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={Boolean(data.isApprentice)}
+                  onChange={(e) => setData({ ...data, isApprentice: e.target.checked })}
+                />
+                <span className="text-sm font-bold text-slate-700">Sou Jovem Aprendiz</span>
+              </label>
+              {data.isApprentice && (
+                <p className="mt-3 text-[11px] text-slate-500 font-medium leading-relaxed animate-scale-in">
+                  O 13º do aprendiz é proporcional (1/12 por mês trabalhado, fração de 15 dias ou mais), como o de
+                  qualquer empregado. O depósito do FGTS sobre o 13º é de 2% (Lei nº 8.036/1990, art. 15), e não há
+                  desconto de FGTS no salário. O 13º não é devido em caso de dispensa por justa causa.
+                </p>
+              )}
             </div>
 
             <div className={`p-4 rounded-xl border transition-all ${data.includeDependents ? 'bg-blue-50 border-blue-200' : 'bg-slate-50 border-slate-200'}`}>

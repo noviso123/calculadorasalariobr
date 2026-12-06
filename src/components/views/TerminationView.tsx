@@ -1,8 +1,8 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { Briefcase } from 'lucide-react';
+import { Briefcase, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus } from '../../types';
+import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus, ApprenticeTerminationReason } from '../../types';
 import { calculateTermination } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
@@ -45,6 +45,25 @@ const initialConsigned: ConsignedInput = {
   fgtsBalance: 0,
 };
 
+// Notas por hipótese de extinção do contrato de aprendizagem (CLT,
+// art. 433; Lei nº 8.036/1990, arts. 15, 18 §1º e 20). Fontes oficiais
+// verificadas na Parte 2 do Programa Jovem Aprendiz (ver relatório em
+// ~/workspace/calc-aprendiz/RELATORIO-FINAL.md).
+const APPRENTICE_TERMINATION_NOTES: Record<ApprenticeTerminationReason, string> = {
+  term_end:
+    'Término do contrato (ou aprendiz completa 24 anos): 13º proporcional e férias (vencidas + proporcionais) com 1/3 são devidos; o saldo do FGTS pode ser sacado integralmente (Lei nº 8.036/1990, art. 20, IX). Não há multa de 40%, aviso prévio nem seguro-desemprego — o contrato é por prazo determinado.',
+  poor_performance:
+    'Desempenho insuficiente ou inadaptação (art. 433, I): exige laudo de avaliação da entidade formadora. 13º proporcional e férias são devidos; não há multa de 40% (leitura predominante), aviso prévio nem seguro-desemprego. O saque do FGTS é divergente: depende do código informado no eSocial — o saldo acima fica retido até a definição; confirme com o empregador ou no app FGTS.',
+  serious_offense:
+    'Falta disciplinar grave (art. 433, II — condutas do art. 482): 13º proporcional e férias proporcionais NÃO são devidos; só as férias vencidas (com 1/3) e o saldo de salário. Sem multa de 40%, sem saque do FGTS, sem aviso prévio e sem seguro-desemprego.',
+  school_absence:
+    'Ausência injustificada à escola com perda do ano letivo (art. 433, III): 13º proporcional e férias são devidos; não há multa de 40% (leitura predominante), aviso prévio nem seguro-desemprego. O saque do FGTS é divergente: depende do código informado no eSocial — o saldo acima fica retido até a definição; confirme com o empregador ou no app FGTS.',
+  apprentice_request:
+    'A pedido do aprendiz (art. 433, IV): 13º proporcional e férias são devidos; não há multa de 40%, saque do FGTS, aviso prévio nem seguro-desemprego. Os arts. 479 e 480 da CLT não se aplicam (art. 433, §2º).',
+  dismissal_no_cause:
+    'Dispensa sem hipótese legal, antes do prazo: 13º proporcional e férias são devidos; multa de 40% do FGTS + saque integral; indenização do art. 479 CLT (metade da remuneração até o termo, informada acima); seguro-desemprego estimado abaixo, se cumprir os requisitos do MTE. Não há aviso prévio, em regra.',
+};
+
 const TerminationView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
 
@@ -70,6 +89,9 @@ const TerminationView: React.FC = () => {
     startDate: '',
     endDate: '',
     reason: 'dismissal_no_cause',
+    isApprentice: false,
+    apprenticeReason: 'term_end',
+    monthsRemainingToTerm: 0,
     noticeStatus: 'indemnified',
     hasExpiredVacation: false,
     expiredVacationDouble: false,
@@ -121,9 +143,9 @@ const TerminationView: React.FC = () => {
       net: result.finalNetTermination,
       discounts: result.totalDiscounts + result.consignedDiscount,
       inss: result.discountInss,
-      terminationReason: data.reason,
+      terminationReason: data.isApprentice ? (data.apprenticeReason ?? 'term_end') : data.reason,
     };
-  }, [result, data.reason]);
+  }, [result, data.reason, data.isApprentice, data.apprenticeReason]);
 
   const fgtsFineLabel =
     result && result.fgtsFineRate > 0
@@ -161,11 +183,19 @@ const TerminationView: React.FC = () => {
 
   const fgtsCardSubtitle = !result
     ? ''
-    : result.canWithdrawFgts
-      ? result.fgtsWithdrawRate < 1
-        ? `Saque de ${Math.round(result.fgtsWithdrawRate * 100)}% (Acordo Art. 484-A CLT)`
-        : 'Saque 100% + Multa de 40%'
-      : 'Saldo retido na conta FGTS (sem saque nesta modalidade)';
+    : data.isApprentice
+      ? data.apprenticeReason === 'term_end'
+        ? 'Saque 100% (término do contrato — art. 20, IX)'
+        : data.apprenticeReason === 'dismissal_no_cause'
+          ? 'Saque 100% + Multa de 40%'
+          : data.apprenticeReason === 'poor_performance' || data.apprenticeReason === 'school_absence'
+            ? 'Saque divergente — ver nota abaixo'
+            : 'Saldo retido na conta FGTS (sem saque nesta modalidade)'
+      : result.canWithdrawFgts
+        ? result.fgtsWithdrawRate < 1
+          ? `Saque de ${Math.round(result.fgtsWithdrawRate * 100)}% (Acordo Art. 484-A CLT)`
+          : 'Saque 100% + Multa de 40%'
+        : 'Saldo retido na conta FGTS (sem saque nesta modalidade)';
 
   return (
     <div className="calc-shell w-full pb-8">
@@ -280,14 +310,42 @@ const TerminationView: React.FC = () => {
               </div>
             )}
 
+            {/* Jovem Aprendiz (FGTS 2% — Lei nº 8.036/1990, art. 15; extinção
+                pelas hipóteses do art. 433 da CLT) */}
+            <div className={`p-4 rounded-xl border-2 transition-all ${data.isApprentice ? 'bg-teal-50/50 border-teal-100' : 'bg-slate-50/50 border-slate-100'}`}>
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center transition-all ${data.isApprentice ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-slate-200'}`}>
+                  {data.isApprentice && <Check size={14} strokeWidth={3} />}
+                </div>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={Boolean(data.isApprentice)}
+                  onChange={(e) => setData({ ...data, isApprentice: e.target.checked })}
+                />
+                <span className="text-sm font-bold text-slate-700">Sou Jovem Aprendiz</span>
+              </label>
+              {data.isApprentice && (
+                <p className="mt-3 text-[11px] text-slate-500 font-medium leading-relaxed animate-scale-in">
+                  Contrato de aprendizagem (CLT, arts. 428 a 433): o depósito do FGTS é de 2% (Lei nº 8.036/1990,
+                  art. 15). Escolha abaixo a hipótese de extinção do contrato — multa, saque do FGTS, aviso prévio,
+                  indenização do art. 479 e seguro-desemprego seguem as regras do aprendiz.
+                </p>
+              )}
+            </div>
+
             <div>
               <label htmlFor="terminationReason" className="block text-xs font-bold text-slate-500 mb-1">
                 Motivo do Desligamento
               </label>
               <select
                 id="terminationReason"
-                value={data.reason}
+                value={data.isApprentice ? (data.apprenticeReason ?? 'term_end') : data.reason}
                 onChange={(e) => {
+                  if (data.isApprentice) {
+                    setData({ ...data, apprenticeReason: e.target.value as ApprenticeTerminationReason });
+                    return;
+                  }
                   const r = e.target.value as TerminationInput['reason'];
                   let ns = data.noticeStatus;
                   if (r === 'dismissal_no_cause') ns = 'indemnified';
@@ -298,14 +356,28 @@ const TerminationView: React.FC = () => {
                 }}
                 className="w-full p-3 border rounded-xl bg-slate-50 font-medium text-slate-700 outline-none"
               >
-                <option value="dismissal_no_cause">Demissão sem Justa Causa</option>
-                <option value="dismissal_cause">Demissão por Justa Causa</option>
-                <option value="resignation">Pedido de Demissão</option>
-                <option value="agreement">Acordo Comum (Art. 484-A)</option>
+                {data.isApprentice ? (
+                  <>
+                    <option value="term_end">Término do contrato / aprendiz completa 24 anos</option>
+                    <option value="poor_performance">Desempenho insuficiente ou inadaptação (art. 433, I)</option>
+                    <option value="serious_offense">Falta disciplinar grave (art. 433, II)</option>
+                    <option value="school_absence">Ausência injustificada à escola com perda do ano (art. 433, III)</option>
+                    <option value="apprentice_request">A pedido do aprendiz (art. 433, IV)</option>
+                    <option value="dismissal_no_cause">Dispensa sem hipótese legal (antes do prazo)</option>
+                  </>
+                ) : (
+                  <>
+                    <option value="dismissal_no_cause">Demissão sem Justa Causa</option>
+                    <option value="dismissal_cause">Demissão por Justa Causa</option>
+                    <option value="resignation">Pedido de Demissão</option>
+                    <option value="agreement">Acordo Comum (Art. 484-A)</option>
+                  </>
+                )}
               </select>
             </div>
 
-            {data.reason === 'dismissal_no_cause' && (
+            {((!data.isApprentice && data.reason === 'dismissal_no_cause') ||
+              (data.isApprentice && data.apprenticeReason === 'dismissal_no_cause')) && (
               <div>
                 <label htmlFor="terminationUnemploymentReq" className="block text-xs font-bold text-slate-500 mb-1">
                   Histórico Seguro-Desemprego (MTE — 3 a 5 parcelas)
@@ -325,10 +397,11 @@ const TerminationView: React.FC = () => {
               </div>
             )}
 
-            {(data.reason === 'dismissal_no_cause' || data.reason === 'agreement') && (
+            {((!data.isApprentice && (data.reason === 'dismissal_no_cause' || data.reason === 'agreement')) ||
+              (data.isApprentice && data.apprenticeReason === 'dismissal_no_cause')) && (
               <div className="space-y-1">
                 <InputGroup
-                  label={`Saldo Base do FGTS para Multa (${data.reason === 'agreement' ? '20%' : '40%'}) — Opcional`}
+                  label={`Saldo Base do FGTS para Multa (${data.isApprentice ? '40%' : data.reason === 'agreement' ? '20%' : '40%'}) — Opcional`}
                   value={data.fgtsBalanceOverride ?? 0}
                   onChange={(v) =>
                     setData({
@@ -343,7 +416,21 @@ const TerminationView: React.FC = () => {
                   placeholder="0,00"
                 />
                 <p className="text-[11px] text-slate-500 px-1">
-                  Se deixar R$ 0,00, o simulador estima o saldo pelo tempo de casa (8%/mês). Informe o saldo real do app FGTS para cálculo mais fiel da multa.
+                  Se deixar R$ 0,00, o simulador estima o saldo pelo tempo de casa ({data.isApprentice ? '2%/mês' : '8%/mês'}). Informe o saldo real do app FGTS para cálculo mais fiel da multa.
+                </p>
+              </div>
+            )}
+
+            {data.isApprentice && data.apprenticeReason === 'dismissal_no_cause' && (
+              <div className="space-y-1">
+                <InputGroup
+                  label="Meses restantes até o termo do contrato"
+                  value={data.monthsRemainingToTerm ?? 0}
+                  onChange={(v) => setData({ ...data, monthsRemainingToTerm: Math.max(0, Math.floor(Number(v) || 0)) })}
+                  placeholder="0"
+                />
+                <p className="text-[11px] text-slate-500 px-1">
+                  A indenização do art. 479 CLT é metade da remuneração por cada mês restante até o fim do contrato.
                 </p>
               </div>
             )}
@@ -371,7 +458,7 @@ const TerminationView: React.FC = () => {
               )}
             </div>
 
-            {data.reason !== 'dismissal_cause' && (
+            {!data.isApprentice && data.reason !== 'dismissal_cause' && (
               <div>
                 <label htmlFor="noticeStatus" className="block text-xs font-bold text-slate-500 mb-1">
                   Aviso Prévio
@@ -568,6 +655,9 @@ const TerminationView: React.FC = () => {
 
                 <Row label="Saldo de Salário" value={result.balanceSalary} />
                 {result.noticeWarning > 0 && <Row label="Aviso Prévio Indenizado (Isento IR/INSS)" value={result.noticeWarning} />}
+                {(result.indemnity479 ?? 0) > 0 && (
+                  <Row label="Indenização Art. 479 CLT (metade até o termo)" value={result.indemnity479 ?? 0} />
+                )}
                 <Row label={`Férias Proporcionais (${result.vacationMonths}/12)`} value={result.vacationProportional} />
                 {result.vacationExpired > 0 && (
                   <Row label={data.expiredVacationDouble ? 'Férias Vencidas (Em Dobro - Art. 137)' : 'Férias Vencidas'} value={result.vacationExpired} />
@@ -678,6 +768,22 @@ const TerminationView: React.FC = () => {
                   />
                 </div>
               </div>
+
+              {data.isApprentice && (
+                <div className="bg-teal-50 p-5 rounded-2xl border border-teal-100 mt-4">
+                  <h4 className="font-bold text-teal-800 text-sm mb-2">Regras do aprendiz nesta rescisão</h4>
+                  <p className="text-xs md:text-sm text-teal-900 leading-relaxed">
+                    {APPRENTICE_TERMINATION_NOTES[data.apprenticeReason ?? 'term_end']}
+                  </p>
+                  <p className="text-xs md:text-sm text-teal-900 leading-relaxed mt-2">
+                    O depósito do FGTS do aprendiz é de 2% (Lei nº 8.036/1990, art. 15). O pagamento das verbas
+                    rescisórias deve ocorrer em até 10 dias contados do término do contrato (CLT, art. 477, §6º).
+                    Se o aprendiz tem menos de 18 anos, a quitação precisa da assistência do responsável legal
+                    (CLT, art. 439). Fechamento do estabelecimento, morte do empregador e rescisão indireta têm
+                    regras próprias (Portaria MTE nº 3.872/2023, art. 71) e não estão nesta simulação.
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </section>

@@ -490,6 +490,7 @@ export const buildTerminationPdf = (result: TerminationResult): jsPDF => {
     ...(result.noticeWarning > 0 || result.noticeDeduction > 0
       ? [['Aviso Prévio', result.noticeWarning > 0 ? pdfMoney(result.noticeWarning) : '-', result.noticeDeduction > 0 ? pdfMoney(result.noticeDeduction) : '-']]
       : []),
+    ...((result.indemnity479 ?? 0) > 0 ? [['Indenização Art. 479 CLT', pdfMoney(result.indemnity479 ?? 0), '-']] : []),
     ['13º Salário Proporcional', pdfMoney(result.thirteenthProportional), '-'],
     ['Férias Proporcionais', pdfMoney(result.vacationProportional), '-'],
     ...(result.vacationExpired > 0 ? [['Férias Vencidas', pdfMoney(result.vacationExpired), '-']] : []),

@@ -664,6 +664,18 @@ export const calculateTermination = (
   const start = new Date(data.startDate + 'T12:00:00');
   const end = new Date(data.endDate + 'T12:00:00');
 
+  // Modo aprendiz (Parte 2): a extinção segue as hipóteses do art. 433 da
+  // CLT. `rightsReason` traduz a hipótese para o que as seções de 13º e
+  // férias precisam saber: só a falta grave (inciso II) tira o 13º
+  // proporcional e as férias proporcionais, como a justa causa.
+  const isApprentice = Boolean(data.isApprentice && data.apprenticeReason);
+  const apprenticeReason = data.apprenticeReason;
+  const rightsReason: TerminationInput['reason'] = isApprentice
+    ? apprenticeReason === 'serious_offense'
+      ? 'dismissal_cause'
+      : 'dismissal_no_cause'
+    : data.reason;
+
   const emptyResult: TerminationResult = {
     balanceSalary: 0,
     noticeWarning: 0,
@@ -681,6 +693,8 @@ export const calculateTermination = (
     fgtsFineRate: 0,
     canWithdrawFgts: false,
     fgtsWithdrawRate: 0,
+    indemnity479: 0,
+    fgtsRateApplied: isApprentice ? params.fgtsRules.apprenticeRate : params.fgtsRules.monthlyRate,
     estimatedFgtsBalance: 0,
     totalFgts: 0,
     totalGross: 0,
@@ -727,25 +741,30 @@ export const calculateTermination = (
   const balanceSalary = (remunerationBase / 30) * saldoSalaryDays;
 
   // ========== AVISO PRÉVIO ==========
+  // Aprendiz: não há aviso prévio, em regra — o contrato de aprendizagem
+  // é por prazo determinado (CLT, art. 433). Ele só existiria com cláusula
+  // assecuratória do direito recíproco de rescisão antecipada (art. 481),
+  // incomum no contrato de aprendizagem e fora desta simulação.
   let noticeWarning = 0;
   let noticeDeduction = 0;
   let projectedEndDate = new Date(end);
   const noticeDays = Math.min(30 + yearsWorked * 3, 90);
   const hasProjectedIndemnifiedNotice =
+    !isApprentice &&
     (data.reason === 'dismissal_no_cause' || data.reason === 'agreement') && data.noticeStatus === 'indemnified';
 
-  if (data.reason === 'dismissal_no_cause') {
+  if (!isApprentice && data.reason === 'dismissal_no_cause') {
     if (data.noticeStatus === 'indemnified') {
       noticeWarning = (remunerationBase / 30) * noticeDays;
       projectedEndDate = addDays(end, noticeDays);
     }
-  } else if (data.reason === 'resignation') {
+  } else if (!isApprentice && data.reason === 'resignation') {
     if (data.noticeStatus === 'not_fulfilled') {
       // Desconto do aviso não cumprido: um mês de remuneração base
       // (bruto + média de extras), mesma base do aviso indenizado (Fase 3 — B11).
       noticeDeduction = remunerationBase;
     }
-  } else if (data.reason === 'agreement') {
+  } else if (!isApprentice && data.reason === 'agreement') {
     if (data.noticeStatus === 'indemnified') {
       noticeWarning = ((remunerationBase / 30) * noticeDays) * 0.50;
       projectedEndDate = addDays(end, noticeDays);
@@ -758,7 +777,7 @@ export const calculateTermination = (
   let thirteenthPeriodLabel = 'Não devido (Justa Causa)';
   let thirteenthAdvanceDeduction = 0;
 
-  if (data.reason !== 'dismissal_cause') {
+  if (rightsReason !== 'dismissal_cause') {
     const exitYear = end.getFullYear();
     const projectedYear = projectedEndDate.getFullYear();
     const startOfYearCurrent = new Date(exitYear, 0, 1, 12, 0, 0);
@@ -797,7 +816,7 @@ export const calculateTermination = (
   let vacationProportional = 0;
   let vacationPeriodLabel = 'Não devidas (Justa Causa)';
 
-  if (data.reason !== 'dismissal_cause') {
+  if (rightsReason !== 'dismissal_cause') {
     let vestingStart = new Date(start);
     vestingStart.setHours(12, 0, 0, 0);
     vestingStart.setFullYear(projectedEndDate.getFullYear());
@@ -821,27 +840,57 @@ export const calculateTermination = (
 
   // ========== FGTS ==========
   const totalMonthsWorked = Math.max(1, Math.floor(diffDaysTotal / 30));
+  // O saldo estimado usa a alíquota de depósito do modo: 2%/mês no
+  // aprendiz (Lei nº 8.036/1990, art. 15), 8%/mês nos demais.
+  const fgtsDepositRate = isApprentice ? params.fgtsRules.apprenticeRate : params.fgtsRules.monthlyRate;
   const estimatedFgtsBalance =
     data.fgtsBalanceOverride && data.fgtsBalanceOverride > 0
       ? roundHelper(data.fgtsBalanceOverride)
-      : roundHelper(remunerationBase * params.fgtsRules.monthlyRate * totalMonthsWorked);
+      : roundHelper(remunerationBase * fgtsDepositRate * totalMonthsWorked);
 
   let fgtsFineRate = 0;
   let canWithdrawFgts = false;
   let fgtsWithdrawRate = 0;
 
-  if (data.reason === 'dismissal_no_cause') {
+  if (isApprentice) {
+    // Multa de 40% e saque do FGTS por hipótese (CLT, art. 433; Lei nº
+    // 8.036/1990, arts. 18, §1º e 20):
+    // - término do contrato / 24 anos: saque 100% (art. 20, IX), sem multa;
+    // - dispensa sem hipótese legal: multa de 40% + saque 100%;
+    // - desempenho insuficiente e ausência escolar: sem multa (leitura
+    //   predominante) e saque DIVERGENTE — o saldo fica retido até a
+    //   definição do código informado no eSocial (a view explica);
+    // - falta grave e pedido do aprendiz: sem multa e sem saque.
+    if (apprenticeReason === 'term_end') {
+      canWithdrawFgts = true;
+      fgtsWithdrawRate = 1.0;
+    } else if (apprenticeReason === 'dismissal_no_cause') {
+      fgtsFineRate = params.fgtsRules.fineDismissalNoCause;
+      canWithdrawFgts = true;
+      fgtsWithdrawRate = 1.0;
+    }
+  } else if (data.reason === 'dismissal_no_cause') {
     fgtsFineRate = params.fgtsRules.fineDismissalNoCause;
     canWithdrawFgts = true;
-    fgtsWithdrawRate = 1.00;
+    fgtsWithdrawRate = 1.0;
   } else if (data.reason === 'agreement') {
     fgtsFineRate = params.fgtsRules.fineAgreement;
     canWithdrawFgts = true;
-    fgtsWithdrawRate = 0.80;
+    fgtsWithdrawRate = 0.8;
   }
 
   const fgtsFine = roundHelper(estimatedFgtsBalance * fgtsFineRate);
   const totalFgtsFromJob = roundHelper(estimatedFgtsBalance + fgtsFine);
+
+  // Indenização do art. 479 CLT — só na dispensa do aprendiz fora das
+  // hipóteses legais (leitura predominante): metade da remuneração a que
+  // teria direito até o termo do contrato. Verba indenizatória: compõe o
+  // total de proventos do TRCT, sem INSS/IRRF.
+  let indemnity479 = 0;
+  if (isApprentice && apprenticeReason === 'dismissal_no_cause') {
+    const monthsRemaining = Math.max(0, Math.floor(nonNegative(data.monthsRemainingToTerm)));
+    indemnity479 = roundHelper(remunerationBase * 0.5 * monthsRemaining);
+  }
 
   // ========== CÁLCULO TRIBUTÁRIO ==========
   const inssSalary = calculateInssOnly(balanceSalary, params);
@@ -862,7 +911,7 @@ export const calculateTermination = (
   const discountIr = roundHelper(irSalary + ir13);
 
   // ========== TOTAIS TRCT ==========
-  const totalGross = balanceSalary + noticeWarning + vacationTotal + thirteenthProportional;
+  const totalGross = balanceSalary + noticeWarning + vacationTotal + thirteenthProportional + indemnity479;
   const totalDiscounts = totalInss + discountIr + noticeDeduction + thirteenthAdvanceDeduction;
   const totalNet = Math.max(0, roundHelper(totalGross - totalDiscounts));
 
@@ -901,7 +950,18 @@ export const calculateTermination = (
       let availableWarranty = 0;
       let availableFine = 0;
 
-      switch (data.reason) {
+      // A garantia (10% do saldo) segue o mesmo mapa de hipóteses: no
+      // aprendiz, só a falta grave zera tudo; a dispensa sem hipótese
+      // legal usa garantia + multa; as demais hipóteses, só a garantia.
+      const warrantyReason = isApprentice
+        ? apprenticeReason === 'serious_offense'
+          ? 'dismissal_cause'
+          : apprenticeReason === 'dismissal_no_cause'
+            ? 'dismissal_no_cause'
+            : 'resignation'
+        : data.reason;
+
+      switch (warrantyReason) {
         case 'dismissal_no_cause':
           availableWarranty = warrantyValue;
           availableFine = fgtsFine;
@@ -936,7 +996,14 @@ export const calculateTermination = (
   }
 
   let unemploymentEstimate: TerminationResult['unemploymentEstimate'];
-  if (data.reason === 'dismissal_no_cause' && remunerationBase > 0) {
+  // Seguro-desemprego: no aprendiz, só na dispensa sem hipótese legal
+  // (antes do prazo) e se cumprir os requisitos gerais do MTE. No término
+  // normal do contrato de aprendizagem (prazo determinado) não há direito
+  // ao benefício.
+  const unemploymentApplies = isApprentice
+    ? apprenticeReason === 'dismissal_no_cause'
+    : data.reason === 'dismissal_no_cause';
+  if (unemploymentApplies && remunerationBase > 0) {
     const reqNumber = data.unemploymentRequestNumber ?? 1;
     const est = calculateUnemploymentBenefit(
       {
@@ -974,6 +1041,8 @@ export const calculateTermination = (
     fgtsFineRate,
     canWithdrawFgts,
     fgtsWithdrawRate,
+    indemnity479,
+    fgtsRateApplied: fgtsDepositRate,
     estimatedFgtsBalance,
     totalFgts: totalFgtsFromJob,
     totalGross: roundHelper(totalGross),

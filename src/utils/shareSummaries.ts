@@ -103,6 +103,7 @@ export function buildTerminationShare(
     ...condRow(effectiveAlimony > 0, ['Pensão Alimentícia', formatCurrency(effectiveAlimony)]),
     ['Total Líquido (TRCT)', formatCurrency(finalNet)],
     ...condRow(result.noticeWarning > 0, ['Aviso Prévio Indenizado', formatCurrency(result.noticeWarning)]),
+    ...condRow((result.indemnity479 ?? 0) > 0, ['Indenização Art. 479 CLT', formatCurrency(result.indemnity479 ?? 0)]),
     ...condRow(result.consignedDiscount > 0, ['Empréstimo Consignado', formatCurrency(result.consignedDiscount)]),
     ...condRow(result.warrantyUsed > 0, ['Uso da Garantia FGTS', formatCurrency(result.warrantyUsed)]),
     ...condRow(result.fineUsed > 0, ['Uso da Multa Rescisória', formatCurrency(result.fineUsed)]),
@@ -118,6 +119,9 @@ export function buildTerminationShare(
     `Saldo de Salário ${formatCurrency(result.balanceSalary)}`,
     ...(result.noticeWarning > 0
       ? [`Aviso Prévio Indenizado ${formatCurrency(result.noticeWarning)}`]
+      : []),
+    ...((result.indemnity479 ?? 0) > 0
+      ? [`Indenização Art. 479 CLT ${formatCurrency(result.indemnity479 ?? 0)}`]
       : []),
     `Férias Prop. ${formatCurrency(result.vacationProportional)}`,
     `13º Prop. ${formatCurrency(result.thirteenthProportional)}`,

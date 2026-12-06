@@ -1,5 +1,5 @@
 import React, { useState, useRef, useMemo, useEffect } from 'react';
-import { Sun } from 'lucide-react';
+import { Sun, Check } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { VacationInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateVacation, getVacationEntitledDays } from '../../services/taxService';
@@ -55,6 +55,7 @@ const VacationView: React.FC = () => {
 
   const [data, setData] = useState<VacationInput>({
     grossSalary: getSavedSalary(),
+    isApprentice: false,
     includeDependents: false,
     dependents: 0,
     daysTaken: 30,
@@ -235,6 +236,32 @@ const VacationView: React.FC = () => {
                   },
                 ]}
               />
+            </div>
+
+            {/* Jovem Aprendiz (FGTS 2% — Lei nº 8.036/1990, art. 15; férias
+                junto com as férias escolares — Decreto nº 9.579/2018, art. 68) */}
+            <div className={`p-4 rounded-xl border-2 transition-all ${data.isApprentice ? 'bg-teal-50/50 border-teal-100' : 'bg-slate-50/50 border-slate-100'}`}>
+              <label className="flex items-center gap-3 cursor-pointer select-none">
+                <div className={`h-6 w-6 rounded-lg border-2 flex items-center justify-center transition-all ${data.isApprentice ? 'bg-teal-600 border-teal-600 text-white' : 'bg-white border-slate-200'}`}>
+                  {data.isApprentice && <Check size={14} strokeWidth={3} />}
+                </div>
+                <input
+                  type="checkbox"
+                  className="sr-only"
+                  checked={Boolean(data.isApprentice)}
+                  onChange={(e) => setData({ ...data, isApprentice: e.target.checked })}
+                />
+                <span className="text-sm font-bold text-slate-700">Sou Jovem Aprendiz</span>
+              </label>
+              {data.isApprentice && (
+                <p className="mt-3 text-[11px] text-slate-500 font-medium leading-relaxed animate-scale-in">
+                  O depósito do FGTS do aprendiz é de 2% (Lei nº 8.036/1990, art. 15), e as férias e o 1/3 são iguais
+                  aos dos demais empregados. As férias do aprendiz devem coincidir, preferencialmente, com as férias
+                  escolares (Decreto nº 9.579/2018, art. 68). Para o aprendiz menor de 18 anos, a coincidência com
+                  as férias escolares é obrigatória (IN SIT nº 146/2018, art. 19), e não é permitido vender férias
+                  (abono pecuniário — CLT, art. 143, §3º) nem fracionar as férias (CLT, art. 134, §2º).
+                </p>
+              )}
             </div>
 
             <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">

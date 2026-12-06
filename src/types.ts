@@ -15,6 +15,23 @@ export type ViewType =
   | 'tables';
 
 export type NoticeStatus = 'worked' | 'indemnified' | 'not_fulfilled' | 'waived';
+
+// Hipóteses de extinção do contrato de aprendizagem (CLT, art. 433):
+// 'term_end' = término do prazo ou aprendiz completa 24 anos (caput);
+// 'poor_performance' = desempenho insuficiente ou inadaptação (inciso I);
+// 'serious_offense' = falta disciplinar grave (inciso II, condutas do
+// art. 482); 'school_absence' = ausência injustificada à escola com perda
+// do ano letivo (inciso III); 'apprentice_request' = a pedido do aprendiz
+// (inciso IV); 'dismissal_no_cause' = dispensa sem hipótese legal, antes
+// do prazo (fora do art. 433 — leitura predominante: multa de 40% do FGTS
+// e indenização do art. 479).
+export type ApprenticeTerminationReason =
+  | 'term_end'
+  | 'poor_performance'
+  | 'serious_offense'
+  | 'school_absence'
+  | 'apprentice_request'
+  | 'dismissal_no_cause';
 export type InsalubrityGrade = 'none' | 'min' | 'medium' | 'max';
 
 export interface ExtrasInput {
@@ -84,6 +101,10 @@ export interface ThirteenthInput {
   monthsWorked: number;
   includeDependents: boolean;
   dependents: number;
+  // Jovem Aprendiz (Parte 2): o cálculo não muda (13º proporcional e
+  // FGTS 2% — Lei nº 8.036/1990, art. 15); a flag só habilita a nota
+  // explicativa na view.
+  isApprentice?: boolean;
   // Pensão alimentícia (Fase 3 — M9): dedutível da base do IRRF do 13º
   // (tributação exclusiva, IN RFB 1.500/2014), mesmo padrão do holerite.
   alimony?: number;
@@ -98,6 +119,14 @@ export interface TerminationInput {
   startDate: string;
   endDate: string;
   reason: 'dismissal_no_cause' | 'dismissal_cause' | 'resignation' | 'agreement';
+  // Jovem Aprendiz (Parte 2): quando `isApprentice` é verdadeiro, a
+  // extinção segue as hipóteses do art. 433 da CLT em vez do motivo CLT
+  // genérico acima (que o serviço ignora nesse modo).
+  isApprentice?: boolean;
+  apprenticeReason?: ApprenticeTerminationReason;
+  // Meses restantes até o termo do contrato — só para a indenização do
+  // art. 479 CLT na dispensa do aprendiz sem hipótese legal.
+  monthsRemainingToTerm?: number;
   noticeStatus: NoticeStatus;
   hasExpiredVacation: boolean;
   expiredVacationCount?: number;
@@ -121,6 +150,10 @@ export interface VacationInput {
   grossSalary: number;
   includeDependents: boolean;
   dependents: number;
+  // Jovem Aprendiz (Parte 2): o cálculo não muda (férias e 1/3 iguais;
+  // FGTS 2% — Lei nº 8.036/1990, art. 15); a flag só habilita a nota
+  // explicativa na view (férias escolares, abono e fracionamento).
+  isApprentice?: boolean;
   // Pensão alimentícia (Fase 3 — M9): dedutível da base do IRRF das
   // férias (base tributável = férias + 1/3), mesmo padrão do holerite.
   alimony?: number;
@@ -367,6 +400,12 @@ export interface TerminationResult {
   fgtsFineRate: number;
   canWithdrawFgts: boolean;
   fgtsWithdrawRate: number;
+  // Indenização do art. 479 CLT (aprendiz, dispensa sem hipótese legal):
+  // metade da remuneração até o termo. 0 nos demais casos.
+  indemnity479?: number;
+  // Alíquota de depósito do FGTS usada na estimativa do saldo (0,08 ou
+  // 0,02 no modo aprendiz).
+  fgtsRateApplied?: number;
   estimatedFgtsBalance: number;
   totalFgts: number;
   totalGross: number;
