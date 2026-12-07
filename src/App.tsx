@@ -208,6 +208,8 @@ const CalculatorPage = ({
         <React.Suspense fallback={<RouteFallback />}>{children}</React.Suspense>
       </div>
 
+      <AdUnit key={`in-content-${view}`} slotId={ADSENSE_SLOTS.inContent} format="horizontal" placement="in-content" />
+
       <div className="mt-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 print:hidden">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs sm:text-sm font-bold text-slate-700 text-center sm:text-left">
@@ -280,7 +282,6 @@ const CalculatorPage = ({
         </p>
       </div>
 
-      <AdUnit key={`in-content-${view}`} slotId={ADSENSE_SLOTS.inContent} format="horizontal" placement="in-content" />
       <SEOContent view={view} />
     </>
   );

@@ -808,6 +808,22 @@ const Layout: React.FC = () => {
           </button>
         </div>
 
+        {!isSidebarCollapsed && isKnownRoute && (
+          <div className="px-4 py-2 hidden lg:block">
+            <div className="bg-white/5 p-3 rounded-2xl border border-white/10 backdrop-blur-md">
+              <AdUnit
+                key={`sidebar-${location.pathname}`}
+                slotId={ADSENSE_SLOTS.sidebar}
+                format="rectangle"
+                label="Publicidade"
+                desktopOnly
+                minViewportWidth={1024}
+                placement="sidebar"
+              />
+            </div>
+          </div>
+        )}
+
         <nav className={`flex-1 ${isSidebarCollapsed ? 'p-3' : 'p-4 xl:p-5'} space-y-1.5`}>
           {!isSidebarCollapsed && (
             <div className="px-1 pb-2">
@@ -890,22 +906,6 @@ const Layout: React.FC = () => {
             })
           )}
         </nav>
-
-        {!isSidebarCollapsed && isKnownRoute && (
-          <div className="px-4 py-2 hidden lg:block">
-            <div className="bg-white/5 p-3 rounded-2xl border border-white/10 backdrop-blur-md">
-              <AdUnit
-                key={`sidebar-${location.pathname}`}
-                slotId={ADSENSE_SLOTS.sidebar}
-                format="rectangle"
-                label="Publicidade"
-                desktopOnly
-                minViewportWidth={1024}
-                placement="sidebar"
-              />
-            </div>
-          </div>
-        )}
 
         {!isSidebarCollapsed && (
           <div className="p-5 border-t border-white/10">
