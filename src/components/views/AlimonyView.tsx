@@ -89,7 +89,7 @@ const AlimonyView: React.FC = () => {
   }, [sim, grossSalary, alimonyPercent, registerSimulation, clearSimulation]);
 
   const pageTitle = `Pensão Alimentícia ${ACTIVE_YEAR} | % sobre Salário Líquido`;
-  const pageDesc = `Calcule o valor da pensão alimentícia em ${ACTIVE_YEAR} sobre o salário líquido após INSS e IRRF.`;
+  const pageDesc = `Calcule o valor da pensão alimentícia em ${ACTIVE_YEAR} sobre o salário líquido após INSS e IRRF, com percentual e valor mensal detalhados.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

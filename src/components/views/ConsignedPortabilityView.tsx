@@ -99,7 +99,7 @@ const ConsignedPortabilityView: React.FC = () => {
         <title>{`Portabilidade de Consignado ${ACTIVE_YEAR} | Compare Juros e Parcela`}</title>
         <meta
           name="description"
-          content={`Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}. Compare juros, nova parcela, economia total, margem consignável por modalidade e documentos necessários.`}
+          content={`Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}: compare juros, nova parcela e economia total por modalidade.`}
         />
         <link rel="canonical" href="https://calculadorasalariobr.com.br/portabilidade-consignado" />
       </Helmet>
@@ -109,7 +109,7 @@ const ConsignedPortabilityView: React.FC = () => {
           '@context': 'https://schema.org',
           '@type': 'WebApplication',
           name: `Portabilidade de Consignado ${ACTIVE_YEAR} | Compare Juros e Parcela`,
-          description: `Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}. Compare juros, nova parcela, economia total, margem consignável por modalidade e documentos necessários.`,
+          description: `Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}: compare juros, nova parcela e economia total por modalidade.`,
           url: 'https://calculadorasalariobr.com.br/portabilidade-consignado',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',

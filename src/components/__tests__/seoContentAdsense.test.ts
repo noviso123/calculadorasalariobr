@@ -295,4 +295,13 @@ describe('B2 — unicidade de <title> e <meta description> nas 91 rotas', () => 
       seen.set(description, route.route);
     }
   });
+
+  it('títulos ≤ 60 caracteres e descrições entre 100 e 160 caracteres (revisão final 07/12)', () => {
+    for (const route of parseRoutes()) {
+      const { title, description } = resolveRouteMeta(route);
+      expect(title.length, `${route.route}: título com ${title.length} caracteres (máx. 60)`).toBeLessThanOrEqual(60);
+      expect(description.length, `${route.route}: descrição com ${description.length} caracteres (mín. 100)`).toBeGreaterThanOrEqual(100);
+      expect(description.length, `${route.route}: descrição com ${description.length} caracteres (máx. 160)`).toBeLessThanOrEqual(160);
+    }
+  });
 });

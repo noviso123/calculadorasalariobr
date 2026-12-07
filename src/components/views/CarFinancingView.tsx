@@ -46,7 +46,7 @@ const CarFinancingView: React.FC = () => {
   }, [sim, vehiclePrice, downPayment, months, registerSimulation, clearSimulation]);
 
   const pageTitle = `Simulador de Financiamento de Veículo ${ACTIVE_YEAR} | Carro e Moto`;
-  const pageDesc = `Simule o financiamento de carro ou moto em ${ACTIVE_YEAR} com entrada, taxa mensal e prazo de 12x a 60x.`;
+  const pageDesc = `Simule o financiamento de carro ou moto em ${ACTIVE_YEAR} com entrada, taxa mensal e prazo de 12x a 60x e veja a parcela e o custo total.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

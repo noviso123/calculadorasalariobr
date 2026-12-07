@@ -38,7 +38,7 @@ const SimpleInterestView: React.FC = () => {
   }, [sim, principal, monthlyRate, months, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Juros Simples ${ACTIVE_YEAR} | Simulador Online`;
-  const pageDesc = `Calcule juros simples (J = C × i × t) e montante final em ${ACTIVE_YEAR} de forma rápida e gratuita.`;
+  const pageDesc = `Calcule juros simples (J = C × i × t) e o montante final em ${ACTIVE_YEAR}: simule capital, taxa e prazo e veja o resultado na hora, grátis.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

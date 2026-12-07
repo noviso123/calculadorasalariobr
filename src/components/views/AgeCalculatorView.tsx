@@ -55,7 +55,7 @@ const AgeCalculatorView: React.FC = () => {
   }, [ageShare, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Idade Exata ${ACTIVE_YEAR} | Anos, Meses e Dias`;
-  const pageDesc = `Descubra sua idade exata hoje em anos, meses, dias e total de dias vividos.`;
+  const pageDesc = `Descubra sua idade exata hoje em anos, meses e dias, com o total de dias vividos e a data do próximo aniversário — grátis e sem cadastro.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

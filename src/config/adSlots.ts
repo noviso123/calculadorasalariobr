@@ -4,10 +4,13 @@
  * Blocos reais criados no painel do AdSense em 04/12/2026 (editor
  * pub-9013233807727287), todos Display responsivo:
  *
- *   1. inContent — "Calculadora - Topo" (7977197949), usado em App.tsx e
- *      em Seasonal2027View.tsx, após o conteúdo da calculadora.
+ *   1. inContent — "Calculadora - Topo" (7977197949), usado em App.tsx
+ *      (M1, após o resultado) e nas 5 views de calculadora
+ *      (SalaryView, VacationView, ThirteenthView, TerminationView,
+ *      IrpfView) como anúncio de estado vazio — o MESMO elemento, em
+ *      posições mutuamente exclusivas (nunca 2 <ins> por página).
  *   2. inArticle — "Calculadora - In Article" (6915836988), usado em
- *      SEOContent.tsx, GuideArticleView.tsx e Print3DCostView.tsx.
+ *      SEOContent.tsx, GuideArticleView.tsx e GuidesIndexView.tsx.
  *   3. sidebar — "Calculadora - Sidebar" (1803111107), usado em
  *      Layout.tsx, na barra lateral (só em telas largas).
  *   4. footer — "Calculadora - Footer" (6863866095), usado em Layout.tsx.

@@ -42,7 +42,7 @@ const HourlyRateView: React.FC = () => {
   }, [sim, monthlySalary, monthlyHours, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Valor da Hora Trabalhada ${ACTIVE_YEAR} | CLT`;
-  const pageDesc = `Descubra quanto vale sua hora trabalhada, sua diária e o valor da hora extra 50% e 100% em ${ACTIVE_YEAR}.`;
+  const pageDesc = `Descubra quanto vale sua hora trabalhada em ${ACTIVE_YEAR}: calcule a diária e o valor da hora extra 50% e 100% a partir do salário bruto.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

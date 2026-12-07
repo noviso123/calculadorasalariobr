@@ -49,7 +49,7 @@ const AnnualSalaryView: React.FC = () => {
   }, [sim, monthlyGross, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Salário Anual ${ACTIVE_YEAR} | Bruto, 13º e Férias`;
-  const pageDesc = `Calcule seu salário anual total em ${ACTIVE_YEAR} (12 meses + 13º salário + 1/3 de férias + FGTS anual).`;
+  const pageDesc = `Calcule seu salário anual total em ${ACTIVE_YEAR}: 12 meses + 13º salário + 1/3 de férias + FGTS anual, com o valor líquido mês a mês.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

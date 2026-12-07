@@ -72,6 +72,17 @@ describe('M2 — sidebar no topo da barra lateral (Layout.tsx)', () => {
     expect(src).toContain('label="Publicidade"');
     expect((src.match(/placement="sidebar"/g) ?? []).length).toBe(1);
   });
+
+  it('o cartão decorativo da sidebar vive dentro do AdUnit, não no Layout (colapso gracioso)', () => {
+    // Revisão final 07/12: o cartão bg-white/5 ficava no Layout fora do
+    // AdUnit; quando o slot ficava "unfilled", a regra :has() escondia só
+    // o AdUnit e sobrava uma faixa branca vazia (~42px) no topo da sidebar.
+    // O cartão agora é o próprio wrapper do AdUnit (ramo sidebar), então
+    // o :has(unfilled) esconde o cartão junto.
+    const adUnit = read('src/components/AdUnit.tsx');
+    expect(adUnit).toContain("isSidebar ? 'my-2 bg-white/5 p-3 rounded-2xl border border-white/10 backdrop-blur-md'");
+    expect(src).not.toContain('bg-white/5 p-3 rounded-2xl border border-white/10 backdrop-blur-md');
+  });
 });
 
 describe('Estado vazio — anúncio na área de resultado (5 calculadoras)', () => {

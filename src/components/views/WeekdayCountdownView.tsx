@@ -48,7 +48,7 @@ const WeekdayCountdownView: React.FC = () => {
   }, [weekdayShare, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Dia da Semana e Quantos Dias Faltam ${ACTIVE_YEAR}`;
-  const pageDesc = `Descubra que dia da semana cai qualquer data e quantos dias faltam (ou já passaram) até lá em ${ACTIVE_YEAR}.`;
+  const pageDesc = `Descubra que dia da semana cai qualquer data em ${ACTIVE_YEAR} e quantos dias faltam (ou já passaram) até ela, com contagem regressiva exata.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

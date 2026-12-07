@@ -37,7 +37,7 @@ const IpcaCorrectionView: React.FC = () => {
   }, [sim, amount, accumulatedIndex, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Correção IPCA e IGP-M ${ACTIVE_YEAR} | Reajuste`;
-  const pageDesc = `Atualize valores, aluguéis e contratos pelo IPCA, INPC ou IGP-M acumulado em ${ACTIVE_YEAR}.`;
+  const pageDesc = `Atualize valores, aluguéis e contratos pelo IPCA, INPC ou IGP-M acumulado em ${ACTIVE_YEAR}: corrija qualquer valor pela inflação e veja o resultado atualizado.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

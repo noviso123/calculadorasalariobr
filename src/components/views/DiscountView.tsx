@@ -37,7 +37,7 @@ const DiscountView: React.FC = () => {
   }, [sim, originalPrice, discountPercent, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Desconto ${ACTIVE_YEAR} | Preço Final e Economia`;
-  const pageDesc = `Calcule desconto em % sobre qualquer produto em ${ACTIVE_YEAR} e veja quanto você economiza e o preço final.`;
+  const pageDesc = `Calcule desconto em % sobre qualquer produto em ${ACTIVE_YEAR} e veja quanto você economiza, o preço final e o valor de cada parcela.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

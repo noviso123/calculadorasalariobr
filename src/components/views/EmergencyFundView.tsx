@@ -35,7 +35,7 @@ const EmergencyFundView: React.FC = () => {
   }, [sim, targetMonths, monthlySavings, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Reserva de Emergência ${ACTIVE_YEAR} | Quanto Guardar`;
-  const pageDesc = `Calcule o valor ideal da sua reserva de emergência em ${ACTIVE_YEAR} e em quantos meses você atinge a meta.`;
+  const pageDesc = `Calcule o valor ideal da sua reserva de emergência em ${ACTIVE_YEAR} e em quantos meses você atinge a meta, com plano mensal de aportes.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

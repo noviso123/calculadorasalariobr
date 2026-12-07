@@ -56,7 +56,7 @@ const SavingsYieldView: React.FC = () => {
   }, [sim, months, registerSimulation, clearSimulation]);
 
   const pageTitle = `Calculadora de Rendimento da Poupança ${ACTIVE_YEAR} | Simulador`;
-  const pageDesc = `Calcule quanto rende a poupança hoje em ${ACTIVE_YEAR} por mês e por ano com base na taxa Selic vigente.`;
+  const pageDesc = `Calcule quanto rende a poupança hoje em ${ACTIVE_YEAR} por mês e por ano com base na taxa Selic vigente e compare com CDB e Tesouro Selic.`;
 
   return (
     <div className="space-y-8 animate-fade-in">

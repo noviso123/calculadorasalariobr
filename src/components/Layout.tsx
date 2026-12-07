@@ -810,17 +810,15 @@ const Layout: React.FC = () => {
 
         {!isSidebarCollapsed && isKnownRoute && (
           <div className="px-4 py-2 hidden lg:block">
-            <div className="bg-white/5 p-3 rounded-2xl border border-white/10 backdrop-blur-md">
-              <AdUnit
-                key={`sidebar-${location.pathname}`}
-                slotId={ADSENSE_SLOTS.sidebar}
-                format="rectangle"
-                label="Publicidade"
-                desktopOnly
-                minViewportWidth={1024}
-                placement="sidebar"
-              />
-            </div>
+            <AdUnit
+              key={`sidebar-${location.pathname}`}
+              slotId={ADSENSE_SLOTS.sidebar}
+              format="rectangle"
+              label="Publicidade"
+              desktopOnly
+              minViewportWidth={1024}
+              placement="sidebar"
+            />
           </div>
         )}
 

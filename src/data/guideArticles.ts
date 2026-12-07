@@ -388,9 +388,9 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
   },
   'jovem-aprendiz': {
     slug: 'jovem-aprendiz',
-    title: 'Jovem Aprendiz 2026: salário, FGTS 2%, férias, 13º e rescisão',
+    title: 'Jovem Aprendiz 2026: salário, FGTS 2%, férias e rescisão',
     description:
-      'Guia do Jovem Aprendiz 2026: quem pode ser aprendiz, jornada de até 6h, salário, FGTS de 2%, INSS e IRRF, 13º proporcional, férias escolares e rescisão pelo art. 433, com exemplos resolvidos.',
+      'Guia do Jovem Aprendiz 2026: quem pode ser aprendiz, jornada de até 6h, salário, FGTS de 2%, 13º, férias e rescisão pelo art. 433, com exemplos.',
     h1: 'Jovem Aprendiz 2026: salário, FGTS 2%, férias, 13º e rescisão — guia completo',
     summary:
       'O contrato de aprendizagem é para quem tem de 14 a 24 anos e dura no máximo 2 anos, com jornada de até 6 horas por dia. O salário líquido do aprendiz é igual ao de qualquer empregado CLT com o mesmo bruto — INSS e IRRF são os mesmos — e a diferença está no FGTS, que é de 2% em vez de 8%. Este guia explica quem pode ser aprendiz, como o salário é calculado, as regras de férias e 13º e o que acontece em cada hipótese de rescisão do art. 433 da CLT, com exemplos resolvidos.',

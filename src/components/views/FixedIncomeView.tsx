@@ -62,7 +62,7 @@ const FixedIncomeView: React.FC = () => {
   }, [sim, amount, months, cdbPctCdi, lciPctCdi, registerSimulation, clearSimulation]);
 
   const pageTitle = `Simulador CDB, LCI e LCA ${ACTIVE_YEAR} | Renda Fixa Líquida`;
-  const pageDesc = `Compare CDB (com IR regressivo) vs LCI/LCA (isento de IR) em ${ACTIVE_YEAR} pelo % do CDI e prazo.`;
+  const pageDesc = `Compare CDB com IR regressivo e LCI/LCA isentos de IR em ${ACTIVE_YEAR}: simule pelo % do CDI e prazo e veja qual rende mais líquido.`;
 
   return (
     <div className="space-y-8 animate-fade-in">
