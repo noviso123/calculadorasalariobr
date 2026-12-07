@@ -142,6 +142,20 @@ import { copyTextWithFallback } from './utils/copyText';
 import { getCanonicalPageUrl } from './utils/siteUrl';
 import { ViewType } from './types';
 
+// Views que renderizam o próprio anúncio de estado vazio (slot inContent)
+// dentro da área de resultado enquanto não há simulação (ex.: home).
+// Nessas views o in-content genérico (M1) é suprimido sem simulação, para
+// que cada slot ID tenha no máximo 1 <ins> visível por página — o mesmo
+// elemento só muda de lugar conforme o estado. Novas views com estado
+// vazio entram aqui (e rendem o próprio AdUnit quando sem resultado).
+const EMPTY_STATE_AD_VIEWS: ReadonlySet<string> = new Set([
+  'salary',
+  'vacation',
+  'thirteenth',
+  'termination',
+  'irpf',
+]);
+
 const CalculatorPage = ({
   view,
   children,
@@ -208,7 +222,16 @@ const CalculatorPage = ({
         <React.Suspense fallback={<RouteFallback />}>{children}</React.Suspense>
       </div>
 
-      <AdUnit key={`in-content-${view}`} slotId={ADSENSE_SLOTS.inContent} format="horizontal" placement="in-content" />
+      {/* M1 — in-content logo após o resultado. Suprimido nas views com
+          anúncio de estado vazio (EMPTY_STATE_AD_VIEWS) enquanto não há
+          simulação registrada: nessas views o mesmo slot inContent já
+          está visível dentro da área de resultado vazia — no máximo 1
+          <ins> por slot ID na página. Com simulação, o M1 volta ao lugar
+          e o anúncio de estado vazio some (a view o condiciona a
+          !result). */}
+      {(!EMPTY_STATE_AD_VIEWS.has(view) || simulation) && (
+        <AdUnit key={`in-content-${view}`} slotId={ADSENSE_SLOTS.inContent} format="horizontal" placement="in-content" />
+      )}
 
       <div className="mt-6 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 print:hidden">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3">

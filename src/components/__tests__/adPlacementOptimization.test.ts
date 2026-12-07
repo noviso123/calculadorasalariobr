@@ -74,9 +74,100 @@ describe('M2 — sidebar no topo da barra lateral (Layout.tsx)', () => {
   });
 });
 
+describe('Estado vazio — anúncio na área de resultado (5 calculadoras)', () => {
+  const salary = read('src/components/views/SalaryView.tsx');
+  const app = read('src/App.tsx');
+
+  // Views com o padrão idêntico (resultado nulo antes da simulação,
+  // layout de duas colunas, simulação registrada ⟺ resultado existe):
+  // home, férias, 13º, rescisão e IRPF. O mesmo AdUnit in-content
+  // ocupa a área vazia; o M1 é suprimido sem simulação nessas views.
+  const EMPTY_STATE_VIEWS: Array<{ view: string; file: string; key: string }> = [
+    { view: 'salary', file: 'src/components/views/SalaryView.tsx', key: 'in-content-empty-salary' },
+    { view: 'vacation', file: 'src/components/views/VacationView.tsx', key: 'in-content-empty-vacation' },
+    { view: 'thirteenth', file: 'src/components/views/ThirteenthView.tsx', key: 'in-content-empty-thirteenth' },
+    { view: 'termination', file: 'src/components/views/TerminationView.tsx', key: 'in-content-empty-termination' },
+    { view: 'irpf', file: 'src/components/views/IrpfView.tsx', key: 'in-content-empty-irpf' },
+  ];
+
+  it.each(EMPTY_STATE_VIEWS)(
+    'a view $view renderiza o AdUnit in-content na área de resultado só quando não há resultado',
+    ({ file, key }) => {
+      const src = read(file);
+      // A área de resultado é a section lg:w-7/12; o anúncio fica dentro
+      // dela, antes do bloco do resultado — e some quando o resultado
+      // existe (o resultado ocupa o lugar).
+      const sectionIdx = src.indexOf('<section className="w-full lg:w-7/12');
+      const adIdx = src.indexOf(`key="${key}"`);
+      const resultIdx = src.indexOf('{result &&');
+      expect(sectionIdx).toBeGreaterThanOrEqual(0);
+      expect(adIdx).toBeGreaterThan(sectionIdx);
+      expect(adIdx).toBeLessThan(resultIdx);
+      expect(src).toContain('{!result && (');
+      expect(src).toContain('slotId={ADSENSE_SLOTS.inContent}');
+      expect(src).toContain('format="horizontal"');
+      expect(src).toContain('placement="in-content"');
+    },
+  );
+
+  it('o anúncio de estado vazio usa o mesmo slot inContent do M1 (nada de slot novo)', () => {
+    expect(salary).toContain('format="horizontal"');
+    expect(salary).toContain('placement="in-content"');
+    // Usos do slot inContent no src: o M1 (App.tsx) + 1 por view com
+    // estado vazio — nunca visíveis ao mesmo tempo (o gate abaixo).
+    let inContentUses = 0;
+    const walk = (dir: string): void => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name === '__tests__') continue;
+          walk(full);
+        } else if (entry.name.endsWith('.tsx')) {
+          inContentUses += (read(full).match(/slotId=\{ADSENSE_SLOTS\.inContent\}/g) ?? []).length;
+        }
+      }
+    };
+    walk('src');
+    expect(inContentUses).toBe(1 + EMPTY_STATE_VIEWS.length);
+  });
+
+  it('o M1 é suprimido nas views com estado vazio sem simulação (o estado vazio ocupa o lugar)', () => {
+    for (const { view } of EMPTY_STATE_VIEWS) {
+      expect(app).toContain(`'${view}'`);
+    }
+    expect(app).toContain('(!EMPTY_STATE_AD_VIEWS.has(view) || simulation) && (');
+    // O M1 continua existindo (mesmo elemento, mesma key/slot/formato).
+    expect(app).toContain(
+      '<AdUnit key={`in-content-${view}`} slotId={ADSENSE_SLOTS.inContent} format="horizontal" placement="in-content" />',
+    );
+  });
+
+  it('o anúncio de estado vazio não pode cair no PDF nem no WhatsApp', () => {
+    // O botão "Baixar PDF" só existe com simulação registrada (App.tsx)
+    // e o anúncio de estado vazio só existe sem resultado — e a view só
+    // registra a simulação quando há resultado (SalaryView). Os dois
+    // estados nunca coexistem; o WhatsApp lê as rows da simulação, não o
+    // DOM. Aqui trava-se a guarda do lado da view:
+    expect(salary).toContain('{!result && (');
+    const useEffectIdx = salary.indexOf('registerSimulation({');
+    const clearIdx = salary.indexOf('clearSimulation();');
+    expect(useEffectIdx).toBeGreaterThanOrEqual(0);
+    expect(clearIdx).toBeGreaterThanOrEqual(0);
+    // Sem resultado, a view limpa a simulação (nada para PDF/WhatsApp).
+    expect(salary).toContain('if (!result) {');
+  });
+});
+
 describe('Trava de densidade — mesma quantidade de anúncios, mesmos slots', () => {
-  it('o total de usos JSX <AdUnit> em src continua 6', () => {
-    expect(countAdUnitUsages()).toBe(6);
+  it('o total de usos JSX <AdUnit> em src é 11 (6 base + 5 reposicionamentos)', () => {
+    // Os 5 usos extras são os anúncios de estado vazio (home, férias,
+    // 13º, rescisão, IRPF): cada um é o MESMO elemento inContent do M1,
+    // só muda de lugar conforme o estado (sem resultado ele fica na área
+    // de resultado; com resultado, o M1 volta ao lugar após o resultado).
+    // Nunca há 2 <ins> do mesmo slot visíveis ao mesmo tempo — a trava é
+    // o gate do teste anterior. A densidade VISÍVEL por página não muda:
+    // calculadoras seguem 4 desktop / 3 mobile.
+    expect(countAdUnitUsages()).toBe(11);
   });
 
   it('a página 404 continua sem anúncios', () => {

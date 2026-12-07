@@ -11,6 +11,8 @@ import { InputGroup, ExtrasSection, ResultCard, ShareResultActions, dsrProportio
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { Check, Calculator } from 'lucide-react';
 import ConsignedSection from '../ConsignedSection';
+import AdUnit from '../AdUnit';
+import { ADSENSE_SLOTS } from '../../config/adSlots';
 import PayslipTable, { PayslipItem } from '../PayslipTable';
 import Schema from '../Schema';
 
@@ -451,6 +453,23 @@ const SalaryView: React.FC = () => {
         </section>
 
         <section className="w-full lg:w-7/12 relative z-10 min-w-0">
+          {/* Estado vazio — sem resultado ainda, a área do resultado exibe
+              o anúncio in-content (mesmo slot do M1 em App.tsx, que fica
+              suprimido sem simulação nesta view: no máximo 1 <ins> por
+              slot ID visível na página — o elemento só muda de lugar).
+              Quando o resultado existe, o anúncio some e o resultado
+              ocupa o lugar. O AdUnit herda consent gate, lazy loading e
+              rótulo; o PDF/WhatsApp não são afetados (o botão de PDF só
+              existe com simulação registrada, e o anúncio só existe sem
+              resultado — os dois estados nunca coexistem). */}
+          {!result && (
+            <AdUnit
+              key="in-content-empty-salary"
+              slotId={ADSENSE_SLOTS.inContent}
+              format="horizontal"
+              placement="in-content"
+            />
+          )}
           {result && (
             <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6 min-w-0" aria-live="polite">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

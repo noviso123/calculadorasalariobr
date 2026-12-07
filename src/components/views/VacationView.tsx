@@ -12,6 +12,8 @@ import { InputGroup, ExtrasSection, PresetChips, Row, ShareResultActions } from 
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
+import AdUnit from '../AdUnit';
+import { ADSENSE_SLOTS } from '../../config/adSlots';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
 
@@ -424,6 +426,18 @@ const VacationView: React.FC = () => {
         </section>
 
         <section className="w-full lg:w-7/12 relative z-10 min-w-0">
+          {/* Estado vazio — mesmo padrão da home: sem resultado, a área do
+              resultado exibe o anúncio in-content (mesmo slot do M1, que
+              fica suprimido sem simulação nesta view). Com resultado, o
+              anúncio some e o resultado ocupa o lugar. */}
+          {!result && (
+            <AdUnit
+              key="in-content-empty-vacation"
+              slotId={ADSENSE_SLOTS.inContent}
+              format="horizontal"
+              placement="in-content"
+            />
+          )}
           {result && (
             <div ref={resultsRef} className="space-y-6 animate-fade-in-up scroll-mt-6 min-w-0" aria-live="polite">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

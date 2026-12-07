@@ -8,6 +8,8 @@ import { formatCurrency } from '../../utils/formatters';
 import { buildIrpfShare } from '../../utils/sharePhase1Misc';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
+import AdUnit from '../AdUnit';
+import { ADSENSE_SLOTS } from '../../config/adSlots';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
 
@@ -161,6 +163,18 @@ const IrpfView: React.FC = () => {
         </section>
 
         <section className="w-full lg:w-7/12 relative z-10 min-w-0" ref={resultsRef}>
+          {/* Estado vazio — mesmo padrão da home, com a mesma guarda do
+              registro de simulação (!result): sem resultado, a área exibe
+              o anúncio in-content (mesmo slot do M1, suprimido sem
+              simulação nesta view). Com resultado, o anúncio some. */}
+          {!result && (
+            <AdUnit
+              key="in-content-empty-irpf"
+              slotId={ADSENSE_SLOTS.inContent}
+              format="horizontal"
+              placement="in-content"
+            />
+          )}
           {result && result.baseSalary > 0 && (
             <div className="animate-fade-in space-y-6 min-w-0">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
