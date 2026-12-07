@@ -1253,15 +1253,31 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'conversor-moedas': {
     title: 'Conversor de Moedas Online: Dólar, Euro, Libra, Iene, Peso e Bitcoin',
     summary:
-      'Converta valores entre 15 moedas internacionais com simulação de IOF, spread bancário e cotação personalizada.',
+      'Converta valores entre 15 moedas internacionais — dólar, euro, libra, iene, peso, bitcoin e outras — e veja o custo real da operação, não só a cotação. O conversor aplica o IOF de câmbio e o spread bancário que você escolher, e aceita uma cotação personalizada quando você já tem o preço fechado com a sua corretora ou casa de câmbio. Um exemplo resolvido: converter US$ 100 com uma cotação hipotética de R$ 5,40 dá R$ 540,00 na cotação pura; com IOF de 3,5% para cartão ou espécie, o custo sobe para R$ 558,90. A tabela rápida mostra na hora os equivalentes para 1, 10, 50, 100, 500, 1.000 e 5.000 unidades da moeda escolhida. Use antes de comprar passagem, pagar uma assinatura em dólar, receber de cliente estrangeiro ou enviar remessa para fora.',
     bullets: [
       'Use a cotação comercial pura para referência de mercado ou adicione o IOF de 3,5% (espécie, cartão, pré-pago, conta global ou remessa), 1,10% (remessa para investimento) ou 0,38% (entrada de recursos no Brasil) — Decretos nº 12.466/2025 e nº 12.499/2025.',
       'A tabela rápida mostra na hora os valores equivalentes para 1, 10, 50, 100, 500, 1.000 e 5.000 unidades.',
+      'Cotação personalizada: digite a cotação que a sua corretora ou casa de câmbio ofereceu e compare com a referência — a diferença é o spread embutido na operação.',
+      'Cartão internacional com spread: a opção de 5,50% combina o IOF de 3,5% com o spread médio de 2% do cartão, mostrando o custo real que aparece na fatura.',
+      'Cotação de referência: o valor de referência do conversor é fixo e pode diferir da cotação do momento da operação — confirme o preço com a instituição antes de fechar qualquer compra ou remessa.',
+      'Quais moedas: real, dólar americano e canadense, euro, libra, franco suíço, iene, yuan, pesos argentino, mexicano, chileno e uruguaio, guarani, dólar australiano e bitcoin — todas com a mesma simulação de IOF e spread.',
     ],
     faqs: [
       {
         q: 'Qual a diferença entre dólar comercial e turismo?',
         a: 'O dólar comercial é a referência de transações financeiras e remessas; o turismo inclui custos operacionais, spread da casa de câmbio e IOF.',
+      },
+      {
+        q: 'O que é IOF e quanto ele custa numa compra em dólar?',
+        a: 'O IOF é o Imposto sobre Operações Financeiras do câmbio. Para pessoa física, a alíquota unificada é de 3,5% em espécie, cartão, pré-pago, conta global ou remessa (Decretos nº 12.466/2025 e nº 12.499/2025); remessa para investimento paga 1,10% e entrada de recursos no Brasil, 0,38%.',
+      },
+      {
+        q: 'Por que o valor que pago no cartão é maior que a cotação do dólar que vejo no jornal?',
+        a: 'A cotação do jornal é a comercial, sem custos. No cartão entram o spread do banco (o conversor usa 2% como referência média para cartão internacional) e o IOF de 3,5% — por isso o conversor mostra o total com IOF e spread, que é o custo real.',
+      },
+      {
+        q: 'Como uso a cotação personalizada?',
+        a: 'Digite a cotação que a sua corretora, banco ou casa de câmbio ofereceu no campo de cotação personalizada. O conversor recalcula o valor em reais e o total com IOF a partir desse preço, permitindo comparar ofertas de instituições diferentes.',
       },
     ],
     popularSearches: [
@@ -1272,15 +1288,31 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'conversor-medidas': {
     title: 'Conversor de Medidas Completo: Temperatura, Comprimento, Peso, Volume e Dados',
     summary:
-      'Converta instantaneamente entre Celsius, Fahrenheit e Kelvin, além de metros, quilômetros, quilos, litros, hectares, velocidade e bytes.',
+      'Converta temperatura, comprimento, peso, volume, área, velocidade e dados digitais em segundos, sem decorar fórmulas. O conversor mostra todas as unidades da categoria convertidas ao mesmo tempo, então você vê o resultado em metros, quilômetros, centímetros e milhas de uma só vez. Um exemplo resolvido: 25 °C equivalem a 77 °F e a 298,15 K — basta multiplicar por 1,8 e somar 32 para ir de Celsius para Fahrenheit. Na cozinha, 1 litro equivale a 1.000 mililitros e a 4 copos de 250 mL; no carro, 100 km/h equivalem a cerca de 62 mph; no computador, 1 GB equivale a 1.024 MB. Use para seguir uma receita estrangeira, interpretar o painel de um carro importado, comparar especificações de produtos ou resolver exercícios de física e matemática.',
     bullets: [
-      'Na aba Temperatura, converta °C, °F e K com precisão científica.',
-      'Veja todas as unidades da categoria convertidas simultaneamente na tabela abaixo do resultado.',
+      'Temperatura com precisão científica: converta °C, °F e K — 0 °C é 32 °F e 273,15 K; 100 °C é 212 °F e 373,15 K, os pontos de congelamento e ebulição da água.',
+      'Comprimento e área: metros, quilômetros, centímetros, milhas, pés, polegadas e hectares lado a lado — 1 milha equivale a 1,609 km e 1 hectare a 10.000 m².',
+      'Peso e volume: quilos, gramas, libras e onças; litros, mililitros e galões — 1 libra equivale a 453,6 g e 1 galão americano a 3,785 L.',
+      'Velocidade e dados: km/h, mph, m/s e nós para viagens; bytes, KB, MB, GB e TB para arquivos — o conversor usa a convenção binária, em que 1 GB equivale a 1.024 MB.',
+      'Tabela simultânea: ao digitar um valor, a tabela abaixo do resultado mostra a conversão para todas as unidades da categoria, sem precisar converter uma por uma.',
+      'Quando usar: receitas estrangeiras (xícaras, onças e Fahrenheit), viagens internacionais (milhas, galões e mph), obras e reformas (metros, hectares e litros de tinta) e exercícios de física, química e matemática.',
     ],
     faqs: [
       {
         q: 'Como converter Celsius para Fahrenheit rapidamente?',
         a: 'Multiplique a temperatura em °C por 1,8 e some 32. Por exemplo, 25 °C × 1,8 + 32 = 77 °F.',
+      },
+      {
+        q: 'Quantos metros tem 1 milha?',
+        a: '1 milha equivale a 1.609,34 metros, ou 1,609 km. Para converter milhas em quilômetros de cabeça, multiplique por 1,6 — 10 milhas são cerca de 16 km.',
+      },
+      {
+        q: 'Como converter litros em mililitros e em copos?',
+        a: 'Multiplique os litros por 1.000 para obter mililitros: 2,5 L são 2.500 mL. Em copos de 250 mL, 1 litro rende 4 copos e 2,5 L rendem 10 copos.',
+      },
+      {
+        q: '1 GB tem 1.000 MB ou 1.024 MB?',
+        a: 'Depende da convenção: fabricantes de HD e SSD usam 1 GB = 1.000 MB (decimal), enquanto sistemas operacionais e este conversor usam 1 GB = 1.024 MB (binário). Por isso o mesmo pendrive mostra capacidades diferentes no rótulo e no computador.',
       },
     ],
     popularSearches: [
@@ -1291,15 +1323,32 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'conversor-texto': {
     title: 'Conversor de Texto: Maiúsculas, Minúsculas, Primeira Letra e Contador',
     summary:
-      'Transforme textos colados para TUDO MAIÚSCULO, tudo minúsculo, Primeira letra maiúscula, Título, URL slug e remova acentos ou espaços extras.',
+      'Transforme qualquer texto colado em segundos: TUDO MAIÚSCULO, tudo minúsculo, Primeira letra maiúscula, Título, slug de URL, remoção de acentos e limpeza de espaços extras. A ferramenta foi feita para corrigir textos digitados com o Caps Lock ligado, padronizar títulos de trabalhos e planilhas, gerar URLs amigáveis para blogs e lojas, e preparar textos para formulários que exigem um formato específico. Um exemplo resolvido: "promoção relâmpago — até 50% off!" vira "PROMOÇÃO RELÂMPAGO — ATÉ 50% OFF!" em maiúsculas, "promocao-relampago-ate-50-off" como slug e "Promoção Relâmpago — Até 50% Off!" como título. Enquanto você digita, o contador mostra caracteres com e sem espaço, palavras e linhas em tempo real. O botão de inverter o texto e o modo alternado completam as opções para testes e efeitos.',
     bullets: [
-      'Ideal para corrigir textos digitados com Caps Lock ligado, padronizar títulos ou gerar URLs amigáveis.',
-      'Acompanhe em tempo real a contagem de caracteres (com e sem espaço), palavras e linhas.',
+      'Caps Lock ligado: colou um parágrafo inteiro em maiúsculas por engano? Converta para minúsculas ou para primeira letra maiúscula em um clique, sem redigitar nada.',
+      'Título e slug: o modo Título capitaliza cada palavra para capas e headings; o slug gera a versão para URL, sem acentos e com hífens no lugar dos espaços.',
+      'Remover acentos: transforme "João" em "Joao" e "coração" em "coracao" para sistemas antigos, cadastros e arquivos que não aceitam caracteres especiais.',
+      'Limpeza de espaços: elimine espaços duplos e quebras de linha excedentes que bagunçam textos copiados de PDFs, e-mails e páginas da internet, e remova hífens quando precisar juntar palavras.',
+      'Contador em tempo real: caracteres com e sem espaço, palavras e linhas — útil para respeitar limites de redes sociais, currículos e formulários.',
+      'Inverter e alternar: além dos formatos clássicos, dá para inverter o texto ou aplicar o modo alternado (MaIúScUlAs e MiNúScUlAs) para efeitos e testes.',
+      'Copiar e limpar: depois de converter, copie o resultado com um botão e cole onde precisar; o botão de limpar esvazia o campo para o próximo texto sem recarregar a página.',
     ],
     faqs: [
       {
         q: 'Qual a diferença entre Primeira letra maiúscula e Primeira De Cada Palavra?',
         a: 'Primeira letra maiúscula capitaliza apenas o início de cada frase; Primeira De Cada Palavra capitaliza todas as palavras do texto.',
+      },
+      {
+        q: 'O que é um slug e quando devo usar?',
+        a: 'Slug é a versão de um título adaptada para URL: minúscula, sem acentos e com hífens no lugar dos espaços. Use em links de blog, produtos e páginas para deixar o endereço legível e amigável para o Google.',
+      },
+      {
+        q: 'O texto que eu colo fica salvo em algum lugar?',
+        a: 'Não. A conversão acontece 100% no seu navegador e nada do que você cola é enviado para servidor nenhum — dá para usar com textos de trabalho sem preocupação.',
+      },
+      {
+        q: 'Qual a diferença entre remover acentos e converter para minúsculas?',
+        a: 'Remover acentos só tira os sinais (ç vira c, ã vira a) mantendo maiúsculas e minúsculas como estão; converter para minúsculas muda a caixa das letras sem tocar nos acentos. Combine os dois para gerar slugs limpos.',
       },
     ],
     popularSearches: [
@@ -1310,15 +1359,31 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'calculadora-normal': {
     title: 'Calculadora Normal e Científica Online com Memória e Histórico',
     summary:
-      'Faça contas rápidas do dia a dia ou cálculos científicos (raiz, potência, log, seno, cosseno, tangente) direto no navegador ou pelo teclado.',
+      'Faça contas rápidas do dia a dia ou cálculos científicos direto no navegador, sem instalar nada e sem criar conta. A calculadora normal resolve as quatro operações, porcentagem e contas encadeadas; o modo científico acrescenta raiz quadrada, potências, logaritmos, seno, cosseno, tangente, π e a constante e. Tudo funciona também pelo teclado físico do computador, e cada resultado fica registrado no histórico para reutilizar com um clique. Um exemplo resolvido: para saber quanto são 15% de R$ 240,00, digite 240 × 15% e o resultado é R$ 36,00 — o mesmo raciocínio vale para descontos, gorjetas e acréscimos. A memória (MC, MR, M+ e M-) guarda valores intermediários em contas longas, como somar vários itens de uma compra antes de aplicar o desconto final.',
     bullets: [
-      'Ative o Modo Científico quando precisar de funções trigonométricas, logaritmos, π e constante e.',
-      'Clique em qualquer item do histórico para reutilizar o resultado imediatamente.',
+      'Modo Científico: ative-o quando precisar de raiz quadrada, potência, logaritmo, seno, cosseno, tangente, π e a constante e — por exemplo, 2 elevado a 10 é 1.024, e a raiz quadrada de 144 é 12.',
+      'Teclado físico: números, +, -, *, /, Enter para igual, Backspace para apagar e Esc para limpar funcionam automaticamente, sem precisar clicar nos botões.',
+      'Memória prática: use M+ para somar o valor exibido à memória, MR para trazê-lo de volta ao visor e MC para zerar — ideal para somar vários itens antes de aplicar um desconto ou somar parcelas.',
+      'Histórico reutilizável: cada conta fica registrada abaixo da calculadora; clique em qualquer item para trazer o resultado de volta ao visor e continuar a conta a partir dele.',
+      'Quando usar: contas de mercado, divisão de despesas entre amigos, porcentagem de desconto, conferência de cálculos de salário e juros, e qualquer conta rápida que não justifique abrir uma planilha.',
+      'Sem instalação e sem conta: a calculadora roda 100% no navegador do celular ou do computador e não envia seus números para servidor nenhum — dá para usar até com a internet instável, depois de carregada.',
     ],
     faqs: [
       {
+        q: 'Como calcular porcentagem de desconto nesta calculadora?',
+        a: 'Digite o valor cheio, multiplique pela porcentagem e use o sinal de %: por exemplo, 240 × 15% mostra 36, que é o valor do desconto. Subtraia 36 de 240 e você chega a 204, o preço final com desconto.',
+      },
+      {
         q: 'Posso usar o teclado físico do computador?',
         a: 'Sim! Números, +, -, *, /, Enter (=), Backspace e Esc (C) funcionam automaticamente.',
+      },
+      {
+        q: 'Como funciona a memória (M+, MR, MC)?',
+        a: 'M+ soma o número do visor ao valor guardado na memória; MR traz o valor guardado de volta ao visor; MC apaga a memória. Serve para acumular parciais, como somar o preço de vários produtos antes de aplicar o desconto total.',
+      },
+      {
+        q: 'O histórico apaga quando fecho a página?',
+        a: 'O histórico fica disponível enquanto a página está aberta; ao fechar ou recarregar a aba, ele é apagado. Se um resultado for importante, copie-o ou anote-o antes de sair.',
       },
     ],
     popularSearches: [
@@ -1329,15 +1394,30 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'como-ganhar-dinheiro-na-internet': {
     title: 'Como Ganhar Dinheiro na Internet: Guia Completo e Passo a Passo',
     summary:
-      'Descubra os caminhos reais para gerar renda online: trabalho remoto em dólar, YouTube/TikTok, afiliados, e-commerce e planejamento tributário.',
+      'Ganhar dinheiro na internet passa por quatro caminhos principais: prestar serviços como freelancer, criar conteúdo no YouTube e no TikTok, vender como afiliado ou em marketplaces, e trabalhar remoto para fora recebendo em dólar ou euro. Esta página reúne o planejador de meta mensal — que mostra quanto você precisa faturar por dia e por hora para atingir seu objetivo — e um manual com as regras reais de cada caminho, incluindo monetização do YouTube, formulário W-8BEN e comparação tributária entre MEI, Simples Nacional e Carnê-Leão. Um exemplo resolvido: para ganhar R$ 3.000,00 por mês trabalhando 22 dias, 4 horas por dia, sua hora precisa valer R$ 34,09 — o planejador faz essa conta para qualquer meta. Comece pelo caminho que paga mais rápido, formalize quando a renda ficar recorrente e reinvista parte do ganho em renda passiva.',
     bullets: [
-      'Use o planejador de meta mensal para saber exatamente quanto precisa faturar por dia e por hora.',
-      'Regularize seus ganhos comparando MEI, Simples Nacional e Carnê-Leão antes de escalar.',
+      'Use o planejador de meta mensal para saber exatamente quanto precisa faturar por dia e por hora: divida a meta pelos dias e horas disponíveis e descubra o valor mínimo da sua hora de trabalho.',
+      'Regularize seus ganhos comparando MEI, Simples Nacional e Carnê-Leão antes de escalar: como pessoa física o imposto pode chegar a 27,5%, e o MEI tem limite de R$ 81 mil de faturamento por ano.',
+      'YouTube e TikTok: vídeos acima de 8 minutos liberam anúncios intermediários e o pagamento chega em dólar via AdSense — o guia explica monetização, RPM por nicho e o formulário W-8BEN.',
+      'Trabalho remoto em dólar: programação, edição de vídeo, design, suporte bilíngue e automação/IA estão entre as áreas com mais vagas; emitindo nota fiscal de exportação pelo Simples Nacional, há isenção de PIS, COFINS e ISS.',
+      'Afiliados e marketplaces: comissões de 3% a 15% em programas como Amazon Associados, Shopee Afiliados e Mercado Livre, além de blogs com AdSense que monetizam o tráfego orgânico do Google.',
     ],
     faqs: [
       {
         q: 'Qual a forma mais rápida de começar a ganhar dinheiro online?',
         a: 'Prestar serviços como freelancer (edição, design, programação, suporte) costuma gerar os primeiros pagamentos em poucas semanas.',
+      },
+      {
+        q: 'Preciso abrir MEI para ganhar dinheiro online?',
+        a: 'Não para começar: como pessoa física você pode receber por Carnê-Leão, mas o imposto pode chegar a 27,5%. Quando a renda fica recorrente, o MEI (limite de R$ 81 mil por ano) ou o Simples Nacional costumam sair mais baratos — compare os três antes de escalar.',
+      },
+      {
+        q: 'O que é o formulário W-8BEN e por que o YouTube pede?',
+        a: 'É o formulário que informa ao fisco americano que você não é residente nos EUA. Sem ele, o Google retém 24% de toda a sua receita mundial; com ele enviado no AdSense, a retenção de 30% vale só sobre os ganhos de espectadores nos EUA.',
+      },
+      {
+        q: 'Quanto preciso ganhar por hora para bater minha meta mensal?',
+        a: 'Divida a meta mensal pelos dias e horas que você vai trabalhar: R$ 3.000,00 por mês em 22 dias de 4 horas exige R$ 34,09 por hora. Use o planejador da página para testar outras combinações de meta, dias e horas.',
       },
     ],
     popularSearches: [
@@ -1349,15 +1429,30 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'como-ganhar-dinheiro-2027': {
     title: 'Como Ganhar Dinheiro em 2027: Tendências, IA e Estratégias Fiscais',
     summary:
-      'Prepare-se para as maiores oportunidades de 2027 combinando Inteligência Artificial, receita em moeda forte, renda passiva e isenção de IRRF até R$ 5.000.',
+      'Em 2027, quem ganha dinheiro online combina três frentes: serviços potencializados por inteligência artificial, receita em moeda forte com trabalho remoto internacional e construção de patrimônio com juros compostos. O guia mostra como pequenas empresas pagam de R$ 800,00 a R$ 4.000,00 por implantação de soluções de IA, mais manutenção mensal, como montar perfil e portfólio para vagas em dólar e euro, e a ordem segura em 4 degraus para transformar renda ativa em patrimônio: reserva de emergência, renda fixa isenta, aportes automáticos e contratos recorrentes. A parte fiscal usa a regra vigente desde 2026: isenção de IRRF até R$ 5.000,00 por mês na pessoa física (Lei nº 15.270/2025), com redutor gradual até R$ 7.350,00 — acima de R$ 7.500,00 por mês, o CNPJ no Simples Nacional com Fator R de 28% continua sendo a comparação a fazer. O plano em 4 trimestres fecha o guia: cortar vazamentos, faturar os primeiros R$ 1.500,00 a R$ 3.000,00 extras, formalizar e mirar contratos recorrentes.',
     bullets: [
-      'Serviços potencializados por IA e trabalho remoto internacional (USD/EUR) lideram o ganho por hora em 2027.',
-      'Direcionar parte da renda ativa para CDB/LCI e juros compostos constrói patrimônio no médio prazo.',
+      'Serviços potencializados por IA e trabalho remoto internacional (USD/EUR) lideram o ganho por hora em 2027: atendente de IA no WhatsApp, triagem de leads e agendamento automático são os serviços mais pedidos por pequenas empresas.',
+      'Direcionar parte da renda ativa para CDB/LCI e juros compostos constrói patrimônio no médio prazo: primeiro a reserva de 6 meses do custo fixo, depois renda fixa isenta (LCI/LCA) e títulos IPCA+, por fim aportes automáticos mensais.',
+      'Trabalho remoto internacional: perfil completo no LinkedIn em inglês com resultados mensuráveis, portfólio enxuto e conta PJ no Simples Nacional, com isenção de PIS, COFINS e ISS na exportação de serviços.',
+      'Isenção de IRRF até R$ 5.000,00: vigente desde 2026 e mantida no horizonte de 2027, ela economiza centenas de reais por mês para quem está nessa faixa, na CLT e no Carnê-Leão.',
+      'Plano em 4 trimestres: no 1º, cortar gastos e escolher a habilidade; no 2º, faturar R$ 1.500,00 a R$ 3.000,00 extras; no 3º, formalizar MEI ou Simples e direcionar 30% para reserva e renda fixa; no 4º, mirar contratos recorrentes em moeda forte.',
     ],
     faqs: [
       {
         q: 'O que muda nos impostos no comparativo 2026 × 2027?',
         a: 'A Lei nº 15.270/2025 já garante isenção de IRRF até R$ 5.000/mês na Pessoa Física em 2026 e segue em 2027, tornando essencial comparar CLT, MEI e Simples Nacional.',
+      },
+      {
+        q: 'Serviços com IA pagam mesmo em 2027?',
+        a: 'O guia mostra a faixa praticada para implantação em pequenas empresas (R$ 800,00 a R$ 4.000,00 por projeto, mais manutenção mensal) em serviços como atendente de IA no WhatsApp, triagem de leads e agendamento. O valor depende do porte do cliente e do resultado entregue — não há garantia de faturamento.',
+      },
+      {
+        q: 'Vale a pena receber em dólar trabalhando para fora?',
+        a: 'Receber em moeda forte protege contra a desvalorização do real e costuma pagar mais por hora que o mercado local. O caminho inclui LinkedIn em inglês, portfólio, conta PJ no Simples Nacional (isenção de PIS, COFINS e ISS na exportação) e conta global com spread abaixo de 1%.',
+      },
+      {
+        q: 'Como começo a investir o que ganho online?',
+        a: 'Na ordem do guia: primeiro a reserva de emergência de 6 meses do custo fixo em Tesouro Selic ou CDB 100%+ do CDI com liquidez diária; depois renda fixa isenta (LCI/LCA) e títulos IPCA+; por fim aportes automáticos mensais para aproveitar os juros compostos.',
       },
     ],
     popularSearches: [
@@ -1369,15 +1464,30 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'como-ganhar-renda-extra': {
     title: 'Como Ganhar Renda Extra no Tempo Livre ou Fins de Semana',
     summary:
-      'Ideias práticas para complementar o salário: aplicativos (Uber/99/iFood), venda de alimentos e revenda, cashback/milhas e horas extras CLT.',
+      'Renda extra é o dinheiro que entra além do salário CLT, no tempo livre ou nos fins de semana — e a melhor opção depende de quanto tempo você tem, do que já sabe fazer e de quanto pode investir para começar. Esta página simula sua meta mensal conforme a disponibilidade (dias úteis ou só fins de semana) e detalha as contas completas de cada caminho: aplicativos de transporte e entrega (Uber, 99, iFood), venda de alimentos e revenda, prestação de serviços nas horas vagas, cashback e milhas, e hora extra na CLT. Um exemplo resolvido: se sua meta é R$ 800,00 por mês e você só tem os 8 dias de fim de semana, precisa lucrar R$ 100,00 líquidos por dia — o simulador mostra o valor diário para qualquer meta e qualquer disponibilidade. A regra de ouro vale para todos os caminhos: desconte os custos invisíveis (combustível, manutenção, embalagem, taxas) antes de comemorar o faturamento.',
     bullets: [
-      'Calcule sua meta diária conforme sua disponibilidade (dias úteis ou apenas fins de semana).',
-      'Sempre desconte custos invisíveis (combustível, manutenção, embalagem e taxas) para medir o lucro líquido real.',
+      'Calcule sua meta diária conforme sua disponibilidade (dias úteis ou apenas fins de semana): R$ 800,00 por mês são R$ 100,00 por dia em 8 dias de fim de semana, ou cerca de R$ 36,36 por dia em 22 dias úteis.',
+      'Sempre desconte custos invisíveis (combustível, manutenção, embalagem e taxas) para medir o lucro líquido real: faturamento alto com custo alto pode valer menos que um bico simples sem custo nenhum.',
+      'Aplicativos: Uber e 99 exigem CNH com EAR (Exerce Atividade Remunerada); iFood de bike ou moto exige investimento menor e tem picos no almoço (11h30–14h) e no jantar (18h30–22h30), principalmente de sexta a domingo.',
+      'Venda de alimentos: dá para começar na própria cozinha com R$ 150,00 a R$ 500,00 de capital; some ingredientes + embalagem + 15% de energia/gás + taxas de maquininha ou iFood (até 27% com entrega) e busque margem líquida de 25% a 35%.',
+      'Hora extra CLT versus bico: uma hora extra de 100% no domingo ou feriado vale o dobro da hora normal e ainda gera reflexo no DSR, 13º salário, férias + 1/3 e FGTS — compare com o lucro líquido por hora do bico antes de trocar.',
     ],
     faqs: [
       {
         q: 'Vale mais a pena fazer hora extra na CLT ou pegar um bico fora?',
         a: 'Compare o valor líquido da sua hora extra CLT (com adicional de 50%/100% e reflexos) contra o lucro líquido por hora do bico externo.',
+      },
+      {
+        q: 'Quanto preciso lucrar por dia para ganhar R$ 800,00 de renda extra por mês?',
+        a: 'Depende dos dias disponíveis: só nos 8 dias de fim de semana, são R$ 100,00 líquidos por dia; em 22 dias úteis, cerca de R$ 36,36 por dia. Use o simulador da página para testar sua meta e sua disponibilidade.',
+      },
+      {
+        q: 'Preciso de CNH com EAR para trabalhar com aplicativos?',
+        a: 'Sim, para Uber, 99 e entregas motorizadas a CNH precisa ter a observação EAR (Exerce Atividade Remunerada), incluída no Detran. Para iFood de bicicleta, a exigência é menor — confira as regras atuais de cada aplicativo antes de começar.',
+      },
+      {
+        q: 'Cashback e milhas contam como renda extra?',
+        a: 'Não substituem uma fonte ativa de receita, mas otimizar gastos que você já teria (mercado, farmácia, contas, combustível) devolve de R$ 800,00 a R$ 3.000,00 por ano ao bolso, segundo o guia — sem horas extras de trabalho.',
       },
     ],
     popularSearches: [
@@ -1445,10 +1555,13 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'gerador-senhas': {
     title: 'Gerador de Senhas Seguras Aleatórias com Entropia (Web Crypto API)',
     summary:
-      'Crie senhas fortes e imprevisíveis de 6 a 64 caracteres diretamente no seu navegador, sem enviar nada pela internet.',
+      'Crie senhas fortes e imprevisíveis de 6 a 64 caracteres diretamente no seu navegador, sem enviar nada pela internet: toda a geração acontece localmente, com a Web Crypto API (window.crypto.getRandomValues). Você escolhe o tamanho e os tipos de caracteres — maiúsculas, minúsculas, números e símbolos — e o gerador mostra a entropia estimada em bits, que mede a resistência contra ataques de força bruta. Um exemplo resolvido: uma senha de 12 caracteres com letras maiúsculas, minúsculas e números tem cerca de 71 bits de entropia; com símbolos, chega a cerca de 79 bits; com 16 caracteres e os quatro tipos, passa de 100 bits. Senhas acima de 70 bits levam séculos para serem quebradas por tentativa e erro. Use uma senha diferente para cada conta importante (e-mail, banco, redes sociais) e guarde tudo num gerenciador de senhas — o gerador cria a senha, mas a segurança completa depende de não reutilizar a mesma senha em vários lugares. Para o e-mail principal e o banco, prefira 20 caracteres ou mais: a entropia passa de 130 bits e a senha continua fácil de copiar e colar.',
     bullets: [
-      'Use pelo menos 12 a 16 caracteres combinando letras maiúsculas, minúsculas, números e símbolos para superar 70 bits de entropia.',
+      'Use pelo menos 12 a 16 caracteres combinando letras maiúsculas, minúsculas, números e símbolos para superar 70 bits de entropia: 12 caracteres com os quatro tipos têm cerca de 79 bits, e 16 caracteres passam de 100 bits.',
       'Evite caracteres ambíguos (l, 1, I, O, 0) quando precisar digitar a senha manualmente em outro dispositivo.',
+      'Tamanho sob medida: 6 caracteres servem só para bloqueios temporários; para contas importantes use 16 ou mais — cada caractere a mais multiplica o tempo necessário para quebrar a senha.',
+      'Copie com um clique: o botão de copiar evita erros de digitação em senhas longas cheias de símbolos — cole direto no cadastro ou no gerenciador de senhas.',
+      'Nada sai do navegador: a senha é gerada com window.crypto.getRandomValues e nunca é enviada a servidor nenhum — nem esta página guarda as senhas que você criou.',
     ],
     faqs: [
       {
@@ -1458,6 +1571,18 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'O que significa entropia em bits?',
         a: 'Mede a resistência da senha contra ataques de força bruta. Senhas acima de 70 bits levam séculos para serem quebradas por tentativa e erro.',
+      },
+      {
+        q: 'Qual o tamanho ideal de senha?',
+        a: 'Para contas importantes, 16 caracteres ou mais com os quatro tipos de caracteres (cerca de 105 bits de entropia). O mínimo prático é 12 caracteres (cerca de 71 a 79 bits); abaixo disso, mesmo com símbolos, a senha fica vulnerável a ataques de força bruta.',
+      },
+      {
+        q: 'Devo trocar minha senha com frequência?',
+        a: 'A recomendação atual é trocar imediatamente se houver vazamento ou suspeita de acesso indevido — trocas periódicas forçadas sem motivo não aumentam a segurança. O que protege de verdade é senha longa, única por conta e autenticação em dois fatores ativada.',
+      },
+      {
+        q: 'Posso usar a mesma senha em vários sites?',
+        a: 'Não. Se um site vazar sua senha, todas as contas que usam a mesma ficam expostas. Gere uma senha diferente para cada serviço importante e guarde todas num gerenciador de senhas.',
       },
     ],
     popularSearches: [
@@ -1589,6 +1714,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'Salário mínimo 2026: R$ 1.621,00 — líquido de R$ 1.499,42 após INSS de R$ 121,58, sem IRRF.',
       'O piso é a base da primeira faixa do INSS (7,5%), da insalubridade (10%, 20% ou 40% do mínimo) e do piso do seguro-desemprego.',
       'Para 2027, o valor é apenas uma proposta do PLOA, aguardando Decreto Presidencial.',
+      'Como o mínimo afeta benefícios e cálculos: quem ganha o mínimo tem direito ao salário-família de R$ 67,54 por filho elegível (até 14 anos, ou qualquer idade se pessoa com deficiência), porque o salário de R$ 1.621,00 está abaixo do teto de R$ 1.980,38 (Portaria Interministerial MPS/MF nº 13/2026). O piso também é a base do seguro-desemprego (mínimo de 1 salário mínimo por parcela), do abono do PIS/Pasep (até 1 salário mínimo para quem recebeu em média até 2 mínimos) e da insalubridade: 10% (R$ 162,10), 20% (R$ 324,20) ou 40% (R$ 648,40) do mínimo, conforme o grau.',
     ],
     faqs: [
       {
@@ -1603,6 +1729,14 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         q: 'O que muda quando o salário mínimo é reajustado?',
         a: 'Mudam o piso salarial, a primeira faixa do INSS, o valor da insalubridade (10%, 20% ou 40% do mínimo), o salário-família, o piso do seguro-desemprego e o DAS-MEI, que inclui 5% do mínimo para o INSS.',
       },
+      {
+        q: 'Quem ganha salário mínimo recebe salário-família?',
+        a: 'Sim, se tiver filhos de até 14 anos (ou de qualquer idade, se pessoa com deficiência): o salário de R$ 1.621,00 está abaixo do teto de R$ 1.980,38, e o valor é de R$ 67,54 por filho elegível (Portaria Interministerial MPS/MF nº 13/2026). O benefício é pago pelo empregador junto com o salário.',
+      },
+      {
+        q: 'O que é calculado sobre o salário mínimo?',
+        a: 'A insalubridade (10%, 20% ou 40% do mínimo: R$ 162,10, R$ 324,20 ou R$ 648,40), o piso do seguro-desemprego (1 salário mínimo por parcela), o abono do PIS/Pasep (até 1 salário mínimo) e o DAS do MEI (5% do mínimo, R$ 81,05 de INSS). Por isso cada reajuste do piso mexe em vários benefícios ao mesmo tempo.',
+      },
     ],
     popularSearches: [
       { to: '/', label: 'Calculadora de Salário Líquido' },
@@ -1614,11 +1748,12 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'salario-liquido-2000': {
     title: 'Salário Líquido de R$ 2.000 em 2026 — Quanto Sobra?',
     summary:
-      'Com bruto de R$ 2.000,00, o INSS é de R$ 155,69 e o IRRF é zero em 2026, restando R$ 1.844,31 líquidos — sem dependentes e sem descontos opcionais.',
+      'R$ 2.000,00 é um salário típico de entrada no mercado formal — vagas de auxiliar, operador, atendente e jovem aprendiz efetivado — e fica R$ 379,00 acima do salário mínimo de 2026 (R$ 1.621,00). O único desconto é o INSS de R$ 155,69, porque o IRRF é zero nessa faixa desde a Lei nº 15.270/2025, que isenta rendimentos de até R$ 5.000,00 por mês. Sobram R$ 1.844,31 líquidos, e a empresa ainda deposita R$ 160,00 de FGTS por mês sem descontar do salário. Nesta página você vê o que esse salário vale em horas: a hora normal é R$ 9,09 e a hora extra de 50% é R$ 13,64, na jornada de 220 horas mensais.',
     bullets: [
-      'INSS de R$ 155,69 (alíquota efetiva de 7,78%) e IRRF de R$ 0,00: o rendimento está abaixo da isenção de R$ 5.000,00.',
-      'FGTS de R$ 160,00 por mês, depositado pela empresa sem descontar do salário.',
-      'Hora normal de R$ 9,09 e hora extra de 50% de R$ 13,64 (divisor 220).',
+      'INSS de R$ 155,69 (alíquota efetiva de 7,78%): o desconto cruza as duas primeiras faixas da tabela progressiva — 7,5% até R$ 1.621,00 e 9% na fatia até R$ 2.000,00.',
+      'IRRF zero com folga: com R$ 2.000,00 mensais você está R$ 3.000,00 abaixo do limite de isenção de R$ 5.000,00 da Lei nº 15.270/2025 — há margem para somar horas extras e adicionais sem chegar perto do imposto na fonte.',
+      'FGTS de R$ 160,00 por mês: depositado pela empresa, não desconta do salário — em 12 meses são R$ 1.920,00 acumulados, sem contar os rendimentos do fundo.',
+      'Hora extra e DSR: a hora normal é R$ 9,09 e a de 50% é R$ 13,64; num mês com 10 horas extras de 50%, o bruto sobe R$ 136,40 — use a calculadora de horas extras para o líquido exato com DSR.',
     ],
     faqs: [
       {
@@ -1626,8 +1761,20 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         a: 'R$ 1.844,31 líquidos: o desconto é só o INSS de R$ 155,69, pois o IRRF é zero até R$ 5.000,00 de rendimento (Lei nº 15.270/2025). A empresa ainda deposita R$ 160,00 de FGTS.',
       },
       {
-        q: 'Quem ganha R$ 2.000 paga Imposto de Renda?',
-        a: 'Não. Em 2026, quem ganha até R$ 5.000,00 não paga IRRF na fonte. O imposto só aparece a partir de R$ 5.000,01, com redução gradual até R$ 7.350,00.',
+        q: 'R$ 2.000,00 é um bom salário em 2026?',
+        a: 'Depende da cidade e do custo de vida: é R$ 379,00 acima do mínimo nacional e garante R$ 1.844,31 líquidos sem IRRF. Para comparar ofertas, olhe o líquido (não o bruto), os benefícios (vale-transporte, refeição, plano de saúde) e o custo do deslocamento.',
+      },
+      {
+        q: 'Quantas horas extras preciso para chegar a R$ 2.000,00 líquidos?',
+        a: 'Com bruto de R$ 2.000,00 o líquido é R$ 1.844,31 — faltam R$ 155,69. Cada hora extra de 50% soma R$ 13,64 ao bruto, então cerca de 12 a 13 horas extras no mês elevam o líquido para perto de R$ 2.000,00; o valor exato depende do DSR, que o simulador de horas extras calcula.',
+      },
+      {
+        q: 'O FGTS de quem ganha R$ 2.000,00 acumula quanto em um ano?',
+        a: 'R$ 160,00 por mês, ou R$ 1.920,00 em 12 meses, sem contar os rendimentos do fundo. O valor não desconta do salário: é um depósito da empresa, sacável nas hipóteses da Lei nº 8.036/1990, como demissão sem justa causa e compra da casa própria.',
+      },
+      {
+        q: 'Vale a pena trocar R$ 2.000,00 CLT por R$ 2.000,00 como MEI?',
+        a: 'Na CLT, R$ 2.000,00 rendem R$ 1.844,31 líquidos mais FGTS, 13º, férias e seguro-desemprego. Como MEI, os mesmos R$ 2.000,00 brutos não têm esses direitos — compare o líquido com benefícios antes de trocar, e simule os dois cenários nas calculadoras do site.',
       },
     ],
     popularSearches: [
@@ -1640,11 +1787,12 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'salario-liquido-3000': {
     title: 'Salário Líquido de R$ 3.000 em 2026 — Quanto Sobra?',
     summary:
-      'Com bruto de R$ 3.000,00, o INSS é de R$ 248,60 e o IRRF é zero em 2026, restando R$ 2.751,40 líquidos — sem dependentes e sem descontos opcionais.',
+      'R$ 3.000,00 é o salário de quem já passou da faixa de entrada: analista júnior, técnico, vendedor comissionado ou supervisor de equipe pequena. O INSS é de R$ 248,60 e o IRRF continua zero, porque a isenção da Lei nº 15.270/2025 vai até R$ 5.000,00 por mês — sobram R$ 2.751,40 líquidos. Comparado a um bruto de R$ 2.000,00, são R$ 1.000,00 a mais no bruto e R$ 907,09 a mais no bolso: a diferença de R$ 92,91 é o INSS progressivo (9% e 12%) sobre a fatia adicional. A empresa deposita R$ 240,00 de FGTS por mês, e a hora normal vale R$ 13,64 — a hora extra de 50%, que valia R$ 13,64 para quem ganha R$ 2.000,00, aqui vale R$ 20,45.',
     bullets: [
-      'INSS de R$ 248,60 (alíquota efetiva de 8,29%) e IRRF de R$ 0,00: o rendimento está abaixo da isenção de R$ 5.000,00.',
-      'FGTS de R$ 240,00 por mês, depositado pela empresa sem descontar do salário.',
-      'Hora normal de R$ 13,64 e hora extra de 50% de R$ 20,45 (divisor 220).',
+      'INSS de R$ 248,60 (alíquota efetiva de 8,29%): o desconto cruza três faixas — 7,5% até R$ 1.621,00, 9% até R$ 2.902,84 e 12% na fatia final até R$ 3.000,00.',
+      'IRRF zero até R$ 5.000,00: ainda faltam R$ 2.000,00 de folga até o limite da isenção da Lei nº 15.270/2025 — comissões e horas extras cabem nessa margem sem gerar imposto na fonte.',
+      'FGTS de R$ 240,00 por mês: depositado pela empresa, não desconta do salário — em 12 meses são R$ 2.880,00 acumulados, sem contar os rendimentos do fundo.',
+      'Hora normal de R$ 13,64 e hora extra de 50% de R$ 20,45 (divisor 220): 10 horas extras de 50% no mês somam R$ 204,50 ao bruto — use a calculadora de horas extras para o líquido exato com DSR.',
     ],
     faqs: [
       {
@@ -1652,8 +1800,20 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
         a: 'R$ 2.751,40 líquidos: o desconto é só o INSS de R$ 248,60, pois o IRRF é zero até R$ 5.000,00 de rendimento (Lei nº 15.270/2025). A empresa ainda deposita R$ 240,00 de FGTS.',
       },
       {
-        q: 'Quem ganha R$ 3.000 paga Imposto de Renda?',
-        a: 'Não. Em 2026, quem ganha até R$ 5.000,00 não paga IRRF na fonte. O imposto só aparece a partir de R$ 5.000,01, com redução gradual até R$ 7.350,00.',
+        q: 'Por que o líquido de R$ 3.000,00 não é R$ 1.000,00 maior que o de R$ 2.000,00?',
+        a: 'Porque o INSS é progressivo: entre R$ 2.000,00 e R$ 3.000,00 incidem 9% e depois 12% sobre a fatia adicional, somando R$ 92,91 a mais de desconto. O líquido sobe R$ 907,09 — de R$ 1.844,31 para R$ 2.751,40 — e o IRRF continua zero nos dois casos.',
+      },
+      {
+        q: 'Quem ganha R$ 3.000,00 paga Imposto de Renda?',
+        a: 'Não paga IRRF na fonte em 2026: a Lei nº 15.270/2025 isenta rendimentos de até R$ 5.000,00 por mês, e R$ 3.000,00 está R$ 2.000,00 abaixo desse limite. O imposto só começa a aparecer acima de R$ 5.000,00, com redutor gradual até R$ 7.350,00.',
+      },
+      {
+        q: 'Comissões contam para o salário líquido de R$ 3.000,00?',
+        a: 'Sim: comissões integram a remuneração e sofrem INSS e, se houver, IRRF no mês do pagamento. Um mês com R$ 500,00 de comissão sobre o bruto de R$ 3.000,00 leva o bruto a R$ 3.500,00 — simule o mês com comissão na calculadora principal para ver o líquido exato.',
+      },
+      {
+        q: 'Quanto acumula de FGTS quem ganha R$ 3.000,00?',
+        a: 'R$ 240,00 por mês, ou R$ 2.880,00 em 12 meses, sem contar os rendimentos do fundo. O depósito é da empresa e não desconta do salário; o saque segue as hipóteses da Lei nº 8.036/1990, como demissão sem justa causa e compra da casa própria.',
       },
     ],
     popularSearches: [
@@ -1666,11 +1826,12 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'salario-liquido-5000': {
     title: 'Salário Líquido de R$ 5.000 em 2026 — Quanto Sobra?',
     summary:
-      'Com bruto de R$ 5.000,00, o INSS é de R$ 501,51 e o IRRF é zero em 2026, restando R$ 4.498,49 líquidos — o maior salário totalmente isento de IRRF, sem dependentes.',
+      'R$ 5.000,00 é o maior salário totalmente isento de IRRF em 2026: o limite exato da isenção da Lei nº 15.270/2025. O único desconto é o INSS de R$ 501,51, e sobram R$ 4.498,49 líquidos — sem dependentes e sem descontos opcionais. É a faixa de analistas plenos, coordenadores e profissionais com alguns anos de experiência, e também o ponto em que a conta muda: a partir de R$ 5.000,01 o redutor diminui e o IRRF aparece, mas o líquido continua subindo, porque o imposto incide só sobre a fatia excedente. A empresa deposita R$ 400,00 de FGTS por mês, a hora normal vale R$ 22,73 e a hora extra de 50% vale R$ 34,09.',
     bullets: [
       'INSS de R$ 501,51 (alíquota efetiva de 10,03%) e IRRF de R$ 0,00: é o limite exato da isenção da Lei nº 15.270/2025.',
       'A partir de R$ 5.000,01 o redutor diminui e o IRRF aparece: em R$ 6.000,00 o imposto já é de R$ 385,10.',
-      'FGTS de R$ 400,00 por mês, depositado pela empresa sem descontar do salário.',
+      'FGTS de R$ 400,00 por mês, depositado pela empresa sem descontar do salário: em 12 meses são R$ 4.800,00 acumulados, sem contar os rendimentos do fundo.',
+      'Hora normal de R$ 22,73 e hora extra de 50% de R$ 34,09 (divisor 220): 10 horas extras de 50% no mês somam R$ 340,90 ao bruto — simule o líquido exato com DSR na calculadora de horas extras.',
     ],
     faqs: [
       {
@@ -1680,6 +1841,18 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'O que acontece se o salário passar de R$ 5.000?',
         a: 'Entre R$ 5.000,01 e R$ 7.350,00 vale o redutor linear da Lei nº 15.270/2025, que reduz o imposto gradualmente. Em R$ 6.000,00, por exemplo, o IRRF já é de R$ 385,10 e o líquido é de R$ 4.973,39 — só R$ 474,90 a mais que em R$ 5.000,00.',
+      },
+      {
+        q: 'R$ 5.000,00 é o maior salário isento de IRRF em 2026?',
+        a: 'Sim: é o limite exato da isenção da Lei nº 15.270/2025. Até R$ 5.000,00 o IRRF é zero; a partir de R$ 5.000,01 entra o redutor linear, que reduz o imposto gradualmente até R$ 7.350,00, quando o IRRF passa a valer integralmente pela tabela.',
+      },
+      {
+        q: 'Vale a pena pedir aumento de R$ 5.000,00 para R$ 6.000,00?',
+        a: 'Sim: o líquido vai de R$ 4.498,49 para R$ 4.973,39 — R$ 474,90 a mais no bolso. O aumento de R$ 1.000,00 no bruto perde R$ 140,00 para o INSS e R$ 385,10 para o IRRF, mas o líquido sempre sobe, porque o imposto incide só sobre a fatia excedente.',
+      },
+      {
+        q: 'Como ficam 13º e férias de quem ganha R$ 5.000,00?',
+        a: 'O 13º e as férias seguem o mesmo cálculo: INSS progressivo e IRRF zero até R$ 5.000,00 de base no mês. Nas férias, o terço constitucional (R$ 1.666,67 sobre R$ 5.000,00) eleva a base do mês para R$ 6.666,67, e aí o IRRF aparece — simule nas calculadoras de férias e de 13º salário.',
       },
     ],
     popularSearches: [
@@ -1692,11 +1865,12 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
   'salario-liquido-10000': {
     title: 'Salário Líquido de R$ 10.000 em 2026 — Quanto Sobra?',
     summary:
-      'Com bruto de R$ 10.000,00, o INSS trava em R$ 988,09 (teto) e o IRRF é de R$ 1.569,55, restando R$ 7.442,36 líquidos — sem dependentes e sem descontos opcionais.',
+      'R$ 10.000,00 é a faixa de gerentes, especialistas seniores e profissionais liberais com carteira assinada — e a primeira em que os dois descontos pesam juntos: o INSS trava em R$ 988,09 (teto de R$ 8.475,55) e o IRRF é de R$ 1.569,55, restando R$ 7.442,36 líquidos. A carga total é de R$ 2.557,64, ou 25,58% do bruto, e a partir daqui a lógica inverte: o INSS não cresce mais, então cada real a mais no bruto é tributado só pelo IRRF, a 27,5% — de cada R$ 100,00 de aumento, R$ 72,50 chegam ao bolso. A empresa deposita R$ 800,00 de FGTS por mês, a hora normal vale R$ 45,45 e a hora extra de 50% vale R$ 68,18.',
     bullets: [
       'INSS de R$ 988,09, o máximo permitido (teto de R$ 8.475,55), e IRRF de R$ 1.569,55 — carga total de 25,58% do bruto.',
       'Acima do teto, o INSS não cresce mais: qualquer aumento do bruto é tributado só pelo IRRF, a 27,5%.',
-      'FGTS de R$ 800,00 por mês, depositado pela empresa sem descontar do salário.',
+      'FGTS de R$ 800,00 por mês, depositado pela empresa sem descontar do salário: em 12 meses são R$ 9.600,00 acumulados, sem contar os rendimentos do fundo.',
+      'Hora normal de R$ 45,45 e hora extra de 50% de R$ 68,18 (divisor 220): 10 horas extras de 50% no mês somam R$ 681,80 ao bruto, e o líquido sobe cerca de R$ 494,00 após o IRRF de 27,5% — simule o valor exato com DSR na calculadora de horas extras.',
     ],
     faqs: [
       {
@@ -1706,6 +1880,18 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Por que o INSS de quem ganha R$ 10.000 não é 14% do salário?',
         a: 'Porque o INSS é progressivo por faixas e trava no teto de R$ 8.475,55: o desconto máximo é sempre R$ 988,09 por mês, qualquer que seja o salário acima do teto. A alíquota efetiva em R$ 10.000,00 é de 9,88%.',
+      },
+      {
+        q: 'A cada R$ 100,00 a mais no bruto, quanto sobra no bolso?',
+        a: 'Acima do teto do INSS, cada R$ 100,00 a mais no bruto paga só IRRF a 27,5%: sobram R$ 72,50 líquidos. O INSS não cresce mais, e o FGTS sobe R$ 8,00 por mês a cada R$ 100,00 — sem descontar do salário.',
+      },
+      {
+        q: 'Quem ganha R$ 10.000,00 tem direito a salário-família?',
+        a: 'Não: o teto do salário-família é R$ 1.980,38 (Portaria Interministerial MPS/MF nº 13/2026), muito abaixo de R$ 10.000,00. O benefício só vale para salários até esse teto, com R$ 67,54 por filho elegível.',
+      },
+      {
+        q: 'Como reduzir o IRRF de quem ganha R$ 10.000,00?',
+        a: 'Na fonte, cada dependente reduz a base em R$ 189,59 e a pensão alimentícia judicial também é dedutível. Previdência privada (PGBL) até 12% da renda tributável só abate no ajuste anual, não no mês. Simule dependentes e pensão na calculadora principal.',
       },
     ],
     popularSearches: [

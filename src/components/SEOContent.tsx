@@ -24,6 +24,7 @@ import Schema from './Schema';
 import AdUnit from './AdUnit';
 import { ADSENSE_SLOTS } from '../config/adSlots';
 import { ROUTE_GUIDES } from '../data/routeGuides';
+import { ROUTE_FOUNDATIONS } from '../data/routeFoundations';
 import { CATEGORY_BLOG_ARTICLES } from '../data/categoryArticles';
 import { ROUTE_DEEP_CONTENT } from '../data/routeDeepContent';
 
@@ -971,13 +972,23 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         ]
       : []),
   ];
+  // B2 (AdSense): teto de 3 FAQs genéricas por página. Antes o pool completava
+  // o FAQ até 10 itens, o que exibia as mesmas perguntas neutras em quase
+  // todas as páginas (528 instâncias medidas na auditoria) e poluía o
+  // FAQPage JSON-LD. As FAQs próprias da rota (rawFaqs) nunca são cortadas.
+  // O teto total de 10 é mantido: rotas que já têm 10 FAQs próprias não
+  // ganham nenhuma genérica (antes também não ganhavam).
+  const MAX_GENERIC_FAQS = 3;
+  const MAX_TOTAL_FAQS = 10;
   const seenQuestions = new Set(rawFaqs.map((item) => item.q));
   const faqs = [...rawFaqs];
+  let genericFaqCount = 0;
   for (const extra of EXTRA_FAQS_POOL) {
-    if (faqs.length >= 10) break;
+    if (genericFaqCount >= MAX_GENERIC_FAQS || faqs.length >= MAX_TOTAL_FAQS) break;
     if (!seenQuestions.has(extra.q)) {
       faqs.push(extra);
       seenQuestions.add(extra.q);
+      genericFaqCount += 1;
     }
   }
 
@@ -999,6 +1010,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           <p className="text-slate-600 mt-3 leading-relaxed text-sm md:text-base">
             O <strong>Salário Líquido {ACTIVE_YEAR}</strong> representa o valor disponível após os descontos progressivos do <strong>INSS</strong> (teto de <strong>{formatCurrency(INSS_CEILING)}</strong> e salário mínimo de <strong>{formatCurrency(MINIMUM_WAGE)}</strong>) e do <strong>IRRF</strong>, que garante <strong>isenção total até R$ 5.000,00</strong> e redutor linear até <strong>R$ 7.350,00</strong> pela Lei nº 15.270/2025.
           </p>
+        {/* B2-EDITORIAL: salary — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Digite o salário bruto e ajuste os campos da simulação — dependentes para o IRPF, salário-família quando houver filhos elegíveis, vale-transporte, plano de saúde e outros descontos — e a calculadora mostra, item por item, quanto sai de INSS progressivo, quanto sai de IRRF com o redutor da lei, quanto a empresa deposita de FGTS e, principalmente, quanto sobra de salário líquido no fim do mês. Use o resultado para conferir o holerite antes de questionar um desconto, comparar duas propostas com o mesmo valor nominal, negociar um aumento sabendo o ganho real ou planejar o orçamento com o valor que de fato cai na conta. Lembre-se de que o FGTS não é desconto do trabalhador e de que a simulação usa os parâmetros oficiais do ano vigente, sem substituir a folha de pagamento da empresa.
+        </p>
         </header>
 
         <div className="responsive-table-wrap rounded-2xl border border-slate-200">
@@ -1037,6 +1052,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           A cada 12 meses trabalhados, o empregado conquista férias remuneradas acrescidas de <strong>1/3 constitucional (+33,33%)</strong>. Pela CLT, até 1/3 do período pode ser convertido em <strong>abono pecuniário</strong> (isento de INSS e IRRF), e eventuais faltas injustificadas seguem a escala do Art. 130 da CLT.
         </p>
+        {/* B2-EDITORIAL: vacation — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe o salário bruto, quantos dias de férias vai tirar, se pretende vender parte do período e se quer adiantar o 13º, e a calculadora separa o valor das férias, o adicional de um terço, os descontos de INSS e IRRF e o valor líquido a receber antes do descanso. O resultado ajuda a decidir se vale a pena vender até dez dias, a conferir se a empresa pagou o valor certo e na data certa e a planejar as despesas da viagem sem contar com dinheiro que ainda não entrou. Atenção às faltas injustificadas, que reduzem os dias de direito, e ao fracionamento, que permite dividir as férias em até três períodos, desde que um deles tenha ao menos quatorze dias corridos.
+        </p>
         <p className="text-sm text-slate-600">
           Aproveite também para simular seu <InternalLink to="/decimo-terceiro" label={`13º Salário ${ACTIVE_YEAR}`} /> ou planejar uma possível <InternalLink to="/rescisao" label="Rescisão Trabalhista" />.
         </p>
@@ -1048,6 +1067,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Instituído pela Lei nº 4.090/62, o 13º garante 1/12 avo por mês com 15+ dias de serviço. A <strong>1ª parcela</strong> paga exatamente 50% do bruto sem descontos até 30 de novembro; na <strong>2ª parcela</strong> (até 20 de dezembro) incidem o INSS {ACTIVE_YEAR} e o IRRF exclusivo na fonte com o redutor da Lei nº 15.270/2025.
         </p>
+        {/* B2-EDITORIAL: thirteenth — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe o salário bruto e quantos meses trabalhou no ano, com direito a considerar frações de quinze dias ou mais como mês cheio, e a calculadora divide o 13º nas duas parcelas previstas em lei, mostrando o valor bruto de cada uma, os descontos incidentes apenas na segunda e o total líquido a receber. Use o resultado para planejar as despesas de fim de ano, decidir entre quitar dívidas, montar uma reserva ou antecipar parcelas, e para conferir se a empresa pagou a primeira parcela sem descontos e a segunda com os descontos corretos. Quem foi admitido no meio do ano recebe apenas o valor proporcional aos meses trabalhados, e afastamentos podem alterar a contagem.
+        </p>
       </article>
     ),
     termination: (
@@ -1055,6 +1078,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <h2 className="text-2xl font-black text-slate-800">Guia Completo de Rescisão Trabalhista (TRCT) {ACTIVE_YEAR}</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Na demissão sem justa causa, somam-se saldo de salário, aviso prévio proporcional (30 a 90 dias pela Lei nº 12.506/2011), férias + 1/3 (proporcionais e vencidas, inclusive em dobro pelo Art. 137), 13º proporcional, multa de 40% do FGTS e direito ao <InternalLink to="/seguro-desemprego" label={`Seguro-Desemprego ${ACTIVE_YEAR}`} />.
+        </p>
+        {/* B2-EDITORIAL: termination — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Escolha o motivo do desligamento, informe as datas de admissão e saída, o salário bruto e as condições do aviso prévio, e a calculadora detalha cada verba da rescisão: saldo de salário, aviso prévio, férias vencidas e proporcionais com o adicional de um terço, 13º proporcional, multa do FGTS e o direito ao seguro-desemprego quando aplicável. O resultado serve para conferir o termo de rescisão antes de assinar, comparar o que se perde ao pedir demissão em relação à dispensa sem justa causa e planejar as finanças do período sem renda. Lembre-se de que a empresa tem prazo legal para quitar as verbas e de que os valores exibidos são estimativas que não substituem o cálculo oficial da folha.
         </p>
       </article>
     ),
@@ -1064,6 +1091,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           O valor das 3, 4 ou 5 parcelas varia conforme a média dos últimos 3 salários brutos anteriores à dispensa sem justa causa, garantindo o piso nacional de {formatCurrency(UNEMPLOYMENT_MIN_VALUE)} até o teto oficial de {formatCurrency(UNEMPLOYMENT_MAX_VALUE)} em {ACTIVE_YEAR}.
         </p>
+        {/* B2-EDITORIAL: unemployment — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe a média dos três últimos salários brutos, os meses trabalhados e quantas vezes já solicitou o benefício, e a calculadora indica quantas parcelas você tem direito a receber e o valor de cada uma, respeitando o piso e o teto oficiais do ano vigente. O resultado ajuda a planejar o orçamento dos meses sem renda, a entender como o tempo de trabalho altera a quantidade de parcelas e a conferir se o valor aprovado pelo órgão responsável corresponde ao cálculo esperado. O requerimento deve ser feito dentro do prazo legal após a dispensa, e o pagamento depende do cumprimento da carência mínima, que varia conforme o número da solicitação.
+        </p>
       </article>
     ),
     overtime: (
@@ -1071,6 +1102,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <h2 className="text-2xl font-black text-slate-800">Como Calcular Horas Extras, Noturno (52m30s) e DSR em {ACTIVE_YEAR}</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Cada hora extra em dias úteis vale no mínimo <strong>+50%</strong> e em domingos/feriados <strong>+100%</strong> sobre a hora normal (salário ÷ 220h). O adicional noturno urbano acrescenta +20% e considera a hora ficta reduzida de <strong>52m30s</strong> (fator 60/52,5), refletindo ainda sobre DSR, FGTS (8%), férias e 13º.
+        </p>
+        {/* B2-EDITORIAL: overtime — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe o salário bruto, a jornada mensal e a quantidade de horas extras a cinquenta por cento, a cem por cento, noturnas, de sobreaviso e de intervalo suprimido, e a calculadora mostra o valor de cada tipo de hora, o reflexo no descanso semanal remunerado e o total líquido de extras a receber. O resultado ajuda a conferir se o holerite pagou todas as horas registradas no ponto, a decidir entre receber as horas ou acumulá-las em banco de horas e a entender por que a hora noturna vale mais, já que a hora ficta reduzida aumenta a quantidade de horas contadas. Horas extras habituais ainda refletem em férias, 13º e FGTS, o que torna a conferência mensal ainda mais importante.
         </p>
       </article>
     ),
@@ -1080,6 +1115,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Todos os meses o empregador deposita 8% do salário bruto na conta vinculada da Caixa (2% para Jovem Aprendiz). Ao escolher entre Saque-Rescisão e Saque-Aniversário (7 faixas progressivas da Lei nº 13.932/2019), avalie o impacto sobre eventual demissão e a carência de 25 meses para reversão.
         </p>
+        {/* B2-EDITORIAL: fgts — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe o salário bruto e o saldo atual da conta vinculada, e a calculadora projeta o depósito mensal de oito por cento feito pela empresa, a evolução do saldo ao longo dos meses e o valor disponível em cada modalidade de saque. O resultado ajuda a decidir entre manter o saque-rescisão, que libera todo o saldo na demissão sem justa causa com a multa, e aderir ao saque-aniversário, que antecipa uma parte do saldo todo ano mas limita o saque na demissão. Avalie com calma, porque voltar ao saque-rescisão exige cumprir uma carência, e lembre-se de que o depósito do FGTS não é desconto no seu salário.
+        </p>
       </article>
     ),
     pis: (
@@ -1088,6 +1127,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Com a Emenda Constitucional nº 135/2024, o limite de renda para o Abono Salarial pago em <strong>{ACTIVE_YEAR}</strong> (referente ao ano-base <strong>{PIS_BASE_YEAR}</strong>) passou a ser corrigido pelo INPC, com limite de elegibilidade em <strong>{formatCurrency(PIS_INCOME_LIMIT)}</strong> de média mensal. O benefício máximo acompanha o salário mínimo {ACTIVE_YEAR} (<strong>{formatCurrency(PIS_MAX_VALUE)}</strong>).
         </p>
+        {/* B2-EDITORIAL: pis — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe a média salarial do ano-base, quantos meses trabalhou com carteira assinada naquele ano e há quanto tempo está cadastrado, e a calculadora verifica se você cumpre os critérios do abono salarial e estima o valor proporcional aos meses trabalhados, limitado a um salário mínimo. O resultado ajuda a saber se vale a pena procurar o pagamento, em qual mês ele cai conforme o mês de nascimento e qual instituição paga o benefício, se a Caixa para trabalhadores da iniciativa privada ou o Banco do Brasil para servidores públicos. Confira também se o empregador informou corretamente seus dados, pois divergências no cadastro são a causa mais comum de benefício não liberado.
+        </p>
       </article>
     ),
     consigned: (
@@ -1095,6 +1138,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <h2 className="text-2xl font-black text-slate-800">Margem Consignável CLT {ACTIVE_YEAR} (Lei nº 14.431/2022)</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           A legislação permite comprometer até <strong>35% da remuneração líquida</strong> com parcelas de empréstimo pessoal consignado e <strong>5% adicionais</strong> exclusivos para cartão de crédito consignado.
+        </p>
+        {/* B2-EDITORIAL: consigned — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe o salário líquido e as parcelas de empréstimos consignados que você já paga, e a calculadora mostra quanto da sua margem consignável ainda está livre, qual o valor máximo da parcela que cabe no seu salário e quanto você consegue contratar sem estourar o limite legal. O resultado ajuda a decidir se um novo empréstimo cabe no orçamento, a comparar propostas de bancos diferentes antes de assinar e a evitar comprometer uma parte grande demais da renda com dívidas descontadas direto na folha. Lembre-se de que a parcela é descontada automaticamente todo mês, então qualquer imprevisto pesa mais quando a margem já está quase toda usada.
         </p>
       </article>
     ),
@@ -1105,6 +1152,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           A portabilidade permite migrar seu empréstimo consignado (CLT, INSS ou Servidor) para outro banco com
           taxa de juros menor, reduzindo o valor da parcela ou o prazo total sem cobrança de multa rescisória.
         </p>
+        {/* B2-EDITORIAL: consigned_portability — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe o saldo devedor atual, a taxa de juros do contrato vigente, a taxa oferecida pelo outro banco e o prazo restante, e a calculadora compara a parcela atual com a nova parcela, mostrando a economia mensal e o total economizado até a quitação. O resultado ajuda a decidir se a troca vale a pena, a negociar uma taxa melhor com o banco atual usando a proposta concorrente como argumento e a conferir se não há custos escondidos na migração. Compare sempre o custo total da operação, e não apenas a taxa anunciada, e lembre-se de que a portabilidade é um direito seu, sem multa contratual nem cobrança de taxa de abertura de crédito.
+        </p>
       </article>
     ),
     compare: (
@@ -1112,6 +1163,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <h2 className="text-2xl font-black text-slate-800">CLT vs PJ em {ACTIVE_YEAR}: MEI (DAS {formatCurrency(MEI_DAS_SERVICES)}), Fator R e Equilíbrio Anual</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Com o salário mínimo vigente de {formatCurrency(MINIMUM_WAGE)} em {ACTIVE_YEAR}, o DAS-MEI de serviços é de <strong>{formatCurrency(MEI_DAS_SERVICES)}</strong> mensais. Acima do teto anual de R$ 81.000,00, prestadores migram para o Simples Nacional, onde o <strong>Fator R (pró-labore de 28%)</strong> reduz a tributação inicial de 15,5% (Anexo V) para 6% (Anexo III).
+        </p>
+        {/* B2-EDITORIAL: compare — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe o salário CLT com os benefícios oferecidos e a proposta como pessoa jurídica com o regime tributário pretendido, e o comparador calcula o equivalente líquido mensal e anual de cada opção, somando 13º, férias com o adicional, FGTS e impostos de um lado e tributos, contador e provisões do outro. O resultado ajuda a enxergar além do valor nominal da proposta, a descobrir a partir de qual remuneração a pessoa jurídica passa a compensar e a negociar benefícios ou valores com números na mão. Considere também o que não aparece na conta, como estabilidade, plano de saúde, auxílio e a segurança de ter os direitos trabalhistas garantidos.
         </p>
       </article>
     ),
@@ -1121,6 +1176,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           A Lei nº 15.270/2025 garante em {ACTIVE_YEAR} o redutor que zera o IRRF até <strong>R$ 5.000,00/mês</strong> (e, no ajuste anual, até R$ 60.000/ano, com redutor próprio de até R$ 2.694,15) e reduz linearmente o tributo até <strong>R$ 7.350,00</strong>, compensado pela alíquota mínima progressiva (até 10%) para rendimentos anuais acima de R$ 600 mil e retenção sobre lucros acima de R$ 50 mil/mês.
         </p>
+        {/* B2-EDITORIAL: irpf — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe o rendimento mensal, o desconto de INSS, o número de dependentes, a pensão alimentícia e outras deduções, e o simulador mostra a base de cálculo, o imposto retido na fonte e a alíquota efetiva, já aplicando a isenção para rendimentos até cinco mil reais e o redutor gradual previsto em lei. O resultado ajuda a conferir se o desconto no holerite está correto, a entender quanto cada dependente reduz o imposto e a planejar o impacto de um aumento salarial no valor retido todo mês. Lembre-se de que a simulação é mensal e não substitui a declaração anual de ajuste, na qual deduções como despesas médicas e educação também entram na conta.
+        </p>
       </article>
     ),
     employer_cost: (
@@ -1129,6 +1188,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           O custo total varia drasticamente entre empresas do <strong>Simples Nacional Anexos I/III/V</strong> (dispensadas dos 20% de INSS patronal, RAT e 5,8% de Terceiros) e empresas do <strong>Lucro Presumido / Lucro Real</strong>, nas quais encargos + provisões mensais de 13º, férias e multa de FGTS elevam o desembolso em cerca de 68% a 74% antes dos benefícios.
         </p>
+        {/* B2-EDITORIAL: employer_cost — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Informe o salário bruto, o regime tributário da empresa e os benefícios oferecidos, e a calculadora soma encargos patronais, provisões mensais de 13º e férias com o adicional, reserva para a multa do FGTS e o custo dos benefícios, mostrando o custo total mensal e anual de cada funcionário. O resultado ajuda a precificar uma contratação antes de abrir a vaga, a comparar o custo entre regimes tributários, a planejar o orçamento do time ao longo do ano e a entender por que o valor desembolsado pela empresa é bem maior do que o salário que aparece na carteira. Os valores são estimativas e a confirmação final deve ser feita com o contador responsável pela folha.
+        </p>
       </article>
     ),
     tables: (
@@ -1136,6 +1199,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <h2 className="text-2xl font-black text-slate-800">Tabelas Oficiais de {ACTIVE_YEAR} e Comparativo 2026 × 2027</h2>
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Esta página centraliza os parâmetros oficiais vigentes em <strong>{ACTIVE_YEAR}</strong> — faixas do <strong>INSS</strong>, tabela e redutor do <strong>IRRF (Lei nº 15.270/2025)</strong>, <strong>Seguro-Desemprego</strong>, <strong>PIS/PASEP (EC nº 135/2024)</strong> e <strong>DAS-MEI</strong> — além de apresentar separadamente o comparativo completo das mudanças e previsões para {COMPARATIVE_YEAR}.
+        </p>
+        {/* B2-EDITORIAL: tables — parágrafo editorial próprio do pilar (80–150 palavras). */}
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Use esta página como referência rápida sempre que precisar conferir um desconto no holerite ou planejar uma simulação: escolha a faixa do seu salário e veja a alíquota progressiva do INSS, a tabela do IRRF com o redutor que garante isenção até cinco mil reais, as faixas do seguro-desemprego, o limite de renda do PIS e os valores do DAS-MEI, todos com os parâmetros oficiais do ano vigente. O comparativo com o ano seguinte fica em uma seção separada, para que as projeções não se misturem com os valores que valem hoje. Consulte as tabelas antes de aceitar um desconto que pareça errado e guarde a página como referência para as próximas simulações.
         </p>
       </article>
     ),
@@ -1429,6 +1496,24 @@ const SEOContent: React.FC<Props> = ({ view }) => {
             // rotas agora ficam só com o resumo da categoria (1 parágrafo + link para a página-pilar) abaixo.
             null
           ))}
+
+        {/* B2 (AdSense): fundação da rota — o bloco "O que é…?" de
+            ROUTE_FOUNDATIONS era código morto (nunca importado) e agora
+            adiciona 39–75 palavras únicas por rota. Renderiza só quando a
+            rota tem fundação; rotas sem entrada seguem sem o bloco. */}
+        {(() => {
+          const foundation = ROUTE_FOUNDATIONS[view];
+          if (!foundation) return null;
+          return (
+            <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8 space-y-3">
+              <h3 className="text-base sm:text-lg font-black text-slate-800">{foundation.whatIsTitle}</h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{foundation.whatIsBody}</p>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <strong className="text-slate-800">Quem usa:</strong> {foundation.whoHasRightOrUses}
+              </p>
+            </section>
+          );
+        })()}
 
         {/* COMO INTERPRETAR E ERROS COMUNS (TODAS AS 54 ROTAS) */}
         <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-8 grid grid-cols-1 lg:grid-cols-2 gap-5">

@@ -120,7 +120,7 @@ const PasswordGeneratorView = lazyRouteView(['/gerador-senhas'], () => import('.
 const WaterBillView = lazyRouteView(['/consumo-agua'], () => import('./components/views/WaterBillView'));
 const PrivacyView = lazyRouteView(['/politica-privacidade'], () => import('./components/views/PrivacyView'));
 const Seasonal2027View = lazyRouteView(['/salario-minimo-2027', '/tabela-inss-2027', '/salario-liquido-2027'], () => import('./components/views/Seasonal2027View'));
-const GuideArticleView = lazyRouteView(['/guia/salario-liquido-2026', '/guia/ferias-clt', '/guia/decimo-terceiro-2026', '/guia/rescisao-clt', '/guia/horas-extras-dsr'], () => import('./components/views/GuideArticleView'));
+const GuideArticleView = lazyRouteView(['/guia/salario-liquido-2026', '/guia/ferias-clt', '/guia/decimo-terceiro-2026', '/guia/rescisao-clt', '/guia/horas-extras-dsr', '/guia/jovem-aprendiz'], () => import('./components/views/GuideArticleView'));
 const GuidesIndexView = lazyRouteView(['/guias'], () => import('./components/views/GuidesIndexView'));
 const ReverseSalaryView = lazyRouteView(['/salario-bruto-reverso'], () => import('./components/views/ReverseSalaryView'));
 const RetirementView = lazyRouteView(['/aposentadoria'], () => import('./components/views/RetirementView'));
@@ -388,6 +388,7 @@ const App: React.FC = () => {
           <Route path="guia/decimo-terceiro-2026" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="decimo-terceiro-2026" /></React.Suspense>} />
           <Route path="guia/rescisao-clt" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="rescisao-clt" /></React.Suspense>} />
           <Route path="guia/horas-extras-dsr" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="horas-extras-dsr" /></React.Suspense>} />
+          <Route path="guia/jovem-aprendiz" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="jovem-aprendiz" /></React.Suspense>} />
           <Route path="politica-privacidade" element={<React.Suspense fallback={<RouteFallback />}><PrivacyView /></React.Suspense>} />
           <Route path="politica-de-cookies" element={<React.Suspense fallback={<RouteFallback />}><CookiesPolicyView /></React.Suspense>} />
           <Route path="termos" element={<React.Suspense fallback={<RouteFallback />}><TermsView /></React.Suspense>} />

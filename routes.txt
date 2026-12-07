@@ -42,6 +42,7 @@
 /guia/decimo-terceiro-2026
 /guia/ferias-clt
 /guia/horas-extras-dsr
+/guia/jovem-aprendiz
 /guia/rescisao-clt
 /guia/salario-liquido-2026
 /guias

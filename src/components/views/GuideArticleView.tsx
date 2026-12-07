@@ -95,6 +95,25 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
             Ver Tabelas INSS e IRRF 2026
           </Link>
         </div>
+
+        {article.relatedLinks && article.relatedLinks.length > 0 && (
+          <div className="pt-4 border-t border-slate-100">
+            <p className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
+              Veja também
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {article.relatedLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition-colors"
+                >
+                  {link.label} <ArrowRight size={13} />
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <section className="bg-slate-50 rounded-3xl border border-slate-200 p-6 space-y-3">

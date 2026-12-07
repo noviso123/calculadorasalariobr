@@ -85,6 +85,7 @@ const routesToPrerender = [
   '/guia/decimo-terceiro-2026',
   '/guia/rescisao-clt',
   '/guia/horas-extras-dsr',
+  '/guia/jovem-aprendiz',
   '/guias',
   '/salario-bruto-reverso',
   '/aposentadoria',
