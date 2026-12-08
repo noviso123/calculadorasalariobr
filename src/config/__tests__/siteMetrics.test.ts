@@ -21,23 +21,23 @@ import {
 /**
  * Trava o inventário de rotas: se qualquer fonte divergir (App.tsx,
  * scripts/prerender-ssr.js ou siteMetrics.ts), este teste falha.
- * Fórmula (merge P1/P2, 05/12/2026): 76 + 4 + 3 + 16 + 1 + 1 = 101 (5 guias Leva 3, 08/12/2026).
+ * Fórmula (merge P1/P2, 05/12/2026): 82 + 4 + 3 + 20 + 1 + 1 = 111 (6 calculadoras + 4 guias Leva 4, 08/12/2026).
  */
-describe('siteMetrics — inventário único de rotas (101)', () => {
-  it('mantém a fórmula explícita 76 + 4 + 3 + 16 + 1 + 1 = 101', () => {
-    expect(CALCULATOR_ROUTE_SLUGS).toHaveLength(76);
+describe('siteMetrics — inventário único de rotas (111)', () => {
+  it('mantém a fórmula explícita 82 + 4 + 3 + 20 + 1 + 1 = 111', () => {
+    expect(CALCULATOR_ROUTE_SLUGS).toHaveLength(82);
     expect(INSTITUTIONAL_ROUTE_SLUGS).toHaveLength(4);
     expect(SEASONAL_ROUTE_SLUGS).toHaveLength(3);
-    expect(GUIDE_ROUTE_SLUGS).toHaveLength(16);
+    expect(GUIDE_ROUTE_SLUGS).toHaveLength(20);
     expect(CONTACT_ROUTE_SLUGS).toHaveLength(1);
     expect(GUIDES_INDEX_ROUTE_SLUGS).toHaveLength(1);
-    expect(TOTAL_CALCULADORAS).toBe(76);
+    expect(TOTAL_CALCULADORAS).toBe(82);
     expect(TOTAL_PAGINAS_INSTITUCIONAIS).toBe(4);
     expect(TOTAL_PAGINAS_SAZONAIS).toBe(3);
-    expect(TOTAL_GUIAS).toBe(16);
+    expect(TOTAL_GUIAS).toBe(20);
     expect(TOTAL_CONTATO).toBe(1);
     expect(TOTAL_GUIAS_INDICE).toBe(1);
-    expect(TOTAL_ROTAS_BASE).toBe(80);
+    expect(TOTAL_ROTAS_BASE).toBe(86); // 82 calculadoras + 4 institucionais (Leva 4)
     expect(TOTAL_ROTAS).toBe(
       TOTAL_CALCULADORAS +
         TOTAL_PAGINAS_INSTITUCIONAIS +
@@ -46,8 +46,8 @@ describe('siteMetrics — inventário único de rotas (101)', () => {
         TOTAL_CONTATO +
         TOTAL_GUIAS_INDICE
     );
-    expect(TOTAL_ROTAS).toBe(101);
-    expect(ALL_ROUTE_SLUGS).toHaveLength(101);
+    expect(TOTAL_ROTAS).toBe(111);
+    expect(ALL_ROUTE_SLUGS).toHaveLength(111);
   });
 
   it('não contém slugs duplicados nem fora do padrão', () => {
