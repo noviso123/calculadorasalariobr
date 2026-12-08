@@ -47,6 +47,19 @@ describe('cota familiar (EC 103/2019, art. 23)', () => {
     expect(r.quotaRate).toBe(1);
     expect(r.monthlyValue).toBe(3000);
   });
+
+  it('no acidente, a "cota por dependente" é o complemento até 100% (50% da base), não N × 10%', () => {
+    // W3: a view rotulava essa linha como "1 × 10%" (R$ 300) quando o valor
+    // exibido era R$ 1.500 — o rótulo foi corrigido na view; o motor trava
+    // a semântica aqui.
+    const r = calculateDeathPension({ ...base, dependents: 1, deathByAccident: true });
+    expect(r.familyQuota).toBe(1500);
+    expect(r.dependentsQuota).toBe(1500);
+    expect(r.familyQuota + r.dependentsQuota).toBe(r.monthlyValue);
+    const r3 = calculateDeathPension({ ...base, dependents: 3, deathByAccident: true });
+    expect(r3.dependentsQuota).toBe(1500);
+    expect(r3.monthlyValue).toBe(3000);
+  });
 });
 
 describe('piso e teto (2026)', () => {

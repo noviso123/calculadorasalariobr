@@ -84,6 +84,73 @@ describe('LOAS/BPC — cálculo da renda per capita', () => {
   });
 });
 
+describe('LOAS/BPC — fronteira de arredondamento (W3: comparação usa o per capita exato)', () => {
+  it('renda R$ 1.621,01 com 4 membros: per capita real R$ 405,2525 NÃO passa, mesmo exibindo R$ 405,25', () => {
+    const r = checkLoasEligibility({ ...base, familyIncome: 1621.01, familyMembers: 4 });
+    // O valor exibido é arredondado aos centavos, mas a decisão usa o exato.
+    expect(r.perCapitaIncome).toBe(405.25);
+    expect(r.incomeEligible).toBe(false);
+    expect(r.status).toBe('not_eligible_income');
+    expect(r.requirements.find((req) => req.key === 'income')?.detail).toContain('sem arredondamento');
+  });
+
+  it('renda R$ 1.621,02 com 4 membros (per capita real R$ 405,255) também não passa', () => {
+    const r = checkLoasEligibility({ ...base, familyIncome: 1621.02, familyMembers: 4 });
+    expect(r.perCapitaIncome).toBe(405.26);
+    expect(r.incomeEligible).toBe(false);
+    expect(r.status).toBe('not_eligible_income');
+  });
+
+  it('renda R$ 1.620,99 com 4 membros (per capita real R$ 405,2475) passa — está abaixo do limite', () => {
+    const r = checkLoasEligibility({ ...base, familyIncome: 1620.99, familyMembers: 4 });
+    expect(r.perCapitaIncome).toBe(405.25);
+    expect(r.incomeEligible).toBe(true);
+    expect(r.status).toBe('eligible');
+  });
+});
+
+describe('LOAS/BPC — exclusão do art. 20, § 14 (Lei nº 13.982/2020)', () => {
+  it('família de 4 com renda R$ 2.000,00 incluindo 1 BPC de outro membro: sem a exclusão reprova, com ela aprova', () => {
+    const without = checkLoasEligibility({ ...base, familyIncome: 2000, familyMembers: 4 });
+    expect(without.perCapitaIncome).toBe(500);
+    expect(without.incomeEligible).toBe(false);
+    expect(without.status).toBe('not_eligible_income');
+
+    const withExclusion = checkLoasEligibility({
+      ...base,
+      familyIncome: 2000,
+      familyMembers: 4,
+      otherBenefitUpToMinimumWage: true,
+    });
+    expect(withExclusion.excludedIncome).toBe(1621);
+    expect(withExclusion.countedIncome).toBe(379);
+    // (2000 − 1621) / 4 = R$ 94,75 por pessoa.
+    expect(withExclusion.perCapitaIncome).toBe(94.75);
+    expect(withExclusion.incomeEligible).toBe(true);
+    expect(withExclusion.status).toBe('eligible');
+    expect(withExclusion.requirements.find((req) => req.key === 'income')?.detail).toContain('§ 14');
+  });
+
+  it('renda menor que 1 salário mínimo com a exclusão marcada: renda contada zera, sem ficar negativa', () => {
+    const r = checkLoasEligibility({
+      ...base,
+      familyIncome: 1000,
+      familyMembers: 2,
+      otherBenefitUpToMinimumWage: true,
+    });
+    expect(r.excludedIncome).toBe(1621);
+    expect(r.countedIncome).toBe(0);
+    expect(r.perCapitaIncome).toBe(0);
+    expect(r.incomeEligible).toBe(true);
+  });
+
+  it('sem a opção marcada, nada é excluído (compatibilidade com o comportamento anterior)', () => {
+    const r = checkLoasEligibility({ ...base, familyIncome: 2000, familyMembers: 4 });
+    expect(r.excludedIncome).toBe(0);
+    expect(r.countedIncome).toBe(2000);
+  });
+});
+
 describe('LOAS/BPC — resultado por requisito', () => {
   it('idoso de 70 anos, renda dentro do limite e CadÚnico ok: elegível', () => {
     const r = checkLoasEligibility(base);

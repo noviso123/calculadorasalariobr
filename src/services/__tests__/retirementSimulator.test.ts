@@ -64,6 +64,11 @@ describe('retirementSimulator — pontos (2026: F 93 + 30a; M 103 + 35a)', () =>
     expect(r.status).toBe('futura');
     // Os pontos sobem 1/ano e a meta também sobe 1/ano: o saldo fecha 1 ponto/ano.
     expect(r.eligibleDate).toBe('2029-12-08');
+    // TRAVA W1 — "o que falta" tem de concordar com a data: faltam 36 meses
+    // (2026-12-08 → 2029-12-08), não os 18 meses do cálculo com a régua
+    // congelada (3 pontos ÷ 1/6 ponto por mês). A régua sobe 1 ponto/ano.
+    expect(r.missingAgeMonths).toBe(36);
+    expect(r.missingTimeMonths).toBe(0);
     // Com 34 anos de contribuição: 60% + 2% × 19 = 98% de R$ 4.000,00.
     expect(r.estimatedBenefit).toBe(3920);
   });
@@ -82,6 +87,36 @@ describe('retirementSimulator — regra permanente (F 62 + 15a; M 65 + 20a)', ()
     expect(r.status).toBe('atingida');
     // 60% + 2% × (20 − 20) = 60% de R$ 4.000,00.
     expect(r.estimatedBenefit).toBe(2400);
+  });
+
+  it('fronteira 2026: homem com 64a6m e 35 anos atinge a idade progressiva agora', () => {
+    // 64a6m exatos em 08/12/2026: 60% + 2% × (35 − 20) = 90% de R$ 4.000,00.
+    const r = rule(base({ birthDate: '1962-06-08', sex: 'M', contributionYears: 35 }), 'idade-progressiva');
+    expect(r.status).toBe('atingida');
+    expect(r.eligibleDate).toBe('2026-12-08');
+    expect(r.estimatedBenefit).toBe(3600);
+  });
+
+  it('transição 2026/2027: em 2027 a régua é 60 anos (F) e 94 pontos', () => {
+    const ref2027 = new Date(Date.UTC(2027, 0, 8));
+    const input = base({ birthDate: '1967-07-08', contributionYears: 30 });
+    // Idade progressiva: 59a6m em 08/01/2027, régua 2027 = 60 anos.
+    const idade = simulateRetirement(input, ref2027).rules.find((x) => x.ruleId === 'idade-progressiva')!;
+    expect(idade.status).toBe('futura');
+    expect(idade.missingAgeMonths).toBe(6);
+    expect(idade.eligibleDate).toBe('2027-07-08');
+    // 60% + 2% × (30 − 15) = 90% de R$ 4.000,00 (30a6m na data).
+    expect(idade.estimatedBenefit).toBe(3600);
+    // Pontos: 59,5 + 30 = 89,5 pontos; meta 2027 = 94. Saldo fecha 1 ponto/ano.
+    const pontos = simulateRetirement(input, ref2027).rules.find((x) => x.ruleId === 'pontos')!;
+    expect(pontos.status).toBe('futura');
+    expect(pontos.reason).toContain('94 pontos');
+    // 2030-10-08: 63a3m + 33a9m = 97 pontos; meta 2030 = 97. Um mês antes,
+    // 96,83 < 97. "O que falta" = 45 meses até a data.
+    expect(pontos.eligibleDate).toBe('2030-10-08');
+    expect(pontos.missingAgeMonths).toBe(45);
+    // 60% + 2% × (33 − 15) = 96% de R$ 4.000,00.
+    expect(pontos.estimatedBenefit).toBe(3840);
   });
 
   it('futura por idade: homem de 61 anos com 20 anos — falta 4 anos de idade', () => {
@@ -252,6 +287,21 @@ describe('retirementSimulator — professor (RGPS)', () => {
     expect(r.status).toBe('atingida');
   });
 
+  it('pontos futura: professora de 58 anos com 28 anos soma 86 pontos — "o que falta" concorda com a data', () => {
+    // Meta 2026 = 88 pontos; saldo fecha 1 ponto/ano → data 2028-12-08
+    // (60 anos + 30 anos = 90 pontos; meta 2028 = 90). Um mês antes, 89,83 < 90.
+    const r = rule(
+      base({ birthDate: '1968-12-08', contributionYears: 28, teachingYears: 25 }),
+      'professor-pontos',
+    );
+    expect(r.status).toBe('futura');
+    expect(r.eligibleDate).toBe('2028-12-08');
+    // TRAVA W1 — mesmo bug da regra dos pontos: faltam 24 meses até a data,
+    // não os 12 meses do cálculo com a régua congelada (2 pontos ÷ 1/6).
+    expect(r.missingAgeMonths).toBe(24);
+    expect(r.missingTimeMonths).toBe(0);
+  });
+
   it('idade progressiva atinge agora: professora com 54a6m e 25 anos de magistério', () => {
     const r = rule(base({ birthDate: '1972-06-08', contributionYears: 25, teachingYears: 25 }), 'professor-idade-progressiva');
     expect(r.status).toBe('atingida');
@@ -320,7 +370,7 @@ describe('retirementSimulator — incapacidade permanente', () => {
     const r = rule(
       base({
         contributionYears: 5,
-        disability: { hasMedicalReport: true, workAccident: true, listedSeriousDisease: false },
+        disability: { hasMedicalReport: true, anyAccident: true, workAccident: true, listedSeriousDisease: false },
       }),
       'incapacidade-permanente',
     );
@@ -328,11 +378,31 @@ describe('retirementSimulator — incapacidade permanente', () => {
     expect(r.estimatedBenefit).toBe(4000);
   });
 
+  it('TRAVA W1 — acidente COMUM (fora do trabalho) dispensa a carência, mas NÃO dá 100%', () => {
+    // Lei 8.213/1991, art. 26, II: acidente de QUALQUER natureza dispensa a
+    // carência. Os 100% da média (EC 103/2019, art. 26, § 3º, II) valem só
+    // para acidente de trabalho e doença profissional/do trabalho.
+    // Com 6 meses de contribuição, sem a dispensa a regra seria futura.
+    const r = rule(
+      base({
+        contributionYears: 0,
+        contributionMonths: 6,
+        disability: { hasMedicalReport: true, anyAccident: true, workAccident: false, listedSeriousDisease: false },
+      }),
+      'incapacidade-permanente',
+    );
+    expect(r.status).toBe('atingida');
+    // 60% da média (não 100%): 60% de R$ 4.000,00.
+    expect(r.estimatedBenefit).toBe(2400);
+    expect(r.estimatedBenefit).not.toBe(4000);
+    expect(r.reason).toContain('Carência dispensada');
+  });
+
   it('doença grave listada dispensa a carência mas NÃO dá 100% (correção vs briefing)', () => {
     const r = rule(
       base({
         contributionYears: 5,
-        disability: { hasMedicalReport: true, workAccident: false, listedSeriousDisease: true },
+        disability: { hasMedicalReport: true, anyAccident: false, workAccident: false, listedSeriousDisease: true },
       }),
       'incapacidade-permanente',
     );
@@ -351,7 +421,7 @@ describe('retirementSimulator — incapacidade permanente', () => {
         sex: 'M',
         contributionYears: 25,
         averageSalary: 4000,
-        disability: { hasMedicalReport: true, workAccident: false, listedSeriousDisease: true },
+        disability: { hasMedicalReport: true, anyAccident: false, workAccident: false, listedSeriousDisease: true },
       }),
       'incapacidade-permanente',
     );
@@ -366,7 +436,7 @@ describe('retirementSimulator — incapacidade permanente', () => {
       base({
         contributionYears: 0,
         contributionMonths: 6,
-        disability: { hasMedicalReport: true, workAccident: false, listedSeriousDisease: false },
+        disability: { hasMedicalReport: true, anyAccident: false, workAccident: false, listedSeriousDisease: false },
       }),
       'incapacidade-permanente',
     );
@@ -377,7 +447,7 @@ describe('retirementSimulator — incapacidade permanente', () => {
 
   it('não avaliável sem laudo/perícia; não se aplica sem incapacidade informada', () => {
     const noReport = rule(
-      base({ disability: { hasMedicalReport: false, workAccident: false, listedSeriousDisease: false } }),
+      base({ disability: { hasMedicalReport: false, anyAccident: false, workAccident: false, listedSeriousDisease: false } }),
       'incapacidade-permanente',
     );
     expect(noReport.status).toBe('nao-avaliavel');

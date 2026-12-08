@@ -100,3 +100,59 @@ describe('retireeIncome — salário de aposentado (tabelas 2026)', () => {
     }
   });
 });
+
+describe('retireeIncome — fronteiras (revisão W2, valores recalculados de forma independente)', () => {
+  it('benefício exatamente igual à isenção 65+ (R$ 1.903,98): tributável zero, IRRF zero', () => {
+    const r = calculateRetireeIncome({ grossBenefit: 1903.98, is65OrOlder: true, dependents: 0 });
+    expect(r.exemptAmount65).toBeCloseTo(1903.98, 2);
+    expect(r.taxableGross).toBe(0);
+    expect(r.irpf).toBe(0);
+    expect(r.netMonthly).toBeCloseTo(1903.98, 2);
+  });
+
+  it('benefício de R$ 6.903,98 com 65+ (R$ 5.000,00 + isenção): tributável exatamente no limite, imposto zerado pelo redutor', () => {
+    const r = calculateRetireeIncome({ grossBenefit: 6903.98, is65OrOlder: true, dependents: 0 });
+    expect(r.taxableGross).toBeCloseTo(5000, 2);
+    expect(r.preliminaryTax).toBeCloseTo(312.89, 2);
+    expect(r.redutor).toBeCloseTo(312.89, 2);
+    expect(r.irpf).toBe(0);
+    expect(r.netMonthly).toBeCloseTo(6903.98, 2);
+  });
+
+  it('benefício de R$ 9.253,98 com 65+ (R$ 7.350,00 + isenção): tributável no fim da transição, redutor zero', () => {
+    const r = calculateRetireeIncome({ grossBenefit: 9253.98, is65OrOlder: true, dependents: 0 });
+    expect(r.taxableGross).toBeCloseTo(7350, 2);
+    expect(r.redutor).toBe(0);
+    expect(r.preliminaryTax).toBeCloseTo(945.54, 2);
+    expect(r.irpf).toBeCloseTo(945.54, 2);
+    expect(r.netMonthly).toBeCloseTo(8308.44, 2);
+  });
+
+  it('teto do INSS (R$ 8.475,55) com 65+: redutor parcial dentro da transição', () => {
+    const r = calculateRetireeIncome({ grossBenefit: 8475.55, is65OrOlder: true, dependents: 0 });
+    expect(r.taxableGross).toBeCloseTo(6571.57, 2);
+    expect(r.preliminaryTax).toBeCloseTo(731.47, 2);
+    expect(r.redutor).toBeCloseTo(103.65, 2);
+    expect(r.irpf).toBeCloseTo(627.82, 2);
+    expect(r.netMonthly).toBeCloseTo(7847.73, 2);
+  });
+
+  it('salário mínimo (R$ 1.621,00): sem IRRF com e sem 65 anos', () => {
+    const with65 = calculateRetireeIncome({ grossBenefit: 1621, is65OrOlder: true, dependents: 0 });
+    expect(with65.taxableGross).toBe(0);
+    expect(with65.irpf).toBe(0);
+    expect(with65.netMonthly).toBeCloseTo(1621, 2);
+    const without65 = calculateRetireeIncome({ grossBenefit: 1621, is65OrOlder: false, dependents: 0 });
+    expect(without65.irpf).toBe(0);
+    expect(without65.netMonthly).toBeCloseTo(1621, 2);
+  });
+
+  it('benefício de R$ 20.000 com 65+ e 3 dependentes: IRRF de R$ 3.900,70', () => {
+    const r = calculateRetireeIncome({ grossBenefit: 20000, is65OrOlder: true, dependents: 3 });
+    expect(r.taxableGross).toBeCloseTo(18096.02, 2);
+    expect(r.dependentsDeduction).toBeCloseTo(568.77, 2);
+    expect(r.redutor).toBe(0);
+    expect(r.irpf).toBeCloseTo(3900.7, 2);
+    expect(r.netMonthly).toBeCloseTo(16099.3, 2);
+  });
+});
