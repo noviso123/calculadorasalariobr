@@ -169,7 +169,7 @@ const RetireeConsignedView: React.FC = () => {
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <InputGroup
-                label="Prazo (meses, máx. 96)"
+                label="Prazo (meses, máx. 108)"
                 value={termMonths}
                 onChange={(v) => setTermMonths(Math.max(1, Math.min(MAX_TERM_MONTHS, Math.floor(Number(v) || 1))))}
                 isSmall
@@ -183,7 +183,7 @@ const RetireeConsignedView: React.FC = () => {
             </div>
             <p className="text-xs text-slate-500 leading-relaxed">
               Taxa de referência: {(REFERENCE_MONTHLY_RATE * 100).toFixed(2).replace('.', ',')}% ao mês — teto do
-              INSS para o empréstimo (Resolução CNPS nº 1.363). Nos cartões o teto é de{' '}
+              INSS para o empréstimo (Resolução CNPS nº 1.368/2025). Nos cartões o teto é de{' '}
               {(CARD_REFERENCE_MONTHLY_RATE * 100).toFixed(2).replace('.', ',')}% ao mês. A taxa final é definida
               pelo banco: edite o campo para simular a taxa oferecida a você.
             </p>
@@ -303,9 +303,9 @@ const RetireeConsignedView: React.FC = () => {
           </p>
           <p>
             <strong>Prazo e juros têm teto.</strong> O prazo máximo do consignado do INSS é de {MAX_TERM_MONTHS}{' '}
-            meses (8 anos). O teto de juros é de {(REFERENCE_MONTHLY_RATE * 100).toFixed(2).replace('.', ',')}% ao
+            meses (9 anos). O teto de juros é de {(REFERENCE_MONTHLY_RATE * 100).toFixed(2).replace('.', ',')}% ao
             mês no empréstimo e de {(CARD_REFERENCE_MONTHLY_RATE * 100).toFixed(2).replace('.', ',')}% ao mês nos
-            cartões (Resolução CNPS nº 1.363) — se um banco cobrar mais, recuse. A taxa final é sempre do banco e
+            cartões (Resolução CNPS nº 1.368/2025) — se um banco cobrar mais, recuse. A taxa final é sempre do banco e
             varia por instituição: compare antes de assinar.
           </p>
           <p>
@@ -354,20 +354,20 @@ const RetireeConsignedView: React.FC = () => {
             </a>
           </li>
           <li>
-            INSS — Prazo máximo de 96 meses para o consignado:{' '}
+            INSS — Prazo máximo de 108 meses para o consignado (IN PRES/INSS nº 204, de 04/05/2026):{' '}
             <a
               className="text-blue-600 hover:underline break-all"
-              href="https://www.gov.br/previdencia/pt-br/noticias/2025/fevereiro/mps-e-inss-ampliam-numero-maximo-de-parcelas-das-operacoes-de-consignado-para-96-meses"
+              href="https://www.gov.br/inss/pt-br/direitos-e-deveres/pagamento-de-beneficios/consignacao-em-beneficios-do-inss-seus-direitos-e-medidas-de-seguranca"
               target="_blank"
               rel="noopener noreferrer"
             >
-              gov.br/previdencia — 96 meses
+              gov.br/inss — consignação em benefícios
             </a>
           </li>
           <li>
             {rateIsReference
-              ? 'Taxa de referência usada na simulação: teto do INSS de 1,68% a.m. (Resolução CNPS nº 1.363).'
-              : 'Taxa alterada por você: a referência do teto do INSS é 1,68% a.m. (Resolução CNPS nº 1.363).'}{' '}
+              ? 'Taxa de referência usada na simulação: teto do INSS de 1,85% a.m. (Resolução CNPS nº 1.368/2025).'
+              : 'Taxa alterada por você: a referência do teto do INSS é 1,85% a.m. (Resolução CNPS nº 1.368/2025).'}{' '}
             <a
               className="text-blue-600 hover:underline break-all"
               href="https://www.gov.br/inss/pt-br/noticias/resolucao-que-reduz-juros-do-consignado-do-inss-e-publicada-no-diario-oficial"

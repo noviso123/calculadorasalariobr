@@ -42,6 +42,9 @@ export function buildLoasBpcShareText(input: LoasEligibilityInput, result: LoasE
   const lines = [
     `LOAS/BPC ${ACTIVE_YEAR} — checagem de elegibilidade`,
     `Renda familiar: ${formatCurrency(input.familyIncome)} (${input.familyMembers} ${input.familyMembers === 1 ? 'pessoa' : 'pessoas'})`,
+    ...(result.excludedIncome > 0
+      ? [`Renda excluída da conta (BPC/benefício de outro membro, até 1 salário mínimo): ${formatCurrency(result.excludedIncome)}`]
+      : []),
     `Renda per capita: ${formatCurrency(result.perCapitaIncome)} (limite legal: ${formatCurrency(result.incomeLimit)})`,
     `Resultado: ${result.statusLabel}`,
     result.status === 'eligible' || result.status === 'probably_eligible_pending_assessment'
@@ -59,10 +62,11 @@ const LoasBpcView: React.FC = () => {
   const [age, setAge] = useState<number>(70);
   const [hasLongTermDisability, setHasLongTermDisability] = useState<boolean>(false);
   const [cadUnicoUpToDate, setCadUnicoUpToDate] = useState<boolean>(true);
+  const [otherBenefitUpToMinimumWage, setOtherBenefitUpToMinimumWage] = useState<boolean>(false);
 
   const input: LoasEligibilityInput = useMemo(
-    () => ({ familyIncome, familyMembers, age, hasLongTermDisability, cadUnicoUpToDate }),
-    [familyIncome, familyMembers, age, hasLongTermDisability, cadUnicoUpToDate],
+    () => ({ familyIncome, familyMembers, age, hasLongTermDisability, cadUnicoUpToDate, otherBenefitUpToMinimumWage }),
+    [familyIncome, familyMembers, age, hasLongTermDisability, cadUnicoUpToDate, otherBenefitUpToMinimumWage],
   );
   const result = useMemo(() => checkLoasEligibility(input), [input]);
   const shareText = useMemo(() => buildLoasBpcShareText(input, result), [input, result]);
@@ -154,6 +158,18 @@ const LoasBpcView: React.FC = () => {
               Família inscrita no CadÚnico e com dados atualizados
             </span>
           </label>
+          <label className="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={otherBenefitUpToMinimumWage}
+              onChange={(e) => setOtherBenefitUpToMinimumWage(e.target.checked)}
+              className="h-4 w-4 accent-emerald-600 rounded"
+            />
+            <span className="text-xs font-bold text-slate-700">
+              Outro idoso (65+) ou pessoa com deficiência da família recebe BPC ou benefício previdenciário de até
+              1 salário mínimo — esse valor não entra na renda familiar (LOAS, art. 20, § 14)
+            </span>
+          </label>
           <p className="text-xs text-slate-500 leading-relaxed">
             A renda familiar é a soma dos rendimentos brutos mensais de todos os membros que vivem sob o mesmo
             teto — salários, aposentadorias, pensões, aluguéis e trabalho informal. Contam o requerente, o
@@ -183,6 +199,13 @@ const LoasBpcView: React.FC = () => {
           <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-1">
             <h2 className="text-base font-black text-slate-900 pb-3">Sua checagem em {ACTIVE_YEAR}</h2>
             <Row label="Renda familiar total mensal" value={familyIncome} highlight />
+            {result.excludedIncome > 0 && (
+              <Row
+                label="BPC/benefício de outro membro excluído da conta (LOAS, art. 20, § 14)"
+                value={-result.excludedIncome}
+                informational
+              />
+            )}
             <Row label="Membros da família" value={familyMembers} informational />
             <Row label="Renda familiar per capita" value={result.perCapitaIncome} highlight />
             <Row label="Limite legal (1/4 do salário mínimo)" value={result.incomeLimit} informational />
