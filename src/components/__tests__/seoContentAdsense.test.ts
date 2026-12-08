@@ -10,7 +10,7 @@ const read = (p: string) => fs.readFileSync(p, 'utf-8');
 
 // B2 (AdSense): trava o teto de FAQs genéricas, os parágrafos editoriais dos
 // 14 pilares, a renderização das foundations e a unicidade de title/description
-// nas 101 rotas. Segue o padrão dos testes existentes do repo (leitura de fonte
+// nas 111 rotas. Segue o padrão dos testes existentes do repo (leitura de fonte
 // + dados reais importados), sem alterar títulos/descrições existentes.
 
 describe('B2 — teto de FAQ genérica (SEOContent)', () => {
@@ -103,7 +103,7 @@ describe('B2 — ROUTE_FOUNDATIONS renderiza na seção SEO', () => {
   });
 });
 
-describe('B2 — unicidade de <title> e <meta description> nas 101 rotas', () => {
+describe('B2 — unicidade de <title> e <meta description> nas 111 rotas', () => {
   interface RouteMeta {
     route: string;
     component: string;
@@ -186,11 +186,6 @@ describe('B2 — unicidade de <title> e <meta description> nas 101 rotas', () =>
     // Identificador: {pageTitle} / {pageDesc} / {meta.title} / {article.title}
     const ident = trimmed.match(/^([A-Za-z_$][\w$.]*)$/)?.[1];
     if (ident) {
-      if (ident === 'pageTitle' || ident === 'pageDesc') {
-        const raw = constAssignment(viewSrc, ident);
-        expect(raw, `${route.component}: const ${ident} não encontrada`).not.toBeNull();
-        return evalLiteral(raw ?? '', scope);
-      }
       if (ident === 'meta.title' || ident === 'meta.description') {
         expect(route.mode, `${route.component}: rota sem mode`).toBeDefined();
         const field = kind === 'title' ? 'title' : 'description';
@@ -206,6 +201,13 @@ describe('B2 — unicidade de <title> e <meta description> nas 101 rotas', () =>
         expect(article, `guia desconhecido: ${route.slug}`).toBeDefined();
         return kind === 'title' ? article.title : article.description;
       }
+      // Qualquer outro identificador: constante de uma linha na view
+      // (pageTitle/pageDesc ou consts exportadas com nome próprio, como
+      // RETIREE_CONSIGNED_PAGE_TITLE). Leva 4: sem isso o teste media o
+      // nome do identificador como título/descrição (ex.: 34 caracteres).
+      const raw = constAssignment(viewSrc, ident);
+      expect(raw, `${route.component}: const ${ident} não encontrada`).not.toBeNull();
+      return evalLiteral(raw ?? '', scope);
     }
     // Texto puro dentro de <title>.
     return trimmed;
@@ -270,7 +272,7 @@ describe('B2 — unicidade de <title> e <meta description> nas 101 rotas', () =>
 
   it('resolve título e descrição de todas as 101 rotas', () => {
     const routes = parseRoutes();
-    expect(routes.length).toBe(101);
+    expect(routes.length).toBe(111);
     for (const route of routes) {
       const { title, description } = resolveRouteMeta(route);
       expect(title.length, `${route.route}: título vazio`).toBeGreaterThan(0);
