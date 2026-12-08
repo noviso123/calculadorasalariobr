@@ -452,6 +452,18 @@ describe('pdfGenerator — pensão alimentícia nos PDFs dedicados (A6)', () => 
     expect(text).not.toContain(brl(27996.98));
   });
 
+  it('o PDF da rescisão traz o comparativo por motivo com os números da tela (caso de referência)', () => {
+    const doc = buildTerminationPdf(terminationFixture);
+    const text = pdfText(doc);
+
+    expect(text).toContain('Comparativo por motivo');
+    expect(text).toContain('Sem justa causa');
+    expect(text).toContain('Pedido de demissão');
+    // Caso de referência (R$ 3.000, 27 meses): mesmos números da tela/guia.
+    expect(text).toContain(brl(8270.98));
+    expect(text).toContain(brl(4108.33));
+  });
+
   it('horas extras com pensão traz a linha e o líquido igual ao da tela', () => {
     const doc = buildOvertimePdf({ ...overtimeFixture, alimonyDiscount: 200 });
     const text = pdfText(doc);
@@ -541,7 +553,10 @@ describe('pdfGenerator — rescisão: multa do FGTS fora do TRCT (M1)', () => {
     const text = pdfText(doc);
 
     expect(text).toContain('Detalhamento FGTS');
-    expect(text).not.toContain('Multa FGTS');
+    // A linha de multa do bloco é "Multa FGTS (40%): ..." — o "(" distingue
+    // a linha do cabeçalho "Multa FGTS" da tabela do comparativo por motivo,
+    // que existe mesmo quando a simulação não tem multa (Leva 2, item 4).
+    expect(text).not.toContain('Multa FGTS (');
     expect(text).not.toContain('Total FGTS Disponível para Saque');
     expect(text).toContain(brl(27996.98));
   });
