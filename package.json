@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
+    "sitemap:lastmod": "node scripts/generate-sitemap-lastmod.mjs",
     "test:watch": "vitest",
     "preview": "vite preview"
   },

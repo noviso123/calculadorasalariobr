@@ -39,12 +39,17 @@
 /financiamento-veiculo
 /ganhos-youtube-tiktok
 /gerador-senhas
+/guia/consignado-clt
 /guia/decimo-terceiro-2026
 /guia/ferias-clt
+/guia/fgts-saque-aniversario
 /guia/horas-extras-dsr
+/guia/irpf-2026
 /guia/jovem-aprendiz
+/guia/pis-pasep-2026
 /guia/rescisao-clt
 /guia/salario-liquido-2026
+/guia/seguro-desemprego
 /guias
 /horas-extras
 /horas-trabalhadas
