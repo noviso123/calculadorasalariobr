@@ -9,7 +9,21 @@ export type GuideArticleSlug =
   | 'irpf-2026'
   | 'fgts-saque-aniversario'
   | 'pis-pasep-2026'
-  | 'consignado-clt';
+  | 'consignado-clt'
+  | 'aviso-previo'
+  | 'plr'
+  | 'salario-familia'
+  | 'custo-funcionario-clt'
+  | 'aposentadoria-2026';
+
+// Leva 3 (08/12/2026): os 5 guias novos vivem em módulos próprios
+// (src/data/guidesLeva3/*) e são registrados aqui; o conteúdo de cada
+// artigo é escrito e validado no seu módulo, não inline neste arquivo.
+import { ARTICLE as AVISO_PREVIO_ARTICLE } from './guidesLeva3/avisoPrevio';
+import { ARTICLE as PLR_ARTICLE } from './guidesLeva3/plr';
+import { ARTICLE as SALARIO_FAMILIA_ARTICLE } from './guidesLeva3/salarioFamilia';
+import { ARTICLE as CUSTO_FUNCIONARIO_CLT_ARTICLE } from './guidesLeva3/custoFuncionarioClt';
+import { ARTICLE as APOSENTADORIA_2026_ARTICLE } from './guidesLeva3/aposentadoria2026';
 
 export interface GuideArticleData {
   slug: GuideArticleSlug;
@@ -1251,4 +1265,10 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
       { label: 'Ministério do Trabalho e Emprego — Crédito do Trabalhador', url: 'https://www.gov.br/trabalho-e-emprego/pt-br' },
     ],
   },
+  // Leva 3 (08/12/2026) — artigos em módulos próprios (src/data/guidesLeva3/*).
+  'aviso-previo': AVISO_PREVIO_ARTICLE,
+  'plr': PLR_ARTICLE,
+  'salario-familia': SALARIO_FAMILIA_ARTICLE,
+  'custo-funcionario-clt': CUSTO_FUNCIONARIO_CLT_ARTICLE,
+  'aposentadoria-2026': APOSENTADORIA_2026_ARTICLE,
 };
