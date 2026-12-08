@@ -16,23 +16,23 @@ import { REGISTRY_2026, REGISTRY_2027 } from '../../config/taxParametersRegistry
 
 const read = (p: string) => fs.readFileSync(p, 'utf-8');
 
-// Leva 2, item 1: data de revisão visível + dateModified nas 85 páginas
-// sem data própria (101 rotas − 16 guias, que já têm data no Article JSON-LD).
+// Leva 2, item 1: data de revisão visível + dateModified nas 91 páginas
+// sem data própria (111 rotas − 20 guias, que já têm data no Article JSON-LD).
 // Leva 1 tinha 91 rotas e 6 guias; a Leva 2 (item 14) acrescentou 5 guias; a Leva 3 acrescentou mais 5 guias.
 const ROUTES_TXT = read('routes.txt').split('\n').map((s) => s.trim()).filter(Boolean);
 const GUIDE_ROUTES = new Set(Object.keys(GUIDE_ARTICLES).map((slug) => `/guia/${slug}`));
 const EXPECTED_DATED = ROUTES_TXT.filter((r) => !GUIDE_ROUTES.has(r));
 
-describe('routeDates — cobertura das 85 rotas', () => {
-  it('routes.txt tem 101 rotas e 16 são guias (já com data própria)', () => {
-    expect(ROUTES_TXT.length).toBe(101);
-    expect(GUIDE_ROUTES.size).toBe(16);
-    expect(EXPECTED_DATED.length).toBe(85);
+describe('routeDates — cobertura das 91 rotas', () => {
+  it('routes.txt tem 111 rotas e 20 são guias (já com data própria)', () => {
+    expect(ROUTES_TXT.length).toBe(111);
+    expect(GUIDE_ROUTES.size).toBe(20);
+    expect(EXPECTED_DATED.length).toBe(91);
   });
 
-  it('ROUTE_DATES cobre exatamente as 85 rotas sem data (nem mais, nem menos)', () => {
+  it('ROUTE_DATES cobre exatamente as 91 rotas sem data (nem mais, nem menos)', () => {
     const keys = Object.keys(ROUTE_DATES);
-    expect(keys.length).toBe(85);
+    expect(keys.length).toBe(91);
     for (const route of EXPECTED_DATED) {
       expect(ROUTE_DATES[route], `rota sem data: ${route}`).toBeDefined();
     }
@@ -57,7 +57,7 @@ describe('routeDates — cobertura das 85 rotas', () => {
       expect(iso >= '2026-12-03' && iso <= LEVA2_REVIEW_DATE, `data fora do intervalo: ${iso}`).toBe(true);
     }
     expect(dates.filter((d) => d === '2026-12-03').length).toBe(36);
-    expect(dates.filter((d) => d === LEVA2_REVIEW_DATE).length).toBe(49);
+    expect(dates.filter((d) => d === LEVA2_REVIEW_DATE).length).toBe(55);
   });
 
   it('toda rota tem fonte não vazia', () => {
@@ -92,11 +92,11 @@ describe('routeDates — cobertura das 85 rotas', () => {
 });
 
 describe('routeDates — view → rota (SEOContent)', () => {
-  it('as 79 views de CalculatorPage têm data de revisão', () => {
+  it('as 85 views de CalculatorPage têm data de revisão', () => {
     const app = read('src/App.tsx');
     const views = [...app.matchAll(/<CalculatorPage view="([^"]+)"/g)].map((m) => m[1]);
-    expect(views.length).toBe(79);
-    expect(new Set(views).size).toBe(79);
+    expect(views.length).toBe(85);
+    expect(new Set(views).size).toBe(85);
     for (const view of views) {
       const path = getRoutePathForView(view);
       expect(ROUTE_DATES[path], `view sem data: ${view} → ${path}`).toBeDefined();

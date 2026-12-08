@@ -248,15 +248,15 @@ describe('Guias Leva 2 — exemplos conferidos com o motor e o registry', () => 
 });
 
 describe('Guias Leva 2 — rotas, sitemap, prerender e dist', () => {
-  it('routes.txt e sitemap.xml listam as 5 rotas novas; total 101', () => {
+  it('routes.txt e sitemap.xml listam as 5 rotas novas; total 111', () => {
     const routes = read('routes.txt').split('\n').map((l) => l.trim()).filter(Boolean);
-    expect(routes).toHaveLength(101);
+    expect(routes).toHaveLength(111);
     for (const slug of NEW_SLUGS) {
       expect(routes).toContain(`/guia/${slug}`);
     }
     const xml = read('public/sitemap.xml');
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs).toHaveLength(101);
+    expect(locs).toHaveLength(111);
     for (const slug of NEW_SLUGS) {
       expect(locs).toContain(`https://calculadorasalariobr.com.br/guia/${slug}`);
       expect(xml).toContain(

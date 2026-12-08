@@ -120,10 +120,16 @@ const PasswordGeneratorView = lazyRouteView(['/gerador-senhas'], () => import('.
 const WaterBillView = lazyRouteView(['/consumo-agua'], () => import('./components/views/WaterBillView'));
 const PrivacyView = lazyRouteView(['/politica-privacidade'], () => import('./components/views/PrivacyView'));
 const Seasonal2027View = lazyRouteView(['/salario-minimo-2027', '/tabela-inss-2027', '/salario-liquido-2027'], () => import('./components/views/Seasonal2027View'));
-const GuideArticleView = lazyRouteView(['/guia/salario-liquido-2026', '/guia/ferias-clt', '/guia/decimo-terceiro-2026', '/guia/rescisao-clt', '/guia/horas-extras-dsr', '/guia/jovem-aprendiz', '/guia/seguro-desemprego', '/guia/irpf-2026', '/guia/fgts-saque-aniversario', '/guia/pis-pasep-2026', '/guia/consignado-clt', '/guia/aviso-previo', '/guia/plr', '/guia/salario-familia', '/guia/custo-funcionario-clt', '/guia/aposentadoria-2026'], () => import('./components/views/GuideArticleView'));
+const GuideArticleView = lazyRouteView(['/guia/salario-liquido-2026', '/guia/ferias-clt', '/guia/decimo-terceiro-2026', '/guia/rescisao-clt', '/guia/horas-extras-dsr', '/guia/jovem-aprendiz', '/guia/seguro-desemprego', '/guia/irpf-2026', '/guia/fgts-saque-aniversario', '/guia/pis-pasep-2026', '/guia/consignado-clt', '/guia/aviso-previo', '/guia/plr', '/guia/salario-familia', '/guia/custo-funcionario-clt', '/guia/aposentadoria-2026', '/guia/tipos-aposentadoria', '/guia/aposentadoria-invalidez', '/guia/aposentadoria-pcd', '/guia/loas-bpc'], () => import('./components/views/GuideArticleView'));
 const GuidesIndexView = lazyRouteView(['/guias'], () => import('./components/views/GuidesIndexView'));
 const ReverseSalaryView = lazyRouteView(['/salario-bruto-reverso'], () => import('./components/views/ReverseSalaryView'));
 const RetirementView = lazyRouteView(['/aposentadoria'], () => import('./components/views/RetirementView'));
+const RetirementSimulatorView = lazyRouteView(['/simulador-aposentadoria'], () => import('./components/views/RetirementSimulatorView'));
+const RetireeSalaryView = lazyRouteView(['/salario-aposentado'], () => import('./components/views/RetireeSalaryView'));
+const PrivatePensionView = lazyRouteView(['/aposentadoria-privada'], () => import('./components/views/PrivatePensionView'));
+const RetireeConsignedView = lazyRouteView(['/consignado-aposentado'], () => import('./components/views/RetireeConsignedView'));
+const DeathPensionView = lazyRouteView(['/pensao-por-morte'], () => import('./components/views/DeathPensionView'));
+const LoasBpcView = lazyRouteView(['/loas-bpc'], () => import('./components/views/LoasBpcView'));
 const NoticePeriodView = lazyRouteView(['/aviso-previo'], () => import('./components/views/NoticePeriodView'));
 const MinimumWageView = lazyRouteView(['/salario-minimo'], () => import('./components/views/MinimumWageView'));
 const NetSalaryBandView = lazyRouteView(['/salario-liquido/2000', '/salario-liquido/3000', '/salario-liquido/5000', '/salario-liquido/10000'], () => import('./components/views/NetSalaryBandView'));
@@ -406,6 +412,12 @@ const App: React.FC = () => {
           <Route path="guias" element={<React.Suspense fallback={<RouteFallback />}><GuidesIndexView /></React.Suspense>} />
           <Route path="salario-bruto-reverso" element={<CalculatorPage view="salario-bruto-reverso"><ReverseSalaryView /></CalculatorPage>} />
           <Route path="aposentadoria" element={<CalculatorPage view="aposentadoria"><RetirementView /></CalculatorPage>} />
+          <Route path="simulador-aposentadoria" element={<CalculatorPage view="simulador-aposentadoria"><RetirementSimulatorView /></CalculatorPage>} />
+          <Route path="salario-aposentado" element={<CalculatorPage view="salario-aposentado"><RetireeSalaryView /></CalculatorPage>} />
+          <Route path="aposentadoria-privada" element={<CalculatorPage view="aposentadoria-privada"><PrivatePensionView /></CalculatorPage>} />
+          <Route path="consignado-aposentado" element={<CalculatorPage view="consignado-aposentado"><RetireeConsignedView /></CalculatorPage>} />
+          <Route path="pensao-por-morte" element={<CalculatorPage view="pensao-por-morte"><DeathPensionView /></CalculatorPage>} />
+          <Route path="loas-bpc" element={<CalculatorPage view="loas-bpc"><LoasBpcView /></CalculatorPage>} />
           <Route path="aviso-previo" element={<CalculatorPage view="aviso-previo"><NoticePeriodView /></CalculatorPage>} />
           <Route path="salario-minimo" element={<CalculatorPage view="salario-minimo"><MinimumWageView /></CalculatorPage>} />
           <Route path="salario-liquido/2000" element={<CalculatorPage view="salario-liquido-2000"><NetSalaryBandView gross={2000} /></CalculatorPage>} />
@@ -428,6 +440,10 @@ const App: React.FC = () => {
           <Route path="guia/salario-familia" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="salario-familia" /></React.Suspense>} />
           <Route path="guia/custo-funcionario-clt" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="custo-funcionario-clt" /></React.Suspense>} />
           <Route path="guia/aposentadoria-2026" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="aposentadoria-2026" /></React.Suspense>} />
+          <Route path="guia/tipos-aposentadoria" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="tipos-aposentadoria" /></React.Suspense>} />
+          <Route path="guia/aposentadoria-invalidez" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="aposentadoria-invalidez" /></React.Suspense>} />
+          <Route path="guia/aposentadoria-pcd" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="aposentadoria-pcd" /></React.Suspense>} />
+          <Route path="guia/loas-bpc" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="loas-bpc" /></React.Suspense>} />
           <Route path="politica-privacidade" element={<React.Suspense fallback={<RouteFallback />}><PrivacyView /></React.Suspense>} />
           <Route path="politica-de-cookies" element={<React.Suspense fallback={<RouteFallback />}><CookiesPolicyView /></React.Suspense>} />
           <Route path="termos" element={<React.Suspense fallback={<RouteFallback />}><TermsView /></React.Suspense>} />

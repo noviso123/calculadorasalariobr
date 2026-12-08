@@ -2,6 +2,7 @@
 /adicional-noturno-insalubridade
 /alcool-ou-gasolina
 /aposentadoria
+/aposentadoria-privada
 /ar-condicionado
 /aviso-previo
 /calculadora-agua
@@ -17,6 +18,7 @@
 /como-ganhar-renda-extra
 /comparar
 /consignado
+/consignado-aposentado
 /consumo-agua
 /consumo-energia
 /contato
@@ -40,6 +42,8 @@
 /ganhos-youtube-tiktok
 /gerador-senhas
 /guia/aposentadoria-2026
+/guia/aposentadoria-invalidez
+/guia/aposentadoria-pcd
 /guia/aviso-previo
 /guia/consignado-clt
 /guia/custo-funcionario-clt
@@ -49,12 +53,14 @@
 /guia/horas-extras-dsr
 /guia/irpf-2026
 /guia/jovem-aprendiz
+/guia/loas-bpc
 /guia/pis-pasep-2026
 /guia/plr
 /guia/rescisao-clt
 /guia/salario-familia
 /guia/salario-liquido-2026
 /guia/seguro-desemprego
+/guia/tipos-aposentadoria
 /guias
 /horas-extras
 /horas-trabalhadas
@@ -62,11 +68,13 @@
 /irpf-simulador
 /juros-compostos
 /juros-simples
+/loas-bpc
 /lucro-motorista-app
 /melhores-cartoes-credito
 /minha-casa-minha-vida
 /orcamento-pessoal
 /pensao-alimenticia
+/pensao-por-morte
 /pis-pasep
 /politica-de-cookies
 /politica-privacidade
@@ -79,6 +87,7 @@
 /rescisao
 /reserva-emergencia
 /salario-anual
+/salario-aposentado
 /salario-bruto-reverso
 /salario-exterior-home-office
 /salario-liquido-2027
@@ -90,6 +99,7 @@
 /salario-minimo-2027
 /salario-por-hora
 /seguro-desemprego
+/simulador-aposentadoria
 /simulador-cdb-lci
 /simulador-ipva
 /sobre

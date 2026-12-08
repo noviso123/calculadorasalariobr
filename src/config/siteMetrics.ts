@@ -3,13 +3,13 @@
  * Fonte única para textos institucionais, rodapé e auditorias.
  *
  * Fórmula explícita do inventário (merge P1/P2, 05/12/2026):
- *   76 calculadoras/conversores/ferramentas (68 da base + 8 rotas de intenção)
+ *   82 calculadoras/conversores/ferramentas (68 da base + 8 rotas de intenção + 6 da Leva 4)
  * +  4 páginas institucionais
  * +  3 páginas sazonais 2027
- * + 16 guias (6 da base + 5 da Leva 2 + 5 da Leva 3, 08/12/2026)
+ * + 20 guias (6 da base + 5 da Leva 2 + 5 da Leva 3 + 4 da Leva 4, 08/12/2026)
  * +  1 contato
  * +  1 índice de guias (/guias)
- * = 101 rotas
+ * = 111 rotas
  */
 export const CALCULATOR_ROUTE_SLUGS = [
   '/', '/ferias', '/decimo-terceiro', '/rescisao', '/horas-extras', '/horas-trabalhadas',
@@ -31,6 +31,9 @@ export const CALCULATOR_ROUTE_SLUGS = [
   // Rotas de intenção (P1, 05/12/2026)
   '/salario-bruto-reverso', '/aposentadoria', '/aviso-previo', '/salario-minimo',
   '/salario-liquido/2000', '/salario-liquido/3000', '/salario-liquido/5000', '/salario-liquido/10000',
+  // Leva 4 (08/12/2026): universo aposentadoria/pensionista + LOAS/BPC
+  '/simulador-aposentadoria', '/salario-aposentado', '/aposentadoria-privada',
+  '/consignado-aposentado', '/pensao-por-morte', '/loas-bpc',
 ] as const;
 
 export const INSTITUTIONAL_ROUTE_SLUGS = [
@@ -63,6 +66,11 @@ export const GUIDE_ROUTE_SLUGS = [
   '/guia/salario-familia',
   '/guia/custo-funcionario-clt',
   '/guia/aposentadoria-2026',
+  // Leva 4 (08/12/2026)
+  '/guia/tipos-aposentadoria',
+  '/guia/aposentadoria-invalidez',
+  '/guia/aposentadoria-pcd',
+  '/guia/loas-bpc',
 ] as const;
 
 export const CONTACT_ROUTE_SLUGS = ['/contato'] as const;
@@ -77,7 +85,7 @@ export const TOTAL_CONTATO = CONTACT_ROUTE_SLUGS.length;
 export const TOTAL_GUIAS_INDICE = GUIDES_INDEX_ROUTE_SLUGS.length;
 export const TOTAL_ROTAS_BASE = TOTAL_CALCULADORAS + TOTAL_PAGINAS_INSTITUCIONAIS;
 
-/** Total de rotas do portal: 76 + 4 + 3 + 16 + 1 + 1 = 101 (5 guias Leva 3, 08/12/2026). */
+/** Total de rotas do portal: 82 + 4 + 3 + 20 + 1 + 1 = 111 (6 calculadoras + 4 guias Leva 4, 08/12/2026). */
 export const TOTAL_ROTAS =
   TOTAL_CALCULADORAS +
   TOTAL_PAGINAS_INSTITUCIONAIS +

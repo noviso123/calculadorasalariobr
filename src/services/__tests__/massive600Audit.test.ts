@@ -49,8 +49,8 @@ describe('Auditoria Massiva 600+ Cenários — Base Oficial Dezembro 2026', () =
     expect(INSS_MAX_CONTRIBUTION).toBeCloseTo(988.09, 2);
     expect(IR_EXEMPTION_LIMIT).toBe(5000);
     expect(IR_TRANSITION_CEILING).toBe(7350);
-    expect(TOTAL_CALCULADORAS).toBe(76);
-    expect(CALCULATOR_ROUTE_SLUGS).toHaveLength(76);
+    expect(TOTAL_CALCULADORAS).toBe(82);
+    expect(CALCULATOR_ROUTE_SLUGS).toHaveLength(82);
     expect(PRINT3D_ITEM_PRESETS).toHaveLength(200);
   });
 
