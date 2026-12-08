@@ -17,16 +17,16 @@ import { REGISTRY_2026, REGISTRY_2027 } from '../../config/taxParametersRegistry
 const read = (p: string) => fs.readFileSync(p, 'utf-8');
 
 // Leva 2, item 1: data de revisão visível + dateModified nas 85 páginas
-// sem data própria (96 rotas − 11 guias, que já têm data no Article JSON-LD).
-// Leva 1 tinha 91 rotas e 6 guias; a Leva 2 (item 14) acrescentou 5 guias.
+// sem data própria (101 rotas − 16 guias, que já têm data no Article JSON-LD).
+// Leva 1 tinha 91 rotas e 6 guias; a Leva 2 (item 14) acrescentou 5 guias; a Leva 3 acrescentou mais 5 guias.
 const ROUTES_TXT = read('routes.txt').split('\n').map((s) => s.trim()).filter(Boolean);
 const GUIDE_ROUTES = new Set(Object.keys(GUIDE_ARTICLES).map((slug) => `/guia/${slug}`));
 const EXPECTED_DATED = ROUTES_TXT.filter((r) => !GUIDE_ROUTES.has(r));
 
 describe('routeDates — cobertura das 85 rotas', () => {
-  it('routes.txt tem 96 rotas e 11 são guias (já com data própria)', () => {
-    expect(ROUTES_TXT.length).toBe(96);
-    expect(GUIDE_ROUTES.size).toBe(11);
+  it('routes.txt tem 101 rotas e 16 são guias (já com data própria)', () => {
+    expect(ROUTES_TXT.length).toBe(101);
+    expect(GUIDE_ROUTES.size).toBe(16);
     expect(EXPECTED_DATED.length).toBe(85);
   });
 

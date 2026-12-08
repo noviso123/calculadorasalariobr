@@ -485,7 +485,7 @@ describe('Integridade das 67 Calculadoras, 4 Páginas Institucionais e Comparati
 
     const routesBlock = prerenderSource.match(/const routesToPrerender = \[([\s\S]*?)\];/)?.[1] ?? '';
     const prerenderRoutes = [...routesBlock.matchAll(/'(\/[^']*)'/g)].map((m) => m[1]);
-    expect(prerenderRoutes).toHaveLength(96); // 81 rotas da base + 9 rotas de intenção (P1) + 1 guia Jovem Aprendiz + 5 guias Leva 2
+    expect(prerenderRoutes).toHaveLength(101); // 81 rotas da base + 9 rotas de intenção (P1) + 1 guia Jovem Aprendiz + 5 guias Leva 2 + 5 guias Leva 3
 
     // Garante que o Provider e o rodapé central de vigência estejam integrados em todas as 67 calculadoras
     expect(appSource).toContain('<TaxRuntimeProvider>');

@@ -9,7 +9,7 @@
  *   (ou as projeções de 2027) foram conferidos pela última vez.
  * - Demais páginas: `2026-12-08`, data desta revisão Leva 2.
  *
- * Cobertura: as 85 rotas de `routes.txt` SEM data própria. Os 6 guias
+ * Cobertura: as 85 rotas de `routes.txt` SEM data própria. Os 16 guias
  * (`/guia/*`) NÃO entram aqui: cada um já exibe "Atualizado em" e emite
  * `dateModified` no Article JSON-LD de `GuideArticleView` (a partir de
  * `guideArticles.ts`), e duplicar a data seria regressão.
@@ -38,7 +38,7 @@ export interface RouteDate {
 const tax = (checkedAt: string, source: string): RouteDate => ({ updatedAt: checkedAt, source });
 const reviewed = (source: string): RouteDate => ({ updatedAt: LEVA2_REVIEW_DATE, source });
 
-/** As 85 rotas sem data própria (91 de `routes.txt` menos os 6 guias). */
+/** As 85 rotas sem data própria (101 de `routes.txt` menos os 16 guias). */
 export const ROUTE_DATES: Record<string, RouteDate> = {
   // --- Parâmetros do registry: checkedAt 2026-12-03 (36 rotas) ---
   '/': tax(REGISTRY_2026.inssTable.checkedAt, 'Portaria MPS/MF nº 13/2026 e Lei nº 15.270/2025'),
@@ -172,7 +172,7 @@ export const ROUTE_DATES: Record<string, RouteDate> = {
 /**
  * Rotas que NÃO renderizam `SEOContent` (não são `CalculatorPage` em
  * `App.tsx`) e, portanto, não ganham a data visível no rodapé de
- * metodologia: o `Layout` exibe a data delas no rodapé global. Os 6 guias
+ * metodologia: o `Layout` exibe a data delas no rodapé global. Os 16 guias
  * ficam fora daqui porque já exibem a própria data no `GuideArticleView`.
  */
 export const ROUTES_WITH_LAYOUT_FOOTER_DATE: ReadonlySet<string> = new Set([

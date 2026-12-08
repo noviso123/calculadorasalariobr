@@ -39,7 +39,10 @@
 /financiamento-veiculo
 /ganhos-youtube-tiktok
 /gerador-senhas
+/guia/aposentadoria-2026
+/guia/aviso-previo
 /guia/consignado-clt
+/guia/custo-funcionario-clt
 /guia/decimo-terceiro-2026
 /guia/ferias-clt
 /guia/fgts-saque-aniversario
@@ -47,7 +50,9 @@
 /guia/irpf-2026
 /guia/jovem-aprendiz
 /guia/pis-pasep-2026
+/guia/plr
 /guia/rescisao-clt
+/guia/salario-familia
 /guia/salario-liquido-2026
 /guia/seguro-desemprego
 /guias

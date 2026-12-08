@@ -120,7 +120,7 @@ const PasswordGeneratorView = lazyRouteView(['/gerador-senhas'], () => import('.
 const WaterBillView = lazyRouteView(['/consumo-agua'], () => import('./components/views/WaterBillView'));
 const PrivacyView = lazyRouteView(['/politica-privacidade'], () => import('./components/views/PrivacyView'));
 const Seasonal2027View = lazyRouteView(['/salario-minimo-2027', '/tabela-inss-2027', '/salario-liquido-2027'], () => import('./components/views/Seasonal2027View'));
-const GuideArticleView = lazyRouteView(['/guia/salario-liquido-2026', '/guia/ferias-clt', '/guia/decimo-terceiro-2026', '/guia/rescisao-clt', '/guia/horas-extras-dsr', '/guia/jovem-aprendiz', '/guia/seguro-desemprego', '/guia/irpf-2026', '/guia/fgts-saque-aniversario', '/guia/pis-pasep-2026', '/guia/consignado-clt'], () => import('./components/views/GuideArticleView'));
+const GuideArticleView = lazyRouteView(['/guia/salario-liquido-2026', '/guia/ferias-clt', '/guia/decimo-terceiro-2026', '/guia/rescisao-clt', '/guia/horas-extras-dsr', '/guia/jovem-aprendiz', '/guia/seguro-desemprego', '/guia/irpf-2026', '/guia/fgts-saque-aniversario', '/guia/pis-pasep-2026', '/guia/consignado-clt', '/guia/aviso-previo', '/guia/plr', '/guia/salario-familia', '/guia/custo-funcionario-clt', '/guia/aposentadoria-2026'], () => import('./components/views/GuideArticleView'));
 const GuidesIndexView = lazyRouteView(['/guias'], () => import('./components/views/GuidesIndexView'));
 const ReverseSalaryView = lazyRouteView(['/salario-bruto-reverso'], () => import('./components/views/ReverseSalaryView'));
 const RetirementView = lazyRouteView(['/aposentadoria'], () => import('./components/views/RetirementView'));
@@ -423,6 +423,11 @@ const App: React.FC = () => {
           <Route path="guia/fgts-saque-aniversario" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="fgts-saque-aniversario" /></React.Suspense>} />
           <Route path="guia/pis-pasep-2026" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="pis-pasep-2026" /></React.Suspense>} />
           <Route path="guia/consignado-clt" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="consignado-clt" /></React.Suspense>} />
+          <Route path="guia/aviso-previo" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="aviso-previo" /></React.Suspense>} />
+          <Route path="guia/plr" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="plr" /></React.Suspense>} />
+          <Route path="guia/salario-familia" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="salario-familia" /></React.Suspense>} />
+          <Route path="guia/custo-funcionario-clt" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="custo-funcionario-clt" /></React.Suspense>} />
+          <Route path="guia/aposentadoria-2026" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="aposentadoria-2026" /></React.Suspense>} />
           <Route path="politica-privacidade" element={<React.Suspense fallback={<RouteFallback />}><PrivacyView /></React.Suspense>} />
           <Route path="politica-de-cookies" element={<React.Suspense fallback={<RouteFallback />}><CookiesPolicyView /></React.Suspense>} />
           <Route path="termos" element={<React.Suspense fallback={<RouteFallback />}><TermsView /></React.Suspense>} />
