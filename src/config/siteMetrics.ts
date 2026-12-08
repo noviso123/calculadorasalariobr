@@ -6,10 +6,10 @@
  *   76 calculadoras/conversores/ferramentas (68 da base + 8 rotas de intenção)
  * +  4 páginas institucionais
  * +  3 páginas sazonais 2027
- * + 11 guias (6 da base + 5 da Leva 2, 08/12/2026)
+ * + 16 guias (6 da base + 5 da Leva 2 + 5 da Leva 3, 08/12/2026)
  * +  1 contato
  * +  1 índice de guias (/guias)
- * = 96 rotas
+ * = 101 rotas
  */
 export const CALCULATOR_ROUTE_SLUGS = [
   '/', '/ferias', '/decimo-terceiro', '/rescisao', '/horas-extras', '/horas-trabalhadas',
@@ -58,6 +58,11 @@ export const GUIDE_ROUTE_SLUGS = [
   '/guia/fgts-saque-aniversario',
   '/guia/pis-pasep-2026',
   '/guia/consignado-clt',
+  '/guia/aviso-previo',
+  '/guia/plr',
+  '/guia/salario-familia',
+  '/guia/custo-funcionario-clt',
+  '/guia/aposentadoria-2026',
 ] as const;
 
 export const CONTACT_ROUTE_SLUGS = ['/contato'] as const;
@@ -72,7 +77,7 @@ export const TOTAL_CONTATO = CONTACT_ROUTE_SLUGS.length;
 export const TOTAL_GUIAS_INDICE = GUIDES_INDEX_ROUTE_SLUGS.length;
 export const TOTAL_ROTAS_BASE = TOTAL_CALCULADORAS + TOTAL_PAGINAS_INSTITUCIONAIS;
 
-/** Total de rotas do portal: 76 + 4 + 3 + 11 + 1 + 1 = 96 (5 guias Leva 2, 08/12/2026). */
+/** Total de rotas do portal: 76 + 4 + 3 + 16 + 1 + 1 = 101 (5 guias Leva 3, 08/12/2026). */
 export const TOTAL_ROTAS =
   TOTAL_CALCULADORAS +
   TOTAL_PAGINAS_INSTITUCIONAIS +
