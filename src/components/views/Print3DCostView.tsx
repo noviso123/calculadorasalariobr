@@ -84,6 +84,11 @@ const Print3DCostView: React.FC = () => {
   const [desiredProfitPercent, setDesiredProfitPercent] = useState<number>(35);
   const [discountPercent, setDiscountPercent] = useState<number>(0);
 
+  // Tabela de produtos: minimizada por padrão (top 5) com botão para ver todos.
+  const [tableExpanded, setTableExpanded] = useState<boolean>(false);
+  const TABLE_COLLAPSED_ROWS = 5;
+  const visibleTableItems = tableExpanded ? ITEM_PRESETS : ITEM_PRESETS.slice(0, TABLE_COLLAPSED_ROWS);
+
   const handleSelectPrinter = (printerId: string) => {
     setSelectedPrinterId(printerId);
     const found = PRINTER_CATALOG.find((p) => p.id === printerId);
@@ -684,7 +689,7 @@ const Print3DCostView: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-slate-700">
-              {ITEM_PRESETS.map((item) => {
+              {visibleTableItems.map((item) => {
                 const h = Math.max(0.01, item.hours + item.minutes / 60);
                 const mat = ((item.weight * (1 + item.waste / 100)) / 1000) * filamentPricePerKg;
                 const ene = (printerWatts / 1000) * h * kwhPrice;
@@ -715,6 +720,16 @@ const Print3DCostView: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <button
+          type="button"
+          onClick={() => setTableExpanded((v) => !v)}
+          aria-expanded={tableExpanded}
+          className="w-full rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-black text-blue-700 transition-colors hover:bg-blue-100"
+        >
+          {tableExpanded
+            ? 'Ver menos — mostrar só os 5 primeiros'
+            : `Ver todos os ${ITEM_PRESETS.length} itens`}
+        </button>
       </section>
     </div>
   );
