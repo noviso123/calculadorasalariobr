@@ -36,6 +36,12 @@ import { TOTAL_CALCULADORAS, TOTAL_GUIAS } from '../config/siteMetrics';
 import { useTaxRuntime } from '../context/TaxRuntimeContext';
 import { formatCurrency } from '../utils/formatters';
 import { openCookiePreferencesModal } from '../utils/cookieConsent';
+import {
+  buildRouteWebPageSchema,
+  formatDateBR,
+  getRouteDate,
+  ROUTES_WITH_LAYOUT_FOOTER_DATE,
+} from '../data/routeDates';
 
 const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/ferias': { category: 'Trabalhista', title: `Férias ${ACTIVE_YEAR}` },
@@ -441,6 +447,11 @@ const NAV_ENTRIES: NavEntry[] = [
   { to: '/guia/rescisao-clt', label: 'Guia: Rescisão CLT', shortLabel: 'Guia Rescisão', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia rescisao clt aviso previo multa fgts acordo' },
   { to: '/guia/horas-extras-dsr', label: 'Guia: Horas Extras e DSR', shortLabel: 'Guia Extras', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia horas extras dsr adicional noturno banco horas' },
   { to: '/guia/jovem-aprendiz', label: 'Guia: Jovem Aprendiz', shortLabel: 'Guia Aprendiz', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia jovem aprendiz menor aprendiz fgts 2% ferias 13o rescisao art 433' },
+  { to: '/guia/seguro-desemprego', label: 'Guia: Seguro-Desemprego', shortLabel: 'Guia Seguro', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia seguro desemprego parcelas valor media salarios mte 2027' },
+  { to: '/guia/irpf-2026', label: 'Guia: IRPF 2026', shortLabel: 'Guia IRPF', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia irpf 2026 isencao 5000 redutor 7350 declaracao tabela anual' },
+  { to: '/guia/fgts-saque-aniversario', label: 'Guia: FGTS Saque-Aniversário', shortLabel: 'Guia FGTS', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia fgts saque aniversario tabela faixas antecipacao rescisao' },
+  { to: '/guia/pis-pasep-2026', label: 'Guia: PIS/PASEP 2026', shortLabel: 'Guia PIS', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia pis pasep abono salarial calendario ano base 2024 valor' },
+  { to: '/guia/consignado-clt', label: 'Guia: Consignado CLT', shortLabel: 'Guia Consignado', icon: <BookOpen size={19} />, group: 'guias', keywords: 'guia consignado clt credito trabalhador margem 35 fgts garantia portabilidade' },
   { to: '/salario-minimo-2027', label: 'Salário Mínimo 2027', shortLabel: 'Mínimo 2027', icon: <BookOpen size={19} />, group: 'guias', keywords: 'salario minimo 2027 projecao ploa' },
   { to: '/tabela-inss-2027', label: 'Tabela INSS 2027', shortLabel: 'INSS 2027', icon: <BookOpen size={19} />, group: 'guias', keywords: 'tabela inss 2027 projecao teto' },
   { to: '/salario-liquido-2027', label: 'Salário Líquido 2027', shortLabel: 'Líquido 2027', icon: <BookOpen size={19} />, group: 'guias', keywords: 'salario liquido 2027 projecao' },
@@ -535,7 +546,27 @@ const NavItem = ({
   );
 };
 
-const GLOBAL_ORG_SCHEMA = {
+const PERSON_SCHEMA = {
+  '@type': 'Person',
+  '@id': 'https://calculadorasalariobr.com.br/sobre#autor',
+  name: 'Jhonatan Satiro',
+  url: 'https://calculadorasalariobr.com.br/sobre',
+  image: 'https://calculadorasalariobr.com.br/images/jhonatan-satiro.jpg',
+  jobTitle:
+    'Consultor Credenciado Senior Sistemas | Gestão de Acesso e Segurança, HCM e Desenvolvimento LSP, Java e Javascript',
+  description:
+    'Criador e responsável pela Calculadora Salário BR. Especialista em Senior Sistemas (HCM, GRS e Gestão de Acesso), consultor de implementação na Service Core, bacharel em Sistemas de Informação pela UBM — Centro Universitário de Barra Mansa.',
+  worksFor: { '@type': 'Organization', name: 'Service Core' },
+  alumniOf: { '@type': 'EducationalOrganization', name: 'UBM — Centro Universitário de Barra Mansa' },
+  sameAs: ['https://www.linkedin.com/in/jhonatan-satiro-008379148'],
+};
+
+// Leva 2 W3 (item 10 / P2-1): o bloco Person só existe em /sobre. As
+// páginas legais (Termos, Privacidade, Cookies, Contato) não carregam
+// identificação pessoal no HTML renderizado — decisão do usuário de
+// 08/12/2026. A Organization mantém o `founder` como referência @id
+// para /sobre#autor (sem nome), onde o Person continua publicado.
+const buildGlobalOrgSchema = (pathname: string) => ({
   '@context': 'https://schema.org',
   '@graph': [
     {
@@ -552,22 +583,9 @@ const GLOBAL_ORG_SCHEMA = {
       logo: 'https://calculadorasalariobr.com.br/icon-512.png',
       founder: { '@id': 'https://calculadorasalariobr.com.br/sobre#autor' },
     },
-    {
-      '@type': 'Person',
-      '@id': 'https://calculadorasalariobr.com.br/sobre#autor',
-      name: 'Jhonatan Satiro',
-      url: 'https://calculadorasalariobr.com.br/sobre',
-      image: 'https://calculadorasalariobr.com.br/images/jhonatan-satiro.jpg',
-      jobTitle:
-        'Consultor Credenciado Senior Sistemas | Gestão de Acesso e Segurança, HCM e Desenvolvimento LSP, Java e Javascript',
-      description:
-        'Criador e responsável pela Calculadora Salário BR. Especialista em Senior Sistemas (HCM, GRS e Gestão de Acesso), consultor de implementação na Service Core, bacharel em Sistemas de Informação pela UBM — Centro Universitário de Barra Mansa.',
-      worksFor: { '@type': 'Organization', name: 'Service Core' },
-      alumniOf: { '@type': 'EducationalOrganization', name: 'UBM — Centro Universitário de Barra Mansa' },
-      sameAs: ['https://www.linkedin.com/in/jhonatan-satiro-008379148'],
-    },
+    ...(pathname === '/sobre' ? [PERSON_SCHEMA] : []),
   ],
-};
+});
 
 const Layout: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -625,6 +643,9 @@ const Layout: React.FC = () => {
   // exibir anúncios em páginas de erro/404. Toda rota válida (exceto "/")
   // está em ROUTE_BREADCRUMBS, então qualquer outro pathname é 404.
   const isKnownRoute = location.pathname === '/' || Boolean(ROUTE_BREADCRUMBS[location.pathname]);
+  // Leva 2, item 1: data de revisão desta rota (undefined nos guias e no 404).
+  const routeDate = getRouteDate(location.pathname);
+  const routeWebPageSchema = buildRouteWebPageSchema(location.pathname);
   const routeOgMeta = ROUTE_OG_META[location.pathname];
   const hasOwnOg = ROUTES_WITH_OWN_OG.has(location.pathname);
   const ogUrl = location.pathname === '/' ? `${CANONICAL_ORIGIN}/` : `${CANONICAL_ORIGIN}${location.pathname}`;
@@ -750,7 +771,7 @@ const Layout: React.FC = () => {
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@calc_salariobr" />
         <meta name="twitter:image" content={ogImage} />
-        <script type="application/ld+json">{JSON.stringify(GLOBAL_ORG_SCHEMA)}</script>
+        <script type="application/ld+json">{JSON.stringify(buildGlobalOrgSchema(location.pathname))}</script>
         {location.pathname !== '/' && ROUTE_BREADCRUMBS[location.pathname] && (
           <script type="application/ld+json">
             {JSON.stringify({
@@ -772,6 +793,11 @@ const Layout: React.FC = () => {
               ],
             })}
           </script>
+        )}
+        {/* Leva 2, item 1: dateModified da rota no JSON-LD WebPage (guias e
+            404 não entram: guias já têm Article dateModified). */}
+        {routeWebPageSchema && (
+          <script type="application/ld+json">{JSON.stringify(routeWebPageSchema)}</script>
         )}
       </Helmet>
 
@@ -1154,6 +1180,13 @@ const Layout: React.FC = () => {
             <span>&copy; {ACTIVE_YEAR} Calculadora Salário BR — Portal informativo independente, sem vínculo governamental. Os valores digitados são processados no seu navegador e não são enviados aos nossos servidores; anúncios e métricas podem usar cookies (veja a Política de Cookies).</span>
             <span className="text-[11px]">Simulações educativas baseadas em leis vigentes (CLT, Lei 15.270/2025, EC 135/2024) e projeções PLOA/INPC. Não substitui contador ou advogado.</span>
           </div>
+          {/* Leva 2, item 1: data visível só nas rotas sem SEOContent
+              (as 79 de calculadora já a exibem no rodapé de metodologia). */}
+          {ROUTES_WITH_LAYOUT_FOOTER_DATE.has(location.pathname) && routeDate && (
+            <p className="mt-3 text-[11px] text-slate-500">
+              Página atualizada em {formatDateBR(routeDate.updatedAt)} · Fonte: {routeDate.source}
+            </p>
+          )}
         </footer>
       </main>
 
