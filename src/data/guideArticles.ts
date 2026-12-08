@@ -14,7 +14,11 @@ export type GuideArticleSlug =
   | 'plr'
   | 'salario-familia'
   | 'custo-funcionario-clt'
-  | 'aposentadoria-2026';
+  | 'aposentadoria-2026'
+  | 'tipos-aposentadoria'
+  | 'aposentadoria-invalidez'
+  | 'aposentadoria-pcd'
+  | 'loas-bpc';
 
 // Leva 3 (08/12/2026): os 5 guias novos vivem em módulos próprios
 // (src/data/guidesLeva3/*) e são registrados aqui; o conteúdo de cada
@@ -24,6 +28,13 @@ import { ARTICLE as PLR_ARTICLE } from './guidesLeva3/plr';
 import { ARTICLE as SALARIO_FAMILIA_ARTICLE } from './guidesLeva3/salarioFamilia';
 import { ARTICLE as CUSTO_FUNCIONARIO_CLT_ARTICLE } from './guidesLeva3/custoFuncionarioClt';
 import { ARTICLE as APOSENTADORIA_2026_ARTICLE } from './guidesLeva3/aposentadoria2026';
+
+// Leva 4 (08/12/2026): os 4 guias novos vivem em módulos próprios
+// (src/data/guidesLeva4/*) e são registrados aqui, como na Leva 3.
+import { ARTICLE as TIPOS_APOSENTADORIA_ARTICLE } from './guidesLeva4/tiposAposentadoria';
+import { ARTICLE as APOSENTADORIA_INVALIDEZ_ARTICLE } from './guidesLeva4/aposentadoriaInvalidez';
+import { ARTICLE as APOSENTADORIA_PCD_ARTICLE } from './guidesLeva4/aposentadoriaPcd';
+import { ARTICLE as LOAS_BPC_ARTICLE } from './guidesLeva4/loasBpc';
 
 export interface GuideArticleData {
   slug: GuideArticleSlug;
@@ -1271,4 +1282,9 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
   'salario-familia': SALARIO_FAMILIA_ARTICLE,
   'custo-funcionario-clt': CUSTO_FUNCIONARIO_CLT_ARTICLE,
   'aposentadoria-2026': APOSENTADORIA_2026_ARTICLE,
+  // Leva 4 (08/12/2026) — artigos em módulos próprios (src/data/guidesLeva4/*).
+  'tipos-aposentadoria': TIPOS_APOSENTADORIA_ARTICLE,
+  'aposentadoria-invalidez': APOSENTADORIA_INVALIDEZ_ARTICLE,
+  'aposentadoria-pcd': APOSENTADORIA_PCD_ARTICLE,
+  'loas-bpc': LOAS_BPC_ARTICLE,
 };

@@ -9,15 +9,15 @@
  *   (ou as projeções de 2027) foram conferidos pela última vez.
  * - Demais páginas: `2026-12-08`, data desta revisão Leva 2.
  *
- * Cobertura: as 85 rotas de `routes.txt` SEM data própria. Os 16 guias
+ * Cobertura: as 91 rotas de `routes.txt` SEM data própria. Os 20 guias
  * (`/guia/*`) NÃO entram aqui: cada um já exibe "Atualizado em" e emite
  * `dateModified` no Article JSON-LD de `GuideArticleView` (a partir de
  * `guideArticles.ts`), e duplicar a data seria regressão.
  *
  * Uso:
  * - `SEOContent` exibe "Atualizado em DD/MM/AAAA" no rodapé de metodologia
- *   das 79 rotas de calculadora (todas as rotas de `CalculatorPage`).
- * - `Layout` emite o WebPage JSON-LD com `dateModified` para as 85 rotas e
+ *   das 85 rotas de calculadora (todas as rotas de `CalculatorPage`).
+ * - `Layout` emite o WebPage JSON-LD com `dateModified` para as 91 rotas e
  *   exibe a data visível no rodapé global só nas 6 rotas que NÃO renderizam
  *   `SEOContent` (`ROUTES_WITH_LAYOUT_FOOTER_DATE`).
  */
@@ -38,7 +38,7 @@ export interface RouteDate {
 const tax = (checkedAt: string, source: string): RouteDate => ({ updatedAt: checkedAt, source });
 const reviewed = (source: string): RouteDate => ({ updatedAt: LEVA2_REVIEW_DATE, source });
 
-/** As 85 rotas sem data própria (101 de `routes.txt` menos os 16 guias). */
+/** As 91 rotas sem data própria (111 de `routes.txt` menos os 20 guias). */
 export const ROUTE_DATES: Record<string, RouteDate> = {
   // --- Parâmetros do registry: checkedAt 2026-12-03 (36 rotas) ---
   '/': tax(REGISTRY_2026.inssTable.checkedAt, 'Portaria MPS/MF nº 13/2026 e Lei nº 15.270/2025'),
@@ -167,12 +167,20 @@ export const ROUTE_DATES: Record<string, RouteDate> = {
   '/sobre': reviewed('Documentos do portal'),
   '/termos': reviewed('Documentos do portal'),
   '/vista-ou-parcelado': reviewed('BACEN e matemática financeira'),
+
+  // --- Leva 4 (08/12/2026): universo aposentadoria/pensionista + LOAS/BPC ---
+  '/simulador-aposentadoria': reviewed('EC nº 103/2019 e gov.br/INSS'),
+  '/salario-aposentado': reviewed('Lei nº 15.270/2025 e Lei nº 7.713/1988'),
+  '/aposentadoria-privada': reviewed('Lei nº 11.053/2004'),
+  '/consignado-aposentado': reviewed('Lei nº 10.820/2003 e gov.br/INSS'),
+  '/pensao-por-morte': reviewed('EC nº 103/2019 e Lei nº 13.135/2015'),
+  '/loas-bpc': reviewed('Lei nº 8.742/1993 (LOAS) e gov.br/INSS'),
 };
 
 /**
  * Rotas que NÃO renderizam `SEOContent` (não são `CalculatorPage` em
  * `App.tsx`) e, portanto, não ganham a data visível no rodapé de
- * metodologia: o `Layout` exibe a data delas no rodapé global. Os 16 guias
+ * metodologia: o `Layout` exibe a data delas no rodapé global. Os 20 guias
  * ficam fora daqui porque já exibem a própria data no `GuideArticleView`.
  */
 export const ROUTES_WITH_LAYOUT_FOOTER_DATE: ReadonlySet<string> = new Set([
