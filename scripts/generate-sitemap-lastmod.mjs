@@ -141,7 +141,7 @@ const currentLastmod = new Map(
 // --- Geração ------------------------------------------------------------------
 // Preserva a ordem atual do sitemap (ordem de prioridade do portal) e
 // acrescenta ao fim qualquer rota de routes.txt que ainda não esteja lá.
-// A união tem que fechar exatamente com routes.txt (91 rotas).
+// A união tem que fechar exatamente com routes.txt (101 rotas).
 const routes = fs
   .readFileSync(ROUTES_PATH, 'utf-8')
   .split('\n')
