@@ -294,6 +294,78 @@ const ROUTE_OG_IMAGE: Record<string, { image: string; alt: string }> = {
   },
 };
 
+// Imagem Open Graph por grupo de navegação (P1-1, auditoria massiva 08/12):
+// antes, 90 das 91 páginas compartilhavam a mesma imagem 1024×1024. Todas
+// as imagens abaixo existem em public/marketing/ em 1200×630. A resolução é:
+// override por rota (ROUTE_OG_IMAGE) > grupo da rota no menu > institucional
+// (páginas fora do menu) > imagem padrão do portal.
+const OG_IMAGE_BY_GROUP: Record<NavEntry['group'] | 'institutional', { image: string; alt: string }> = {
+  clt: {
+    image: 'https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png',
+    alt: 'Calculadora Salário BR — Salário Líquido, INSS e IRRF',
+  },
+  benefits: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-beneficios.png',
+    alt: 'Calculadora Salário BR — FGTS, INSS, Seguro-Desemprego e benefícios',
+  },
+  business: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-financas.png',
+    alt: 'Calculadora Salário BR — Finanças, crédito e investimentos',
+  },
+  credit: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-financas.png',
+    alt: 'Calculadora Salário BR — Finanças, crédito e investimentos',
+  },
+  investments: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-financas.png',
+    alt: 'Calculadora Salário BR — Finanças, crédito e investimentos',
+  },
+  converters: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
+  },
+  math: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
+  },
+  daily: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
+  },
+  veiculos: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
+  },
+  dates: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
+  },
+  saude: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
+  },
+  guides: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-guias.png',
+    alt: 'Calculadora Salário BR — Guias CLT passo a passo',
+  },
+  guias: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-guias.png',
+    alt: 'Calculadora Salário BR — Guias CLT passo a passo',
+  },
+  institutional: {
+    image: 'https://calculadorasalariobr.com.br/marketing/og-institucional.png',
+    alt: 'Calculadora Salário BR — Simuladores gratuitos, sem cadastro',
+  },
+};
+
+const INSTITUTIONAL_ROUTES = new Set([
+  '/sobre',
+  '/termos',
+  '/contato',
+  '/politica-privacidade',
+  '/politica-de-cookies',
+]);
+
 const DEFAULT_OG_TITLE = `Calculadora Salário BR ${ACTIVE_YEAR} | Salário Líquido, INSS e IRRF`;
 const DEFAULT_OG_DESCRIPTION = `Simule Salário Líquido ${ACTIVE_YEAR}, Férias, 13º, Rescisão, FGTS, PIS, Seguro-Desemprego e IRPF com tabelas oficiais e comparativo 2027.`;
 const OG_IMAGE_URL = 'https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png';
@@ -564,9 +636,17 @@ const Layout: React.FC = () => {
       ? `Simule ${routeBreadcrumb.title} grátis na Calculadora Salário BR.`
       : DEFAULT_OG_DESCRIPTION);
   const routeOgImage = ROUTE_OG_IMAGE[location.pathname];
-  const ogImage = routeOgImage?.image ?? OG_IMAGE_URL;
+  const navGroup = NAV_ENTRIES.find((entry) => entry.to === location.pathname)?.group;
+  const groupOgImage = navGroup ? OG_IMAGE_BY_GROUP[navGroup] : undefined;
+  const institutionalOgImage = INSTITUTIONAL_ROUTES.has(location.pathname)
+    ? OG_IMAGE_BY_GROUP.institutional
+    : undefined;
+  const ogImage = routeOgImage?.image ?? groupOgImage?.image ?? institutionalOgImage?.image ?? OG_IMAGE_URL;
   const ogImageAlt =
-    routeOgImage?.alt ?? `Calculadora Salário BR ${ACTIVE_YEAR} — Simuladores Trabalhistas e Financeiros`;
+    routeOgImage?.alt ??
+    groupOgImage?.alt ??
+    institutionalOgImage?.alt ??
+    `Calculadora Salário BR ${ACTIVE_YEAR} — Simuladores Trabalhistas e Financeiros`;
 
   const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
 
@@ -665,8 +745,8 @@ const Layout: React.FC = () => {
         <meta property="og:locale" content="pt_BR" />
         <meta property="og:image" content={ogImage} />
         <meta property="og:image:alt" content={ogImageAlt} />
-        <meta property="og:image:width" content="1024" />
-        <meta property="og:image:height" content="1024" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@calc_salariobr" />
         <meta name="twitter:image" content={ogImage} />

@@ -30,6 +30,11 @@
       "source": "/salario-liquido",
       "destination": "/",
       "statusCode": 301
+    },
+    {
+      "source": "/calculadora-salario",
+      "destination": "/",
+      "statusCode": 301
     }
   ],
   "headers": [

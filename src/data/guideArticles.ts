@@ -19,6 +19,10 @@ export interface GuideArticleData {
   // Links internos reais (além do CTA da calculadora): renderizados pela
   // GuideArticleView como "Veja também". O corpo das seções é texto puro.
   relatedLinks?: Array<{ to: string; label: string }>;
+  // Perguntas frequentes do guia (P1-2 auditoria massiva 08/12): redigidas a
+  // partir das seções do próprio guia; alimentam a seção visível de FAQ e o
+  // FAQPage JSON-LD da página do guia.
+  faqs?: Array<{ q: string; a: string }>;
   sections: Array<{ heading: string; paragraphs: string[] }>;
   sources: Array<{ label: string; url: string }>;
 }
@@ -37,6 +41,20 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     calculatorTo: '/',
     calculatorLabel: 'Abrir Calculadora de Salário Líquido 2026',
     relatedLinks: [{ to: '/guia/jovem-aprendiz', label: 'Guia: Jovem Aprendiz' }],
+  faqs: [
+    {
+      q: 'Qual é a ordem certa do cálculo do salário líquido?',
+      a: 'Primeiro o INSS progressivo sobre o bruto; depois a base do IRRF (bruto menos INSS e deduções legais); por fim a tabela do IRRF sobre essa base. O líquido é o bruto menos INSS, IRRF e outros descontos, mais acréscimos como o salário-família, quando devido.',
+    },
+    {
+      q: 'Quem ganha até R$ 5.000,00 paga IRRF em 2026?',
+      a: 'Não: em 2026 há isenção total de IRRF na fonte para rendimentos tributáveis de até R$ 5.000,00 por mês (Lei nº 15.270/2025). Entre R$ 5.000,01 e R$ 7.350,00 aplica-se o redutor linear gradual.',
+    },
+    {
+      q: 'O FGTS é descontado do salário do trabalhador?',
+      a: 'Não. O depósito de 8% do FGTS é obrigação da empresa, pago além do salário bruto, sem nenhum desconto no holerite. Para Jovem Aprendiz, a alíquota é de 2%.',
+    },
+  ],
     sections: [
       {
         heading: '1. O que é salário líquido e por que o valor do contrato não é o que cai na conta',
@@ -173,6 +191,20 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     calculatorTo: '/ferias',
     calculatorLabel: 'Abrir Calculadora de Férias CLT',
     relatedLinks: [{ to: '/guia/jovem-aprendiz', label: 'Guia: Jovem Aprendiz' }],
+  faqs: [
+    {
+      q: 'Posso vender parte das minhas férias?',
+      a: 'Sim. Pelo art. 143 da CLT, o empregado pode converter até 1/3 do período de férias em abono pecuniário, ou seja, vender até 10 dias de um período de 30 dias e descansar o restante.',
+    },
+    {
+      q: 'Faltas injustificadas reduzem minhas férias?',
+      a: 'Sim, pela escala do art. 130 da CLT: até 5 faltas mantêm 30 dias; de 6 a 14 faltas, 24 dias; de 15 a 23, 18 dias; de 24 a 32, 12 dias; acima de 32 faltas injustificadas, perde-se o direito às férias.',
+    },
+    {
+      q: 'As férias do Jovem Aprendiz têm regra diferente?',
+      a: 'O direito é o mesmo — 30 dias com 1/3 constitucional — mas o período deve coincidir, preferencialmente, com as férias escolares do aprendiz.',
+    },
+  ],
     sections: [
       {
         heading: '1. Exemplo resolvido com salário de R$ 3.000,00 (30 dias)',
@@ -231,6 +263,20 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     calculatorTo: '/decimo-terceiro',
     calculatorLabel: 'Abrir Calculadora de 13º Salário',
     relatedLinks: [{ to: '/guia/jovem-aprendiz', label: 'Guia: Jovem Aprendiz' }],
+  faqs: [
+    {
+      q: 'Quando recebo a 1ª e a 2ª parcela do 13º?',
+      a: 'A 1ª parcela é um adiantamento de 50% do bruto, sem descontos, pago entre fevereiro e novembro (até 30 de novembro). A 2ª parcela é paga até 20 de dezembro, com os descontos de INSS e IRRF.',
+    },
+    {
+      q: 'Quem entrou no meio do ano recebe o 13º integral?',
+      a: 'Não. O 13º é proporcional: 1/12 da remuneração por mês de serviço, e a fração igual ou superior a 15 dias trabalhados conta como mês integral.',
+    },
+    {
+      q: 'O IRRF do 13º soma com o do salário mensal?',
+      a: 'Não. O INSS e o IRRF do 13º são calculados separadamente do salário mensal, sem somar os rendimentos — é a tributação exclusiva do 13º.',
+    },
+  ],
     sections: [
       {
         heading: '1. Exemplo resolvido com salário de R$ 5.000,00 (12 meses)',
@@ -287,6 +333,20 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     calculatorTo: '/rescisao',
     calculatorLabel: 'Abrir Calculadora de Rescisão CLT',
     relatedLinks: [{ to: '/guia/jovem-aprendiz', label: 'Guia: Jovem Aprendiz' }],
+  faqs: [
+    {
+      q: 'O que recebo na dispensa sem justa causa?',
+      a: 'Saldo de salário, aviso prévio proporcional (30 dias mais 3 dias por ano completo, até 90 dias), férias vencidas e proporcionais com 1/3, 13º proporcional, multa de 40% do FGTS e direito ao seguro-desemprego.',
+    },
+    {
+      q: 'Quem pede demissão tem direito ao quê?',
+      a: 'Saldo de salário, férias vencidas e proporcionais com 1/3 e 13º proporcional. Não há multa de 40% do FGTS, não há saque do saldo do FGTS na saída e não há direito ao seguro-desemprego.',
+    },
+    {
+      q: 'Qual o prazo para pagar as verbas rescisórias?',
+      a: 'Até 10 dias corridos após o término do contrato (art. 477, §6º, da CLT). É nesse prazo que a empresa deve quitar o valor líquido do termo de rescisão.',
+    },
+  ],
     sections: [
       {
         heading: '1. Aviso prévio proporcional e multa do FGTS',
@@ -348,6 +408,20 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     updatedIso: '2026-12-03',
     calculatorTo: '/horas-extras',
     calculatorLabel: 'Abrir Calculadora de Horas Extras e DSR',
+  faqs: [
+    {
+      q: 'Quanto vale a hora extra de 50% com salário de R$ 3.000,00?',
+      a: 'A hora normal é R$ 3.000,00 dividido por 220, ou seja, R$ 13,64. A hora extra de 50% vale R$ 20,45 e a de 100% (domingos e feriados) vale R$ 27,27.',
+    },
+    {
+      q: 'Como funciona o adicional noturno?',
+      a: 'O trabalho urbano entre 22h e 5h tem adicional mínimo de 20% e hora reduzida de 52 minutos e 30 segundos (art. 73 da CLT), o que aumenta a quantidade de horas contadas.',
+    },
+    {
+      q: 'Horas extras refletem em férias, 13º e FGTS?',
+      a: 'Sim. Quando as horas extras passam a acontecer todo mês, elas entram na remuneração do trabalhador para outros cálculos — é o chamado reflexo, que alcança férias, 13º, FGTS e rescisão.',
+    },
+  ],
     sections: [
       {
         heading: '1. Exemplo resolvido com salário de R$ 3.000,00 (divisor 220)',
@@ -403,6 +477,20 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
       { to: '/decimo-terceiro', label: 'Calculadora de 13º Salário' },
       { to: '/rescisao', label: 'Calculadora de Rescisão' },
     ],
+  faqs: [
+    {
+      q: 'Qual é o FGTS do Jovem Aprendiz?',
+      a: 'O depósito mensal é de 2% da remuneração, em vez dos 8% dos demais empregados (Lei nº 8.036/1990, art. 15). É obrigação da empresa e não desconta do salário do aprendiz.',
+    },
+    {
+      q: 'O INSS e o IRRF do aprendiz são diferentes?',
+      a: 'Não. Não há tabela própria para o aprendiz: o INSS é o mesmo progressivo dos demais empregados (7,5% a 14%) e o IRRF segue as mesmas regras, com isenção até R$ 5.000,00 em 2026.',
+    },
+    {
+      q: 'Como funciona a rescisão do aprendiz?',
+      a: 'A rescisão do aprendiz não segue os motivos comuns da CLT: o contrato se extingue no termo, quando o aprendiz completa 24 anos, ou antecipadamente nas hipóteses do art. 433 da CLT — o guia detalha o que acontece em cada hipótese.',
+    },
+  ],
     sections: [
       {
         heading: '1. O que é o contrato de aprendizagem e quem pode ser aprendiz',

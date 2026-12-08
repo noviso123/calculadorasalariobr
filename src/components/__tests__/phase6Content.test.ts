@@ -335,3 +335,20 @@ describe('Fase 6 — M23: checklist da virada 2026→2027', () => {
     expect(read('src/components/views/AboutView.tsx')).not.toContain('Salário mínimo oficial de R$ 1.621,00');
   });
 });
+
+describe('Auditoria massiva 08/12 — FAQs dos 6 guias (P1-2)', () => {
+  it('todo guia tem 3–5 FAQs próprias redigidas a partir do guia', async () => {
+    const { GUIDE_ARTICLES } = await import('../../data/guideArticles');
+    const slugs = Object.keys(GUIDE_ARTICLES);
+    expect(slugs.length).toBe(6);
+    for (const slug of slugs) {
+      const faqs = GUIDE_ARTICLES[slug as keyof typeof GUIDE_ARTICLES].faqs ?? [];
+      expect(faqs.length, `${slug}: faqs`).toBeGreaterThanOrEqual(3);
+      expect(faqs.length, `${slug}: faqs`).toBeLessThanOrEqual(5);
+      for (const faq of faqs) {
+        expect(faq.q.trim().length, `${slug}: pergunta curta`).toBeGreaterThan(10);
+        expect(faq.a.trim().length, `${slug}: resposta curta`).toBeGreaterThan(40);
+      }
+    }
+  });
+});

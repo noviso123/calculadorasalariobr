@@ -1714,6 +1714,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       'Salário mínimo 2026: R$ 1.621,00 — líquido de R$ 1.499,42 após INSS de R$ 121,58, sem IRRF.',
       'O piso é a base da primeira faixa do INSS (7,5%), da insalubridade (10%, 20% ou 40% do mínimo) e do piso do seguro-desemprego.',
       'Para 2027, o valor é apenas uma proposta do PLOA, aguardando Decreto Presidencial.',
+      'Histórico (valor vigente no fim de cada ano): 2020 R$ 1.045,00; 2021 R$ 1.100,00; 2022 R$ 1.212,00; 2023 R$ 1.320,00; 2024 R$ 1.412,00; 2025 R$ 1.518,00; 2026 R$ 1.621,00 — e 2027 projetado em R$ 1.741,00 (PLOA, ainda não oficial).',
       'Como o mínimo afeta benefícios e cálculos: quem ganha o mínimo tem direito ao salário-família de R$ 67,54 por filho elegível (até 14 anos, ou qualquer idade se pessoa com deficiência), porque o salário de R$ 1.621,00 está abaixo do teto de R$ 1.980,38 (Portaria Interministerial MPS/MF nº 13/2026). O piso também é a base do seguro-desemprego (mínimo de 1 salário mínimo por parcela), do abono do PIS/Pasep (até 1 salário mínimo para quem recebeu em média até 2 mínimos) e da insalubridade: 10% (R$ 162,10), 20% (R$ 324,20) ou 40% (R$ 648,40) do mínimo, conforme o grau.',
     ],
     faqs: [
@@ -1736,6 +1737,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'O que é calculado sobre o salário mínimo?',
         a: 'A insalubridade (10%, 20% ou 40% do mínimo: R$ 162,10, R$ 324,20 ou R$ 648,40), o piso do seguro-desemprego (1 salário mínimo por parcela), o abono do PIS/Pasep (até 1 salário mínimo) e o DAS do MEI (5% do mínimo, R$ 81,05 de INSS). Por isso cada reajuste do piso mexe em vários benefícios ao mesmo tempo.',
+      },
+      {
+        q: 'Qual foi o histórico do salário mínimo de 2020 a 2026?',
+        a: 'No fim de cada ano, o piso vigente era: 2020 R$ 1.045,00; 2021 R$ 1.100,00; 2022 R$ 1.212,00; 2023 R$ 1.320,00; 2024 R$ 1.412,00; 2025 R$ 1.518,00; e 2026 R$ 1.621,00 (Decreto nº 12.797/2025). Em 2020 houve dois valores no ano (R$ 1.039,00 em janeiro e R$ 1.045,00 a partir de fevereiro) e em 2023 também (R$ 1.302,00 em janeiro e R$ 1.320,00 a partir de maio). Para 2027, o valor projetado é R$ 1.741,00 (PLOA), ainda aguardando decreto.',
       },
     ],
     popularSearches: [
