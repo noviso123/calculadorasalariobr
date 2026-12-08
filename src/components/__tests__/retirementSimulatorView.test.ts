@@ -94,6 +94,17 @@ describe('Leva 4 — W1: simulador de aposentadoria (view)', () => {
     expect(s).toContain('ADI 6.309');
   });
 
+  it('incapacidade distingue acidente comum (dispensa carência) de acidente de trabalho (100%)', () => {
+    const s = src();
+    // REVISÃO W1 — Lei 8.213/1991, art. 26, II: acidente de QUALQUER natureza
+    // dispensa a carência; os 100% (EC 103/2019, art. 26, § 3º, II) são só
+    // para acidente de trabalho e doença profissional/do trabalho.
+    expect(s).toContain('Acidente de qualquer natureza');
+    expect(s).toContain('Acidente de trabalho, doença profissional ou doença do trabalho (benefício de 100% da média)');
+    expect(s).toContain('anyAccident');
+    expect(read('src/services/retirementSimulator.ts')).toContain('anyAccident');
+  });
+
   it('usa o motor puro e monta o compartilhamento inline (sem editar share*)', () => {
     const s = src();
     expect(s).toContain("from '../../services/retirementSimulator'");

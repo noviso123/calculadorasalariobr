@@ -3,6 +3,7 @@
 // puras exportadas (título, descrição, builder do resumo), no mesmo padrão
 // dos demais testes de view (edgeAuditViews.test.ts).
 import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
 import {
   RETIREE_CONSIGNED_CANONICAL_PATH,
   RETIREE_CONSIGNED_PAGE_DESCRIPTION,
@@ -11,6 +12,8 @@ import {
   buildRetireeConsignedSummaryText,
 } from '../views/RetireeConsignedView';
 import { calculateRetireeConsigned, REFERENCE_MONTHLY_RATE } from '../../services/retireeConsigned';
+
+const source = fs.readFileSync('src/components/views/RetireeConsignedView.tsx', 'utf-8');
 
 describe('metadados da página /consignado-aposentado', () => {
   it('title ≤ 60 caracteres', () => {
@@ -69,5 +72,16 @@ describe('texto de compartilhamento (inline na view)', () => {
     expect(text).not.toContain('NaN');
     expect(text).not.toContain('Infinity');
     expect(text).not.toContain('∞');
+  });
+});
+
+describe('fontes vigentes na tela (revisão W2)', () => {
+  it('cita o teto vigente (Res. CNPS 1.368/2025) e o prazo de 108 meses (IN 204/2026), sem os valores superados', () => {
+    expect(source).toContain('Resolução CNPS nº 1.368/2025');
+    expect(source).toContain('máx. 108');
+    expect(source).toContain('IN PRES/INSS nº 204');
+    expect(source).not.toContain('1.363');
+    expect(source).not.toContain('96 meses');
+    expect(source).not.toContain('1,68%');
   });
 });
