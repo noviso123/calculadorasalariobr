@@ -1,5 +1,5 @@
 // Fase 7 — Teste automatizado de navegação (RELATORIO-FINAL.md §7, I8).
-// Trava o fechamento em 96 entre todas as fontes de rotas:
+// Trava o fechamento em 101 entre todas as fontes de rotas:
 //   src/config/siteMetrics.ts (inventário único) × src/App.tsx (roteador)
 //   × routes.txt × public/sitemap.xml × vercel.json (rewrites SPA)
 //   × src/components/Layout.tsx (menu NAV_ENTRIES + rodapé).
@@ -25,26 +25,26 @@ const sorted = (xs: readonly string[]) => [...xs].sort();
 const diff = (a: readonly string[], b: readonly string[]) =>
   a.filter((x) => !b.includes(x));
 
-describe('navegação — as 6 fontes de rotas fecham em 96', () => {
-  it('siteMetrics é o inventário único: 96 rotas, sem duplicatas', () => {
-    expect(TOTAL_ROTAS).toBe(96);
-    expect(ALL_ROUTE_SLUGS).toHaveLength(96);
-    expect(new Set(ALL_ROUTE_SLUGS).size).toBe(96);
+describe('navegação — as 6 fontes de rotas fecham em 101', () => {
+  it('siteMetrics é o inventário único: 101 rotas, sem duplicatas', () => {
+    expect(TOTAL_ROTAS).toBe(101);
+    expect(ALL_ROUTE_SLUGS).toHaveLength(101);
+    expect(new Set(ALL_ROUTE_SLUGS).size).toBe(101);
   });
 
-  it('routes.txt lista exatamente as 96 rotas do inventário', () => {
+  it('routes.txt lista exatamente as 101 rotas do inventário', () => {
     const lines = read('routes.txt')
       .split('\n')
       .map((l) => l.trim())
       .filter(Boolean);
-    expect(lines).toHaveLength(96);
+    expect(lines).toHaveLength(101);
     expect(sorted(lines)).toEqual(sorted(ALL_ROUTE_SLUGS));
   });
 
-  it('public/sitemap.xml lista exatamente as 96 rotas (origem canônica)', () => {
+  it('public/sitemap.xml lista exatamente as 101 rotas (origem canônica)', () => {
     const xml = read('public/sitemap.xml');
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locs).toHaveLength(96);
+    expect(locs).toHaveLength(101);
     for (const loc of locs) {
       expect(loc.startsWith('https://calculadorasalariobr.com.br')).toBe(true);
     }
@@ -52,7 +52,7 @@ describe('navegação — as 6 fontes de rotas fecham em 96', () => {
     expect(sorted(paths)).toEqual(sorted(ALL_ROUTE_SLUGS));
   });
 
-  it('App.tsx tem <Route> para cada uma das 96 rotas (+ catch-all 404)', () => {
+  it('App.tsx tem <Route> para cada uma das 101 rotas (+ catch-all 404)', () => {
     const app = read('src/App.tsx');
     // <Route index .../> é a home; <Route path="*" .../> é o 404.
     expect(app).toContain('<Route index');
@@ -66,7 +66,7 @@ describe('navegação — as 6 fontes de rotas fecham em 96', () => {
     expect(diff(ALL_ROUTE_SLUGS, routes)).toEqual([]);
   });
 
-  it('vercel.json: rewrites SPA cobrem exatamente as 96 rotas → /index.html', () => {
+  it('vercel.json: rewrites SPA cobrem exatamente as 101 rotas → /index.html', () => {
     const vercel = JSON.parse(read('vercel.json')) as {
       rewrites: Array<{ source: string; destination: string }>;
     };
@@ -80,15 +80,15 @@ describe('navegação — as 6 fontes de rotas fecham em 96', () => {
         covered.add(rule.source);
       }
     }
-    expect(covered.size).toBe(96);
+    expect(covered.size).toBe(101);
     expect(sorted([...covered])).toEqual(sorted(ALL_ROUTE_SLUGS));
   });
 
-  it('menu (Layout NAV_ENTRIES): 91 entradas, todas rotas válidas', () => {
+  it('menu (Layout NAV_ENTRIES): 96 entradas, todas rotas válidas', () => {
     const layout = read('src/components/Layout.tsx');
     const entries = [...layout.matchAll(/\{ to: '([^']+)'/g)].map((m) => m[1]);
-    expect(entries).toHaveLength(91);
-    expect(new Set(entries).size).toBe(91);
+    expect(entries).toHaveLength(96);
+    expect(new Set(entries).size).toBe(96);
     expect(diff(entries, ALL_ROUTE_SLUGS)).toEqual([]);
     // O menu cobre calculadoras + guias + sazonais + índice de guias.
     expect(sorted(entries)).toEqual(
