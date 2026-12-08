@@ -12,10 +12,15 @@
  *   separada por produto) voltou a valer. A página do gov.br sobre
  *   consignação (atualizada em 28/10/2026) ainda exibe o texto dos 40% do
  *   período da MP e está desatualizada nesse ponto.
- * - Prazo máximo: 96 meses (IN MPS/INSS, fev/2025; os 108 meses da MP
- *   caducaram junto com ela).
- * - Teto de juros (referência): 1,68% a.m. no empréstimo e 2,49% a.m. nos
- *   cartões — Resolução CNPS nº 1.363. A taxa final é sempre do banco.
+ * - Prazo máximo: 108 meses (IN PRES/INSS nº 204, de 04/05/2026, que
+ *   ampliou de 96 para 108 parcelas). A IN 204 é norma própria do INSS —
+ *   não dispositivo da MP 1.355/2026 — e por isso NÃO caducou com a MP:
+ *   o prazo de 108 meses segue vigente após 31/08/2026.
+ * - Teto de juros (referência): 1,85% a.m. no empréstimo e 2,46% a.m. nos
+ *   cartões — Resolução CNPS nº 1.368, de 26/03/2025 (em vigor desde
+ *   04/04/2025; nenhuma resolução posterior localizada até nov/2026). A taxa
+ *   final é sempre do banco. O teto anterior (1,68% / 2,49%, Res. CNPS
+ *   nº 1.363/2024) vigorou só de 06/05/2024 a 04/06/2024 e está superado.
  * - Novas contratações de cartão consignado estão suspensas por decisão do
  *   TCU (a margem dos cartões continua existindo para contratos ativos).
  *
@@ -28,12 +33,12 @@ export const LOAN_MARGIN_RATE = 0.35;
 export const CREDIT_CARD_MARGIN_RATE = 0.05;
 export const BENEFIT_CARD_MARGIN_RATE = 0.05;
 export const TOTAL_MARGIN_RATE = 0.45; // literal (0,35 + 0,05 + 0,05 em float dá 0,4499…)
-/** Prazo máximo do consignado INSS em meses (96 = 8 anos). */
-export const MAX_TERM_MONTHS = 96;
-/** Taxa mensal de referência do empréstimo: teto do INSS (Res. CNPS 1.363). A taxa final é do banco. */
-export const REFERENCE_MONTHLY_RATE = 0.0168;
-/** Taxa mensal de referência dos cartões consignados: teto do INSS (Res. CNPS 1.363). */
-export const CARD_REFERENCE_MONTHLY_RATE = 0.0249;
+/** Prazo máximo do consignado INSS em meses (108 = 9 anos). */
+export const MAX_TERM_MONTHS = 108;
+/** Taxa mensal de referência do empréstimo: teto do INSS (Res. CNPS 1.368/2025). A taxa final é do banco. */
+export const REFERENCE_MONTHLY_RATE = 0.0185;
+/** Taxa mensal de referência dos cartões consignados: teto do INSS (Res. CNPS 1.368/2025). */
+export const CARD_REFERENCE_MONTHLY_RATE = 0.0246;
 
 export interface RetireeConsignedInput {
   /** Benefício líquido mensal (R$). */
@@ -42,9 +47,9 @@ export interface RetireeConsignedInput {
   committedInstallment?: number;
   /** Valor que o beneficiário deseja tomar emprestado (R$). */
   desiredAmount: number;
-  /** Prazo em meses (travado em 96). */
+  /** Prazo em meses (travado em 108). */
   termMonths: number;
-  /** Taxa de juros mensal em decimal (ex.: 0,0168 = 1,68% a.m.). */
+  /** Taxa de juros mensal em decimal (ex.: 0,0185 = 1,85% a.m.). */
   monthlyRate: number;
 }
 
@@ -76,7 +81,7 @@ export interface RetireeConsignedResult {
   monthlyRate: number;
   /** O valor desejado foi cortado pela margem? */
   desiredCapped: boolean;
-  /** O prazo informado foi cortado para o máximo de 96 meses? */
+  /** O prazo informado foi cortado para o máximo de 108 meses? */
   termCapped: boolean;
 }
 

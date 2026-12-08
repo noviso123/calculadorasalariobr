@@ -15,6 +15,15 @@
 //   Seguridade Social (salvo assistência médica e pensão indenizatória).
 // - Salário mínimo 2026: R$ 1.621,00 (Decreto nº 12.797/2025) — logo o
 //   limite de renda per capita é R$ 405,25.
+// - Art. 20, § 14 (incluído pela Lei nº 13.982/2020): o BPC ou o benefício
+//   previdenciário de até 1 salário mínimo concedido a idoso acima de 65
+//   anos ou a pessoa com deficiência da mesma família NÃO é computado no
+//   cálculo da renda per capita — esta checagem aplica a exclusão quando
+//   o usuário marca a opção correspondente.
+// - CUIDADO NO LIMITE: a comparação com o limite usa a renda per capita
+//   EXATA (sem arredondamento). Arredondar antes de comparar classificaria
+//   como elegível um per capita real de R$ 405,2525 (ex.: renda de
+//   R$ 1.621,01 com 4 membros), que está acima do limite de R$ 405,25.
 // - Flexibilização (Lei nº 14.176/2021, art. 20, § 11-A e art. 20-B):
 //   o regulamento PODE ampliar o limite para até 1/2 salário mínimo,
 //   conforme grau da deficiência, dependência de terceiros e gastos com
@@ -62,6 +71,13 @@ export interface LoasEligibilityInput {
   hasLongTermDisability: boolean;
   /** Família inscrita no CadÚnico com dados atualizados? */
   cadUnicoUpToDate: boolean;
+  /**
+   * Outro idoso (65+) ou pessoa com deficiência da mesma família recebe
+   * BPC ou benefício previdenciário de até 1 salário mínimo? (LOAS,
+   * art. 20, § 14 — Lei nº 13.982/2020: esse valor NÃO é computado na
+   * renda familiar per capita.) Opcional; padrão false.
+   */
+  otherBenefitUpToMinimumWage?: boolean;
 }
 
 export type LoasEligibilityStatus =
@@ -78,8 +94,12 @@ export interface LoasRequirement {
 }
 
 export interface LoasEligibilityResult {
-  /** Renda familiar mensal per capita calculada (arredondada aos centavos). */
+  /** Renda familiar mensal per capita calculada (arredondada aos centavos, só para exibição). */
   perCapitaIncome: number;
+  /** Renda familiar total mensal contada no cálculo (após a exclusão do § 14, se marcada). */
+  countedIncome: number;
+  /** Valor excluído da renda familiar pela regra do art. 20, § 14 (0 ou 1 salário mínimo). */
+  excludedIncome: number;
   /** Limite legal de renda per capita (1/4 do salário mínimo vigente). */
   incomeLimit: number;
   /** Valor do benefício se concedido: 1 salário mínimo. */
@@ -114,13 +134,25 @@ export function checkLoasEligibility(input: LoasEligibilityInput): LoasEligibili
   const age = Math.max(0, Math.floor(Number.isFinite(input.age) ? input.age : 0));
   const hasLongTermDisability = Boolean(input.hasLongTermDisability);
   const cadUnicoUpToDate = Boolean(input.cadUnicoUpToDate);
+  const otherBenefitUpToMinimumWage = Boolean(input.otherBenefitUpToMinimumWage);
 
   const minimumWage = LOAS_MINIMUM_WAGE_2026;
   const incomeLimit = LOAS_INCOME_LIMIT_2026;
-  const perCapitaIncome = roundCents(familyIncome / familyMembers);
+  // Exclusão do art. 20, § 14 (Lei nº 13.982/2020): BPC ou benefício
+  // previdenciário de até 1 salário mínimo de outro idoso (65+) ou PcD
+  // da mesma família não entra na renda familiar per capita.
+  const excludedIncome = otherBenefitUpToMinimumWage ? minimumWage : 0;
+  const countedIncome = Math.max(0, familyIncome - excludedIncome);
+  // A comparação com o limite usa o per capita EXATO (sem arredondar):
+  // arredondar antes de comparar aprovaria um per capita real acima do
+  // limite (ex.: R$ 1.621,01 / 4 = R$ 405,2525 exibiria R$ 405,25 e
+  // passaria, quando o correto é reprovar). O valor exibido continua
+  // arredondado aos centavos.
+  const perCapitaExact = countedIncome / familyMembers;
+  const perCapitaIncome = roundCents(perCapitaExact);
 
   const subjectEligible = age >= LOAS_MINIMUM_AGE || hasLongTermDisability;
-  const incomeEligible = perCapitaIncome <= incomeLimit;
+  const incomeEligible = perCapitaExact <= incomeLimit;
 
   const subjectDetail = hasLongTermDisability
     ? age >= LOAS_MINIMUM_AGE
@@ -130,9 +162,15 @@ export function checkLoasEligibility(input: LoasEligibilityInput): LoasEligibili
       ? `Idoso com ${age} anos — cumpre o requisito de idade (65 anos ou mais).`
       : `Idade de ${age} anos, sem deficiência de longo prazo — o BPC ao idoso exige 65 anos ou mais.`;
 
+  const exclusionNote =
+    excludedIncome > 0
+      ? ` (após excluir ${brl(excludedIncome)} de BPC/benefício de outro membro da família — LOAS, art. 20, § 14)`
+      : '';
   const incomeDetail = incomeEligible
-    ? `Renda per capita de ${brl(perCapitaIncome)} dentro do limite legal.`
-    : `Renda per capita de ${brl(perCapitaIncome)} acima do limite legal de ${brl(incomeLimit)}.`;
+    ? `Renda per capita de ${brl(perCapitaIncome)} dentro do limite legal.${exclusionNote}`
+    : perCapitaIncome === incomeLimit
+      ? `Renda per capita de ${brl(perCapitaIncome)} — o valor exato, sem arredondamento, passa do limite legal de ${brl(incomeLimit)} por centavos.${exclusionNote}`
+      : `Renda per capita de ${brl(perCapitaIncome)} acima do limite legal de ${brl(incomeLimit)}.${exclusionNote}`;
 
   const requirements: LoasRequirement[] = [
     {
@@ -182,6 +220,8 @@ export function checkLoasEligibility(input: LoasEligibilityInput): LoasEligibili
 
   return {
     perCapitaIncome,
+    countedIncome: roundCents(countedIncome),
+    excludedIncome,
     incomeLimit,
     benefitValue: LOAS_BENEFIT_VALUE_2026,
     minimumWage,
