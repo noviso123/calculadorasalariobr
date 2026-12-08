@@ -456,7 +456,10 @@ const SalaryView: React.FC = () => {
           {/* Estado vazio — sem resultado ainda, a área do resultado exibe
               o anúncio in-content (mesmo slot do M1 em App.tsx, que fica
               suprimido sem simulação nesta view: no máximo 1 <ins> por
-              slot ID visível na página — o elemento só muda de lugar).
+              slot ID visível na página). NÃO é o mesmo elemento mudando de
+              lugar: são dois AdUnit distintos — na 1ª simulação este
+              DESMONTA e o M1 MONTA do zero com novo push (2 pushes do slot
+              por pageview; ver P1-1 no relatório Leva 2).
               Quando o resultado existe, o anúncio some e o resultado
               ocupa o lugar. O AdUnit herda consent gate, lazy loading e
               rótulo; o PDF/WhatsApp não são afetados (o botão de PDF só

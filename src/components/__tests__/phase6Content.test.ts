@@ -336,11 +336,11 @@ describe('Fase 6 — M23: checklist da virada 2026→2027', () => {
   });
 });
 
-describe('Auditoria massiva 08/12 — FAQs dos 6 guias (P1-2)', () => {
+describe('Auditoria massiva 08/12 — FAQs dos 11 guias (P1-2)', () => {
   it('todo guia tem 3–5 FAQs próprias redigidas a partir do guia', async () => {
     const { GUIDE_ARTICLES } = await import('../../data/guideArticles');
     const slugs = Object.keys(GUIDE_ARTICLES);
-    expect(slugs.length).toBe(6);
+    expect(slugs.length).toBe(11);
     for (const slug of slugs) {
       const faqs = GUIDE_ARTICLES[slug as keyof typeof GUIDE_ARTICLES].faqs ?? [];
       expect(faqs.length, `${slug}: faqs`).toBeGreaterThanOrEqual(3);

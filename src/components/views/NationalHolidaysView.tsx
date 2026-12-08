@@ -3,6 +3,7 @@ import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { BRAZIL_STATES_HOLIDAYS } from '../../data/brazilHolidays';
+import { getRouteDate } from '../../data/routeDates';
 import { buildHolidayShareRows } from '../../utils/sharePhase4C';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import { usePrintPdf } from '../../hooks/usePrintPdf';
@@ -606,6 +607,9 @@ const NationalHolidaysView: React.FC = () => {
           name: pageTitle,
           description: pageDesc,
           url: 'https://calculadorasalariobr.com.br/feriados-nacionais',
+          // Leva 2 (coordenador): dateModified no bloco próprio da view —
+          // o Layout não emite um segundo WebPage para esta rota.
+          dateModified: getRouteDate('/feriados-nacionais')?.updatedAt,
         }}
       />
 
@@ -621,6 +625,14 @@ const NationalHolidaysView: React.FC = () => {
               </h1>
               <p className="text-sm text-slate-500">
                 Feriados nacionais, estaduais das 27 UFs e diretório dos 5.570 municípios (IBGE) para registro de feriados locais conforme legislação municipal, com exportação .ics e PDF.
+              </p>
+              {/* Leva 2 W3 (item 13c): número conferido na fonte oficial —
+                  IBGE, "Brasil | Cidades e Estados": 5.568 municípios +
+                  Distrito Federal e Fernando de Noronha = 5.570 unidades
+                  para fins estatísticos. */}
+              <p className="text-xs text-slate-400">
+                Fonte do total de municípios: IBGE — 5.568 municípios, mais o Distrito Federal e Fernando de
+                Noronha, totalizando 5.570 unidades para fins estatísticos.
               </p>
             </div>
           </div>

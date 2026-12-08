@@ -4,7 +4,12 @@ export type GuideArticleSlug =
   | 'decimo-terceiro-2026'
   | 'rescisao-clt'
   | 'horas-extras-dsr'
-  | 'jovem-aprendiz';
+  | 'jovem-aprendiz'
+  | 'seguro-desemprego'
+  | 'irpf-2026'
+  | 'fgts-saque-aniversario'
+  | 'pis-pasep-2026'
+  | 'consignado-clt';
 
 export interface GuideArticleData {
   slug: GuideArticleSlug;
@@ -389,10 +394,19 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
           'A rescisão do aprendiz não segue os motivos comuns da CLT: o contrato se extingue no termo, quando o aprendiz completa 24 anos, ou antecipadamente nas hipóteses do art. 433 — desempenho insuficiente, falta grave, ausência injustificada à escola com perda do ano letivo ou pedido do aprendiz. Em regra não há aviso prévio, porque o contrato é por prazo determinado. A multa de 40% e o saque do FGTS só existem na dispensa sem hipótese legal, que ainda gera a indenização do art. 479 (metade da remuneração até o termo) e o seguro-desemprego. O saque é divergente em desempenho insuficiente e ausência escolar, porque depende do código informado no eSocial. Na calculadora de rescisão, marque "Sou Jovem Aprendiz" e escolha a hipótese para simular o seu caso. O guia completo do aprendiz, com a tabela por hipótese e exemplos resolvidos, está em /guia/jovem-aprendiz.',
         ],
       },
+      {
+        heading: '6. Comparativo por motivo de desligamento: o que muda no bolso',
+        paragraphs: [
+          'No mesmo caso da seção 3 (salário de R$ 3.000,00, 27 meses de casa, admissão em 01/03/2024 e saída em 15/06/2026, sem férias vencidas, sem adiantamento do 13º, sem extras e sem dependentes), o resultado muda completamente conforme o motivo. Na dispensa sem justa causa, o TRCT líquido é de R$ 8.270,98 e o trabalhador ainda saca R$ 9.072,00 de FGTS (saldo estimado de R$ 6.480,00 + multa de 40% de R$ 2.592,00), além de 5 parcelas de R$ 2.166,66 de seguro-desemprego. No pedido de demissão, o TRCT cai para R$ 4.108,33, sem multa, sem saque do FGTS e sem seguro-desemprego. No acordo comum (art. 484-A), o TRCT é de R$ 6.470,98 e o saque do FGTS é de R$ 6.220,80 — 80% do total em conta (saldo de R$ 6.480,00 + multa de 20% de R$ 1.296,00 = R$ 7.776,00) — sem seguro-desemprego. Na justa causa, restam só R$ 1.387,50 de saldo de salário (15 dias de junho, já com o INSS de R$ 112,50), sem nenhuma outra verba. No término de contrato por prazo determinado, as verbas são as mesmas do pedido de demissão: TRCT de R$ 4.108,33, sem multa, sem saque e sem seguro-desemprego.',
+          'A diferença entre os motivos não está no salário — está nas verbas. Saldo de salário existe em todos os motivos. Aviso prévio existe na dispensa sem justa causa (30 a 90 dias), é trabalhado no pedido de demissão e cai pela metade no acordo; não existe na justa causa nem no término de contrato. Férias proporcionais com 1/3 e 13º proporcional existem em todos os motivos, exceto na justa causa. A multa do FGTS é de 40% na dispensa sem justa causa, de 20% no acordo e zero nos demais. O saque do FGTS é integral na dispensa sem justa causa, de até 80% no acordo e inexistente na saída nos demais motivos — o saldo continua na conta vinculada. O seguro-desemprego só existe na dispensa sem justa causa. A calculadora de rescisão do portal traz esse mesmo comparativo por motivo na página da ferramenta, calculado sobre o caso de referência acima; simule o seu caso informando o seu salário e as suas datas.',
+        ],
+      },
     ],
     sources: [
       { label: 'CLT — arts. 477, 483, 484-A e 487 a 491', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm' },
       { label: 'Lei nº 12.506/2011 (Aviso Prévio Proporcional)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm' },
+      { label: 'Lei nº 8.036/1990 (FGTS — multa de 40%/20% e saque, arts. 18 e 20)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm' },
+      { label: 'Ministério do Trabalho e Emprego (Seguro-Desemprego)', url: 'https://www.gov.br/trabalho-e-emprego/pt-br' },
       { label: 'IN RFB nº 1.500/2014 — normas gerais do IRPF (arts. 13 e 56)', url: 'http://normas.receita.fazenda.gov.br/sijut2consulta/link.action?visao=anotado&idAto=57670' },
     ],
   },
@@ -583,6 +597,658 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
       { label: 'Decreto nº 9.579/2018 (férias do aprendiz, art. 68)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/decreto/d9579.htm' },
       { label: 'Lei nº 8.036/1990 (FGTS, arts. 15, 18 e 20)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm' },
       { label: 'Lei nº 4.090/1962 (13º salário)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l4090.htm' },
+    ],
+  },
+  'seguro-desemprego': {
+    slug: 'seguro-desemprego',
+    title: 'Seguro-desemprego 2026: valor, parcelas e quem tem direito',
+    description:
+      'Guia do seguro-desemprego 2026: quem tem direito, como calcular a parcela pela média dos 3 salários, quantas parcelas e o valor de 2027 (projeção).',
+    h1: 'Seguro-desemprego 2026: valor, parcelas e quem tem direito — guia completo',
+    summary:
+      'O seguro-desemprego é o benefício pago ao trabalhador dispensado sem justa causa enquanto ele procura recolocação. Em 2026, a parcela vai de R$ 1.621,00 (piso) a R$ 2.518,65 (teto), calculada sobre a média dos 3 últimos salários, em 3 a 5 parcelas conforme o tempo trabalhado e o número da solicitação. O pedido é feito do 7º ao 120º dia após a dispensa, pelo aplicativo Carteira de Trabalho Digital ou pelo portal gov.br. Este guia explica quem tem direito, a carência de cada solicitação, o cálculo passo a passo com exemplos resolvidos e a projeção de 2027.',
+    updatedAt: '08/12/2026',
+    updatedIso: '2026-12-08',
+    calculatorTo: '/seguro-desemprego',
+    calculatorLabel: 'Abrir Calculadora de Seguro-Desemprego',
+    relatedLinks: [
+      { to: '/guia/rescisao-clt', label: 'Guia: Rescisão CLT' },
+      { to: '/rescisao', label: 'Calculadora de Rescisão' },
+      { to: '/fgts', label: 'Calculadora de FGTS' },
+    ],
+    faqs: [
+      {
+        q: 'Quem pede demissão tem direito ao seguro-desemprego?',
+        a: 'Não. O seguro-desemprego só existe na dispensa sem justa causa, incluindo a rescisão indireta reconhecida. Quem pede demissão, é dispensado por justa causa ou sai por acordo (art. 484-A da CLT) não tem direito ao benefício.',
+      },
+      {
+        q: 'Qual o valor do seguro-desemprego em 2027?',
+        a: 'É uma projeção: piso de R$ 1.741,00 e teto de R$ 2.654,66, corrigidos pelo INPC estimado de 5,40%. Os valores oficiais de 2027 dependem da tabela que o MTE publica em janeiro de 2027, e as calculadoras do site seguem em 2026 até lá.',
+      },
+      {
+        q: 'Quantos meses preciso ter trabalhado para ter direito?',
+        a: 'Na 1ª solicitação, pelo menos 12 meses com salário nos últimos 18 meses; na 2ª, pelo menos 9 meses nos últimos 12 meses; a partir da 3ª, vínculo nos 6 meses imediatamente anteriores à dispensa. O número de parcelas (3 a 5) depende dos meses trabalhados nos últimos 36 meses.',
+      },
+      {
+        q: 'Em quanto tempo recebo a primeira parcela do seguro-desemprego?',
+        a: 'A primeira parcela é liberada 30 dias após a data do requerimento, e as demais em intervalos de 30 dias. O pedido deve ser feito do 7º ao 120º dia após a dispensa (trabalhador formal) ou do 7º ao 90º dia (empregado doméstico).',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. O que é o seguro-desemprego e quem tem direito',
+        paragraphs: [
+          'O seguro-desemprego é um benefício temporário, pago pelo Fundo de Amparo ao Trabalhador (FAT), para garantir uma renda ao trabalhador dispensado sem justa causa enquanto ele procura um novo emprego. Ele está previsto no art. 7º, II, da Constituição Federal e é regulamentado pela Lei nº 7.998/1990. Não é um valor automático da rescisão: o trabalhador precisa requerer o benefício dentro do prazo, e o pagamento depende do cumprimento dos requisitos.',
+          'Tem direito o trabalhador formal com carteira assinada dispensado sem justa causa, incluindo a rescisão indireta — quando o empregado pede a rescisão porque o empregador cometeu falta grave (CLT, art. 483). Também têm direito o empregado doméstico dispensado sem justa causa, o pescador artesanal no período do defeso e o trabalhador resgatado de trabalho em condição análoga à de escravo, cada um com regras próprias. Quem pede demissão, é dispensado por justa causa ou sai por acordo consensual (art. 484-A da CLT) não tem direito ao benefício.',
+          'Além do motivo da dispensa, a lei exige outros requisitos (Lei nº 7.998/1990, art. 3º): ter recebido salários no período mínimo exigido para aquela solicitação (seção 2); não possuir renda própria de qualquer natureza suficiente para o seu sustento e o da família; e não estar em gozo de qualquer benefício previdenciário de prestação continuada, com exceção do auxílio-acidente e da pensão por morte. Quem já está empregado novamente não pode receber o benefício: o pagamento é suspenso quando o trabalhador é admitido em novo emprego.',
+        ],
+      },
+      {
+        heading: '2. Carência: quantos meses de trabalho cada solicitação exige',
+        paragraphs: [
+          'A carência é o tempo mínimo de trabalho com salário recebido antes da dispensa, e ela muda conforme o número da solicitação na vida do trabalhador. Na 1ª solicitação, são exigidos pelo menos 12 meses trabalhados nos últimos 18 meses antes da dispensa. Na 2ª solicitação, pelo menos 9 meses trabalhados nos últimos 12 meses. A partir da 3ª solicitação, é preciso ter vínculo empregatício em cada um dos 6 meses imediatamente anteriores à dispensa.',
+          'Atenção a um detalhe que confunde muita gente: a carência usa a janela recente (18 ou 12 meses, ou os 6 meses imediatamente anteriores), mas o número de parcelas usa os meses trabalhados nos últimos 36 meses (seção 3). São duas contagens diferentes. Por isso, quem trabalhou 12 meses seguidos antes da primeira dispensa cumpre a carência da 1ª solicitação e ainda tem direito a 4 parcelas; quem trabalhou 6 meses e pede o benefício pela primeira vez não cumpre a carência — 6 meses só bastam a partir da 3ª solicitação.',
+          'Exemplo: um trabalhador dispensado pela primeira vez depois de 10 meses de carteira assinada não tem direito ao benefício, porque faltam 2 meses para a carência de 12 meses. Se o mesmo trabalhador for dispensado pela terceira vez depois de 8 meses de trabalho, ele cumpre a carência (6 meses imediatamente anteriores) e recebe 3 parcelas. O histórico de solicitações anteriores conta: cada pedido novo é classificado como 1ª, 2ª ou 3ª solicitação em diante, e a regra aplicada é a daquela solicitação.',
+        ],
+      },
+      {
+        heading: '3. Quantas parcelas: de 3 a 5, conforme a solicitação e o tempo trabalhado',
+        paragraphs: [
+          'O número de parcelas varia de 3 a 5 e depende de duas coisas: quantas vezes o trabalhador já pediu o benefício e quantos meses ele trabalhou nos últimos 36 meses antes da dispensa. Na 1ª solicitação, são 4 parcelas para quem trabalhou de 12 a 23 meses e 5 parcelas para quem trabalhou 24 meses ou mais. Na 2ª solicitação, são 3 parcelas para 9 a 11 meses, 4 parcelas para 12 a 23 meses e 5 parcelas para 24 meses ou mais. A partir da 3ª solicitação, são 3 parcelas para 6 a 11 meses, 4 parcelas para 12 a 23 meses e 5 parcelas para 24 meses ou mais.',
+          'Na prática, quase todo trabalhador com mais de 2 anos de carteira assinada recebe 5 parcelas, seja qual for a solicitação. Quem tem entre 1 e 2 anos recebe 4 parcelas. As 3 parcelas só aparecem na 2ª solicitação em diante, para quem trabalhou menos de 12 meses no período de referência. Na 1ª solicitação não existe a hipótese de 3 parcelas: abaixo de 12 meses, não há direito ao benefício.',
+          'Exemplo: um trabalhador com 27 meses de carteira assinada, dispensado sem justa causa pela primeira vez, recebe 5 parcelas. O mesmo trabalhador, se fosse a segunda solicitação com os mesmos 27 meses, também receberia 5 parcelas. Já um trabalhador com 10 meses de carteira, na segunda solicitação, recebe 3 parcelas; na primeira solicitação, com os mesmos 10 meses, não teria direito. O valor da parcela é o mesmo em todas as parcelas do benefício: não há parcela maior no início nem menor no fim.',
+        ],
+      },
+      {
+        heading: '4. Como calcular o valor da parcela: média dos 3 últimos salários e as faixas de 2026',
+        paragraphs: [
+          'O valor da parcela é calculado sobre a média simples dos 3 últimos salários brutos recebidos antes da dispensa. Sobre essa média aplicam-se as faixas da tabela do MTE, vigente desde 11 de janeiro de 2026: até R$ 2.222,17, a parcela é 80% da média; de R$ 2.222,18 a R$ 3.703,99, a parcela é R$ 1.777,74 mais 50% do que exceder R$ 2.222,17; acima de R$ 3.703,99, a parcela é o teto de R$ 2.518,65. Nenhuma parcela fica abaixo do piso de R$ 1.621,00, que é o salário mínimo de 2026.',
+          'A primeira faixa tem um detalhe importante: 80% de uma média baixa pode ficar abaixo do piso, e aí vale o piso. Com média de R$ 1.800,00, 80% seriam R$ 1.440,00, mas a parcela é R$ 1.621,00. Com média de R$ 2.000,00, 80% seriam R$ 1.600,00, e a parcela também é R$ 1.621,00. Só a partir da média de R$ 2.026,25 é que 80% da média passa do piso: 80% de R$ 2.026,25 são R$ 1.621,00. A média usada é a dos salários brutos, sem descontar INSS ou IRRF, e o benefício não sofre desconto de INSS nem de IRRF: o valor calculado é o valor líquido da parcela.',
+          'Os três salários usados na média são os três últimos meses de trabalho antes da dispensa, com os valores brutos registrados na carteira. Horas extras e adicionais habituais entram no salário do mês e, portanto, na média. Se um dos três meses teve salário menor — por faltas, por exemplo — a média cai e a parcela cai junto. Por isso, conferir os três salários no requerimento é tão importante quanto conferir o número de parcelas: um salário errado na média muda o valor de todas as parcelas.',
+        ],
+      },
+      {
+        heading: '5. Exemplos resolvidos: da média ao total do benefício',
+        paragraphs: [
+          'Exemplo 1 — média de R$ 1.800,00, 1ª solicitação, 27 meses trabalhados. A média está na primeira faixa: 80% de R$ 1.800,00 são R$ 1.440,00, abaixo do piso, então a parcela é R$ 1.621,00. Com 27 meses na 1ª solicitação, são 5 parcelas. Total do benefício: 5 × R$ 1.621,00 = R$ 8.105,00.',
+          'Exemplo 2 — média de R$ 2.500,00, 1ª solicitação, 15 meses trabalhados. A média está na segunda faixa: R$ 1.777,74 mais 50% de (R$ 2.500,00 − R$ 2.222,17), ou seja, R$ 1.777,74 + R$ 138,92 = R$ 1.916,66 por parcela. Com 15 meses na 1ª solicitação, são 4 parcelas. Total: 4 × R$ 1.916,66 = R$ 7.666,64.',
+          'Exemplo 3 — média de R$ 3.000,00, 1ª solicitação, 27 meses trabalhados. Segunda faixa: R$ 1.777,74 mais 50% de (R$ 3.000,00 − R$ 2.222,17), ou seja, R$ 1.777,74 + R$ 388,92 = R$ 2.166,66 por parcela. Com 27 meses, são 5 parcelas. Total: 5 × R$ 2.166,66 = R$ 10.833,30. Este é o exemplo usado também no guia de rescisão, porque o seguro-desemprego faz parte do acerto da dispensa sem justa causa.',
+          'Exemplo 4 — média de R$ 4.000,00, 2ª solicitação, 20 meses trabalhados. A média passa do limite da segunda faixa (R$ 3.703,99), então a parcela é o teto de R$ 2.518,65. Com 20 meses na 2ª solicitação, são 4 parcelas. Total: 4 × R$ 2.518,65 = R$ 10.074,60. Quem ganha R$ 4.000,00 e quem ganha R$ 10.000,00 recebem a mesma parcela de R$ 2.518,65: acima de R$ 3.703,99 de média, o valor trava no teto.',
+        ],
+      },
+      {
+        heading: '6. Como pedir: prazo, canais e documentos',
+        paragraphs: [
+          'O pedido deve ser feito do 7º ao 120º dia após a data da dispensa, contados a partir do dia seguinte à dispensa. Os 7 primeiros dias existem para dar tempo de a empresa registrar a dispensa no sistema. Depois do 120º dia, o direito ao benefício daquele período é perdido: não há prorrogação do prazo para o trabalhador formal. Para o empregado doméstico, o prazo é do 7º ao 90º dia após a dispensa. Quem entrou com processo trabalhista para reconhecer o vínculo, reverter a justa causa ou pedir a rescisão indireta tem prazo próprio, contado da decisão.',
+          'O pedido é feito pelos canais digitais: aplicativo Carteira de Trabalho Digital (Android ou iOS) ou portal gov.br, no serviço Solicitar o Seguro-Desemprego, com login gov.br. Também é possível pedir presencialmente nas unidades do SINE ou nas Superintendências Regionais do Trabalho. No pedido digital, é preciso informar o número do requerimento do seguro-desemprego, que está no documento entregue pela empresa na dispensa, e o CPF. A primeira parcela é liberada 30 dias após a data do requerimento, e as demais em intervalos de 30 dias, na conta indicada pelo trabalhador.',
+          'Antes de pedir, confira três coisas. Primeiro, o prazo: conte do dia seguinte à dispensa e não deixe para a última semana, porque qualquer problema no sistema ou no documento pode empurrar o pedido para fora da janela. Segundo, o número do requerimento: sem ele, o pedido digital não anda — ele está no documento que a empresa entrega junto com o termo de rescisão. Terceiro, os dados da conta: o pagamento cai na conta indicada, e uma conta com impedimento atrasa o recebimento. O andamento, o valor e as datas de cada parcela podem ser acompanhados no gov.br ou no aplicativo Carteira de Trabalho Digital.',
+        ],
+      },
+      {
+        heading: '7. Empregado doméstico: 3 parcelas de 1 salário mínimo',
+        paragraphs: [
+          'O empregado doméstico dispensado sem justa causa também tem direito ao seguro-desemprego, mas com regras próprias. São exigidos pelo menos 15 meses de trabalho com carteira assinada nos últimos 24 meses antes da dispensa, e o empregador precisa ter feito os depósitos do FGTS. Cumpridos os requisitos, o benefício é de 3 parcelas no valor de 1 salário mínimo cada: em 2026, 3 parcelas de R$ 1.621,00, totalizando R$ 4.863,00.',
+          'O prazo do pedido para o doméstico é do 7º ao 90º dia após a dispensa, mais curto que o do trabalhador formal. Diferente do trabalhador formal, o doméstico não pode pedir o benefício pelos canais digitais: o pedido é feito nas unidades das Superintendências Regionais do Trabalho, com a carteira de trabalho e os documentos da dispensa. O valor não depende da média salarial: é sempre 1 salário mínimo por parcela, mesmo que o salário do doméstico fosse maior.',
+        ],
+      },
+      {
+        heading: '8. O que suspende ou cancela o benefício, e o que fazer se o pedido for negado',
+        paragraphs: [
+          'O benefício é suspenso quando o trabalhador é admitido em novo emprego: as parcelas param a partir da admissão, e não há pagamento retroativo do período em que ele já estava empregado. Também suspende o pagamento o recebimento de benefício previdenciário de prestação continuada, com as exceções do auxílio-acidente e da pensão por morte. O cancelamento acontece em caso de fraude no requerimento, de morte do segurado ou de recebimento indevido.',
+          'Se o pedido for negado ou o valor vier diferente do esperado, cabe recurso administrativo, que deve ser apresentado em até 120 dias contados da notificação da decisão. O recurso é feito nos mesmos canais do pedido, com o termo de rescisão em mãos. Os motivos mais comuns de negativa são carência não cumprida, dados divergentes entre o requerimento e o sistema e pedido fora do prazo. Antes de recorrer, confira no gov.br qual foi o motivo registrado: muitas negativas se resolvem com a correção de um dado, como o número do requerimento ou um salário informado errado pela empresa.',
+          'Um erro comum é confundir o seguro-desemprego com as verbas da rescisão. O seguro-desemprego não faz parte do termo de rescisão e não é pago pela empresa: ele é pago pelo FAT, em parcelas mensais, depois do requerimento. O que a empresa paga na rescisão é o saldo de salário, o aviso prévio, as férias e o 13º proporcionais, além da multa de 40% do FGTS. O seguro-desemprego é um direito à parte, com prazo próprio — e perder o prazo de 120 dias significa perder o benefício, mesmo com a rescisão paga corretamente.',
+        ],
+      },
+      {
+        heading: '9. Seguro-desemprego 2027: projeção com piso de R$ 1.741,00 e teto de R$ 2.654,66',
+        paragraphs: [
+          'Os valores de 2027 ainda são uma projeção. O piso projetado é R$ 1.741,00, que é o salário mínimo projetado para 2027 (PLOA), e o teto projetado é R$ 2.654,66 — o teto de 2026 (R$ 2.518,65) corrigido pelo INPC estimado de 5,40%. A tabela oficial de 2027, com as faixas intermediárias, é publicada pelo MTE em janeiro de 2027, e as calculadoras do site seguem na base oficial de 2026 até a transição. Nada nesta seção é valor oficial: é a melhor estimativa disponível em dezembro de 2026, com a premissa explícita.',
+          'Se as faixas intermediárias forem corrigidas pelo mesmo INPC de 5,40%, a primeira faixa iria até R$ 2.342,17 (R$ 2.222,17 × 1,0540), a base da segunda faixa iria a R$ 1.873,74 (R$ 1.777,74 × 1,0540) e o limite da segunda faixa iria a R$ 3.904,01 (R$ 3.703,99 × 1,0540). Essa é uma simulação da hipótese de correção uniforme, não uma tabela oficial: o MTE pode publicar valores diferentes, e o que valerá é a tabela de janeiro de 2027.',
+          'Exemplos na projeção de 2027. Com média de R$ 4.000,00, a parcela seria o teto projetado de R$ 2.654,66; com 5 parcelas, o total seria 5 × R$ 2.654,66 = R$ 13.273,30, contra R$ 12.593,25 em 2026 (5 × R$ 2.518,65). Com média de R$ 1.800,00, 80% seriam R$ 1.440,00, abaixo do piso projetado, então a parcela seria R$ 1.741,00; com 5 parcelas, o total seria 5 × R$ 1.741,00 = R$ 8.705,00, contra R$ 8.105,00 em 2026. As regras de carência e de número de parcelas não dependem dos valores e não mudam com a virada do ano: o que muda é só a tabela.',
+        ],
+      },
+      {
+        heading: '10. Erros comuns que fazem o trabalhador perder o seguro-desemprego',
+        paragraphs: [
+          'O erro mais caro é perder o prazo: depois do 120º dia após a dispensa, não há como pedir o benefício daquele período. O segundo erro é achar que o pedido de demissão ou o acordo dão direito ao benefício: não dão — só a dispensa sem justa causa e a rescisão indireta. O terceiro é não conferir a média: os três últimos salários brutos definem a parcela, e um salário informado errado pela empresa reduz o valor de todas as parcelas.',
+          'Outros erros frequentes: pedir o benefício já empregado em outro lugar, o que suspende o pagamento; confundir a carência com o número de parcelas, achando que 6 meses bastam na primeira solicitação; e não guardar o número do requerimento entregue pela empresa, sem o qual o pedido digital não é concluído. Para conferir o seu caso, simule na calculadora do site com os três últimos salários, os meses trabalhados e o número da solicitação — e, se o resultado divergir do que o gov.br informou, compare cada dado do requerimento antes de recorrer.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Lei nº 7.998/1990 (Seguro-Desemprego)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l7998.htm' },
+      { label: 'Resolução CODEFAT nº 957/2022', url: 'https://www.gov.br/trabalho-e-emprego/pt-br' },
+      { label: 'Perguntas frequentes — Seguro-Desemprego (gov.br)', url: 'https://www.gov.br/pt-br/temas/perguntas-frequentes-seguro-desemprego' },
+      { label: 'CLT — Decreto-Lei nº 5.452/1943 (arts. 477, 483 e 484-A)', url: 'https://www.planalto.gov.br/ccivil_03/decreto-lei/del5452.htm' },
+    ],
+  },
+  'irpf-2026': {
+    slug: 'irpf-2026',
+    title: 'IRPF 2026: isenção de R$ 5.000, tabela e declaração',
+    description:
+      'IRPF 2026: isenção até R$ 5.000 e redutor até R$ 7.350 (Lei 15.270/2025), tabela mensal e anual, deduções e a declaração, com exemplos resolvidos.',
+    h1: 'IRPF 2026: isenção de R$ 5.000, tabela mensal e anual e a declaração — guia completo',
+    summary:
+      'Em 2026, quem ganha até R$ 5.000,00 por mês não paga IRRF na fonte (Lei nº 15.270/2025), e quem ganha de R$ 5.000,01 a R$ 7.350,00 paga menos, pelo redutor. Mas isenção do imposto não é dispensa de declarar: a declaração entregue em 2026 (ano-base 2025) seguiu as regras antigas, e a isenção só aparece no ajuste anual da declaração de 2027. Este guia explica a retenção mensal com exemplos resolvidos, a tabela anual de 2027, as deduções e quem precisa declarar.',
+    updatedAt: '08/12/2026',
+    updatedIso: '2026-12-08',
+    calculatorTo: '/irpf-simulador',
+    calculatorLabel: 'Abrir Simulador de IRPF 2026',
+    relatedLinks: [
+      { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026' },
+      { to: '/tabela-inss-irrf', label: 'Tabelas INSS e IRRF 2026' },
+    ],
+    faqs: [
+      {
+        q: 'Quem ganha até R$ 5.000,00 precisa declarar o IRPF?',
+        a: 'Isenção do imposto não é dispensa de declarar. Se você se enquadrar em qualquer critério de obrigatoriedade — por exemplo, rendimentos tributáveis acima de R$ 35.584,00 em 2025 — precisa entregar a declaração mesmo sem ter pago IRRF no mês.',
+      },
+      {
+        q: 'A isenção de R$ 5.000,00 vale para a declaração de 2026?',
+        a: 'Não. A isenção vale para a retenção mensal a partir de janeiro de 2026. A declaração entregue em 2026, referente aos rendimentos de 2025, seguiu as regras antigas. A isenção e o redutor aparecem no ajuste anual da declaração de 2027, referente a 2026.',
+      },
+      {
+        q: 'O que é o redutor do IRRF e até quando ele vale?',
+        a: 'É a redução criada pela Lei nº 15.270/2025: para rendimentos de R$ 5.000,01 a R$ 7.350,00 por mês, o imposto é reduzido em R$ 978,62 menos 0,133145 vezes o rendimento, zerando em R$ 7.350,00. Acima disso, vale a tabela cheia.',
+      },
+      {
+        q: 'Declaração simplificada ou completa: qual escolher?',
+        a: 'A simplificada aplica 20% de desconto sobre os rendimentos tributáveis, limitado a R$ 17.640,00 na declaração de 2027 (R$ 16.754,34 na de 2026). A completa permite deduzir as despesas reais: saúde sem limite, educação até R$ 3.561,50 e R$ 2.275,08 por dependente. Vale a que resultar no menor imposto.',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. O que é o IRPF: retenção mensal na folha e ajuste anual na declaração',
+        paragraphs: [
+          'O Imposto de Renda da Pessoa Física (IRPF) é cobrado de duas formas que se completam. Todo mês, a empresa retém o IRRF na folha de pagamento, descontando o imposto do salário antes de ele cair na conta. Uma vez por ano, o contribuinte entrega a Declaração de Ajuste Anual (DIRPF), que soma todos os rendimentos do ano anterior, aplica as deduções e compara o imposto devido com o que já foi retido: quem pagou a mais recebe restituição; quem pagou a menos paga a diferença.',
+          'As duas etapas usam tabelas diferentes, e confundir as duas é o erro mais comum. A tabela mensal vale para a retenção na folha, mês a mês. A tabela anual vale para o ajuste na declaração, sobre a soma do ano. Em 2026, as duas mudaram: a Lei nº 15.270/2025 criou a isenção mensal até R$ 5.000,00 e o redutor até R$ 7.350,00, e a Receita Federal publicou a tabela anual do exercício de 2027 (ano-calendário 2026) com o redutor anual correspondente. As seções 2 a 7 tratam da retenção mensal; as seções 8 a 10, da declaração.',
+          'Um ponto vale para as duas etapas: o 13º salário tem tributação própria e separada. O INSS e o IRRF do 13º são calculados sobre o valor do 13º, sem somar com o salário do mês, e na declaração anual o 13º é informado como rendimento tributado exclusivamente na fonte — ele não entra na base do ajuste anual. O mesmo vale para a PLR e para outros rendimentos tributados exclusivamente: eles não se somam aos salários na base anual.',
+        ],
+      },
+      {
+        heading: '2. A mudança de 2026: Lei nº 15.270/2025, isenção até R$ 5.000,00 e redutor até R$ 7.350,00',
+        paragraphs: [
+          'A mudança central do IRPF em 2026 é a isenção total de IRRF na fonte para rendimentos tributáveis de até R$ 5.000,00 por mês (Lei nº 15.270/2025, de 26 de novembro de 2025). Quem ganha até esse valor não tem IRRF no holerite, mesmo que a tabela indicasse imposto: em R$ 5.000,00, o imposto preliminar é R$ 312,89, e o redutor zera os R$ 312,89. Entre R$ 5.000,01 e R$ 7.350,00 vale o redutor linear: R$ 978,62 menos 0,133145 vezes o rendimento. Em R$ 6.000,00, o redutor é R$ 179,75; em R$ 7.000,00, R$ 46,61; em R$ 7.350,00, praticamente zero. Acima de R$ 7.350,01, vale a tabela cheia, sem redução.',
+          'O redutor usa o rendimento tributável mensal, não a base deduzida — confundir os dois é um erro comum. O rendimento é o valor bruto do mês (salário mais extras e adicionais, antes de qualquer desconto). A base é o rendimento menos o INSS e as deduções (seção 4). Em R$ 6.000,00, o redutor é calculado sobre os R$ 6.000,00 de rendimento, não sobre a base de R$ 5.358,49: 978,62 − 0,133145 × 6.000,00 = R$ 179,75. É esse valor que é subtraído do imposto preliminar.',
+          'A isenção vale para o rendimento mensal, não para a soma do ano. Quem ganha R$ 5.000,00 por mês tem R$ 60.000,00 de rendimentos no ano, e o ajuste anual é feito pela tabela anual com o redutor anual (seção 10), que zera o imposto nesse caso pelo desconto simplificado. Quem tem duas fontes de renda — dois empregos, ou salário mais aluguel — soma os rendimentos: a isenção de R$ 5.000,00 é por mês de rendimento total, não por fonte.',
+        ],
+      },
+      {
+        heading: '3. Tabela mensal do IRRF 2026: faixas, alíquotas e parcelas a deduzir',
+        paragraphs: [
+          'A tabela progressiva mensal de 2026 (Lei nº 15.191/2025) tem estas faixas: isento até R$ 2.428,80; 7,5% de R$ 2.428,81 a R$ 2.826,65, com dedução de R$ 182,16; 15% de R$ 2.826,66 a R$ 3.751,05, com dedução de R$ 394,16; 22,5% de R$ 3.751,06 a R$ 4.664,68, com dedução de R$ 675,49; e 27,5% acima de R$ 4.664,68, com dedução de R$ 908,73. O imposto é a base vezes a alíquota, menos a dedução da faixa — e, depois, menos o redutor, quando aplicável.',
+          'A tabela é progressiva: cada alíquota incide só sobre a parte da base dentro daquela faixa, e a dedução da faixa faz o acerto. Na prática, o cálculo é direto: aplica-se a alíquota da faixa em que a base cai sobre a base inteira e subtrai-se a dedução. Sem o redutor, quase todos os salários acima de R$ 2.428,80 pagariam imposto; é o redutor que garante a isenção até R$ 5.000,00 e a transição suave até R$ 7.350,00. A tabela mensal vale a partir de janeiro de 2026, e a Receita Federal publicou as tabelas de incidência e deduções para 2026 no portal gov.br.',
+          'Para maiores de 65 anos, há uma parcela isenta adicional de R$ 1.903,98 por mês sobre rendimentos de aposentadoria e pensão. Essa isenção é só para os rendimentos previdenciários de quem tem 65 anos ou mais: não se aplica ao salário de quem continua trabalhando, nem a aluguéis ou outros rendimentos.',
+        ],
+      },
+      {
+        heading: '4. Base de cálculo: deduções legais ou desconto simplificado de R$ 607,20',
+        paragraphs: [
+          'Há duas formas de calcular a base do IRRF. Pelas deduções legais, subtraem-se do rendimento o INSS do mês, R$ 189,59 por dependente e a pensão alimentícia informada na folha. Pelo desconto simplificado, subtrai-se um valor fixo de R$ 607,20 por mês. Vale o cálculo que resultar no menor imposto — a maior dedução — e é a empresa que faz essa comparação na folha.',
+          'Sem dependentes, quase sempre vence o simplificado. Em R$ 5.000,00, o imposto pela base legal seria R$ 336,67 e pelo simplificado, R$ 312,89 — e é sobre esses R$ 312,89 que o redutor atua até zerar o IRRF. Com dois dependentes e R$ 8.000,00 de rendimento, a dedução legal é R$ 1.300,69 (INSS de R$ 921,51 mais R$ 379,18), maior que os R$ 607,20: vence a base legal, com imposto de R$ 933,58 contra R$ 1.124,29 do simplificado. Dependentes não declarados são dinheiro deixado na mesa: a correção pode ser pedida ao RH a qualquer momento.',
+          'O desconto simplificado mensal de R$ 607,20 não é o mesmo que o desconto simplificado da declaração anual. Na declaração, o desconto é de 20% sobre os rendimentos tributáveis, limitado a R$ 17.640,00 no exercício de 2027 (R$ 16.754,34 no exercício de 2026). São dois descontos diferentes, com valores diferentes, um para cada etapa — não some os dois nem use um no lugar do outro.',
+        ],
+      },
+      {
+        heading: '5. Tabela por faixa salarial 2026: quanto sobra do bruto ao líquido',
+        paragraphs: [
+          'A tabela considera um trabalhador sem dependentes, sem horas extras, sem adicionais e sem descontos opcionais, para isolar o efeito do INSS e do IRRF. Os valores são os mesmos do guia de salário líquido, conferidos com as tabelas oficiais de 2026: INSS com teto de R$ 8.475,55 e desconto máximo de R$ 988,09; IRRF com isenção até R$ 5.000,00 e redutor até R$ 7.350,00.',
+          'R$ 1.621,00 (salário mínimo) — INSS R$ 121,58 · IRRF R$ 0,00 · Líquido R$ 1.499,42.',
+          'R$ 2.000,00 — INSS R$ 155,69 · IRRF R$ 0,00 · Líquido R$ 1.844,31.',
+          'R$ 3.000,00 — INSS R$ 248,60 · IRRF R$ 0,00 · Líquido R$ 2.751,40.',
+          'R$ 4.000,00 — INSS R$ 368,60 · IRRF R$ 0,00 · Líquido R$ 3.631,40.',
+          'R$ 5.000,00 — INSS R$ 501,51 · IRRF R$ 0,00 · Líquido R$ 4.498,49.',
+          'R$ 6.000,00 — INSS R$ 641,51 · IRRF R$ 385,10 · Líquido R$ 4.973,39.',
+          'R$ 7.000,00 — INSS R$ 781,51 · IRRF R$ 754,74 · Líquido R$ 5.463,75.',
+          'R$ 8.000,00 — INSS R$ 921,51 · IRRF R$ 1.037,85 · Líquido R$ 6.040,64.',
+          'R$ 10.000,00 — INSS R$ 988,09 · IRRF R$ 1.569,55 · Líquido R$ 7.442,36.',
+          'Três leituras merecem atenção. O IRRF é zero até R$ 5.000,00, mas entre R$ 5.000,00 e R$ 6.000,00 o líquido cresce só R$ 474,90, porque o IRRF salta de zero para R$ 385,10. Acima de R$ 8.475,55, o INSS trava em R$ 988,09 e todo aumento do rendimento é tributado só pelo IRRF. A carga total (INSS + IRRF) é de 8,29% em R$ 3.000,00, 10,03% em R$ 5.000,00, 17,11% em R$ 6.000,00 e 25,58% em R$ 10.000,00.',
+        ],
+      },
+      {
+        heading: '6. Exemplo resolvido — salário de R$ 6.000,00, sem dependentes',
+        paragraphs: [
+          'INSS: R$ 411,11 acumulados até R$ 4.354,27, mais 14% sobre os R$ 1.645,73 restantes (R$ 230,40), totalizando R$ 641,51. Base do IRRF: pelas deduções legais, R$ 6.000,00 − R$ 641,51 = R$ 5.358,49, com imposto preliminar de R$ 564,85 (R$ 5.358,49 × 27,5% − R$ 908,73); pelo simplificado, a base é R$ 5.392,80, com imposto preliminar de R$ 574,29. Vence a base legal.',
+          'O rendimento está na faixa de transição: redutor = 978,62 − 0,133145 × 6.000,00 = R$ 179,75. IRRF = R$ 564,85 − R$ 179,75 = R$ 385,10. Líquido = R$ 6.000,00 − R$ 641,51 − R$ 385,10 = R$ 4.973,39. Sem o redutor, o IRRF seria R$ 564,85: a Lei nº 15.270/2025 economiza R$ 179,75 por mês neste salário. Ganhar R$ 1.000,00 a mais de rendimento elevou o líquido em só R$ 474,90 em relação aos R$ 5.000,00: o IRRF saiu de zero para R$ 385,10 e o INSS subiu R$ 140,00.',
+        ],
+      },
+      {
+        heading: '7. Exemplo com dependentes — salário de R$ 8.000,00 com 2 dependentes',
+        paragraphs: [
+          'INSS: R$ 411,11 até R$ 4.354,27, mais 14% sobre os R$ 3.645,73 restantes (R$ 510,40), totalizando R$ 921,51 — dependentes não mudam o INSS. Base do IRRF: dedução de R$ 189,59 por dependente, R$ 379,18 pelos dois. Base legal: R$ 8.000,00 − R$ 921,51 − R$ 379,18 = R$ 6.699,31, imposto de R$ 933,58. Base simplificada: R$ 7.392,80, imposto de R$ 1.124,29. Vence a legal.',
+          'Acima de R$ 7.350,00 não há redutor: IRRF = R$ 933,58. Líquido = R$ 8.000,00 − R$ 921,51 − R$ 933,58 = R$ 6.144,91. Sem dependentes, o IRRF seria R$ 1.037,85 e o líquido, R$ 6.040,64: os dois dependentes economizam R$ 104,27 por mês, ou R$ 1.251,24 por ano. Na declaração anual, cada dependente deduz R$ 2.275,08 por ano (R$ 189,59 × 12). Dependente é quem depende economicamente de você e se enquadra nas regras da Receita: filhos até 21 anos (ou até 24, se universitários), cônjuge ou companheiro, pais e avós sem rendimentos próprios, entre outros.',
+        ],
+      },
+      {
+        heading: '8. Quem precisa declarar: os critérios de obrigatoriedade',
+        paragraphs: [
+          'A Receita Federal define a cada ano os critérios de obrigatoriedade da declaração. Basta se enquadrar em um deles para ser obrigado a declarar — e isenção do imposto não é dispensa de declarar. Na declaração entregue em 2026, referente aos rendimentos de 2025, estava obrigado quem, no ano anterior: recebeu rendimentos tributáveis acima de R$ 35.584,00 (salários, aposentadorias, aluguéis e outros); recebeu rendimentos isentos, não tributáveis ou tributados exclusivamente na fonte acima de R$ 200.000,00 (FGTS, 13º, indenização trabalhista, poupança); ou tinha bens e direitos acima de R$ 800.000,00 em 31/12/2025.',
+          'Há outros critérios além dos três principais: quem teve receita bruta de atividade rural acima do limite, quem obteve ganho de capital na venda de bens, quem operou em bolsa de valores, quem passou a residir no Brasil em 2025 e quem recebeu rendimentos do exterior, entre outros. O prazo de entrega em 2026 foi de 23 de março a 29 de maio, e a multa por atraso é de 1% ao mês sobre o imposto devido, até 20%, com valor mínimo de R$ 165,74. Quem não é obrigado pode declarar mesmo assim, se tiver imposto a restituir.',
+          'O caso mais comum de confusão é o de quem ganha R$ 5.000,00 por mês e acha que não precisa declarar. Em 2025, esse trabalhador teve R$ 60.000,00 de rendimentos tributáveis no ano — acima dos R$ 35.584,00 — e era obrigado a declarar em 2026, mesmo sem ter pago IRRF em nenhum mês de 2026. A isenção mensal zera o imposto da folha; a obrigatoriedade de declarar depende dos limites anuais, que são outros. Quem não declarou e era obrigado deve regularizar a situação, porque a multa por atraso corre desde o fim do prazo.',
+        ],
+      },
+      {
+        heading: '9. A declaração entregue em 2026 (ano-base 2025): tabela anual antiga e deduções',
+        paragraphs: [
+          'A declaração entregue em 2026 usou a tabela anual do ano-calendário 2025, sem a isenção de R$ 5.000,00 e sem o redutor: isento até R$ 28.467,20; 7,5% de R$ 28.467,21 a R$ 33.919,80, com dedução de R$ 2.135,04; 15% de R$ 33.919,81 a R$ 45.012,60, com dedução de R$ 4.679,03; 22,5% de R$ 45.012,61 a R$ 55.976,16, com dedução de R$ 8.054,97; e 27,5% acima de R$ 55.976,16, com dedução de R$ 10.853,78. As deduções anuais eram: R$ 2.275,08 por dependente, R$ 3.561,50 por pessoa com despesas de instrução, despesas médicas sem limite (com comprovação) e o desconto simplificado de 20% limitado a R$ 16.754,34.',
+          'Exemplo com a tabela de 2026: base de cálculo anual de R$ 40.000,00. A base cai na faixa de 15%: imposto = R$ 40.000,00 × 15% − R$ 4.679,03 = R$ 6.000,00 − R$ 4.679,03 = R$ 1.320,97. Esse é o imposto devido no ajuste anual, antes de descontar o que já foi retido na fonte durante o ano. Se o trabalhador já tinha pago R$ 1.320,97 ou mais de IRRF ao longo de 2025, não havia nada a pagar; se tinha pago menos, pagava a diferença; se tinha pago mais, recebia a restituição.',
+          'Na declaração, o contribuinte escolhe entre o modelo completo e o simplificado. No completo, informam-se todas as despesas dedutíveis, e o programa aplica os tetos de cada categoria. No simplificado, aplica-se o desconto de 20% sobre os rendimentos tributáveis, limitado a R$ 16.754,34, sem precisar comprovar gastos. A escolha pode ser refeita a cada ano, e o próprio programa mostra qual modelo resulta no menor imposto — não é uma decisão definitiva.',
+        ],
+      },
+      {
+        heading: '10. A declaração de 2027 (ano-base 2026): tabela anual nova, redutor anual e exemplos resolvidos',
+        paragraphs: [
+          'A declaração entregue em 2027, referente aos rendimentos de 2026, usa a tabela anual nova (Receita Federal, tabelas de 2026): isento até R$ 29.145,60; 7,5% de R$ 29.145,61 a R$ 33.919,80, com dedução de R$ 2.185,92; 15% de R$ 33.919,81 a R$ 45.012,60, com dedução de R$ 4.729,91; 22,5% de R$ 45.012,61 a R$ 55.976,16, com dedução de R$ 8.105,85; e 27,5% acima de R$ 55.976,16, com dedução de R$ 10.904,66. A dedução anual por dependente continua R$ 2.275,08, o limite de instrução continua R$ 3.561,50, e o desconto simplificado anual passa a ser de 20% limitado a R$ 17.640,00.',
+          'O redutor anual funciona como o mensal, em escala anual: para rendimentos tributáveis de até R$ 60.000,00, a redução é de até R$ 2.694,15, de modo que o imposto devido seja zero; para rendimentos de R$ 60.000,01 a R$ 88.200,00, a redução é R$ 8.429,73 menos 0,095575 vezes os rendimentos tributáveis, decrescendo até zerar em R$ 88.200,00. Acima de R$ 88.200,00 não há redução. O 13º não entra nos rendimentos tributáveis do ajuste anual, porque é tributado exclusivamente na fonte.',
+          'Exemplo 1 — salário de R$ 5.000,00 por mês em 2026, sem dependentes. Rendimentos tributáveis do ano: 12 × R$ 5.000,00 = R$ 60.000,00 (o 13º fica fora da base). Pelo desconto simplificado, a base é R$ 60.000,00 − R$ 17.640,00 = R$ 42.360,00, e o imposto é R$ 42.360,00 × 15% − R$ 4.729,91 = R$ 1.624,09. A redução anual cobre os R$ 1.624,09 integralmente (o limite é R$ 2.694,15), e o imposto devido é R$ 0,00. Como a retenção mensal também foi zero o ano todo, não há nada a pagar nem a restituir: a isenção mensal se confirma no ajuste anual.',
+          'Exemplo 2 — salário de R$ 6.000,00 por mês em 2026, sem dependentes. Rendimentos tributáveis: 12 × R$ 6.000,00 = R$ 72.000,00. Pelo desconto simplificado, a base é R$ 72.000,00 − R$ 17.640,00 = R$ 54.360,00, e o imposto é R$ 54.360,00 × 22,5% − R$ 8.105,85 = R$ 4.125,15. A redução anual é R$ 8.429,73 − 0,095575 × 72.000,00 = R$ 1.548,33, e o imposto devido é R$ 4.125,15 − R$ 1.548,33 = R$ 2.576,82. A retenção mensal foi de R$ 385,10 × 12 = R$ 4.621,20 — maior que o devido — então há restituição de R$ 4.621,20 − R$ 2.576,82 = R$ 2.044,38. É por isso que o ajuste anual importa mesmo para quem já teve imposto retido: a conta anual pode devolver parte do que foi retido.',
+        ],
+      },
+      {
+        heading: '11. Restituição, malha fina e a declaração pré-preenchida',
+        paragraphs: [
+          'Quem pagou mais imposto do que devia recebe a restituição em lotes, pagos ao longo do ano seguinte à entrega, com prioridade para idosos, pessoas com deficiência e professores, e depois pela ordem de entrega. A restituição é corrigida pela Selic acumulada desde o mês seguinte ao prazo final de entrega. Quem pagou menos precisa pagar a diferença, em quota única ou parcelada, com os acréscimos legais.',
+          'A malha fina é a retenção da declaração para verificação: acontece quando os dados informados divergem dos dados que a Receita já tem — informes de rendimentos da empresa e dos bancos, despesas médicas informadas pelos prestadores, dependentes declarados por mais de uma pessoa. A declaração pré-preenchida, que importa os dados que a Receita já possui, reduz os erros de digitação, mas precisa ser conferida: um rendimento esquecido ou um dependente duplicado cai na malha do mesmo jeito. Se a declaração cair na malha, o contribuinte pode retificar os dados e acompanhar o processamento no portal e-CAC.',
+          'Antes de entregar, confira três coisas: se todos os rendimentos do ano estão informados (salários, 13º como tributação exclusiva, aluguéis, autônomos); se os dependentes estão declarados só por você; e se o modelo escolhido (completo ou simplificado) é o que resulta no menor imposto. Guarde os comprovantes de todas as deduções por 5 anos: a Receita pode pedir a comprovação, e despesa sem comprovante é glosada, com multa e juros sobre a diferença.',
+        ],
+      },
+      {
+        heading: '12. Erros comuns no IRPF 2026',
+        paragraphs: [
+          'O erro mais frequente é achar que a isenção de R$ 5.000,00 dispensa a declaração: não dispensa — a obrigatoriedade depende dos limites anuais (seção 8). O segundo é aplicar a isenção à declaração de 2026: ela vale para a retenção mensal de 2026 e para a declaração de 2027, não para a declaração entregue em 2026. O terceiro é calcular o redutor sobre a base deduzida, em vez de sobre o rendimento: o redutor usa o rendimento tributável mensal.',
+          'Outros erros comuns: somar o 13º à base anual, quando ele é tributado exclusivamente na fonte; esquecer de comparar o desconto simplificado com as deduções legais, pagando mais imposto do que deveria; não declarar os dependentes, perdendo R$ 189,59 por mês na folha e R$ 2.275,08 por ano na declaração; e usar a tabela antiga, sem isenção e sem redutor, na retenção de 2026. Para simular o seu caso mês a mês, use o simulador de IRPF do site, que aplica as tabelas oficiais de 2026 com o redutor da Lei nº 15.270/2025.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Lei nº 15.270/2025 (Isenção e Redutor do IRRF)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15270.htm' },
+      { label: 'Lei nº 15.191/2025 (Tabela mensal do IRRF)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15191.htm' },
+      { label: 'Tabelas de incidência e deduções 2026 (Receita Federal)', url: 'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026' },
+      { label: 'Lei nº 9.250/1995 (Declaração de Ajuste Anual)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l9250.htm' },
+    ],
+  },
+  'fgts-saque-aniversario': {
+    slug: 'fgts-saque-aniversario',
+    title: 'FGTS saque-aniversário 2026: tabela, valor e como sacar',
+    description:
+      'FGTS saque-aniversário 2026: tabela das 7 faixas com alíquota e parcela adicional, exemplos por saldo, antecipação e o que muda na demissão.',
+    h1: 'FGTS saque-aniversário 2026: tabela, valor e como sacar — guia completo',
+    summary:
+      'O saque-aniversário permite retirar, uma vez por ano, uma parte do saldo do FGTS no mês do aniversário. Em 2026, o valor é uma alíquota de 5% a 50% sobre o saldo total, mais uma parcela adicional fixa, conforme a faixa de saldo — valores confirmados na tabela da Caixa e no registro oficial do site. Quem adere abre mão de sacar o saldo na demissão sem justa causa (só a multa de 40% continua sacável). Este guia traz a tabela completa, exemplos resolvidos por saldo, o calendário de 2026, a antecipação e o retorno ao saque-rescisão.',
+    updatedAt: '08/12/2026',
+    updatedIso: '2026-12-08',
+    calculatorTo: '/fgts',
+    calculatorLabel: 'Abrir Calculadora de FGTS',
+    relatedLinks: [
+      { to: '/guia/rescisao-clt', label: 'Guia: Rescisão CLT' },
+      { to: '/guia/seguro-desemprego', label: 'Guia: Seguro-Desemprego' },
+    ],
+    faqs: [
+      {
+        q: 'Quem está no saque-aniversário saca o FGTS na demissão sem justa causa?',
+        a: 'Só a multa de 40% sobre o saldo. O saldo principal fica retido na conta vinculada e só pode ser movimentado nas demais hipóteses da lei, como aposentadoria ou compra de imóvel. No saque-rescisão, o trabalhador saca o saldo integral mais a multa.',
+      },
+      {
+        q: 'Quanto posso sacar de saque-aniversário por ano?',
+        a: 'Depende do saldo total: uma alíquota de 5% a 50% sobre o saldo, mais uma parcela adicional fixa. Com saldo de R$ 8.000,00, por exemplo, o saque é de 20% (R$ 1.600,00) mais R$ 650,00, totalizando R$ 2.250,00 por ano.',
+      },
+      {
+        q: 'Posso antecipar o saque-aniversário?',
+        a: 'Sim, é uma operação de crédito com os saques futuros como garantia. Até 31/10/2026 era possível antecipar até 5 saques; a partir de 01/11/2026, o limite é de até 3 saques, com cada parcela entre R$ 100,00 e R$ 500,00 e uma contratação por ano. Os juros são do banco e variam.',
+      },
+      {
+        q: 'Como volto para o saque-rescisão?',
+        a: 'O pedido é feito no aplicativo FGTS. O retorno só produz efeito a partir do 1º dia do 25º mês após o pedido: quem pede em dezembro de 2026 só recupera o direito ao saque integral em janeiro de 2029. Nesse intervalo, continua valendo o saque-aniversário.',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. O que é o FGTS e o que é o saque-aniversário',
+        paragraphs: [
+          'O FGTS (Fundo de Garantia do Tempo de Serviço) é uma conta vinculada em nome do trabalhador, administrada pela Caixa Econômica Federal, na qual a empresa deposita todo mês 8% da remuneração — 2% no caso do Jovem Aprendiz. O dinheiro não é desconto do salário: é uma obrigação da empresa, paga além do salário, e rende TR mais 3% ao ano. O saldo só pode ser movimentado nas hipóteses previstas na Lei nº 8.036/1990, como a demissão sem justa causa, a aposentadoria, a compra da casa própria e doenças graves.',
+          'O saque-aniversário é uma modalidade opcional de saque, criada pela Lei nº 13.932/2019. Quem adere passa a retirar, uma vez por ano, uma parte do saldo no mês do seu aniversário — em vez de só poder sacar o saldo na demissão sem justa causa. Quem não adere permanece no modelo padrão, o saque-rescisão, no qual o saldo integral é sacado na dispensa sem justa causa. A adesão é voluntária, gratuita e feita no aplicativo FGTS, e pode ser desfeita — mas o retorno tem carência de 25 meses (seção 8).',
+          'A troca central é esta: o saque-aniversário dá liquidez anual, mas tira o acesso ao saldo na demissão. Quem é dispensado sem justa causa estando no saque-aniversário saca a multa de 40% sobre o saldo, mas o saldo principal fica retido. Por isso, a decisão de aderir depende de quanto o trabalhador valoriza o dinheiro anual em comparação com a proteção do saldo na demissão — a seção 10 compara os dois modelos.',
+        ],
+      },
+      {
+        heading: '2. A tabela das 7 faixas: alíquota e parcela adicional',
+        paragraphs: [
+          'O valor anual do saque-aniversário é calculado sobre a soma dos saldos de todas as contas do FGTS do trabalhador (ativas e inativas). Aplica-se uma alíquota sobre o saldo total, conforme a faixa, e soma-se uma parcela adicional fixa. A tabela é a prevista no anexo da Lei nº 8.036/1990 e reproduzida pela Caixa, e foi conferida em dezembro de 2026 em quatro fontes independentes, além do registro oficial de parâmetros do site: até R$ 500,00, 50% sem adicional; de R$ 500,01 a R$ 1.000,00, 40% mais R$ 50,00; de R$ 1.000,01 a R$ 5.000,00, 30% mais R$ 150,00; de R$ 5.000,01 a R$ 10.000,00, 20% mais R$ 650,00; de R$ 10.000,01 a R$ 15.000,00, 15% mais R$ 1.150,00; de R$ 15.000,01 a R$ 20.000,00, 10% mais R$ 1.900,00; acima de R$ 20.000,00, 5% mais R$ 2.900,00.',
+          'A alíquota cai conforme o saldo cresce, mas a parcela adicional compensa parte da queda — e é ela que faz o valor absoluto crescer com o saldo. Quem tem saldo pequeno saca uma proporção maior: com R$ 400,00, saca 50%, ou R$ 200,00. Quem tem saldo grande saca uma proporção menor, mas um valor maior em reais: com R$ 30.000,00, saca 5% mais R$ 2.900,00, ou R$ 4.400,00 — 14,67% do saldo. O percentual efetivo sobre o saldo cai de 50% na primeira faixa para menos de 15% nos saldos altos.',
+          'A tabela mudou em 2026 com a Lei nº 15.155/2025: a primeira faixa, que antes permitia sacar o valor integral de saldos até R$ 500,00, passou a ter alíquota de 50%. Quem já estava no saque-aniversário antes da mudança passou a seguir a tabela nova a partir de fevereiro de 2026. Os valores desta seção são os vigentes em 2026; a tabela é a mesma para 2027, salvo nova lei.',
+        ],
+      },
+      {
+        heading: '3. Exemplos resolvidos: quanto sai por ano em cada faixa de saldo',
+        paragraphs: [
+          'Saldo de R$ 400,00 — primeira faixa, 50% sem adicional: 50% de R$ 400,00 = R$ 200,00 por ano.',
+          'Saldo de R$ 900,00 — segunda faixa, 40% mais R$ 50,00: 40% de R$ 900,00 (R$ 360,00) mais R$ 50,00 = R$ 410,00 por ano.',
+          'Saldo de R$ 4.000,00 — terceira faixa, 30% mais R$ 150,00: 30% de R$ 4.000,00 (R$ 1.200,00) mais R$ 150,00 = R$ 1.350,00 por ano.',
+          'Saldo de R$ 8.000,00 — quarta faixa, 20% mais R$ 650,00: 20% de R$ 8.000,00 (R$ 1.600,00) mais R$ 650,00 = R$ 2.250,00 por ano.',
+          'Saldo de R$ 12.000,00 — quinta faixa, 15% mais R$ 1.150,00: 15% de R$ 12.000,00 (R$ 1.800,00) mais R$ 1.150,00 = R$ 2.950,00 por ano.',
+          'Saldo de R$ 18.000,00 — sexta faixa, 10% mais R$ 1.900,00: 10% de R$ 18.000,00 (R$ 1.800,00) mais R$ 1.900,00 = R$ 3.700,00 por ano.',
+          'Saldo de R$ 30.000,00 — sétima faixa, 5% mais R$ 2.900,00: 5% de R$ 30.000,00 (R$ 1.500,00) mais R$ 2.900,00 = R$ 4.400,00 por ano.',
+          'Repare que o valor do saque anual cresce com o saldo, mas cada vez mais devagar: de R$ 4.000,00 para R$ 8.000,00 de saldo, o saque sobe de R$ 1.350,00 para R$ 2.250,00; de R$ 18.000,00 para R$ 30.000,00, sobe só de R$ 3.700,00 para R$ 4.400,00. E o saldo continua crescendo todo mês com os depósitos da empresa: com salário de R$ 3.000,00, o depósito é de R$ 240,00 por mês, ou R$ 2.880,00 em 12 meses — sem contar os rendimentos de TR mais 3% ao ano. Por isso, o saque do ano seguinte tende a ser maior que o do ano anterior, se o trabalhador continuar empregado.',
+        ],
+      },
+      {
+        heading: '4. Calendário 2026: a janela de saque por mês de nascimento',
+        paragraphs: [
+          'O valor fica disponível a partir do 1º dia útil do mês de aniversário do trabalhador e pode ser sacado até o último dia útil do segundo mês seguinte — uma janela de cerca de 3 meses. Se o trabalhador não sacar dentro da janela, o valor volta para a conta vinculada: não é perdido, mas só poderá ser sacado no próximo aniversário ou nas demais hipóteses da lei.',
+          'Em 2026, as janelas são: nascidos em janeiro, de 2 de janeiro a 31 de março; em fevereiro, de 2 de fevereiro a 30 de abril; em março, de 2 de março a 29 de maio; em abril, de 1º de abril a 30 de junho; em maio, de 4 de maio a 31 de julho; em novembro, de 3 de novembro de 2026 a 29 de janeiro de 2027; em dezembro, de 1º de dezembro de 2026 a 26 de fevereiro de 2027. Para os nascidos de junho a outubro, vale a mesma regra — do 1º dia útil do mês de aniversário até o último dia útil do segundo mês seguinte — e a janela exata deve ser conferida no aplicativo FGTS, que mostra as datas do seu caso.',
+          'Se a adesão for feita até o último dia do mês de aniversário, o dinheiro é liberado no mesmo ano. Quem adere depois do mês de aniversário recebe o primeiro saque só no aniversário do ano seguinte. A Caixa já divulgou o calendário de 2027: para os nascidos em janeiro, a janela vai de 4 de janeiro a 31 de março de 2027, seguindo até fevereiro de 2028 para os nascidos em dezembro.',
+        ],
+      },
+      {
+        heading: '5. Como aderir e como sacar: passo a passo no aplicativo FGTS',
+        paragraphs: [
+          'A adesão é feita no aplicativo FGTS (Android ou iOS), sem custo e sem precisar de autorização da empresa. O passo a passo é: abrir o aplicativo e entrar com o CPF; tocar em Sistemática de saque do seu FGTS; ler os termos e condições da modalidade; e tocar em Optar pelo Saque-Aniversário. Também é possível aderir em uma agência da Caixa. A consulta do saldo, da janela e do valor do saque é feita no mesmo aplicativo, assim como a indicação da conta para o crédito.',
+          'O saque é creditado na conta indicada pelo trabalhador no aplicativo — pode ser uma conta da Caixa ou de outro banco. Não há desconto de imposto sobre o saque-aniversário: o valor é pago integralmente, sem IRRF. O trabalhador pode acompanhar o extrato do FGTS no aplicativo, que mostra os depósitos mensais da empresa, os rendimentos e os saques já feitos.',
+          'Antes de aderir, confira o saldo total somando todas as contas — ativas e inativas — porque o cálculo usa a soma de todas. Quem trabalhou em várias empresas pode ter saldo em contas inativas que nem lembrava, e esse saldo entra no cálculo da faixa. O valor exato do saque do ano é mostrado no aplicativo FGTS, com a simulação por faixa.',
+        ],
+      },
+      {
+        heading: '6. Antecipação do saque-aniversário: o empréstimo com os saques futuros como garantia',
+        paragraphs: [
+          'A antecipação é uma operação de crédito: o trabalhador contrata um empréstimo no banco usando como garantia o direito de receber os saques-aniversário dos próximos anos. O banco antecipa os valores e desconta os saques futuros quando eles forem liberados. É uma forma de transformar os saques dos próximos anos em dinheiro agora — pagando juros por isso.',
+          'As regras de 2026, definidas pela Resolução CCFGTS nº 1.130/2025 e operadas pela Caixa, são: até 31 de outubro de 2026, era possível antecipar até 5 saques-aniversário; a partir de 1º de novembro de 2026, o limite é de até 3 saques. Cada parcela antecipada deve ficar entre R$ 100,00 e R$ 500,00, e só é permitida uma contratação por ano, condicionada à quitação da antecipação vigente. Os juros são definidos por cada banco e variam — não há uma taxa única — por isso vale comparar antes de contratar.',
+          'Exemplo: com saldo de R$ 12.000,00, o saque anual é de R$ 2.950,00. Antecipar 3 saques daria R$ 8.850,00 brutos, antes dos juros do banco — mas cada parcela antecipada é limitada a R$ 500,00, então o valor efetivo antecipado segue o limite por parcela da operação contratada. O valor que chega na conta é o valor antecipado menos os juros e encargos do empréstimo. Como a garantia são os saques futuros, o trabalhador que antecipa fica sem os saques anuais até quitar a operação.',
+        ],
+      },
+      {
+        heading: '7. O que muda na demissão: a multa de 40% continua, o saldo fica retido',
+        paragraphs: [
+          'Na demissão sem justa causa, quem está no saque-aniversário saca a multa rescisória de 40% sobre o saldo do FGTS, mas não saca o saldo principal. O saldo fica retido na conta vinculada e só pode ser movimentado nas demais hipóteses da Lei nº 8.036/1990, como a aposentadoria, a compra da casa própria ou doença grave. No modelo padrão (saque-rescisão), o trabalhador saca o saldo integral mais a multa de 40%.',
+          'Exemplo: saldo de R$ 12.000,00 na demissão sem justa causa. No saque-rescisão, o trabalhador sacaria R$ 12.000,00 de saldo mais R$ 4.800,00 de multa, totalizando R$ 16.800,00. No saque-aniversário, sacaria só a multa de R$ 4.800,00, e os R$ 12.000,00 ficariam retidos. A diferença é de R$ 12.000,00 no momento em que o trabalhador mais precisa do dinheiro — por isso, quem tem risco de demissão no curto prazo deve ponderar bem antes de aderir.',
+          'No acordo consensual (art. 484-A da CLT), a multa é de 20% e o saque é de até 80% do saldo — mas, no saque-aniversário, a regra do saldo retido também se aplica: o trabalhador saca a multa de 20% e fica com o saldo retido. No pedido de demissão e na justa causa, não há saque imediato em nenhum dos dois modelos: o saldo permanece na conta vinculada.',
+        ],
+      },
+      {
+        heading: '8. Como voltar ao saque-rescisão: o pedido e a carência de 25 meses',
+        paragraphs: [
+          'O retorno ao saque-rescisão é pedido no aplicativo FGTS, no mesmo lugar da adesão. Mas o retorno não é imediato: ele só produz efeito a partir do 1º dia do 25º mês após o pedido. Quem pede a volta em dezembro de 2026 só recupera o direito ao saque integral em janeiro de 2029. Nesse intervalo de 25 meses, continua valendo o saque-aniversário — e uma demissão sem justa causa nesse período segue a regra da seção 7: só a multa é sacável.',
+          'Por isso, a adesão ao saque-aniversário deve ser pensada como uma decisão de longo prazo, não como um teste de um ano. Se o trabalhador aderir, sacar um ano e pedir a volta, ele ficará mais de 2 anos ainda no saque-aniversário antes de recuperar o saque integral. A carência existe justamente para evitar que o trabalhador use o saque-aniversário como um saque antecipado do saldo e volte ao modelo antigo só na véspera da demissão.',
+          'Se você já está no saque-aniversário e foi dispensado sem justa causa, não adianta pedir a volta para sacar o saldo: o pedido feito depois da dispensa só produz efeito 25 meses depois, e o saldo daquela rescisão continua retido. A única saída, nesse caso, é aguardar as demais hipóteses de saque da lei ou o prazo do retorno.',
+        ],
+      },
+      {
+        heading: '9. O FGTS além do saque-aniversário: depósito, multa e outras hipóteses de saque',
+        paragraphs: [
+          'O depósito mensal é de 8% da remuneração, pago pela empresa — R$ 129,68 sobre o mínimo de R$ 1.621,00, R$ 240,00 sobre R$ 3.000,00 e R$ 800,00 sobre R$ 10.000,00. Para o Jovem Aprendiz, a alíquota é de 2%. O saldo rende TR mais 3% ao ano, e a Caixa divulga o extrato no aplicativo. Na demissão sem justa causa, a multa é de 40% sobre todo o saldo depositado no contrato; no acordo consensual, é de 20%.',
+          'Além da demissão sem justa causa, o saldo pode ser sacado na aposentadoria, na compra da casa própria, em caso de doenças graves (como câncer e HIV), no falecimento do trabalhador (pelos dependentes), após 3 anos sem carteira assinada e em outras hipóteses da Lei nº 8.036/1990. O saque-aniversário não interfere nessas hipóteses: quem está no saque-aniversário e se aposenta, por exemplo, saca o saldo integral normalmente.',
+          'Na rescisão, o saldo do FGTS é estimado pela calculadora do site com os depósitos mensais, mas o valor exato é o do extrato da Caixa, que inclui os rendimentos e pode diferir se houve horas extras, adicionais ou depósitos em atraso. Confira o extrato antes de assinar o termo de rescisão: é ele que define o valor da multa de 40% e do saque.',
+        ],
+      },
+      {
+        heading: '10. Vale a pena aderir? A comparação entre saque-aniversário e saque-rescisão',
+        paragraphs: [
+          'O saque-aniversário vale a pena para quem tem emprego estável, não vê risco de demissão no curto prazo e prefere receber uma parte do saldo todo ano — por exemplo, para complementar a renda no mês do aniversário ou para quitar uma dívida pequena. Com saldo de R$ 8.000,00, são R$ 2.250,00 por ano; com saldo de R$ 12.000,00, são R$ 2.950,00 por ano. É dinheiro que, no saque-rescisão, ficaria parado na conta até a demissão, a aposentadoria ou a compra do imóvel.',
+          'O saque-rescisão vale mais para quem tem risco de demissão, está em empresa instável ou prefere manter o saldo como reserva para o momento da saída. Com saldo de R$ 12.000,00, a diferença na demissão é de R$ 12.000,00 sacáveis a mais — um valor que pode ser decisivo nos primeiros meses sem salário, junto com o seguro-desemprego. Quem está no saque-aniversário e é dispensado recebe só a multa de R$ 4.800,00, além das verbas da rescisão e do seguro-desemprego.',
+          'A antecipação muda a conta: antecipar os saques é um empréstimo, com juros, e o trabalhador abre mão dos saques futuros. Antes de antecipar, compare a taxa com outras linhas de crédito — o consignado CLT, por exemplo, tem desconto em folha e costuma ter juros menores — e confira se o valor antecipado vale o custo. E lembre que a adesão ao saque-aniversário é uma decisão de longo prazo por causa da carência de 25 meses do retorno: avalie o seu risco de demissão nos próximos 2 anos antes de optar.',
+        ],
+      },
+      {
+        heading: '11. Erros comuns no saque-aniversário',
+        paragraphs: [
+          'O erro mais comum é achar que o saque-aniversário esvazia a conta: não esvazia — a cada ano sai só uma fatia (de 5% a 50% do saldo, mais o adicional), e o saldo continua crescendo com os depósitos. O segundo erro é achar que se perde a multa de 40% na demissão: não se perde — a multa continua sacável; o que se perde é o acesso ao saldo principal. O terceiro é perder a janela de 3 meses: o valor não sacado volta para a conta e só sai no próximo aniversário.',
+          'Outros erros: antecipar os saques sem comparar os juros do empréstimo; aderir sem saber da carência de 25 meses para voltar; e calcular o saque sobre o salário, em vez de sobre o saldo total de todas as contas. Para simular o seu saldo e o valor do saque, use a calculadora de FGTS do site, que projeta o saldo com os depósitos mensais e aplica a tabela das 7 faixas.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Lei nº 8.036/1990 (FGTS)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm' },
+      { label: 'Caixa Econômica Federal — FGTS', url: 'https://www.caixa.gov.br/beneficios-trabalhador/fgts/Paginas/default.aspx' },
+      { label: 'Lei nº 13.932/2019 (criou o saque-aniversário)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/lei/l13932.htm' },
+    ],
+  },
+  'pis-pasep-2026': {
+    slug: 'pis-pasep-2026',
+    title: 'PIS/PASEP 2026: quem tem direito, valor e calendário',
+    description:
+      'Abono salarial PIS/PASEP 2026: quem tem direito, valor proporcional por meses trabalhados em 2024, calendário por mês de nascimento e projeção 2027.',
+    h1: 'PIS/PASEP 2026: quem tem direito, valor e calendário — guia completo',
+    summary:
+      'O abono salarial PIS/PASEP paga até 1 salário mínimo por ano a quem trabalhou com carteira assinada no ano-base. Em 2026, o ano-base é 2024: quem trabalhou os 12 meses de 2024 com média mensal de até R$ 2.765,93 recebe R$ 1.621,00; quem trabalhou menos meses recebe o valor proporcional. O pagamento segue o calendário por mês de nascimento, de fevereiro a agosto de 2026, com prazo final em 28 de dezembro de 2026. Este guia explica os 5 requisitos, o cálculo proporcional com exemplos, o calendário completo e a projeção de 2027.',
+    updatedAt: '08/12/2026',
+    updatedIso: '2026-12-08',
+    calculatorTo: '/pis-pasep',
+    calculatorLabel: 'Abrir Calculadora de PIS/PASEP',
+    relatedLinks: [
+      { to: '/guia/seguro-desemprego', label: 'Guia: Seguro-Desemprego' },
+      { to: '/salario-minimo', label: 'Salário Mínimo 2026' },
+    ],
+    faqs: [
+      {
+        q: 'Quem tem direito ao PIS/PASEP 2026?',
+        a: 'Quem está cadastrado no PIS/PASEP há pelo menos 5 anos, trabalhou com carteira assinada por ao menos 30 dias em 2024, recebeu em média até R$ 2.765,93 por mês em 2024 e teve os dados informados pelo empregador no RAIS ou no eSocial. Faltando qualquer um dos requisitos, não há direito ao abono.',
+      },
+      {
+        q: 'Quanto vou receber de PIS em 2026?',
+        a: 'O valor é proporcional aos meses trabalhados em 2024: 12 meses dão R$ 1.621,00; 6 meses dão R$ 811,00; 1 mês dá R$ 136,00. A tabela oficial é em reais inteiros, e o valor máximo é 1 salário mínimo.',
+      },
+      {
+        q: 'Quando recebo o PIS/PASEP 2026?',
+        a: 'Pelo calendário por mês de nascimento: nascidos em janeiro recebem em fevereiro de 2026; em fevereiro, em março; em março e abril, em abril; em maio e junho, em maio; em julho e agosto, em junho; em setembro e outubro, em julho; em novembro e dezembro, em agosto. O prazo final de saque é 28 de dezembro de 2026.',
+      },
+      {
+        q: 'O que é o ano-base do PIS/PASEP?',
+        a: 'É o ano cujos meses de trabalho contam para o abono. No calendário de 2026, o ano-base é 2024: só contam os meses trabalhados com carteira assinada em 2024. O ano-base do calendário de 2027 será 2025.',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. O que é o abono salarial PIS/PASEP',
+        paragraphs: [
+          'O abono salarial é um benefício anual de até 1 salário mínimo, pago a trabalhadores com carteira assinada que cumprem os requisitos da Lei nº 7.998/1990. O PIS é pago aos trabalhadores da iniciativa privada, pela Caixa Econômica Federal; o PASEP é pago aos servidores públicos, pelo Banco do Brasil. As regras de direito e de valor são as mesmas para os dois — o que muda é o banco pagador.',
+          'O abono não é um 14º salário nem um benefício mensal: é um pagamento único por ano, proporcional aos meses trabalhados no ano-base. Em 2026, o ano-base é 2024, e o valor máximo é o salário mínimo de 2026, R$ 1.621,00. Quem trabalhou os 12 meses de 2024 recebe o valor integral; quem trabalhou menos meses recebe a fração correspondente (seção 3).',
+          'O abono é diferente do seguro-desemprego e do FGTS, e não se confunde com eles: o seguro-desemprego é pago na dispensa sem justa causa, em 3 a 5 parcelas; o FGTS é o depósito mensal da empresa, sacável nas hipóteses da lei; o abono é um pagamento anual por ter trabalhado no ano-base, mesmo que o trabalhador continue empregado. É possível receber o abono e continuar trabalhando normalmente.',
+        ],
+      },
+      {
+        heading: '2. Quem tem direito: os 5 requisitos do abono 2026',
+        paragraphs: [
+          'São 5 requisitos, e basta faltar um para não haver direito ao abono. Primeiro, estar cadastrado no PIS/PASEP há pelo menos 5 anos. Segundo, ter trabalhado com carteira assinada por ao menos 30 dias no ano-base — 2024, para o calendário de 2026. Terceiro, ter recebido remuneração média mensal de até R$ 2.765,93 em 2024. Quarto, ter os dados informados pelo empregador na RAIS ou no eSocial. Quinto, ter vínculo de emprego no ano-base — o que já está implícito nos 30 dias.',
+          'O limite de renda de R$ 2.765,93 é a média mensal de 2024, não o salário de um mês isolado. Quem ganhou R$ 3.000,00 em um mês e R$ 2.000,00 nos demais pode estar dentro do limite, porque o que conta é a média dos meses trabalhados no ano-base. O teto foi fixado pela Emenda Constitucional nº 135/2024, que passou a corrigir o limite pelo INPC em vez do salário mínimo: o valor-base de R$ 2.640,00 corrigido pelo INPC resultou nos R$ 2.765,93 de 2026.',
+          'O requisito dos dados no RAIS ou no eSocial é o que mais gera abono não recebido: se o empregador não informou os dados, ou informou com erro, o trabalhador não aparece como elegível, mesmo cumprindo todos os outros requisitos. Nesse caso, o acerto é com o empregador, que precisa corrigir a informação. O tempo de cadastro também confunde: são 5 anos desde o primeiro cadastro no PIS/PASEP, não 5 anos no emprego atual.',
+        ],
+      },
+      {
+        heading: '3. Quanto você recebe: a tabela proporcional por meses trabalhados em 2024',
+        paragraphs: [
+          'O valor é proporcional aos meses trabalhados com carteira assinada em 2024, na base de 1/12 do salário mínimo por mês. A tabela oficial de 2026, em reais inteiros, é: 1 mês, R$ 136,00; 2 meses, R$ 271,00; 3 meses, R$ 406,00; 4 meses, R$ 541,00; 5 meses, R$ 675,00; 6 meses, R$ 811,00; 7 meses, R$ 946,00; 8 meses, R$ 1.081,00; 9 meses, R$ 1.216,00; 10 meses, R$ 1.351,00; 11 meses, R$ 1.486,00; 12 meses, R$ 1.621,00.',
+          'A tabela é em reais inteiros, sem centavos: 6 meses dão R$ 811,00, e não R$ 810,50, que seria a fração exata de R$ 1.621,00 dividido por 2. É a tabela oficial que vale, e é ela que a calculadora do site aplica. O valor é por mês inteiro trabalhado no ano-base, e a calculadora do site pede o número de meses trabalhados em 2024.',
+          'O valor do abono não sofre desconto de INSS nem de IRRF: é pago integralmente. E não interfere nos outros benefícios: receber o abono não reduz o seguro-desemprego, não muda o FGTS e não conta como renda para o limite de outros programas.',
+        ],
+      },
+      {
+        heading: '4. Exemplos resolvidos: do direito ao valor',
+        paragraphs: [
+          'Exemplo 1 — trabalhador cadastrado há 8 anos, 12 meses trabalhados em 2024, média de R$ 2.500,00, dados informados pelo empregador. Cumpre todos os requisitos: recebe R$ 1.621,00, o valor integral.',
+          'Exemplo 2 — trabalhadora cadastrada há 6 anos, 6 meses trabalhados em 2024, média de R$ 2.000,00, dados informados. Cumpre os requisitos: recebe R$ 811,00, a metade do valor integral, pelos 6/12 avos.',
+          'Exemplo 3 — trabalhador cadastrado há 7 anos, 1 mês trabalhado em 2024, média de R$ 1.800,00, dados informados. Cumpre o mínimo de 30 dias: recebe R$ 136,00, por 1/12 avos.',
+          'Exemplo 4 — trabalhadora cadastrada há 10 anos, 12 meses trabalhados em 2024, média de R$ 2.800,00. Não tem direito: a média de R$ 2.800,00 passa do limite de R$ 2.765,93 por R$ 34,07 — e o limite é rígido, sem arredondamento a favor.',
+          'Exemplo 5 — trabalhador cadastrado há 4 anos, 12 meses trabalhados em 2024, média de R$ 2.200,00. Não tem direito: faltam 12 meses para completar os 5 anos de cadastro. Ele terá direito no próximo calendário, se mantiver os demais requisitos.',
+          'Exemplo 6 — trabalhadora cadastrada há 9 anos, 9 meses trabalhados em 2024, média de R$ 2.400,00, mas o empregador não informou os dados no eSocial. Não aparece como elegível: o direito existe, mas o pagamento depende da correção dos dados pelo empregador.',
+        ],
+      },
+      {
+        heading: '5. Calendário 2026: quando o dinheiro cai, por mês de nascimento',
+        paragraphs: [
+          'O pagamento segue o mês de nascimento do trabalhador. Em 2026: nascidos em janeiro recebem em fevereiro de 2026; nascidos em fevereiro, em março de 2026; nascidos em março e abril, em abril de 2026; nascidos em maio e junho, em maio de 2026; nascidos em julho e agosto, em junho de 2026; nascidos em setembro e outubro, em julho de 2026; nascidos em novembro e dezembro, em agosto de 2026. O prazo final de saque do calendário de 2026 é 28 de dezembro de 2026.',
+          'O mês de pagamento é o mês em que o valor é liberado, não o mês em que ele precisa ser sacado: depois de liberado, o valor fica disponível até o prazo final de 28 de dezembro de 2026. Quem não sacar até essa data perde o abono daquele ano — o valor volta ao FAT e não pode ser sacado depois. Por isso, mesmo quem recebe em fevereiro deve conferir o saque: o dinheiro não fica disponível para sempre.',
+          'Para o PASEP (servidores públicos), o calendário é o mesmo, e o pagamento é feito pelo Banco do Brasil. A consulta do direito e do valor é feita na Carteira de Trabalho Digital ou no portal gov.br, que mostram se o trabalhador tem abono a receber, o valor e a data.',
+        ],
+      },
+      {
+        heading: '6. Como consultar e sacar o abono',
+        paragraphs: [
+          'A consulta é feita no aplicativo Carteira de Trabalho Digital ou no portal gov.br, com login gov.br: o sistema mostra se há abono a receber, o valor e o mês de pagamento. O PIS é pago pela Caixa, em conta indicada pelo trabalhador ou pelo aplicativo Caixa Tem; o PASEP é pago pelo Banco do Brasil, em conta indicada ou nas agências. Não é preciso ir a uma agência para consultar: a consulta digital mostra tudo.',
+          'Para sacar, basta ter o valor liberado no mês do calendário e uma conta indicada para o crédito. Quem não tem conta indicada pode sacar nas agências da Caixa (PIS) ou do Banco do Brasil (PASEP), com documento de identificação. O saque não tem custo e não exige nenhum pagamento: qualquer cobrança para liberar o abono é golpe.',
+          'O crédito costuma cair na conta que o trabalhador já usa para outros benefícios: no caso do PIS, o valor pode ser creditado em conta da Caixa ou no Caixa Tem, o aplicativo de pagamentos da Caixa; no caso do PASEP, o crédito vai para a conta indicada no Banco do Brasil. Se o trabalhador não tiver conta em nenhum dos dois bancos, o saque é feito presencialmente, com documento com foto. Em qualquer canal, o valor é o mesmo da tabela proporcional — o banco não cobra nada pelo saque.',
+          'Se a consulta mostrar que você não tem direito e você acha que tem, confira os 5 requisitos da seção 2, um por um. O mais comum é o dado do empregador: peça ao RH a confirmação de que os dados de 2024 foram informados na RAIS ou no eSocial, com os meses e a remuneração corretos. Se o dado estiver errado, só o empregador pode corrigir.',
+        ],
+      },
+      {
+        heading: '7. PIS/PASEP 2027: projeção com ano-base 2025',
+        paragraphs: [
+          'Os valores de 2027 ainda são uma projeção. O ano-base do calendário de 2027 é 2025, o limite de renda projetado é de R$ 2.873,87 de média mensal em 2025, e o valor máximo projetado é o salário mínimo projetado de R$ 1.741,00. O calendário projetado segue o mesmo padrão de 2026: nascidos em janeiro recebem em fevereiro de 2027; em fevereiro, em março; em março e abril, em abril; em maio e junho, em maio; em julho e agosto, em junho; em setembro e outubro, em julho; em novembro e dezembro, em agosto.',
+          'A projeção usa a regra da EC nº 135/2024 (limite corrigido pelo INPC) e o salário mínimo projetado de 2027 (PLOA). Os valores oficiais de 2027 dependem da Resolução do CODEFAT, publicada após o fechamento do INPC. As calculadoras do site seguem na base oficial de 2026 até a transição. Quem trabalhou em 2025 deve guardar os holerites do ano: são eles que definem a média e os meses do abono de 2027.',
+        ],
+      },
+      {
+        heading: '8. O que mudou com a EC nº 135/2024: o teto de renda deixou de seguir o salário mínimo',
+        paragraphs: [
+          'Até o calendário de 2025, o teto de renda do abono era de 2 salários mínimos. A Emenda Constitucional nº 135/2024 mudou a regra: o teto passou a ser de R$ 2.640,00, corrigido anualmente pela variação do INPC, e não mais pelo salário mínimo. Com o INPC de 2024 (4,77%), o teto de 2026 ficou em R$ 2.640,00 × 1,0477 = R$ 2.765,93. É esse o limite de média mensal de 2024 que vale para o calendário de 2026.',
+          'A mudança importa porque o salário mínimo e o INPC nem sempre andam juntos. Quando o mínimo sobe mais que a inflação — como em 2026, quando o piso foi a R$ 1.621,00 — o teto do abono não acompanha: ele segue só o INPC. Na prática, o teto de 2 salários mínimos em 2024 seria de R$ 2.824,00; com a regra nova, ficou em R$ 2.765,93. Quem tinha média entre R$ 2.765,93 e R$ 2.824,00 em 2024 perdeu o direito ao abono de 2026 por causa da mudança.',
+          'Para 2027, o teto projetado é de R$ 2.873,87, seguindo a mesma regra de correção pelo INPC — é uma projeção, e o valor oficial depende da Resolução do CODEFAT. A lição é conferir o teto todo ano: ele não é mais 2 salários mínimos, e o valor do ano-base anterior é o que define o direito.',
+        ],
+      },
+      {
+        heading: '9. PIS x PASEP: qual é a diferença',
+        paragraphs: [
+          'PIS (Programa de Integração Social) é para os trabalhadores da iniciativa privada, com carteira assinada em empresa privada. PASEP (Programa de Formação do Patrimônio do Servidor Público) é para os servidores públicos. As regras de direito, o valor e o calendário são os mesmos: o que muda é o banco pagador — Caixa para o PIS, Banco do Brasil para o PASEP — e o cadastro: o PIS é o número da carteira de trabalho, e o PASEP é o número do servidor.',
+          'Quem já foi empregado privado e depois virou servidor público (ou o contrário) pode ter saldo nos dois programas, mas o abono anual é um só por ano-base, conforme o vínculo daquele ano. O cadastro de 5 anos conta desde o primeiro cadastro em qualquer um dos dois programas.',
+        ],
+      },
+      {
+        heading: '10. Erros comuns no PIS/PASEP',
+        paragraphs: [
+          'O erro mais comum é achar que o abono é automático para quem tem carteira assinada: não é — são 5 requisitos, e o limite de renda e os 5 anos de cadastro eliminam muita gente. O segundo erro é confundir o ano-base: o abono de 2026 usa os meses de 2024, não os de 2026 — quem começou a trabalhar em 2026 não recebe o abono de 2026. O terceiro é perder o prazo final de 28 de dezembro de 2026: depois dessa data, o abono do ano é perdido.',
+          'Outros erros: achar que o valor é sempre 1 salário mínimo (é proporcional aos meses); calcular o valor pela fração exata (R$ 810,50 para 6 meses) em vez da tabela oficial em reais inteiros (R$ 811,00); e não conferir os dados do empregador no eSocial. Para simular o seu caso, use a calculadora de PIS/PASEP do site, que aplica os 5 requisitos, a tabela proporcional oficial e o calendário de 2026.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Lei nº 7.998/1990 (Abono Salarial, art. 9º)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l7998.htm' },
+      { label: 'Ministério do Trabalho e Emprego — Abono Salarial', url: 'https://www.gov.br/trabalho-e-emprego/pt-br' },
+    ],
+  },
+  'consignado-clt': {
+    slug: 'consignado-clt',
+    title: 'Consignado CLT 2026: margem, FGTS e como contratar',
+    description:
+      'Crédito do Trabalhador 2026: margem de 35% + 5% do salário líquido, FGTS como garantia, juros, portabilidade e exemplos de parcela.',
+    h1: 'Consignado CLT 2026: margem, FGTS como garantia e como contratar — guia completo',
+    summary:
+      'O consignado CLT, chamado oficialmente de Crédito do Trabalhador, é o empréstimo com desconto direto na folha de pagamento, criado pela Medida Provisória nº 1.292/2025 e convertido na Lei nº 15.179/2025. A margem é de 35% do salário líquido para o empréstimo, mais 5% para o cartão consignado, e o trabalhador pode oferecer até 10% do saldo do FGTS e 100% da multa rescisória como garantia — com juros limitados a 1,99% ao mês nessa modalidade. Este guia explica a margem com exemplos, o custo do empréstimo, a garantia do FGTS, a portabilidade e o que acontece na demissão.',
+    updatedAt: '08/12/2026',
+    updatedIso: '2026-12-08',
+    calculatorTo: '/consignado',
+    calculatorLabel: 'Abrir Calculadora de Consignado CLT',
+    relatedLinks: [
+      { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026' },
+      { to: '/fgts', label: 'Calculadora de FGTS' },
+      { to: '/portabilidade-consignado', label: 'Portabilidade de Consignado' },
+    ],
+    faqs: [
+      {
+        q: 'Qual é a margem do consignado CLT?',
+        a: 'A margem é de 35% da remuneração disponível (o salário líquido, após INSS e IRRF) para as prestações do empréstimo, mais 5% para o cartão consignado — 40% no total. A calculadora do site usa essa mesma regra: 35% para o empréstimo e 5% para o cartão.',
+      },
+      {
+        q: 'Preciso usar o FGTS como garantia no consignado CLT?',
+        a: 'Não, a garantia é facultativa. Quem oferece até 10% do saldo do FGTS e até 100% da multa rescisória como garantia tem os juros limitados a 1,99% ao mês, segundo o MTE. Sem a garantia, a taxa é a do banco, sem esse teto.',
+      },
+      {
+        q: 'O que acontece com o consignado se eu for demitido?',
+        a: 'Na demissão, o desconto pode incidir sobre até 35% das verbas rescisórias (40% no total, com os 5% do cartão), e a garantia do FGTS é acionada. Se houver novo emprego, o desconto migra automaticamente para o novo vínculo. Sem novo emprego, a dívida continua e deve ser renegociada ou paga diretamente.',
+      },
+      {
+        q: 'Posso trocar meu consignado para outro banco?',
+        a: 'Sim. A portabilidade permite transferir o empréstimo para outra instituição a qualquer tempo, desde que a nova operação tenha juro menor que a original. É o caminho para reduzir a parcela sem contratar um empréstimo novo.',
+      },
+    ],
+    sections: [
+      {
+        heading: '1. O que é o consignado CLT (Crédito do Trabalhador)',
+        paragraphs: [
+          'O consignado CLT, chamado oficialmente de Crédito do Trabalhador, é o empréstimo pessoal em que a parcela é descontada direto da folha de pagamento, antes de o salário cair na conta. O programa foi criado pela Medida Provisória nº 1.292, de 12 de março de 2025, convertida na Lei nº 15.179, de 24 de julho de 2025, que alterou a Lei nº 10.820/2003. A contratação passa pela Carteira de Trabalho Digital ou pelos bancos, com as propostas de várias instituições habilitadas.',
+          'O desconto em folha é a razão de o consignado ter juros menores que o empréstimo pessoal comum: o banco tem a garantia de receber todo mês, direto da folha, e o risco de inadimplência é menor. A autorização do desconto é irrevogável e irretratável (Lei nº 10.820/2003, art. 1º): depois de contratado, o trabalhador não pode simplesmente pedir para o desconto parar — o que existe é a portabilidade, a quitação antecipada e o direito de desistência de 7 dias (seções 6 e 7).',
+          'O consignado CLT não é um benefício nem um direito automático: é um empréstimo, com juros, e precisa ser contratado com uma instituição financeira habilitada. O trabalhador pode pedir o bloqueio de novos descontos a qualquer tempo (Lei nº 10.820/2003, art. 1º, § 3º), mas o bloqueio não cancela os descontos já autorizados.',
+        ],
+      },
+      {
+        heading: '2. Quem pode contratar o consignado CLT',
+        paragraphs: [
+          'Podem contratar os empregados com carteira assinada regidos pela CLT, incluindo os empregados domésticos, os trabalhadores rurais e os diretores não empregados que recebem FGTS (Lei nº 10.820/2003, art. 1º, § 11). Também podem contratar os empregados de MEI, conforme as orientações do Ministério do Trabalho e Emprego. O requisito é ter vínculo formal ativo e margem disponível: sem margem, não há contratação.',
+          'A contratação é feita pela Carteira de Trabalho Digital, onde o trabalhador simula o valor, recebe as propostas dos bancos e escolhe a melhor, ou diretamente nos bancos habilitados. Não é preciso ir a uma agência nem pagar nada para simular: a simulação é gratuita, e o trabalhador só contrata se aceitar uma proposta.',
+        ],
+      },
+      {
+        heading: '3. A margem consignável: 35% para o empréstimo e 5% para o cartão',
+        paragraphs: [
+          'A margem consignável é o limite do salário que pode ser comprometido com a parcela. A lei diz que a soma dos descontos não passa de 40% da remuneração disponível — o salário depois dos descontos obrigatórios, como INSS e imposto de renda — sendo 35% destinados ao empréstimo e 5% ao cartão de crédito consignado (Lei nº 10.820/2003, art. 1º, § 1º, e art. 2º, § 2º). O Ministério do Trabalho resume a regra como margem de 35% do salário para as prestações do empréstimo. A calculadora do site usa 35% para o empréstimo e 5% para o cartão, sobre o salário líquido.',
+          'A base é o salário líquido, não o bruto: primeiro descontam-se o INSS e o IRRF, e a margem é calculada sobre o que sobra. Com salário bruto de R$ 2.000,00, o líquido é R$ 1.844,31 (INSS de R$ 155,69, sem IRRF), e a margem do empréstimo é R$ 645,51, mais R$ 92,22 de cartão. Com bruto de R$ 3.000,00, o líquido é R$ 2.751,40 (INSS de R$ 248,60), e a margem é R$ 962,99, mais R$ 137,57 de cartão. Com bruto de R$ 5.000,00, o líquido é R$ 4.498,49 (INSS de R$ 501,51), e a margem é R$ 1.574,47, mais R$ 224,92 de cartão.',
+          'A margem disponível cai quando já há um consignado ativo: a parcela atual ocupa parte da margem. Com líquido de R$ 2.751,40 e parcela atual de R$ 300,00, a margem total é R$ 962,99 e a disponível é R$ 962,99 − R$ 300,00 = R$ 662,99. É essa margem disponível que define o valor do novo empréstimo. Outros descontos — vale-transporte, plano de saúde, pensão — não entram na margem: a margem é calculada sobre o líquido após INSS e IRRF, antes dos descontos opcionais.',
+        ],
+      },
+      {
+        heading: '4. Exemplo resolvido: quanto dá para pegar com a margem de R$ 962,99',
+        paragraphs: [
+          'Com salário bruto de R$ 3.000,00 e líquido de R$ 2.751,40, a margem do empréstimo é de R$ 962,99 por mês. Em 12 parcelas, o valor liberado depende da taxa de juros: quanto maior a taxa, menor o valor liberado para a mesma parcela. Com a taxa média do consignado privado em agosto de 2026, de 3,79% ao mês segundo o Banco Central, o valor liberado é de R$ 9.148,86: o trabalhador pagaria 12 parcelas de R$ 962,99, totalizando R$ 11.555,88, com R$ 2.407,02 de juros.',
+          'Com a garantia do FGTS, os juros são limitados a 1,99% ao mês (seção 5). Na mesma margem de R$ 962,99 em 12 parcelas, o valor liberado sobe para R$ 10.190,21: o total pago continua R$ 11.555,88, mas os juros caem para R$ 1.365,67. A diferença é de R$ 1.041,35 a mais liberados e R$ 1.041,35 a menos de juros — é o efeito da garantia na taxa.',
+          'O prazo muda tudo: em 24 parcelas de R$ 962,99, o valor liberado seria maior, mas os juros totais também — e o trabalhador ficaria 2 anos com 35% do líquido comprometido. Antes de contratar, simule o prazo e a taxa na calculadora do site e compare o custo total (a soma das parcelas), não só o valor liberado. O Custo Efetivo Total (CET), que inclui juros e encargos, é o número que vale para comparar propostas de bancos diferentes.',
+        ],
+      },
+      {
+        heading: '5. O FGTS como garantia: até 10% do saldo e 100% da multa, com juros limitados a 1,99% ao mês',
+        paragraphs: [
+          'O trabalhador pode oferecer como garantia, de forma facultativa, até 10% do saldo da conta vinculada do FGTS e até 100% do valor da multa rescisória (Lei nº 10.820/2003, art. 1º, § 5º). A garantia só pode ser acionada na demissão sem justa causa, incluindo a indireta, ou na dispensa por culpa recíproca ou força maior (§ 6º). A funcionalidade entrou em operação em 26 de junho de 2026, e, com a garantia, os juros ficam limitados a 1,99% ao mês, segundo o MTE.',
+          'Exemplo: saldo do FGTS de R$ 12.000,00. A garantia pode ser de até R$ 1.200,00 do saldo, mais até R$ 4.800,00 da multa de 40% — R$ 6.000,00 no total. Se o trabalhador for dispensado sem justa causa, o banco recebe esses valores para amortizar a dívida. Se houver saldo devedor após a amortização, a obrigação continua: o trabalhador pode renegociar, pagar diretamente ou ter o desconto retomado em um novo emprego.',
+          'A garantia não é dinheiro novo nem seguro: o empréstimo é concedido pelo banco, e comprometer o FGTS não transforma a reserva em renda. A garantia contratada é irrevogável e irretratável dentro das condições contratadas, e o valor destinado à garantia pode ser reservado ou bloqueado na conta do FGTS. Antes de oferecer a garantia, avalie o risco: se você for dispensado, o saldo do FGTS que iria para o seu bolso vai para o banco.',
+        ],
+      },
+      {
+        heading: '6. Como contratar: simulação, propostas e o direito de desistir em 7 dias',
+        paragraphs: [
+          'O caminho mais comum é a Carteira de Trabalho Digital: o trabalhador informa o valor desejado, recebe as propostas das instituições habilitadas com taxa, prazo e parcela, e escolhe a melhor. Também é possível contratar direto no banco, que consulta a margem no sistema. Em qualquer caso, o contrato deve mostrar o valor liberado, a taxa mensal, o CET, o número de parcelas, o valor da parcela e o custo total.',
+          'O trabalhador tem 7 dias corridos, a partir do recebimento do dinheiro, para desistir do Crédito do Trabalhador, devolvendo o valor integral. É um direito de arrependimento: se o empréstimo foi contratado por impulso ou com uma taxa pior do que a combinada, há uma semana para voltar atrás sem custo além da devolução. Passados os 7 dias, a saída é a quitação antecipada — com desconto proporcional dos juros — ou a portabilidade.',
+          'A Resolução nº 2 do Comitê Gestor das Operações de Crédito Consignado (CGCONSIG), de 23 de abril de 2026, proíbe tarifas de abertura e de cadastro e limita o Custo Efetivo Total a, no máximo, 1 ponto percentual acima da taxa mensal. Se o contrato trouxer tarifa de abertura, cadastro ou qualquer cobrança fora do CET informado, questione o banco: a cobrança é vedada pela resolução.',
+        ],
+      },
+      {
+        heading: '7. Portabilidade: trocar de banco para pagar menos juros',
+        paragraphs: [
+          'A portabilidade permite transferir o empréstimo consignado para outra instituição financeira a qualquer tempo, desde que a nova operação tenha juro menor que a original (Lei nº 10.820/2003, art. 2º-F). O banco novo quita a dívida no banco antigo e assume o contrato, com a taxa menor. A parcela cai, ou o prazo encurta, sem que o trabalhador precise contratar um empréstimo novo.',
+          'Quem já tinha empréstimo pessoal antes do Crédito do Trabalhador pode migrar o contrato para o consignado, com desconto em folha e taxa menor. A migração não é automática: é preciso solicitar. Antes de portar, compare o CET das duas operações — taxa menor com prazo maior pode custar mais no total — e confira se não há tarifa embutida na operação nova.',
+          'A portabilidade também vale para o cartão consignado: a margem de 5% pode ser portada para outra instituição. O site tem uma calculadora própria de portabilidade de consignado, que compara a parcela atual com a parcela na taxa nova.',
+        ],
+      },
+      {
+        heading: '8. O que acontece na demissão e no novo emprego',
+        paragraphs: [
+          'Na demissão, o desconto do consignado pode incidir sobre as verbas rescisórias devidas pelo empregador, até o limite de 40% no total — 35% para empréstimos e 5% para o cartão (Lei nº 10.820/2003, art. 1º, § 1º). É a mesma lógica da margem mensal, aplicada ao acerto da saída. Se as verbas rescisórias não cobrirem o saldo devedor, a dívida continua.',
+          'Se o trabalhador conseguir um novo emprego, o desconto é redirecionado automaticamente para o novo vínculo, sem necessidade de novo consentimento (Lei nº 10.820/2003, art. 1º, § 9º, redação da Lei nº 15.179/2025). A consignação vale para todos os vínculos ativos no momento da contratação e para os vínculos que surgirem depois. Na prática, trocar de emprego não livra o trabalhador da parcela: ela reaparece na folha do novo emprego.',
+          'Sem novo emprego, o desconto em folha para — não há folha para descontar — mas a dívida não some: o trabalhador precisa renegociar com o banco ou pagar as parcelas diretamente. É por isso que o consignado deve ser contratado com uma reserva para os meses sem salário: a parcela continua existindo mesmo quando a folha some.',
+        ],
+      },
+      {
+        heading: '9. O cartão consignado: a margem de 5%',
+        paragraphs: [
+          'Além do empréstimo, há o cartão de crédito consignado, com margem própria de 5% da remuneração disponível. Com líquido de R$ 2.751,40, a margem do cartão é de R$ 137,57 por mês; com líquido de R$ 4.498,49, é de R$ 224,92. O desconto mínimo da fatura é feito em folha, e o restante da fatura deve ser pago pelo trabalhador — o que não for pago entra no rotativo do cartão, com juros próprios.',
+          'O cartão consignado tem juros menores que o cartão comum, porque o desconto mínimo é garantido em folha. Mas é um cartão de crédito: se o trabalhador pagar só o mínimo descontado em folha, o saldo restante acumula juros. A margem de 5% é separada da de 35%: usar o cartão não reduz a margem do empréstimo, e vice-versa — mas as duas juntas comprometem 40% do líquido.',
+        ],
+      },
+      {
+        heading: '10. Vale a pena? Quando o consignado ajuda e quando atrapalha',
+        paragraphs: [
+          'O consignado ajuda quando substitui uma dívida mais cara: trocar o rotativo do cartão ou o cheque especial, com juros muito maiores, por um consignado com desconto em folha reduz o custo da dívida. Também ajuda para uma necessidade pontual — uma reforma, um tratamento, um investimento — quando o trabalhador tem margem e renda estável para pagar as parcelas até o fim.',
+          'O consignado atrapalha quando compromete a margem toda por um prazo longo, sem reserva para imprevistos. Com 35% do líquido comprometido, qualquer queda de renda — horas extras que somem, adicional que acaba, demissão — aperta o orçamento, e a parcela continua. O limite de 35% é um teto legal, não uma recomendação de comprometimento: contratar o máximo da margem porque o banco oferece é o erro mais comum.',
+          'Antes de contratar, faça três contas: o custo total (a soma das parcelas) e o CET, comparados entre pelo menos dois bancos; a parcela como fração do líquido depois de todos os descontos, não só do bruto; e o que acontece se a renda cair — quanto tempo você aguenta pagar a parcela sem o salário atual. Se a resposta for menos de 3 meses, o empréstimo é grande demais para o seu momento.',
+        ],
+      },
+      {
+        heading: '11. Erros comuns no consignado CLT',
+        paragraphs: [
+          'O erro mais caro é contratar o máximo da margem sem comparar o CET entre bancos: a diferença de taxa entre instituições pode passar de R$ 1.000,00 no custo total de um empréstimo de 12 parcelas. O segundo erro é não saber que o desconto migra automaticamente para o novo emprego — trocar de emprego não cancela a parcela. O terceiro é achar que a garantia do FGTS é obrigatória: ela é facultativa, e só vale a pena quando a redução dos juros compensa o risco de perder o saldo na demissão.',
+          'Outros erros frequentes: não usar os 7 dias de desistência quando a taxa veio diferente da simulada; não conferir se há tarifa de abertura ou cadastro no contrato (vedada pela Resolução CGCONSIG nº 2/2026); e contratar o cartão consignado achando que é empréstimo, pagando só o mínimo e deixando o resto no rotativo. Para simular a sua margem e a parcela, use a calculadora de consignado do site, que aplica a regra de 35% mais 5% sobre o salário líquido de 2026.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Lei nº 10.820/2003 (Empréstimo Consignado)', url: 'https://www.planalto.gov.br/ccivil_03/leis/2003/l10.820.htm' },
+      { label: 'Lei nº 15.179/2025 (Crédito do Trabalhador)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/L15179.htm' },
+      { label: 'Ministério do Trabalho e Emprego — Crédito do Trabalhador', url: 'https://www.gov.br/trabalho-e-emprego/pt-br' },
     ],
   },
 };

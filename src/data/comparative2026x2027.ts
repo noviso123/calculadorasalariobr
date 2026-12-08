@@ -20,6 +20,16 @@ export interface Comparative2026x2027Item {
 
 export const LAST_COMPARATIVE_VERIFICATION_DATE = '03/12/2026';
 
+/** Devolve os itens do comparativo na ordem pedida, ignorando ids
+ *  inexistentes. Leva 2 — W2 (item 7): as páginas de férias, 13º e
+ *  rescisão usam este helper para exibir a faixa 2026 × 2027 com os
+ *  mesmos dados da página de tabelas, sem duplicar valores. */
+export function getComparativeItems(ids: string[]): Comparative2026x2027Item[] {
+  return ids
+    .map((id) => COMPARATIVE_2026_2027_ITEMS.find((item) => item.id === id))
+    .filter((item): item is Comparative2026x2027Item => Boolean(item));
+}
+
 export const COMPARATIVE_2026_2027_ITEMS: Comparative2026x2027Item[] = [
   {
     id: 'salario-minimo',

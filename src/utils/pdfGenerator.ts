@@ -13,6 +13,7 @@ import {
   EmployerCostDetailedResult,
 } from '../types';
 import { formatCurrency } from './formatters';
+import { buildTerminationComparison } from '../data/terminationComparison';
 import { ACTIVE_YEAR, DEDUCTION_PER_DEPENDENT, FAMILY_SALARY_VALUE } from '../config/taxConstants';
 import { getShareUrl } from './siteUrl';
 
@@ -546,6 +547,38 @@ export const buildTerminationPdf = (result: TerminationResult): jsPDF => {
     );
     y += 6;
   }
+
+  // Comparativo por motivo (Leva 2, item 4): os mesmos números da tela e
+  // do guia — caso de referência fixo (salário R$ 3.000,00, 27 meses de
+  // casa), NÃO os valores da simulação acima. O título e a nota deixam
+  // isso claro para não confundir o leitor do PDF.
+  const comparison = buildTerminationComparison();
+  y = ensureSpace(doc, y + 12, 70);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(153, 27, 27);
+  doc.text('Comparativo por motivo (caso de referência)', 14, y);
+  y += 6;
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(TEXT_SLATE[0], TEXT_SLATE[1], TEXT_SLATE[2]);
+  doc.text('Referência: salário R$ 3.000,00, 27 meses de casa (01/03/2024 a 15/06/2026).', 14, y);
+  autoTable(doc, {
+    ...TABLE_PAGE_GUARD,
+    startY: y + 4,
+    head: [['Motivo', 'TRCT líquido', 'FGTS a sacar', 'Multa FGTS', 'Seguro-desemprego']],
+    body: comparison.map((row) => [
+      row.label,
+      pdfMoney(row.trctNet),
+      pdfMoney(row.fgtsToWithdraw),
+      pdfMoney(row.fgtsFine),
+      row.unemployment,
+    ]),
+    theme: 'grid',
+    headStyles: { fillColor: [153, 27, 27] },
+    columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' } },
+  });
+  y = getFinalY(doc);
 
   y += 8;
   doc.setFontSize(14);

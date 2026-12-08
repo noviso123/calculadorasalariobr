@@ -123,6 +123,19 @@ const CreditCardsView: React.FC = () => {
         </p>
       </header>
 
+      {/* Leva 2 W3 (item 13a): esta página compara CATEGORIAS de cartão
+          (perfis genéricos — sem anuidade, cashback, milhas), não ofertas
+          de bancos ou bandeiras específicos. Anuidade, cashback e pontos
+          variam por emissor e mudam com frequência — confira as condições
+          vigentes no site do emissor antes de contratar. */}
+      <div className="bg-amber-50 border border-amber-200 rounded-2xl px-5 py-4 text-sm text-amber-900 leading-relaxed">
+        <strong>Atenção:</strong> aqui você compara <strong>categorias de cartão</strong> (sem anuidade,
+        cashback, milhas), não ofertas de bancos específicos. Os valores exibidos são perfis genéricos para
+        comparação — anuidade, percentual de cashback, pontuação por dólar e renda mínima exigida variam
+        por emissor e podem mudar a qualquer momento. Confira as condições vigentes no site do banco
+        antes de solicitar qualquer cartão.
+      </div>
+
       <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="w-full sm:w-64">
           <InputGroup

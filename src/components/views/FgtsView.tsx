@@ -4,6 +4,7 @@ import { PiggyBank } from 'lucide-react';
 import { AIContext, FgtsInput } from '../../types';
 import { calculateFgts } from '../../services/taxService';
 import { ACTIVE_YEAR, FGTS_BIRTHDAY_BRACKETS, MINIMUM_WAGE } from '../../config/taxConstants';
+import { getComparativeItems } from '../../data/comparative2026x2027';
 import { formatCurrency } from '../../utils/formatters';
 import { clampNumber } from '../../utils/inputLimits';
 import { buildFgtsShare } from '../../utils/shareSummaries';
@@ -19,6 +20,11 @@ const FGTS_PRESETS = [
   { label: 'R$ 6.000', value: 6000 },
   { label: 'R$ 10.000', value: 10000 },
 ];
+
+// Leva 2 — W2 (item 9): faixa 2026 × 2027 do FGTS — as alíquotas e as
+// 7 faixas do saque-aniversário não mudam por lei; só o depósito mínimo
+// acompanha o salário mínimo (projeção). Valores do comparativo oficial.
+const FGTS_2026_2027 = getComparativeItems(['fgts']);
 
 const FgtsView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -277,6 +283,11 @@ const FgtsView: React.FC = () => {
                   Faixa destacada: saldo atual ({formatCurrency(data.currentBalance)}). O saque sobre o saldo
                   projetado ({formatCurrency(result.projectedBalance)}) cai na faixa “{result.birthdayBracketLabel}”.
                 </p>
+                <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
+                  Fonte: tabela oficial do saque-aniversário (Lei nº 8.036/1990, anexo, e Lei nº 13.932/2019),
+                  conferida em fgts.gov.br em 08/12/2026 — as 7 faixas, alíquotas e parcelas adicionais acima
+                  são as publicadas pela Caixa.
+                </p>
               </div>
 
               {aiContext && (
@@ -288,6 +299,65 @@ const FgtsView: React.FC = () => {
           )}
         </section>
       </div>
+
+      {/* Leva 2 — W2 (item 9): o que faltava na cobertura do FGTS —
+          como aderir ao saque-aniversário e a faixa 2026 × 2027.
+          Seção estática, sempre visível. */}
+      <section className="w-full mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-[2rem] border border-slate-200 shadow-xl p-6 md:p-8 space-y-3">
+          <h2 className="text-xl font-black text-slate-800 tracking-tight">
+            Como aderir ao saque-aniversário?
+          </h2>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            A adesão é gratuita e feita pelo trabalhador no <strong>aplicativo FGTS</strong> (Caixa), no site{' '}
+            <strong>fgts.gov.br</strong> ou em uma agência da Caixa. Não é preciso ir ao RH da empresa: a
+            opção vale para todas as contas vinculadas do trabalhador.
+          </p>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            O saque fica disponível no <strong>mês de aniversário e nos 2 meses seguintes</strong> — fora
+            desse prazo, o valor volta para a conta vinculada e só poderá ser sacado no aniversário do ano
+            seguinte. O valor é calculado sobre a soma dos saldos de todas as contas, pela tabela de 7 faixas
+            acima (alíquota de 50% a 5% + parcela adicional).
+          </p>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Antes de aderir, pese a troca: quem opta pelo saque-aniversário <strong>perde o saque integral
+            do saldo na demissão sem justa causa</strong> (recebe só a multa de 40%), e voltar ao
+            saque-rescisão exige <strong>carência de 25 meses</strong>. Também é possível antecipar as
+            parcelas futuras do saque-aniversário em bancos, usando o saldo como garantia — operação com
+            juros, avalie antes de contratar.
+          </p>
+        </div>
+
+        <div className="bg-white rounded-[2rem] border border-slate-200 shadow-xl p-6 md:p-8 space-y-3">
+          <h2 className="text-xl font-black text-slate-800 tracking-tight">
+            FGTS em 2026 × 2027: o que muda?
+          </h2>
+          {FGTS_2026_2027.map((item) => (
+            <div key={item.id} className="space-y-2 text-sm text-slate-600 leading-relaxed">
+              <p className="font-bold text-slate-800">
+                {item.topic}{' '}
+                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full align-middle">
+                  {item.statusLabel}
+                </span>
+              </p>
+              <p>
+                <strong>2026 (oficial):</strong> {item.param2026}
+              </p>
+              <p>
+                <strong>2027 (projeção):</strong> {item.param2027}
+              </p>
+              <p>
+                <strong>Exemplo:</strong> {item.comparativeExample}
+              </p>
+            </div>
+          ))}
+          <p className="text-xs text-slate-500 leading-relaxed border-t border-slate-100 pt-3">
+            Os valores de 2027 são projeção (INPC 5,40%): as alíquotas de 8% e as 7 faixas do
+            saque-aniversário são fixadas em lei e não mudam; só o depósito mínimo acompanha o salário
+            mínimo, se o reajuste for confirmado por decreto.
+          </p>
+        </div>
+      </section>
     </div>
   );
 };

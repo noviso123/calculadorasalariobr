@@ -10,7 +10,7 @@ const read = (p: string) => fs.readFileSync(p, 'utf-8');
 
 // B2 (AdSense): trava o teto de FAQs genéricas, os parágrafos editoriais dos
 // 14 pilares, a renderização das foundations e a unicidade de title/description
-// nas 91 rotas. Segue o padrão dos testes existentes do repo (leitura de fonte
+// nas 96 rotas. Segue o padrão dos testes existentes do repo (leitura de fonte
 // + dados reais importados), sem alterar títulos/descrições existentes.
 
 describe('B2 — teto de FAQ genérica (SEOContent)', () => {
@@ -103,7 +103,7 @@ describe('B2 — ROUTE_FOUNDATIONS renderiza na seção SEO', () => {
   });
 });
 
-describe('B2 — unicidade de <title> e <meta description> nas 91 rotas', () => {
+describe('B2 — unicidade de <title> e <meta description> nas 96 rotas', () => {
   interface RouteMeta {
     route: string;
     component: string;
@@ -268,9 +268,9 @@ describe('B2 — unicidade de <title> e <meta description> nas 91 rotas', () => 
     return { title: title.trim(), description: description.trim() };
   }
 
-  it('resolve título e descrição de todas as 91 rotas', () => {
+  it('resolve título e descrição de todas as 96 rotas', () => {
     const routes = parseRoutes();
-    expect(routes.length).toBe(91);
+    expect(routes.length).toBe(96);
     for (const route of routes) {
       const { title, description } = resolveRouteMeta(route);
       expect(title.length, `${route.route}: título vazio`).toBeGreaterThan(0);

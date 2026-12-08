@@ -27,6 +27,8 @@ import { ROUTE_GUIDES } from '../data/routeGuides';
 import { ROUTE_FOUNDATIONS } from '../data/routeFoundations';
 import { CATEGORY_BLOG_ARTICLES } from '../data/categoryArticles';
 import { ROUTE_DEEP_CONTENT } from '../data/routeDeepContent';
+import { formatDateBR, getRouteDateForView, RouteDate } from '../data/routeDates';
+import DirectAnswer from './DirectAnswer';
 
 const InternalLink = ({ to, label }: { to: string; label: string }) => (
   <Link
@@ -438,9 +440,10 @@ const PILLAR_LINK: Record<RouteCategory, { to: string; label: string }> = {
   conversores: { to: '/', label: `Salário Líquido ${ACTIVE_YEAR}` },
 };
 
-const MethodologyFooter = ({ isGeneric }: { isGeneric?: boolean }) => (
+const MethodologyFooter = ({ isGeneric, routeDate }: { isGeneric?: boolean; routeDate?: RouteDate }) => (
   <div className="mt-8 pt-6 border-t border-slate-200 text-xs text-slate-500 bg-slate-50 p-4 sm:p-5 rounded-2xl flex items-start gap-3">
     <ShieldCheck size={18} className="text-blue-500 mt-0.5 shrink-0" />
+    <div className="space-y-2 min-w-0">
     <p className="leading-relaxed">
       {isGeneric ? (
         <>
@@ -465,6 +468,13 @@ const MethodologyFooter = ({ isGeneric }: { isGeneric?: boolean }) => (
         </>
       )}
     </p>
+      {/* Leva 2, item 1: data visível de revisão da página + fonte. */}
+      {routeDate && (
+        <p className="leading-relaxed font-semibold text-slate-600">
+          Atualizado em {formatDateBR(routeDate.updatedAt)} · Fonte: {routeDate.source}
+        </p>
+      )}
+    </div>
   </div>
 );
 
@@ -883,6 +893,8 @@ const SEOContent: React.FC<Props> = ({ view }) => {
   // a exibir FAQ errado; as rotas trabalhistas/tributárias já têm FAQ próprio (faqMap ou guia).
   const rawFaqs = faqMap[view as ViewType] ?? ROUTE_GUIDES[view]?.faqs ?? [];
   const category = getRouteCategory(view);
+  // Leva 2, item 1: data de revisão desta rota (undefined só fora do mapa).
+  const routeDate = getRouteDateForView(view);
   const CATEGORY_EXTRA_FAQS: Partial<Record<RouteCategory, { q: string; a: string }[]>> = {
     renda_digital: [
       {
@@ -1416,6 +1428,8 @@ const SEOContent: React.FC<Props> = ({ view }) => {
 
   return (
     <div className="mt-10 w-full animate-fade-in">
+      {/* Leva 2, item 2: resposta direta no topo, só nos 14 pilares. */}
+      <DirectAnswer view={view} />
       <div className="flex items-center gap-4 mb-6">
         <div className="bg-blue-600 p-3 rounded-2xl shadow-xl shadow-blue-500/20 ring-4 ring-blue-50 shrink-0">
           <FileText className="text-white" size={22} />
@@ -1715,7 +1729,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
       <div className="pb-6">
         {/* P0-2: rodapé legal (CLT/INSS/IRRF) só para rotas CLT; antes, porcentagem/cashback
             (sem guia) recebiam o texto legal trabalhista por caírem no ramo `isGeneric=false`. */}
-        <MethodologyFooter isGeneric={Boolean(ROUTE_GUIDES[view]) || category !== 'clt'} />
+        <MethodologyFooter isGeneric={Boolean(ROUTE_GUIDES[view]) || category !== 'clt'} routeDate={routeDate} />
       </div>
     </div>
   );

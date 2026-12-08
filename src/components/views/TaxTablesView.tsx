@@ -30,6 +30,7 @@ import {
 } from '../../config/taxConstants';
 import { calculateSalary } from '../../services/taxService';
 import { formatCurrency } from '../../utils/formatters';
+import { getRouteDate } from '../../data/routeDates';
 import { InputGroup, PresetChips, ShareResultActions } from '../Shared';
 import { useSimulationShare } from '../../context/SimulationShareContext';
 import Schema from '../Schema';
@@ -82,6 +83,9 @@ const TaxTablesView: React.FC = () => {
         description:
           `Consulte os parâmetros oficiais vigentes de ${ACTIVE_YEAR} (INSS, IRRF Lei 15.270/2025, Seguro-Desemprego, PIS/PASEP e DAS-MEI) e o comparativo completo 2026 × 2027.`,
         url: 'https://calculadorasalariobr.com.br/tabela-inss-irrf',
+        // Leva 2 (coordenador): dateModified no bloco próprio da view —
+        // o Layout não emite um segundo WebPage para esta rota.
+        dateModified: getRouteDate('/tabela-inss-irrf')?.updatedAt,
       },
     ],
   };

@@ -648,6 +648,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     faqs: [
       {
+        q: 'Esta página compara ofertas reais de bancos específicos?',
+        a: 'Não. Esta página compara categorias de cartão (perfis genéricos — sem anuidade, cashback, milhas), não ofertas de bancos ou bandeiras específicos. Anuidade, cashback e pontuação variam por emissor e mudam com frequência; confira as condições vigentes no site do emissor antes de contratar.',
+      },
+      {
         q: 'Como saber se a anuidade de um cartão vale a pena?',
         a: 'Some o valor em reais das milhas ou cashback gerados por ano e compare com o custo anual da tarifa; muitas instituições isentam a anuidade atingindo meta mensal na fatura.',
       },
@@ -1136,6 +1140,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     ],
     faqs: [
       {
+        q: 'Quantos municípios tem o Brasil?',
+        a: 'Segundo o IBGE, o Brasil tem 5.570 municípios para fins estatísticos: 5.568 municípios, mais o Distrito Federal e Fernando de Noronha.',
+      },
+      {
         q: 'Quem trabalha em feriado nacional recebe quanto na CLT?',
         a: 'Pela Lei nº 605/1949 e Súmula 146 do TST, o trabalho em feriado nacional sem folga compensatória deve ser remunerado em dobro (adicional de 100% sobre a hora normal).',
       },
@@ -1168,6 +1176,18 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Pensão alimentícia incide sobre o FGTS?',
         a: 'Em regra não incide sobre depósitos mensais do FGTS, salvo determinação judicial expressa em sentido contrário.',
+      },
+      {
+        q: 'A pensão alimentícia incide sobre 13º salário, férias e rescisão?',
+        a: 'Costuma incidir sobre 13º salário, férias (incluindo o 1/3 constitucional) e verbas rescisórias de natureza salarial, quando previsto no ofício judicial ou na sentença que fixou a pensão. O percentual é o mesmo aplicado ao salário mensal, salvo determinação judicial em sentido contrário.',
+      },
+      {
+        q: 'Quem paga pensão alimentícia pode deduzir o valor no Imposto de Renda?',
+        a: 'Sim. A pensão paga por decisão judicial, acordo homologado judicialmente ou escritura pública é dedutível da base de cálculo do IRRF de quem paga, e também pode ser deduzida na declaração anual de ajuste. Guarde os comprovantes de pagamento.',
+      },
+      {
+        q: 'O valor da pensão alimentícia pode ser revisto depois de fixado?',
+        a: 'Sim. Quando mudam a necessidade de quem recebe ou a possibilidade de quem paga (desemprego, novo filho, aumento de renda), qualquer das partes pode pedir a revisão do valor por ação revisional (Código Civil, art. 1.699). Até a decisão, continua valendo o valor fixado anteriormente.',
       },
     ],
     popularSearches: [
