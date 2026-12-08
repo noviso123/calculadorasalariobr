@@ -120,7 +120,7 @@ const PasswordGeneratorView = lazyRouteView(['/gerador-senhas'], () => import('.
 const WaterBillView = lazyRouteView(['/consumo-agua'], () => import('./components/views/WaterBillView'));
 const PrivacyView = lazyRouteView(['/politica-privacidade'], () => import('./components/views/PrivacyView'));
 const Seasonal2027View = lazyRouteView(['/salario-minimo-2027', '/tabela-inss-2027', '/salario-liquido-2027'], () => import('./components/views/Seasonal2027View'));
-const GuideArticleView = lazyRouteView(['/guia/salario-liquido-2026', '/guia/ferias-clt', '/guia/decimo-terceiro-2026', '/guia/rescisao-clt', '/guia/horas-extras-dsr', '/guia/jovem-aprendiz'], () => import('./components/views/GuideArticleView'));
+const GuideArticleView = lazyRouteView(['/guia/salario-liquido-2026', '/guia/ferias-clt', '/guia/decimo-terceiro-2026', '/guia/rescisao-clt', '/guia/horas-extras-dsr', '/guia/jovem-aprendiz', '/guia/seguro-desemprego', '/guia/irpf-2026', '/guia/fgts-saque-aniversario', '/guia/pis-pasep-2026', '/guia/consignado-clt'], () => import('./components/views/GuideArticleView'));
 const GuidesIndexView = lazyRouteView(['/guias'], () => import('./components/views/GuidesIndexView'));
 const ReverseSalaryView = lazyRouteView(['/salario-bruto-reverso'], () => import('./components/views/ReverseSalaryView'));
 const RetirementView = lazyRouteView(['/aposentadoria'], () => import('./components/views/RetirementView'));
@@ -145,9 +145,13 @@ import { ViewType } from './types';
 // Views que renderizam o próprio anúncio de estado vazio (slot inContent)
 // dentro da área de resultado enquanto não há simulação (ex.: home).
 // Nessas views o in-content genérico (M1) é suprimido sem simulação, para
-// que cada slot ID tenha no máximo 1 <ins> visível por página — o mesmo
-// elemento só muda de lugar conforme o estado. Novas views com estado
-// vazio entram aqui (e rendem o próprio AdUnit quando sem resultado).
+// que cada slot ID tenha no máximo 1 <ins> visível por página. NÃO é o
+// mesmo elemento mudando de lugar: são DOIS AdUnit distintos — na 1ª
+// simulação o do estado vazio DESMONTA (com o seu push) e o M1 MONTA do
+// zero com um novo push: 2 pushes do slot por pageview. A mitigação por
+// portal foi descartada (Leva 2, P1-1): mover o <ins> preenchido recarrega
+// o iframe do criativo e o AdSense proíbe reload programático. Novas views
+// com estado vazio entram aqui (e rendem o próprio AdUnit quando sem resultado).
 const EMPTY_STATE_AD_VIEWS: ReadonlySet<string> = new Set([
   'salary',
   'vacation',
@@ -226,9 +230,10 @@ const CalculatorPage = ({
           anúncio de estado vazio (EMPTY_STATE_AD_VIEWS) enquanto não há
           simulação registrada: nessas views o mesmo slot inContent já
           está visível dentro da área de resultado vazia — no máximo 1
-          <ins> por slot ID na página. Com simulação, o M1 volta ao lugar
-          e o anúncio de estado vazio some (a view o condiciona a
-          !result). */}
+          <ins> por slot ID na página. Com simulação, o M1 MONTA do zero
+          com novo push e o anúncio de estado vazio DESMONTA (a view o
+          condiciona a !result) — são dois AdUnit distintos, não o mesmo
+          elemento mudando de lugar (ver P1-1 no relatório Leva 2). */}
       {(!EMPTY_STATE_AD_VIEWS.has(view) || simulation) && (
         <AdUnit key={`in-content-${view}`} slotId={ADSENSE_SLOTS.inContent} format="horizontal" placement="in-content" />
       )}
@@ -413,6 +418,11 @@ const App: React.FC = () => {
           <Route path="guia/rescisao-clt" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="rescisao-clt" /></React.Suspense>} />
           <Route path="guia/horas-extras-dsr" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="horas-extras-dsr" /></React.Suspense>} />
           <Route path="guia/jovem-aprendiz" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="jovem-aprendiz" /></React.Suspense>} />
+          <Route path="guia/seguro-desemprego" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="seguro-desemprego" /></React.Suspense>} />
+          <Route path="guia/irpf-2026" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="irpf-2026" /></React.Suspense>} />
+          <Route path="guia/fgts-saque-aniversario" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="fgts-saque-aniversario" /></React.Suspense>} />
+          <Route path="guia/pis-pasep-2026" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="pis-pasep-2026" /></React.Suspense>} />
+          <Route path="guia/consignado-clt" element={<React.Suspense fallback={<RouteFallback />}><GuideArticleView slug="consignado-clt" /></React.Suspense>} />
           <Route path="politica-privacidade" element={<React.Suspense fallback={<RouteFallback />}><PrivacyView /></React.Suspense>} />
           <Route path="politica-de-cookies" element={<React.Suspense fallback={<RouteFallback />}><CookiesPolicyView /></React.Suspense>} />
           <Route path="termos" element={<React.Suspense fallback={<RouteFallback />}><TermsView /></React.Suspense>} />
