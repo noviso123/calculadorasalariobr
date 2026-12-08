@@ -126,5 +126,11 @@ describe('Guia LOAS/BPC — valores-chave travados', () => {
     expect(articleText).toContain('Meu INSS');
     expect(articleText).toContain('135');
     expect(articleText).toContain('CRAS');
+    // W4 (revisão Leva 4, 08/12/2026): a fonte oficial do INSS foi
+    // atualizada em 08/12/2026 e o tempo médio de novembro de 2026 é de
+    // 36 dias, não 37 — a URL mantém o slug antigo (37-dias), mas o texto
+    // vigente diz 36.
+    expect(articleText).toContain('36 dias');
+    expect(articleText).not.toContain('37 dias');
   });
 });

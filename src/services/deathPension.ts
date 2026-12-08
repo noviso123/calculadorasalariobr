@@ -57,7 +57,9 @@ export interface DeathPensionResult {
   quotaRate: number;
   /** Cota familiar (50%). */
   familyQuota: number;
-  /** Cota por dependente (10% × nº de dependentes). */
+  /** Cota por dependente (10% × nº de dependentes). Em morte por acidente/
+   *  doença do trabalho, é o complemento até 100% (50% da base) — NÃO é
+   *  "N × 10%"; a view rotula esse caso de forma diferente. */
   dependentsQuota: number;
   /** Valor mensal estimado da pensão (piso = salário mínimo). */
   monthlyValue: number;

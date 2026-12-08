@@ -18,6 +18,11 @@
 //    NÃO dá 100%: o valor é 60% + 2%/ano (o STF confirmou a
 //    constitucionalidade dessa regra no Tema 1300, dez/2025). O briefing
 //    incluía "doença grave especificada" no 100% — corrigido.
+//    REVISÃO W1: a carência também é dispensada pelo acidente de QUALQUER
+//    natureza (Lei 8.213/1991, art. 26, II) — não só pelo acidente de
+//    trabalho. O campo antigo `workAccident` misturava as duas coisas:
+//    acidente comum dispensava nada no modelo, quando na lei dispensa a
+//    carência (mas não dá os 100%). Novo campo `anyAccident` separa isso.
 // 3. PEDÁGIO DE 50% — só vale para quem estava a ATÉ 2 ANOS de completar
 //    o tempo em 13/11/2019 (EC 103/2019, art. 17). Acima disso, a regra
 //    não se aplica (status 'nao-se-aplica').
@@ -41,7 +46,9 @@ export type RuleStatus = 'atingida' | 'futura' | 'nao-se-aplica' | 'nao-avaliave
 export interface DisabilityInput {
   /** Tem laudo médico ou perícia reconhecendo a incapacidade permanente? */
   hasMedicalReport: boolean;
-  /** Acidente de trabalho, doença profissional ou doença do trabalho. */
+  /** Acidente de qualquer natureza (inclusive fora do trabalho) — dispensa a carência (Lei 8.213/1991, art. 26, II). Não dá 100% da média. */
+  anyAccident: boolean;
+  /** Acidente de trabalho, doença profissional ou doença do trabalho — 100% da média (EC 103/2019, art. 26, § 3º, II). */
   workAccident: boolean;
   /** Doença grave da lista legal (art. 151 da Lei 8.213/1991) — dispensa carência. */
   listedSeriousDisease: boolean;
@@ -142,6 +149,11 @@ function fullMonthsBetween(from: Date, to: Date): number {
     (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + (to.getUTCMonth() - from.getUTCMonth());
   if (to.getUTCDate() < from.getUTCDate()) months -= 1;
   return months;
+}
+
+/** Meses corridos entre duas datas, ignorando o dia do mês (a data elegível é sempre ref + N meses). */
+function calendarMonthsBetween(from: Date, to: Date): number {
+  return (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + (to.getUTCMonth() - from.getUTCMonth());
 }
 
 export function formatDurationMonths(months: number): string {
@@ -376,11 +388,17 @@ export function simulateRetirement(
     const found = findEligible(ref, birth, initial, (s) => {
       return s.ageMonths / 12 + s.contribMonths / 12 >= pointsTarget(sex, s.date.getUTCFullYear()) && s.contribMonths >= minTime;
     });
+    // REVISÃO W1 — "o que falta" tem de concordar com a data estimada: a
+    // régua sobe 1 ponto/ano, então o prazo real é o tempo até a data
+    // encontrada, não o gap com a régua congelada (monthsToReachPoints).
+    const waitMonths = found
+      ? calendarMonthsBetween(ref, parseIsoDate(found.date) as Date)
+      : monthsToReachPoints(pointsNow, target);
     push(
       fromFound(
         b,
         found,
-        monthsToReachPoints(pointsNow, target),
+        waitMonths,
         Math.max(0, minTime - contrib0),
         (s) => generalBenefit(avg, s.contribMonths, sex),
         `Em ${ACTIVE_YEAR}, exige ${target} pontos (idade + tempo de contribuição) e ${formatDurationMonths(minTime)} de contribuição. Os pontos sobem 1 por ano, até ${sex === 'F' ? '100' : '105'}. Vale para quem já contribuía antes de 13/11/2019.`,
@@ -725,11 +743,16 @@ export function simulateRetirement(
           s.teachingMonths >= teacherMin
         );
       });
+      // REVISÃO W1 — idem à regra dos pontos: o prazo real é o tempo até a
+      // data estimada, pois a régua do professor também sobe 1 ponto/ano.
+      const waitMonths = found
+        ? calendarMonthsBetween(ref, parseIsoDate(found.date) as Date)
+        : monthsToReachPoints(pointsNow, target);
       push(
         fromFound(
           b,
           found,
-          monthsToReachPoints(pointsNow, target),
+          waitMonths,
           Math.max(0, teacherMin - teach0),
           (s) => generalBenefit(avg, s.contribMonths, sex),
           `Em ${ACTIVE_YEAR}, exige ${target} pontos (idade + tempo total de contribuição) e ${formatDurationMonths(teacherMin)} de magistério. Os pontos sobem 1 por ano, até ${sex === 'F' ? '92' : '100'}.`,
@@ -971,14 +994,21 @@ export function simulateRetirement(
         nextSteps: ['Agende a perícia no Meu INSS ou pelo telefone 135.'],
       });
     } else {
-      const exempt = dis.workAccident || dis.listedSeriousDisease;
+      // Lei 8.213/1991, art. 26, II: a carência é dispensada pelo acidente
+      // de qualquer natureza, pela doença profissional/do trabalho e pela
+      // doença grave listada. Os 100% da média (EC 103/2019, art. 26,
+      // § 3º, II) são só para acidente de trabalho e doença
+      // profissional/do trabalho — acidente comum NÃO dá 100%.
+      const exempt = dis.anyAccident || dis.workAccident || dis.listedSeriousDisease;
       const reqTime = exempt ? 0 : 12;
       const found = findEligible(ref, birth, initial, (s) => s.contribMonths >= reqTime);
       const benefitNote = dis.workAccident
         ? 'Acidente de trabalho, doença profissional ou doença do trabalho: o benefício é 100% da média.'
         : dis.listedSeriousDisease
           ? 'A doença grave listada dispensa a carência, mas o valor é 60% da média + 2% por ano acima de 15 anos (mulher) ou 20 anos (homem) — os 100% valem só para acidente de trabalho e doença profissional/do trabalho (STF, Tema 1300).'
-          : 'O valor é 60% da média + 2% por ano acima de 15 anos (mulher) ou 20 anos (homem).';
+          : dis.anyAccident
+            ? 'O acidente de qualquer natureza dispensa a carência, mas os 100% da média valem só para acidente de trabalho e doença profissional/do trabalho — fora do trabalho, o valor é 60% da média + 2% por ano acima de 15 anos (mulher) ou 20 anos (homem).'
+            : 'O valor é 60% da média + 2% por ano acima de 15 anos (mulher) ou 20 anos (homem).';
       push(
         fromFound(
           b,
@@ -986,7 +1016,7 @@ export function simulateRetirement(
           0,
           Math.max(0, reqTime - contrib0),
           (s) => (dis.workAccident ? clampBenefit(avg) : generalBenefit(avg, s.contribMonths, sex)),
-          `Sem exigência de idade. ${exempt ? 'Carência dispensada (acidente ou doença grave listada).' : 'Exige carência de 12 contribuições mensais.'} ${benefitNote} O direito depende da perícia do INSS.`,
+          `Sem exigência de idade. ${exempt ? 'Carência dispensada (acidente de qualquer natureza ou doença grave listada).' : 'Exige carência de 12 contribuições mensais.'} ${benefitNote} O direito depende da perícia do INSS.`,
           [
             'A concessão depende da perícia médica do INSS — o laudo particular não basta.',
             'Se a incapacidade for temporária, o benefício correspondente é o auxílio por incapacidade temporária (antigo auxílio-doença).',

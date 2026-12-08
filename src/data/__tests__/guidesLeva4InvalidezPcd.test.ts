@@ -141,6 +141,24 @@ describe('Guia aposentadoria por invalidez — valores-chave travados', () => {
     expect(text).toContain('neoplasia maligna');
     expect(text).toContain('cardiopatia grave');
     expect(text).toContain('esclerose múltipla');
+    // W4 (revisão Leva 4, 08/12/2026): a lista vigente NÃO é a do art. 151
+    // em sua redação de 2015 (15 doenças): é a das Portarias MTP/MS
+    // nº 22/2022 e MPS/MS nº 15/2026, com 18 condições — a de 2022
+    // acrescentou esclerose múltipla, AVE agudo e abdome agudo cirúrgico
+    // (só dispensam com quadro agudo + gravidade) e a de 2026 acrescentou
+    // a gestação de alto risco. A antiga Portaria MPAS/MS nº 2.998/2001
+    // foi revogada e não pode ser citada como a lista vigente.
+    expect(text).toContain('Portarias Interministeriais MTP/MS nº 22/2022');
+    expect(text).toContain('MPS/MS nº 15/2026');
+    expect(text).toContain('gestação de alto risco');
+    expect(text).toContain('acidente vascular encefálico');
+    expect(text).toContain('abdome agudo cirúrgico');
+    expect(text).toContain('transtorno mental grave');
+    expect(text).toContain('evolução aguda');
+    // A antiga Portaria 2.998/2001 só pode aparecer como norma revogada,
+    // nunca como a lista vigente: o texto precisa dizer que foi revogada.
+    expect(text).toContain('revogou a antiga Portaria');
+    expect(text).not.toContain('tem 15 doenças');
     expect(text).toContain('25%');
     expect(2800 * 1.25).toBe(3500);
     expect(text).toContain('R$ 3.500,00');

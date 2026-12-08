@@ -187,3 +187,94 @@ describe('privatePension — PGBL/VGBL', () => {
     }
   });
 });
+
+describe('privatePension — fronteiras da regressiva (revisão W2, valores recalculados de forma independente)', () => {
+  it('4 anos (30%): aporte de R$ 1.000/mês a 8% acumula R$ 56.028,49', () => {
+    const pgbl = calculatePrivatePension({
+      monthlyContribution: 1000,
+      years: 4,
+      annualReturnPct: 8,
+      planType: 'pgbl',
+      annualTaxableIncome: 60000,
+    });
+    expect(pgbl.months).toBe(48);
+    expect(pgbl.totalContributed).toBe(48000);
+    expect(pgbl.grossBalance).toBeCloseTo(56028.49, 2);
+    expect(pgbl.earnings).toBeCloseTo(8028.49, 2);
+    expect(pgbl.regressiveRate).toBe(0.3);
+    expect(pgbl.regressiveTax).toBeCloseTo(pgbl.grossBalance * 0.3, 2);
+    const vgbl = calculatePrivatePension({
+      monthlyContribution: 1000,
+      years: 4,
+      annualReturnPct: 8,
+      planType: 'vgbl',
+      annualTaxableIncome: 60000,
+    });
+    expect(vgbl.regressiveTax).toBeCloseTo(vgbl.earnings * 0.3, 2);
+    expect(vgbl.regressiveTax).toBeLessThan(pgbl.regressiveTax);
+  });
+
+  it('6 anos (25%): aporte de R$ 1.000/mês a 8% acumula R$ 91.214,11', () => {
+    const pgbl = calculatePrivatePension({
+      monthlyContribution: 1000,
+      years: 6,
+      annualReturnPct: 8,
+      planType: 'pgbl',
+      annualTaxableIncome: 60000,
+    });
+    expect(pgbl.months).toBe(72);
+    expect(pgbl.totalContributed).toBe(72000);
+    expect(pgbl.grossBalance).toBeCloseTo(91214.11, 2);
+    expect(pgbl.regressiveRate).toBe(0.25);
+    expect(pgbl.regressiveTax).toBeCloseTo(pgbl.grossBalance * 0.25, 2);
+    const vgbl = calculatePrivatePension({
+      monthlyContribution: 1000,
+      years: 6,
+      annualReturnPct: 8,
+      planType: 'vgbl',
+      annualTaxableIncome: 60000,
+    });
+    expect(vgbl.regressiveTax).toBeCloseTo(vgbl.earnings * 0.25, 2);
+  });
+
+  it('8 anos (20%): aporte de R$ 1.000/mês a 8% acumula R$ 132.254,62', () => {
+    const pgbl = calculatePrivatePension({
+      monthlyContribution: 1000,
+      years: 8,
+      annualReturnPct: 8,
+      planType: 'pgbl',
+      annualTaxableIncome: 60000,
+    });
+    expect(pgbl.months).toBe(96);
+    expect(pgbl.totalContributed).toBe(96000);
+    expect(pgbl.grossBalance).toBeCloseTo(132254.62, 2);
+    expect(pgbl.regressiveRate).toBe(0.2);
+    expect(pgbl.regressiveTax).toBeCloseTo(pgbl.grossBalance * 0.2, 2);
+    const vgbl = calculatePrivatePension({
+      monthlyContribution: 1000,
+      years: 8,
+      annualReturnPct: 8,
+      planType: 'vgbl',
+      annualTaxableIncome: 60000,
+    });
+    expect(vgbl.regressiveTax).toBeCloseTo(vgbl.earnings * 0.2, 2);
+  });
+
+  it('prazo zero: saldos zerados, sem NaN, e economia fiscal zero', () => {
+    const r = calculatePrivatePension({
+      monthlyContribution: 500,
+      years: 0,
+      annualReturnPct: 8,
+      planType: 'pgbl',
+      annualTaxableIncome: 120000,
+    });
+    expect(r.months).toBe(0);
+    expect(r.totalContributed).toBe(0);
+    expect(r.grossBalance).toBe(0);
+    expect(r.earnings).toBe(0);
+    expect(r.regressiveTax).toBe(0);
+    expect(r.compensatoryTax).toBe(0);
+    expect(r.totalTaxSavingEstimate).toBe(0);
+    expect(Number.isNaN(r.compensatoryEffectiveRate)).toBe(false);
+  });
+});

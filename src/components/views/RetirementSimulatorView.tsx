@@ -88,6 +88,7 @@ const RetirementSimulatorView: React.FC = () => {
   const [disabilityDegree, setDisabilityDegree] = useState<'' | 'leve' | 'moderada' | 'grave'>('');
   const [hasDisability, setHasDisability] = useState(false);
   const [hasMedicalReport, setHasMedicalReport] = useState(false);
+  const [anyAccident, setAnyAccident] = useState(false);
   const [workAccident, setWorkAccident] = useState(false);
   const [listedSeriousDisease, setListedSeriousDisease] = useState(false);
   const [isPublicServant, setIsPublicServant] = useState(false);
@@ -108,7 +109,7 @@ const RetirementSimulatorView: React.FC = () => {
           ...(hasTeaching ? { teachingYears, teachingMonths } : {}),
           ...(disabilityDegree ? { disabilityDegree } : {}),
           ...(hasDisability
-            ? { disability: { hasMedicalReport, workAccident, listedSeriousDisease } }
+            ? { disability: { hasMedicalReport, anyAccident, workAccident, listedSeriousDisease } }
             : {}),
           isPublicServant,
         },
@@ -139,6 +140,7 @@ const RetirementSimulatorView: React.FC = () => {
     disabilityDegree,
     hasDisability,
     hasMedicalReport,
+    anyAccident,
     workAccident,
     listedSeriousDisease,
     isPublicServant,
@@ -491,11 +493,20 @@ const RetirementSimulatorView: React.FC = () => {
                 <label className={checkLabelClass}>
                   <input
                     type="checkbox"
+                    checked={anyAccident}
+                    onChange={(e) => setAnyAccident(e.target.checked)}
+                    className="mt-0.5"
+                  />
+                  <span>Acidente de qualquer natureza (inclusive fora do trabalho — dispensa a carência)</span>
+                </label>
+                <label className={checkLabelClass}>
+                  <input
+                    type="checkbox"
                     checked={workAccident}
                     onChange={(e) => setWorkAccident(e.target.checked)}
                     className="mt-0.5"
                   />
-                  <span>Acidente de trabalho, doença profissional ou doença do trabalho</span>
+                  <span>Acidente de trabalho, doença profissional ou doença do trabalho (benefício de 100% da média)</span>
                 </label>
                 <label className={checkLabelClass}>
                   <input

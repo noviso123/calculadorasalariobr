@@ -55,6 +55,21 @@ describe('LoasBpcView — texto de compartilhamento (inline na view)', () => {
     const many = { ...eligibleInput, familyMembers: 4 };
     expect(buildLoasBpcShareText(many, checkLoasEligibility(many))).toContain('(4 pessoas)');
   });
+
+  it('com a exclusão do § 14 marcada, o texto informa o valor excluído da conta', () => {
+    const input = { ...eligibleInput, familyIncome: 2000, familyMembers: 4, otherBenefitUpToMinimumWage: true };
+    const result = checkLoasEligibility(input);
+    expect(result.status).toBe('eligible');
+    const text = buildLoasBpcShareText(input, result);
+    expect(text).toContain('Renda excluída da conta');
+    expect(text).toContain('R$ 1.621,00');
+  });
+
+  it('sem a exclusão marcada, o texto não menciona valor excluído', () => {
+    const result = checkLoasEligibility(eligibleInput);
+    const text = buildLoasBpcShareText(eligibleInput, result);
+    expect(text).not.toContain('Renda excluída da conta');
+  });
 });
 
 describe('LoasBpcView — conteúdo estático da página', () => {
@@ -69,6 +84,12 @@ describe('LoasBpcView — conteúdo estático da página', () => {
     expect(viewSource).toContain('1/4 do salário mínimo');
     expect(viewSource).toContain('65 anos');
     expect(viewSource).toContain('CadÚnico');
+  });
+
+  it('oferece a exclusão do art. 20, § 14 (BPC/benefício de outro membro até 1 salário mínimo)', () => {
+    expect(viewSource).toContain('otherBenefitUpToMinimumWage');
+    expect(viewSource).toContain('art. 20, § 14');
+    expect(viewSource).toContain('não entra na renda familiar');
   });
 
   it('menciona a revisão a cada 2 anos e a flexibilização da Lei 14.176/2021 sem prometer a ampliação', () => {

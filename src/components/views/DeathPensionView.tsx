@@ -235,7 +235,11 @@ const DeathPensionView: React.FC = () => {
                   value={result.familyQuota}
                 />
                 <Row
-                  label={`Cotas por dependente (${result.dependents} × ${Math.round(PER_DEPENDENT_QUOTA_RATE * 100)}%)`}
+                  label={
+                    deathByAccident
+                      ? 'Acidente/doença do trabalho — complemento até 100%'
+                      : `Cotas por dependente (${result.dependents} × ${Math.round(PER_DEPENDENT_QUOTA_RATE * 100)}%)`
+                  }
                   value={result.dependentsQuota}
                   informational
                 />
@@ -264,6 +268,11 @@ const DeathPensionView: React.FC = () => {
                     anos.
                   </p>
                 )}
+                <p className="text-xs text-slate-500 leading-relaxed pt-2">
+                  Exceção: se houver dependente inválido ou com deficiência intelectual, mental ou grave, a pensão
+                  é de 100% do benefício do falecido (EC nº 103/2019, art. 23, § 2º) — esta estimativa não cobre
+                  esse caso; confirme o valor no INSS.
+                </p>
                 <p className="text-xs text-slate-500 leading-relaxed pt-2">
                   Estimativa informativa: o valor oficial é calculado pelo INSS com o histórico completo do
                   segurado. As cotas dos filhos cessam aos 21 anos (salvo invalidez ou deficiência) e o valor é

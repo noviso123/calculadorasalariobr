@@ -1,8 +1,11 @@
 // DeathPensionView — metadados de SEO e texto de compartilhamento.
 // Não há jsdom/testing-library no repo: as views são testadas pelas partes
 // puras exportadas (título, descrição, builder do resumo), no mesmo padrão
-// dos demais testes de view (edgeAuditViews.test.ts).
+// dos demais testes de view (edgeAuditViews.test.ts). O conteúdo estático
+// da fonte é verificado por leitura do arquivo, como em loasBpcView.test.ts.
 import { describe, it, expect } from 'vitest';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import {
   DEATH_PENSION_CANONICAL_PATH,
   DEATH_PENSION_PAGE_DESCRIPTION,
@@ -11,6 +14,9 @@ import {
   buildDeathPensionSummaryText,
 } from '../views/DeathPensionView';
 import { calculateDeathPension } from '../../services/deathPension';
+
+const ROOT = process.cwd();
+const viewSource = fs.readFileSync(path.join(ROOT, 'src/components/views/DeathPensionView.tsx'), 'utf-8');
 
 describe('metadados da página /pensao-por-morte', () => {
   it('title ≤ 60 caracteres', () => {
@@ -86,5 +92,26 @@ describe('texto de compartilhamento (inline na view)', () => {
     expect(text).not.toContain('NaN');
     expect(text).not.toContain('Infinity');
     expect(text).not.toContain('∞');
+  });
+});
+
+describe('conteúdo estático da página /pensao-por-morte (W3)', () => {
+  it('a linha da cota por dependente tem rótulo próprio no caso de acidente (não "N × 10%")', () => {
+    // W3: com morte por acidente, dependentsQuota é o complemento até 100%
+    // (50% da base), não N × 10% — o rótulo genérico mentia sobre o valor.
+    expect(viewSource).toContain('Acidente/doença do trabalho — complemento até 100%');
+    expect(viewSource).toContain('deathByAccident');
+  });
+
+  it('informa a exceção do dependente inválido ou com deficiência (EC 103/2019, art. 23, § 2º → 100%)', () => {
+    expect(viewSource).toContain('dependente inválido ou com deficiência intelectual, mental ou grave');
+    expect(viewSource).toContain('art. 23, § 2º');
+    expect(viewSource).toContain('100% do benefício do falecido');
+  });
+
+  it('a tabela de duração na página é a vigente (Portaria ME 424/2020): vitalícia aos 45, 3 anos até os 21', () => {
+    expect(viewSource).toContain('Menos de 22 anos');
+    expect(viewSource).toContain('45 anos ou mais');
+    expect(viewSource).toContain('Portaria ME nº 424/2020');
   });
 });

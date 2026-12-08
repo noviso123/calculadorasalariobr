@@ -157,7 +157,14 @@ describe('Guia Leva 4 — tipos-aposentadoria: valores-chave travados', () => {
     expect(text).toContain('12 contribuições mensais');
     expect(text).toContain('100% da média');
     expect(text).toContain('adicional de 25%');
-    expect(text).toContain('Portaria MTP/MS nº 22/2022');
+    expect(text).toContain('Portarias Interministeriais MTP/MS nº 22/2022');
+    // W4 (revisão Leva 4, 08/12/2026): a lista de doenças que dispensam
+    // a carência tem 18 itens — a Portaria MPS/MS nº 15/2026 acrescentou
+    // a gestação de alto risco à lista da Portaria 22/2022; AVE agudo e
+    // abdome agudo cirúrgico só dispensam com quadro agudo + gravidade.
+    expect(text).toContain('MPS/MS nº 15/2026');
+    expect(text).toContain('gestação de alto risco');
+    expect(text).toContain('evolução aguda');
   });
 
   it('professor RGPS: pontos 88/98, idade 54 anos e 6 meses / 59 anos e 6 meses, 25/30 anos de magistério', () => {
@@ -175,6 +182,19 @@ describe('Guia Leva 4 — tipos-aposentadoria: valores-chave travados', () => {
     expect(text).toContain('15 anos de atividade rural');
     expect(text).toContain('15 anos para a exposição mais grave');
     expect(text).toContain('ADI 6.309');
+    // W4 (revisão Leva 4, 08/12/2026): a transição por pontos da especial
+    // (66/76/86, fixa, sem subir a cada ano) não foi alterada pela ADI
+    // 6.309 e precisa estar no guia; e a ressalva da ADI — embargos
+    // pendentes, sem trânsito em julgado, INSS ainda exige a idade mínima
+    // administrativamente — precisa estar também na FAQ, não só na seção 5.
+    expect(text).toContain('66 pontos');
+    expect(text).toContain('76 pontos');
+    expect(text).toContain('86 pontos');
+    expect(text).toContain('embargos pendentes');
+    const faqEspecial = (ARTICLE.faqs ?? []).find((f) => f.q.includes('aposentadoria especial'));
+    expect(faqEspecial, 'falta a FAQ da aposentadoria especial').toBeDefined();
+    expect(faqEspecial!.a).toContain('embargos pendentes');
+    expect(faqEspecial!.a).toContain('INSS continua exigindo a idade mínima');
   });
 
   it('RPPS federal: permanente 62/65 com 25/10/5; transição pontos 57/62 e pedágio 100% 57/60; compulsória 75 anos', () => {
