@@ -455,7 +455,7 @@ describe('Regra Mestra — Virada Automática 2026 -> 2027 (10 Cenários Obrigat
   });
 });
 
-describe('Integridade das 67 Calculadoras, 4 Páginas Institucionais e Comparativo 2026 × 2027', () => {
+describe('Integridade das 73 Calculadoras, 4 Páginas Institucionais e Comparativo 2026 × 2027', () => {
   it('módulo comparativo cobre os 12+ assuntos obrigatórios com os 10 campos e 7 classificações válidas', () => {
     expect(COMPARATIVE_2026_2027_ITEMS.length).toBeGreaterThanOrEqual(12);
     const allowedStatuses = new Set(Object.keys(PARAMETER_STATUS_LABELS) as ParameterStatus[]);
@@ -476,18 +476,18 @@ describe('Integridade das 67 Calculadoras, 4 Páginas Institucionais e Comparati
     }
   });
 
-  it('verifica programaticamente as 71 rotas (67 calculadoras + 4 institucionais) e ausência de vazamento 2027 ativo', () => {
+  it('verifica programaticamente as 77 rotas (73 calculadoras + 4 institucionais) e ausência de vazamento 2027 ativo', () => {
     const appSource = fs.readFileSync(path.join(ROOT_DIR, 'src/App.tsx'), 'utf-8');
     const prerenderSource = fs.readFileSync(path.join(ROOT_DIR, 'scripts/prerender-ssr.js'), 'utf-8');
 
     const calcMatches = [...appSource.matchAll(/<CalculatorPage\s+view="([^"]+)"/g)];
-    expect(calcMatches).toHaveLength(79); // 76 calculadoras + 3 projeções 2027 (Seasonal2027View)
+    expect(calcMatches).toHaveLength(85); // 82 calculadoras + 3 projeções 2027 (Seasonal2027View)
 
     const routesBlock = prerenderSource.match(/const routesToPrerender = \[([\s\S]*?)\];/)?.[1] ?? '';
     const prerenderRoutes = [...routesBlock.matchAll(/'(\/[^']*)'/g)].map((m) => m[1]);
-    expect(prerenderRoutes).toHaveLength(101); // 81 rotas da base + 9 rotas de intenção (P1) + 1 guia Jovem Aprendiz + 5 guias Leva 2 + 5 guias Leva 3
+    expect(prerenderRoutes).toHaveLength(111); // 81 rotas da base + 9 rotas de intenção (P1) + 1 guia Jovem Aprendiz + 5 guias Leva 2 + 5 guias Leva 3 + 6 calculadoras Leva 4 + 4 guias Leva 4
 
-    // Garante que o Provider e o rodapé central de vigência estejam integrados em todas as 67 calculadoras
+    // Garante que o Provider e o rodapé central de vigência estejam integrados em todas as 73 calculadoras
     expect(appSource).toContain('<TaxRuntimeProvider>');
     expect(appSource).toContain('Vigência ativa: <strong>Ano-base {runtime.displayBaseYear}</strong>');
     for (const instRoute of ['politica-privacidade', 'politica-de-cookies', 'termos', 'sobre']) {
