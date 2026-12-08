@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { Link } from 'react-router-dom';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { formatCurrency } from '../../utils/formatters';
 import { InputGroup, PresetChips, ResultCard, Row, ShareResultActions } from '../Shared';
@@ -335,6 +336,18 @@ const Print3DCostView: React.FC = () => {
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
           Mensure todos os custos reais da peça — filamento/resina, energia elétrica, depreciação da máquina, manutenção, falhas, mão de obra e taxas de venda — para descobrir o preço ideal e o lucro líquido real.
+        </p>
+        {/* Leva 2 W3 (item 13b): enquadramento — vender peças impressas é
+            uma forma de renda extra, e o preço certo é o que separa o lucro
+            do prejuízo. */}
+        <p className="text-slate-600 text-sm sm:text-base max-w-3xl">
+          Vender peças impressas em 3D é uma forma de{' '}
+          <Link to="/como-ganhar-renda-extra" className="text-blue-600 font-semibold hover:underline">
+            renda extra
+          </Link>
+          : o lucro está na precificação. Esta calculadora mostra o custo real de cada peça — do filamento à
+          taxa do marketplace — para você definir um preço de venda que cubra todos os custos e ainda deixe
+          margem, em vez de vender no achismo e descobrir o prejuízo só no fim do mês.
         </p>
       </header>
 

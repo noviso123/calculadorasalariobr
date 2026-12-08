@@ -5,6 +5,7 @@ import Schema from '../Schema';
 import { Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PIS_2026_SCHEDULE } from '../../data/pisCalendar2026';
+import { getRouteDate } from '../../data/routeDates';
 
 const CALENDAR_EVENTS = [
   {
@@ -58,6 +59,9 @@ const Calendar2027View: React.FC = () => {
           name: pageTitle,
           description: pageDesc,
           url: 'https://calculadorasalariobr.com.br/calendario-trabalhista',
+          // Leva 2 (coordenador): dateModified no bloco próprio da view —
+          // o Layout não emite um segundo WebPage para esta rota.
+          dateModified: getRouteDate('/calendario-trabalhista')?.updatedAt,
         }}
       />
 

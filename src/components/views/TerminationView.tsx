@@ -5,6 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { TerminationInput, ExtrasInput, ConsignedInput, AIContext, NoticeStatus, ApprenticeTerminationReason } from '../../types';
 import { calculateTermination } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
+import { getComparativeItems } from '../../data/comparative2026x2027';
 import { formatCurrency } from '../../utils/formatters';
 import { buildTerminationShare } from '../../utils/shareSummaries';
 import { getSavedSalary } from '../../utils/localSalary';
@@ -15,6 +16,9 @@ import ConsignedSection from '../ConsignedSection';
 import Schema from '../Schema';
 import AdUnit from '../AdUnit';
 import { ADSENSE_SLOTS } from '../../config/adSlots';
+import { buildTerminationComparison, TERMINATION_RIGHTS_MATRIX, TERMINATION_COMPARISON_MOTIVES } from '../../data/terminationComparison';
+// Re-exportado para os testes e para o PDF (o comparativo vive em data/).
+export { buildTerminationComparison, TERMINATION_RIGHTS_MATRIX, TERMINATION_COMPARISON_MOTIVES, TERMINATION_COMPARISON_REFERENCE } from '../../data/terminationComparison';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
 
@@ -65,6 +69,18 @@ const APPRENTICE_TERMINATION_NOTES: Record<ApprenticeTerminationReason, string> 
   dismissal_no_cause:
     'Dispensa sem hipótese legal, antes do prazo: 13º proporcional e férias são devidos; multa de 40% do FGTS + saque integral; indenização do art. 479 CLT (metade da remuneração até o termo, informada acima); seguro-desemprego estimado abaixo, se cumprir os requisitos do MTE. Não há aviso prévio, em regra.',
 };
+
+
+// Leva 2 — W2 (item 7): faixa 2026 × 2027 — as regras da rescisão não
+// mudam; só os parâmetros (salário mínimo, teto do INSS, teto do
+// seguro-desemprego) mudam na projeção de 2027. Os valores vêm do
+// comparativo oficial do portal.
+const TERMINATION_2026_2027 = getComparativeItems([
+  'ferias-13-rescisao',
+  'seguro-desemprego',
+  'salario-minimo',
+  'inss',
+]);
 
 const TerminationView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -198,6 +214,10 @@ const TerminationView: React.FC = () => {
           ? `Saque de ${Math.round(result.fgtsWithdrawRate * 100)}% (Acordo Art. 484-A CLT)`
           : 'Saque 100% + Multa de 40%'
         : 'Saldo retido na conta FGTS (sem saque nesta modalidade)';
+
+  // Leva 2 — W2 (item 4): comparativo por motivo — tabela estática,
+  // sempre visível, calculada pelo motor sobre o caso de referência.
+  const terminationComparison = useMemo(() => buildTerminationComparison(), []);
 
   return (
     <div className="calc-shell w-full pb-8">
@@ -822,6 +842,149 @@ const TerminationView: React.FC = () => {
           </div>
         </section>
       )}
+
+      {/* Leva 2 — W2 (item 4): comparativo por motivo de desligamento —
+          seção estática, sempre visível. Valores do caso de referência
+          (salário de R$ 3.000,00, 24 meses de casa, sem férias vencidas,
+          sem adiantamento do 13º, sem extras, sem dependentes e sem
+          consignado); simule o seu caso acima. Fontes: CLT, arts. 477,
+          482, 484-A e 487; Lei nº 12.506/2011; Lei nº 8.036/1990,
+          arts. 18 e 20; MTE (seguro-desemprego). */}
+      <section className="w-full mt-10 space-y-6">
+        <div className="bg-white rounded-[2rem] border border-slate-200 shadow-xl overflow-hidden">
+          <div className="p-5 sm:p-7 border-b border-slate-100">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+              O que recebo em cada motivo de desligamento?
+            </h2>
+            <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+              Caso de referência: salário de R$ 3.000,00, 27 meses de casa (admissão 01/03/2024, saída
+              15/06/2026), sem férias vencidas, sem adiantamento do 13º, sem extras, sem dependentes e sem
+              consignado. O TRCT é o valor líquido do termo; o FGTS a sacar é saldo estimado + multa e cai
+              na conta vinculada, fora do TRCT.
+            </p>
+          </div>
+          <div className="responsive-table-wrap">
+            <table className="w-full text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+                  <th className="px-4 sm:px-6 py-4 text-left">Motivo</th>
+                  <th className="px-4 sm:px-6 py-4 text-right">TRCT líquido</th>
+                  <th className="px-4 sm:px-6 py-4 text-right">FGTS a sacar</th>
+                  <th className="px-4 sm:px-6 py-4 text-right">Multa do FGTS</th>
+                  <th className="px-4 sm:px-6 py-4 text-right">Seguro-desemprego</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50 font-medium text-slate-700">
+                {terminationComparison.map((row) => (
+                  <tr key={row.key} className="hover:bg-slate-50">
+                    <td className="px-4 sm:px-6 py-4">
+                      <p className="font-bold text-slate-800">{row.label}</p>
+                      <p className="text-[10px] text-slate-400 mt-0.5">{row.legalBasis}</p>
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 text-right font-black text-slate-800 tabular-nums whitespace-nowrap">
+                      {formatCurrency(row.trctNet)}
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 text-right tabular-nums whitespace-nowrap">
+                      {formatCurrency(row.fgtsToWithdraw)}
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 text-right tabular-nums whitespace-nowrap">
+                      {formatCurrency(row.fgtsFine)}
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 text-right tabular-nums whitespace-nowrap">
+                      {row.unemployment}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="bg-white rounded-[2rem] border border-slate-200 shadow-xl overflow-hidden">
+          <div className="p-5 sm:p-7 border-b border-slate-100">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+              Quais verbas cada motivo gera?
+            </h2>
+            <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+              Na justa causa, só há saldo de salário e férias vencidas + 1/3 (se houver). No pedido de
+              demissão, o aviso é trabalhado pelo empregado — se não for cumprido, é descontado.
+            </p>
+          </div>
+          <div className="responsive-table-wrap">
+            <table className="w-full text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+                  <th className="px-4 sm:px-6 py-4 text-left">Verba</th>
+                  {TERMINATION_COMPARISON_MOTIVES.map((m) => (
+                    <th key={m} className="px-4 sm:px-6 py-4 text-center">
+                      {m}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50 font-medium text-slate-700">
+                {TERMINATION_RIGHTS_MATRIX.map((line) => (
+                  <tr key={line.verba} className="hover:bg-slate-50">
+                    <td className="px-4 sm:px-6 py-4 font-bold text-slate-800">{line.verba}</td>
+                    {line.values.map((v, i) => (
+                      <td
+                        key={`${line.verba}-${TERMINATION_COMPARISON_MOTIVES[i]}`}
+                        className={`px-4 sm:px-6 py-4 text-center whitespace-nowrap ${
+                          v === 'Não' ? 'text-slate-400' : v === 'Sim' ? 'text-emerald-700 font-bold' : ''
+                        }`}
+                      >
+                        {v}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="px-5 sm:px-7 py-4 text-xs text-slate-500 leading-relaxed border-t border-slate-100">
+            Fontes: CLT (Decreto-Lei nº 5.452/1943), arts. 443, 445, 477, 482, 484-A e 487; Lei nº
+            12.506/2011 (aviso prévio proporcional); Lei nº 8.036/1990, arts. 18 e 20 (multa e saque do
+            FGTS); Ministério do Trabalho e Emprego — regras do seguro-desemprego. O prazo legal de
+            pagamento das verbas é de até 10 dias corridos após o término do contrato (CLT, art. 477, §6º).
+          </p>
+        </div>
+
+        {/* Leva 2 — W2 (item 7): faixa 2026 × 2027. */}
+        <div className="bg-white rounded-[2rem] border border-slate-200 shadow-xl overflow-hidden">
+          <div className="p-5 sm:p-7 border-b border-slate-100">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+              Rescisão em 2026 × 2027: o que muda?
+            </h2>
+            <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+              As regras da rescisão não mudam: as verbas, a multa de 40% do FGTS e o prazo de 10 dias
+              continuam iguais em 2027. O que muda são os parâmetros — salário mínimo, teto do INSS e teto
+              do seguro-desemprego — e os valores de 2027 abaixo são <strong>projeção</strong> (os oficiais
+              saem em janeiro de 2027).
+            </p>
+          </div>
+          <div className="p-5 sm:p-7 space-y-3">
+            {TERMINATION_2026_2027.map((item) => (
+              <div key={item.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="font-bold text-slate-800 text-sm sm:text-base">
+                  {item.topic}{' '}
+                  <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full align-middle">
+                    {item.statusLabel}
+                  </span>
+                </p>
+                <p>
+                  <strong>2026 (oficial):</strong> {item.param2026}
+                </p>
+                <p>
+                  <strong>2027 (projeção):</strong> {item.param2027}
+                </p>
+                <p>
+                  <strong>Exemplo:</strong> {item.comparativeExample}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

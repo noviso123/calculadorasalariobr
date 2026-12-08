@@ -1,13 +1,44 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
-import { Mail, Clock, ShieldCheck, ListChecks, Send } from 'lucide-react';
+import { Mail, Clock, ShieldCheck, ListChecks, Send, HelpCircle } from 'lucide-react';
 import { ACTIVE_YEAR } from '../../config/taxConstants';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
+import Schema from '../Schema';
 
 // E-mail de contato já utilizado no site (ver /sobre, Termos e Política de Privacidade).
 // Não há formulário com backend: o contato é feito por e-mail (mailto).
 const CONTACT_EMAIL = 'jtsatiro@hotmail.com';
+
+// Leva 2 W3 (item 12): FAQ de suporte — só informações sobre o
+// atendimento do portal. Nenhum dado pessoal novo (sem nome, telefone,
+// endereço ou e-mail além do canal já publicado nesta página).
+const CONTACT_FAQS = [
+  {
+    q: 'O site armazena o que eu digito no formulário de contato?',
+    a: 'Não. O formulário apenas monta o e-mail com destinatário, assunto e texto já preenchidos e abre o seu aplicativo de e-mail. Nada do que você digita é enviado ao site nem armazenado por ele.',
+  },
+  {
+    q: 'Em quanto tempo recebo a resposta?',
+    a: 'Respondemos em alguns dias úteis, por ordem de chegada, conforme a demanda. Solicitações de direitos previstos na LGPD seguem os prazos da lei, incluindo até 15 dias para a declaração completa nos termos do Art. 19, II, quando aplicável.',
+  },
+  {
+    q: 'Como reporto um erro em um cálculo?',
+    a: 'Escolha o assunto "Correção de cálculo" e informe qual calculadora ou página, os valores que você digitou e o resultado exibido. Uma captura de tela ajuda a identificar o problema mais rápido.',
+  },
+  {
+    q: 'Posso sugerir uma nova calculadora?',
+    a: 'Sim. Escolha o assunto "Sugestão de nova calculadora" e descreva o que a calculadora deveria calcular e em que situação ela seria usada.',
+  },
+  {
+    q: 'Como exerço meus direitos previstos na LGPD?',
+    a: 'Escolha o assunto "Solicitação LGPD — direitos (Art. 18)" e indique qual direito deseja exercer — acesso, correção, eliminação, revogação de consentimento ou outro previsto na Lei nº 13.709/2018. Os detalhes estão na nossa Política de Privacidade.',
+  },
+  {
+    q: 'Posso enviar CPF, holerite ou documentos por e-mail?',
+    a: 'Não. Nunca envie CPF, RG, senhas, dados bancários, holerites ou documentos. Nossas calculadoras processam os valores no seu navegador e não pedimos nenhum dado pessoal para responder a uma dúvida.',
+  },
+] as const;
 
 const CONTACT_SUBJECTS = [
   'Dúvida sobre uma simulação',
@@ -39,6 +70,18 @@ const ContactView: React.FC = () => {
         <meta name="description" content={pageDesc} />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/contato`} />
       </Helmet>
+
+      <Schema
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: CONTACT_FAQS.map((faq) => ({
+            '@type': 'Question',
+            name: faq.q,
+            acceptedAnswer: { '@type': 'Answer', text: faq.a },
+          })),
+        }}
+      />
 
       <header className="mb-10 md:mb-14">
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
@@ -165,7 +208,7 @@ const ContactView: React.FC = () => {
             </ul>
           </section>
 
-          <section>
+          <section className="mb-10">
             <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight flex items-center gap-2">
               <ShieldCheck size={22} className="text-blue-600 shrink-0" />
               Não envie dados sensíveis
@@ -175,6 +218,21 @@ const ContactView: React.FC = () => {
               processam os valores no seu navegador e não pedimos nenhum dado pessoal para responder a uma dúvida.
               Mensagens com esse tipo de informação serão descartadas sem resposta, para a sua própria segurança.
             </p>
+          </section>
+
+          <section>
+            <h2 className="text-2xl font-black text-slate-800 mb-4 tracking-tight flex items-center gap-2">
+              <HelpCircle size={22} className="text-blue-600 shrink-0" />
+              Perguntas frequentes
+            </h2>
+            <div className="space-y-5">
+              {CONTACT_FAQS.map((faq) => (
+                <div key={faq.q}>
+                  <h3 className="text-base font-black text-slate-800 leading-snug">{faq.q}</h3>
+                  <p className="leading-relaxed mt-1">{faq.a}</p>
+                </div>
+              ))}
+            </div>
           </section>
         </div>
       </div>

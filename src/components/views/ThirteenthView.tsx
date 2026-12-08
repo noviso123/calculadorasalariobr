@@ -4,6 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { ThirteenthInput, ExtrasInput, ConsignedInput, AIContext } from '../../types';
 import { calculateThirteenth } from '../../services/taxService';
 import { ACTIVE_YEAR, MINIMUM_WAGE } from '../../config/taxConstants';
+import { getComparativeItems } from '../../data/comparative2026x2027';
 import { formatCurrency } from '../../utils/formatters';
 import { buildThirteenthShare } from '../../utils/shareSummaries';
 import { getSavedSalary } from '../../utils/localSalary';
@@ -39,6 +40,11 @@ const initialConsigned: ConsignedInput = {
   hasFgtsWarranty: false,
   fgtsBalance: 0,
 };
+
+// Leva 2 — W2 (item 7): faixa 2026 × 2027 — as regras do 13º (Lei nº
+// 4.090/1962) não mudam; só os parâmetros (salário mínimo, teto do INSS)
+// mudam na projeção de 2027. Os valores vêm do comparativo oficial do portal.
+const THIRTEENTH_2026_2027 = getComparativeItems(['ferias-13-rescisao', 'salario-minimo', 'inss']);
 
 const ThirteenthView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -423,6 +429,36 @@ const ThirteenthView: React.FC = () => {
               base de cálculo do 13º salário pela média anual.
             </p>
           </div>
+        </div>
+
+        {/* Leva 2 — W2 (item 7): faixa 2026 × 2027. */}
+        <div className="p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100 space-y-3">
+          <h3 className="font-black text-slate-800">5. 13º salário em 2026 × 2027: o que muda?</h3>
+          <p>
+            As regras do 13º não mudam: 1/12 por mês com 15 dias ou mais, 1ª parcela sem descontos até 30 de
+            novembro e 2ª parcela com INSS e IRRF exclusivo até 20 de dezembro. O que muda são os
+            parâmetros — salário mínimo e teto do INSS — e os valores de 2027 abaixo são{' '}
+            <strong>projeção</strong> (os oficiais saem em janeiro de 2027).
+          </p>
+          {THIRTEENTH_2026_2027.map((item) => (
+            <div key={item.id} className="p-4 rounded-2xl bg-white border border-indigo-100 space-y-1.5">
+              <p className="font-bold text-slate-800">
+                {item.topic}{' '}
+                <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full align-middle">
+                  {item.statusLabel}
+                </span>
+              </p>
+              <p>
+                <strong>2026 (oficial):</strong> {item.param2026}
+              </p>
+              <p>
+                <strong>2027 (projeção):</strong> {item.param2027}
+              </p>
+              <p>
+                <strong>Exemplo:</strong> {item.comparativeExample}
+              </p>
+            </div>
+          ))}
         </div>
       </article>
     </div>

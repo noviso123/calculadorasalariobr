@@ -13,8 +13,49 @@ import { ADSENSE_SLOTS } from '../../config/adSlots';
 
 const AIAdvisor = React.lazy(() => import('../AIAdvisor'));
 
+// Leva 2 — W2 (item 5): exemplos por faixa de rendimento, calculados
+// pelo motor (calculateIrpfSimulated) — sem dependentes, INSS automático
+// e sem outras deduções, conforme a Lei nº 15.270/2025. Os valores são
+// gerados em tempo de execução, nunca digitados à mão, para não
+// desatualizarem quando o registro de parâmetros mudar.
+export const IRPF_EXAMPLE_BANDS = [3000, 5000, 6000, 7350, 10000, 20000, 60000];
+
+export interface IrpfBandExample {
+  gross: number;
+  inss: number;
+  preliminaryTax: number;
+  redutor: number;
+  tax: number;
+  effectiveRate: number;
+  net: number;
+}
+
+export function buildIrpfBandExamples(): IrpfBandExample[] {
+  return IRPF_EXAMPLE_BANDS.map((gross) => {
+    const r = calculateIrpfSimulated({
+      grossIncome: gross,
+      dependents: 0,
+      alimony: 0,
+      otherDeductions: 0,
+      officialPension: 0,
+    });
+    return {
+      gross,
+      inss: r.inssDeduction,
+      preliminaryTax: r.preliminaryTax,
+      redutor: r.redutor2026,
+      tax: r.taxValue,
+      effectiveRate: r.effectiveRate,
+      net: gross - r.inssDeduction - r.taxValue,
+    };
+  });
+}
+
 const IrpfView: React.FC = () => {
   const resultsRef = useRef<HTMLDivElement>(null);
+
+  // Leva 2 — W2 (item 5): tabela estática de exemplos por faixa.
+  const bandExamples = useMemo(() => buildIrpfBandExamples(), []);
 
   const [data, setData] = useState<IrpfInput>({
     grossIncome: 0,
@@ -354,6 +395,67 @@ const IrpfView: React.FC = () => {
           )}
         </section>
       </div>
+
+      {/* Leva 2 — W2 (item 5): exemplos por faixa de rendimento — tabela
+          estática, sempre visível, calculada pelo motor. */}
+      <section className="w-full mt-10 bg-white rounded-[2rem] border border-slate-200 shadow-xl overflow-hidden">
+        <div className="p-5 sm:p-7 border-b border-slate-100">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+            Exemplos por faixa: quanto de IR pago em cada rendimento ({ACTIVE_YEAR})
+          </h2>
+          <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+            Simulação mensal sem dependentes, com INSS automático e sem outras deduções. A isenção total vai
+            até R$ 5.000,00 e o redutor da Lei nº 15.270/2025 reduz o imposto gradualmente até R$ 7.350,00.
+          </p>
+        </div>
+        <div className="responsive-table-wrap">
+          <table className="w-full text-xs sm:text-sm">
+            <thead>
+              <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+                <th className="px-4 sm:px-6 py-4 text-left">Rendimento mensal</th>
+                <th className="px-4 sm:px-6 py-4 text-right">INSS</th>
+                <th className="px-4 sm:px-6 py-4 text-right">IR preliminar</th>
+                <th className="px-4 sm:px-6 py-4 text-right">Redutor Lei 15.270</th>
+                <th className="px-4 sm:px-6 py-4 text-right">IR devido</th>
+                <th className="px-4 sm:px-6 py-4 text-right">Alíquota efetiva</th>
+                <th className="px-4 sm:px-6 py-4 text-right">Líquido (após INSS e IR)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-50 font-medium text-slate-700">
+              {bandExamples.map((row) => (
+                <tr key={row.gross} className="hover:bg-slate-50">
+                  <td className="px-4 sm:px-6 py-4 font-bold text-slate-800 whitespace-nowrap">
+                    {formatCurrency(row.gross)}
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-right tabular-nums whitespace-nowrap">
+                    {formatCurrency(row.inss)}
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-right tabular-nums whitespace-nowrap">
+                    {formatCurrency(row.preliminaryTax)}
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-right text-emerald-700 tabular-nums whitespace-nowrap">
+                    {row.redutor > 0 ? `-${formatCurrency(row.redutor)}` : '—'}
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-right font-black text-slate-800 tabular-nums whitespace-nowrap">
+                    {formatCurrency(row.tax)}
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-right tabular-nums whitespace-nowrap">
+                    {row.effectiveRate.toFixed(2).replace('.', ',')}%
+                  </td>
+                  <td className="px-4 sm:px-6 py-4 text-right font-bold text-blue-700 tabular-nums whitespace-nowrap">
+                    {formatCurrency(row.net)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="px-5 sm:px-7 py-4 text-xs text-slate-500 leading-relaxed border-t border-slate-100">
+          Com dependentes (R$ 189,59 cada), pensão alimentícia ou previdência privada, a base cai e o imposto
+          pode ser menor — simule acima com as suas deduções. A simulação é mensal e não substitui a
+          declaração anual de ajuste.
+        </p>
+      </section>
     </div>
   );
 };

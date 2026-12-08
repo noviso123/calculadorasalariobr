@@ -12,6 +12,97 @@ import { useSimulationShare } from '../../context/SimulationShareContext';
 
 const CompareChart = React.lazy(() => import('../CompareChart'));
 
+// Leva 2 — W2 (itens 3 e 8): ponto de equilíbrio CLT × PJ por faixa
+// salarial e exemplo anual. A busca binária reutiliza calculateAnnualClt
+// (total anual CLT = líquido anual + FGTS) e calculatePjTax (líquido
+// anual PJ) — nenhuma lógica tributária é duplicada aqui. Premissas
+// fixas da tabela: Simples Nacional Anexo III com Fator R, contador de
+// R$ 300/mês, 30 dias sem faturar por ano, sem outros gastos e sem
+// benefícios CLT (o simulador acima aceita benefícios e outros regimes).
+export const BREAK_EVEN_BANDS = [2000, 3000, 5000, 8000, 12000, 20000];
+
+export interface BreakEvenBandRow {
+  cltGross: number;
+  cltAnnualTotal: number;
+  pjBreakEvenMonthly: number;
+  premiumPct: number;
+}
+
+const PJ_BREAK_EVEN_DEFAULTS = {
+  regime: 'simples_nacional_3',
+  accountantCost: 300,
+  otherMonthlyExpenses: 0,
+  vacationDaysTarget: 30,
+  useFactorR: true,
+} as const;
+
+/** Menor faturamento mensal PJ cujo líquido anual empata com o total
+ *  anual CLT (líquido + FGTS) do salário informado. Busca binária com
+ *  precisão de R$ 1 sobre as funções oficiais do motor de cálculo. */
+export function calculatePjBreakEvenMonthly(cltGrossSalary: number): number {
+  const clt = calculateAnnualClt(cltGrossSalary, 0);
+  const cltAnnualTotal = clt.annualNet + clt.annualFgts;
+  const pjAnnualNet = (grossMonthly: number) =>
+    calculatePjTax({ grossMonthly, ...PJ_BREAK_EVEN_DEFAULTS }).annualNet;
+  let low = Math.max(1, cltGrossSalary);
+  let high = cltGrossSalary * 2;
+  while (pjAnnualNet(high) < cltAnnualTotal) high *= 2;
+  for (let i = 0; i < 60; i++) {
+    const mid = (low + high) / 2;
+    if (pjAnnualNet(mid) >= cltAnnualTotal) high = mid;
+    else low = mid;
+    if (high - low < 0.5) break;
+  }
+  return Math.round(high);
+}
+
+export function buildBreakEvenBands(): BreakEvenBandRow[] {
+  return BREAK_EVEN_BANDS.map((cltGross) => {
+    const clt = calculateAnnualClt(cltGross, 0);
+    const cltAnnualTotal = clt.annualNet + clt.annualFgts;
+    const pjBreakEvenMonthly = calculatePjBreakEvenMonthly(cltGross);
+    return {
+      cltGross,
+      cltAnnualTotal,
+      pjBreakEvenMonthly,
+      premiumPct: Math.round(((pjBreakEvenMonthly - cltGross) / cltGross) * 100),
+    };
+  });
+}
+
+export interface CltPjAnnualExample {
+  cltGross: number;
+  cltBenefitsMonthly: number;
+  cltAnnualTotal: number;
+  cltMonthlyAverage: number;
+  pjGrossMonthly: number;
+  pjAnnualNet: number;
+  pjMonthlyAverage: number;
+  differenceAnnual: number;
+}
+
+/** Exemplo anual do conteúdo estático: CLT de R$ 5.000 + R$ 800/mês de
+ *  benefícios contra PJ de R$ 7.500 no Simples Nacional Anexo III com
+ *  Fator R (mesmo caso do atalho "CLT 5k × PJ 7,5k" do simulador). */
+export function buildCltPjAnnualExample(): CltPjAnnualExample {
+  const cltGross = 5000;
+  const cltBenefitsMonthly = 800;
+  const pjGrossMonthly = 7500;
+  const clt = calculateAnnualClt(cltGross, cltBenefitsMonthly);
+  const cltAnnualTotal = clt.annualNet + clt.annualFgts;
+  const pj = calculatePjTax({ grossMonthly: pjGrossMonthly, ...PJ_BREAK_EVEN_DEFAULTS });
+  return {
+    cltGross,
+    cltBenefitsMonthly,
+    cltAnnualTotal,
+    cltMonthlyAverage: cltAnnualTotal / 12,
+    pjGrossMonthly,
+    pjAnnualNet: pj.annualNet,
+    pjMonthlyAverage: pj.monthlyAverageReal,
+    differenceAnnual: pj.annualNet - cltAnnualTotal,
+  };
+}
+
 const CompareView: React.FC = () => {
   const [cltData, setCltData] = useState<SalaryInput>({
     grossSalary: 0,
@@ -101,6 +192,11 @@ const CompareView: React.FC = () => {
       otherBenefitsMonthly: 0,
     });
   }, [cltData.grossSalary]);
+
+  // Leva 2 — W2 (itens 3 e 8): tabelas estáticas calculadas pelo motor —
+  // break-even por faixa e exemplo anual — visíveis mesmo sem simulação.
+  const breakEvenBands = useMemo(() => buildBreakEvenBands(), []);
+  const annualExample = useMemo(() => buildCltPjAnnualExample(), []);
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
@@ -716,6 +812,115 @@ const CompareView: React.FC = () => {
           )}
         </section>
       </div>
+
+      {/* Leva 2 — W2 (itens 3 e 8): conteúdo estático — break-even por
+          faixa e exemplo anual CLT × PJ, sempre visíveis, calculados
+          pelo motor (não são valores digitados à mão). */}
+      <section className="w-full mt-10 space-y-6">
+        <div className="bg-white rounded-[2rem] border border-slate-200 shadow-xl overflow-hidden">
+          <div className="p-5 sm:p-7 border-b border-slate-100">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+              Quanto pedir de PJ para empatar com o CLT? (break-even por faixa)
+            </h2>
+            <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+              Para cada salário bruto CLT, o faturamento mensal PJ mínimo que empata com o pacote anual CLT
+              (12 líquidos + 13º + 1/3 de férias + FGTS de 8%). Premissas: Simples Nacional Anexo III com
+              Fator R, contador de R$ 300/mês, 30 dias sem faturar por ano, sem outros gastos e sem benefícios
+              CLT. Valores de {ACTIVE_YEAR}.
+            </p>
+          </div>
+          <div className="responsive-table-wrap">
+            <table className="w-full text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+                  <th className="px-4 sm:px-6 py-4 text-left">Salário bruto CLT</th>
+                  <th className="px-4 sm:px-6 py-4 text-right">Total anual CLT (líq. + FGTS)</th>
+                  <th className="px-4 sm:px-6 py-4 text-right">PJ mensal p/ empatar</th>
+                  <th className="px-4 sm:px-6 py-4 text-right">Prêmio sobre o bruto</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50 font-medium text-slate-700">
+                {breakEvenBands.map((row) => (
+                  <tr key={row.cltGross} className="hover:bg-slate-50">
+                    <td className="px-4 sm:px-6 py-4 font-bold text-slate-800">{formatCurrency(row.cltGross)}</td>
+                    <td className="px-4 sm:px-6 py-4 text-right tabular-nums whitespace-nowrap">
+                      {formatCurrency(row.cltAnnualTotal)}
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 text-right font-black text-indigo-700 tabular-nums whitespace-nowrap">
+                      {formatCurrency(row.pjBreakEvenMonthly)}
+                    </td>
+                    <td className="px-4 sm:px-6 py-4 text-right tabular-nums whitespace-nowrap">
+                      +{row.premiumPct}%
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="px-5 sm:px-7 py-4 text-xs text-slate-500 leading-relaxed border-t border-slate-100">
+            O prêmio é maior nas faixas baixas e cai nas faixas altas, porque o IRRF do CLT pesa mais que
+            a tributação do Simples — nas faixas mais altas, a alíquota efetiva do Simples volta a subir.
+            No MEI (faturamento até R$ 6.750/mês), o ponto de equilíbrio é menor — simule acima com o regime
+            MEI. O break-even da sua simulação aparece no cartão “Ponto de Equilíbrio” do resultado.
+          </p>
+        </div>
+
+        <div className="bg-white rounded-[2rem] border border-slate-200 shadow-xl overflow-hidden">
+          <div className="p-5 sm:p-7 border-b border-slate-100">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-800 tracking-tight">
+              Exemplo anual: CLT de R$ 5.000 × PJ de R$ 7.500
+            </h2>
+            <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+              CLT com R$ 800/mês de benefícios (VR/VA/auxílios) contra PJ no Simples Nacional Anexo III com
+              Fator R, contador de R$ 300/mês e 30 dias sem faturar por ano. Valores de {ACTIVE_YEAR}.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 sm:p-7">
+            <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5">
+              <p className="text-[10px] font-black text-blue-600 uppercase tracking-widest">CLT — total anual</p>
+              <p className="text-xl font-black text-slate-800 mt-2 tabular-nums">
+                {formatCurrency(annualExample.cltAnnualTotal)}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                Média mensal de {formatCurrency(annualExample.cltMonthlyAverage)} (líquido + 13º + 1/3 + FGTS +
+                benefícios de {formatCurrency(annualExample.cltBenefitsMonthly)}/mês)
+              </p>
+            </div>
+            <div className="bg-indigo-50/60 border border-indigo-100 rounded-2xl p-5">
+              <p className="text-[10px] font-black text-indigo-600 uppercase tracking-widest">PJ — líquido anual</p>
+              <p className="text-xl font-black text-slate-800 mt-2 tabular-nums">
+                {formatCurrency(annualExample.pjAnnualNet)}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                Média mensal de {formatCurrency(annualExample.pjMonthlyAverage)} sobre faturamento de{' '}
+                {formatCurrency(annualExample.pjGrossMonthly)}/mês
+              </p>
+            </div>
+            <div
+              className={`rounded-2xl p-5 border ${
+                annualExample.differenceAnnual >= 0
+                  ? 'bg-emerald-50/60 border-emerald-100'
+                  : 'bg-red-50/60 border-red-100'
+              }`}
+            >
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Diferença anual</p>
+              <p
+                className={`text-xl font-black mt-2 tabular-nums ${
+                  annualExample.differenceAnnual >= 0 ? 'text-emerald-700' : 'text-red-700'
+                }`}
+              >
+                {annualExample.differenceAnnual >= 0 ? '+' : ''}
+                {formatCurrency(annualExample.differenceAnnual)}
+              </p>
+              <p className="text-xs text-slate-500 mt-1">
+                {annualExample.differenceAnnual >= 0
+                  ? 'Neste exemplo o PJ fica à frente no ano — sem contar estabilidade, plano de saúde e seguro-desemprego, que só o CLT tem.'
+                  : 'Neste exemplo o pacote CLT fica à frente no ano — o PJ precisaria de faturamento maior para empatar.'}
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
