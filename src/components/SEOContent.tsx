@@ -713,6 +713,10 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         q: 'Qual o prazo para dar entrada no Seguro-Desemprego após a demissão?',
         a: 'O trabalhador formal tem de 7 a 120 dias corridos após a data da dispensa para solicitar o benefício pelo aplicativo Carteira de Trabalho Digital ou portal Gov.br.',
       },
+      {
+        q: 'Qual o valor do Seguro-Desemprego em 2027?',
+        a: 'Ainda não há valor oficial para 2027: as faixas e o teto são publicados pelo MTE em janeiro de 2027. Pela projeção (INPC estimado de 5,40%), o piso seria de R$ 1.741,00 (novo salário mínimo projetado) e o teto de R$ 2.654,66 — até a publicação oficial, a calculadora usa os valores oficiais de 2026 (piso de R$ 1.621,00 e teto de R$ 2.518,65).',
+      },
     ],
     overtime: [
       {
@@ -917,7 +921,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
   // categoria CLT; antes eram injetados em todas as páginas (ex.: "teto INSS" e "alíquota
   // efetiva" no FAQ de conversor de texto, IMC e gerador de senhas). Os demais itens do
   // pool são neutros (privacidade local, exportação, gratuidade etc.) e valem para todas.
-  const EXTRA_FAQS_POOL: { q: string; a: string }[] = [
+  const EXTRA_FAQS_POOL_BASE: { q: string; a: string }[] = [
     ...(CATEGORY_EXTRA_FAQS[category] ?? []),
     ...(category === 'clt'
       ? [
@@ -953,7 +957,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     },
     {
       q: 'Funciona normalmente no celular e sem instalar aplicativo?',
-      a: 'Sim. Todas as 68 ferramentas são 100% responsivas para celular, tablet e computador, funcionando direto no navegador sem necessidade de download.',
+      a: 'Sim. Todas as ferramentas do portal são 100% responsivas para celular, tablet e computador, funcionando direto no navegador sem necessidade de download.',
     },
     {
       q: 'Onde encontro outras calculadoras relacionadas a este tema?',
@@ -962,6 +966,26 @@ const SEOContent: React.FC<Props> = ({ view }) => {
     {
       q: 'O uso das calculadoras é totalmente gratuito?',
       a: 'Sim, todas as simulações, exportações em PDF/CSV e guias explicativos do portal são 100% gratuitos e sem limite de uso.',
+    },
+    {
+      q: 'Preciso criar conta ou informar e-mail para usar as calculadoras?',
+      a: 'Não. Todas as simulações funcionam sem cadastro, sem e-mail e sem login — basta abrir a página e preencher os valores.',
+    },
+    {
+      q: 'As tabelas e valores usados são atualizados todo ano?',
+      a: 'Sim. As tabelas oficiais (salário mínimo, INSS, IRRF e benefícios) são revisadas a cada ano quando o governo publica os novos valores, e o portal passa a aplicá-los nas simulações do ano vigente.',
+    },
+    {
+      q: 'O que fazer se o resultado não bater com meu holerite?',
+      a: 'Confira os valores digitados (salário bruto, descontos e dependentes) e compare item a item com o holerite; diferenças pequenas costumam vir de arredondamento ou de verbas específicas da empresa. Para a folha oficial, confirme com o RH ou com o contador.',
+    },
+    {
+      q: 'As simulações valem para MEI, autônomo e PJ?',
+      a: 'As calculadoras CLT valem para empregados com carteira assinada. MEI e autônomos têm regras próprias de contribuição (há simuladores específicos no portal), e PJ não tem INSS e IRRF na fonte como o CLT — use o comparador CLT x PJ para comparar os dois cenários.',
+    },
+    {
+      q: 'Como os valores são arredondados no resultado?',
+      a: 'Os valores são exibidos em reais com duas casas decimais (centavos), seguindo o arredondamento padrão; pequenas diferenças de centavos podem ocorrer em relação a outros sistemas por causa da ordem dos arredondamentos.',
     },
     ...(category === 'clt'
       ? [
@@ -972,6 +996,24 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         ]
       : []),
   ];
+
+  // P1-2 (auditoria massiva 08/12): rotação determinística do pool de FAQs
+  // genéricas por rota. Antes, as 3 primeiras do pool fixo apareciam nas
+  // mesmas 31–39 páginas; com a rotação (offset = hash da rota) cada pergunta
+  // genérica aparece em ~1/4 das páginas, e o pool neutro maior (12 itens)
+  // dilui ainda mais a repetição. O teto de 3 por página é mantido.
+  const hashRoute = (s: string): number => {
+    let h = 0;
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return h;
+  };
+  const EXTRA_FAQS_POOL =
+    EXTRA_FAQS_POOL_BASE.length === 0
+      ? EXTRA_FAQS_POOL_BASE
+      : [
+          ...EXTRA_FAQS_POOL_BASE.slice(hashRoute(view) % EXTRA_FAQS_POOL_BASE.length),
+          ...EXTRA_FAQS_POOL_BASE.slice(0, hashRoute(view) % EXTRA_FAQS_POOL_BASE.length),
+        ];
   // B2 (AdSense): teto de 3 FAQs genéricas por página. Antes o pool completava
   // o FAQ até 10 itens, o que exibia as mesmas perguntas neutras em quase
   // todas as páginas (528 instâncias medidas na auditoria) e poluía o
@@ -1094,6 +1136,9 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         {/* B2-EDITORIAL: unemployment — parágrafo editorial próprio do pilar (80–150 palavras). */}
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Informe a média dos três últimos salários brutos, os meses trabalhados e quantas vezes já solicitou o benefício, e a calculadora indica quantas parcelas você tem direito a receber e o valor de cada uma, respeitando o piso e o teto oficiais do ano vigente. O resultado ajuda a planejar o orçamento dos meses sem renda, a entender como o tempo de trabalho altera a quantidade de parcelas e a conferir se o valor aprovado pelo órgão responsável corresponde ao cálculo esperado. O requerimento deve ser feito dentro do prazo legal após a dispensa, e o pagamento depende do cumprimento da carência mínima, que varia conforme o número da solicitação.
+        </p>
+        <p className="text-sm text-slate-600 leading-relaxed">
+          <strong>Seguro-Desemprego 2027 (projeção):</strong> as faixas oficiais de 2027 só serão publicadas pelo MTE em janeiro de 2027. Pela projeção com INPC estimado de 5,40%, o piso seria de <strong>R$ 1.741,00</strong> e o teto de <strong>R$ 2.654,66</strong>. Até a publicação oficial, todas as simulações usam os valores oficiais de 2026 — veja o <InternalLink to="/salario-minimo-2027" label="salário mínimo projetado para 2027" />.
         </p>
       </article>
     ),

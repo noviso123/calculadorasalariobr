@@ -305,3 +305,12 @@ describe('B2 — unicidade de <title> e <meta description> nas 91 rotas', () => 
     }
   });
 });
+
+describe('Auditoria massiva 08/12 — rotação do pool de FAQ genérica (P1-2)', () => {
+  it('o pool genérico é rotacionado por rota em vez de fixo nas 3 primeiras', () => {
+    const src = read('src/components/SEOContent.tsx');
+    expect(src).toContain('EXTRA_FAQS_POOL_BASE');
+    expect(src).toContain('hashRoute(view)');
+    expect(src).toContain('MAX_GENERIC_FAQS = 3');
+  });
+});

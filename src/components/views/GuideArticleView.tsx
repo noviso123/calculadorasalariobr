@@ -49,6 +49,22 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
         }}
       />
 
+      {/* P1-2 (auditoria massiva 08/12): FAQPage do guia — as FAQs são as
+          mesmas exibidas na seção visível abaixo, redigidas a partir do guia. */}
+      {article.faqs && article.faqs.length > 0 && (
+        <Schema
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            mainEntity: article.faqs.map((faq) => ({
+              '@type': 'Question',
+              name: faq.q,
+              acceptedAnswer: { '@type': 'Answer', text: faq.a },
+            })),
+          }}
+        />
+      )}
+
       <header className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-black uppercase tracking-wider">
@@ -83,6 +99,18 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
             )}
           </React.Fragment>
         ))}
+
+        {article.faqs && article.faqs.length > 0 && (
+          <section className="pt-4 border-t border-slate-100 space-y-4">
+            <h2 className="text-xl font-black text-slate-900">Perguntas frequentes</h2>
+            {article.faqs.map((faq) => (
+              <div key={faq.q} className="space-y-1">
+                <h3 className="text-sm sm:text-base font-bold text-slate-800">{faq.q}</h3>
+                <p className="text-sm sm:text-base text-slate-700 leading-relaxed">{faq.a}</p>
+              </div>
+            ))}
+          </section>
+        )}
 
         <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
           <Link
