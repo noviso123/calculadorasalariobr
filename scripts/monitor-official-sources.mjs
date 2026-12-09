@@ -47,7 +47,7 @@ async function fetchWithTimeout(url, timeoutMs = 8000) {
       method: 'GET',
       headers: {
         Accept: 'application/json, text/html;q=0.9',
-        'User-Agent': 'CalculadoraSalarioBR-Monitor/1.0 (+https://calculadorasalariobr.com.br)',
+        'User-Agent': 'CalculadoraSalarioBR-Monitor/1.0 (+https://calculadorasalariobr.vercel.app)',
       },
       signal: controller.signal,
     });

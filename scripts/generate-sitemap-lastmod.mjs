@@ -31,7 +31,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const ORIGIN = 'https://calculadorasalariobr.com.br';
+const ORIGIN = 'https://calculadorasalariobr.vercel.app';
 const SITEMAP_PATH = path.join(ROOT, 'public', 'sitemap.xml');
 const ROUTES_PATH = path.join(ROOT, 'routes.txt');
 const APP_PATH = path.join(ROOT, 'src', 'App.tsx');

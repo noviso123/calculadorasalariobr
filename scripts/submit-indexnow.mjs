@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const HOST = 'calculadorasalariobr.com.br';
+const HOST = 'calculadorasalariobr.vercel.app';
 const KEY = 'c41ca7a9e8b24f61a3d5f0e29b8147cd';
 const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
 const SITEMAP_PATH = path.resolve(__dirname, '..', 'public', 'sitemap.xml');
