@@ -158,13 +158,6 @@ export type ParameterRegistry = {
   [K in ParameterKey]: VersionedParameter<K>;
 };
 
-export interface RegistrySnapshot {
-  baseYear: 2026 | 2027;
-  versionId: string;
-  createdAt: string;
-  parameters: ParameterRegistry;
-}
-
 const SHARED_IRPF_TABLE: IrpfTableParam = {
   brackets: [
     { limit: 2428.80, rate: 0.00, deduction: 0.00 },
