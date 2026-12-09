@@ -10,7 +10,9 @@ export default defineConfig(({ isSsrBuild }) => ({
   },
   build: {
     target: 'es2022',
-    sourcemap: !isSsrBuild,
+    // W8 F7-1 (revisão 09/12/2026): sourcemaps publicados (12 MB) — nunca
+    // são necessários em produção; desligado para client e SSR.
+    sourcemap: false,
     rollupOptions: isSsrBuild
       ? {
           input: 'src/entry-server.tsx',
