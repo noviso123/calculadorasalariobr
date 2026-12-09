@@ -65,7 +65,7 @@ const CashVsInstallmentsView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/vista-ou-parcelado" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/vista-ou-parcelado" />
       </Helmet>
 
       <Schema
@@ -74,7 +74,7 @@ const CashVsInstallmentsView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/vista-ou-parcelado',
+          url: 'https://calculadorasalariobr.vercel.app/vista-ou-parcelado',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -128,7 +128,7 @@ const CashVsInstallmentsView: React.FC = () => {
           totalInstallments: sim.totalInstallments,
           bestLabel: sim.bestLabel,
         })}
-        shareUrl="https://calculadorasalariobr.com.br/vista-ou-parcelado"
+        shareUrl="https://calculadorasalariobr.vercel.app/vista-ou-parcelado"
       />
     </div>
   );

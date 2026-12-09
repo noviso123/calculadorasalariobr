@@ -261,7 +261,7 @@ const CompareView: React.FC = () => {
           name="description"
           content={`Compare CLT e PJ em ${ACTIVE_YEAR} (MEI ou Simples Nacional com Fator R), incluindo 13º, férias, FGTS e benefícios.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/comparar" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/comparar" />
       </Helmet>
 
       <Schema data={compareSchema} />
@@ -737,7 +737,7 @@ const CompareView: React.FC = () => {
                     meiLimitExceeded: resultPj.meiLimitExceeded,
                     lucroPresumido: pjData.regime === 'lucro_presumido',
                   })}
-                  shareUrl="https://calculadorasalariobr.com.br/comparar"
+                  shareUrl="https://calculadorasalariobr.vercel.app/comparar"
                 />
               </div>
 

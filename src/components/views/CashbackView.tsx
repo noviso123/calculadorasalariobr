@@ -43,7 +43,7 @@ const CashbackView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/cashback" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/cashback" />
       </Helmet>
 
       <Schema
@@ -52,7 +52,7 @@ const CashbackView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/cashback',
+          url: 'https://calculadorasalariobr.vercel.app/cashback',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -96,7 +96,7 @@ const CashbackView: React.FC = () => {
           cashbackAmount: sim.cashbackAmount,
           effectiveCost: sim.effectiveCost,
         })}
-        shareUrl="https://calculadorasalariobr.com.br/cashback"
+        shareUrl="https://calculadorasalariobr.vercel.app/cashback"
       />
     </div>
   );

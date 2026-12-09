@@ -125,7 +125,7 @@ const AppDriverProfitView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/lucro-motorista-app" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/lucro-motorista-app" />
       </Helmet>
 
       <Schema
@@ -136,7 +136,7 @@ const AppDriverProfitView: React.FC = () => {
           description: pageDesc,
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
-          url: 'https://calculadorasalariobr.com.br/lucro-motorista-app',
+          url: 'https://calculadorasalariobr.vercel.app/lucro-motorista-app',
         }}
       />
 
@@ -319,7 +319,7 @@ const AppDriverProfitView: React.FC = () => {
                 netProfit: sim.netProfit,
                 monthlyProjected: sim.monthlyProjected,
                 breakEvenDaily: sim.breakEvenDaily,
-                pageUrl: 'https://calculadorasalariobr.com.br/lucro-motorista-app',
+                pageUrl: 'https://calculadorasalariobr.vercel.app/lucro-motorista-app',
               })
             )}`}
             target="_blank"

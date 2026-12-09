@@ -59,7 +59,7 @@ const CompoundInterestView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/juros-compostos" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/juros-compostos" />
       </Helmet>
 
       <Schema
@@ -68,7 +68,7 @@ const CompoundInterestView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/juros-compostos',
+          url: 'https://calculadorasalariobr.vercel.app/juros-compostos',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -117,7 +117,7 @@ const CompoundInterestView: React.FC = () => {
 
           <ShareResultActions
             summaryText={`Juros Compostos ${ACTIVE_YEAR}: Investido ${formatCurrency(sim.totalInvested)}\nJuros ${formatCurrency(sim.totalInterest)}\nFinal em ${years} anos (${annualRate}% a.a.): ${formatCurrency(sim.finalBalance)}`}
-            shareUrl="https://calculadorasalariobr.com.br/juros-compostos"
+            shareUrl="https://calculadorasalariobr.vercel.app/juros-compostos"
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

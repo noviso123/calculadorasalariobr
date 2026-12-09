@@ -49,7 +49,7 @@ const Calendar2027View: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/calendario-trabalhista" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/calendario-trabalhista" />
       </Helmet>
 
       <Schema
@@ -58,7 +58,7 @@ const Calendar2027View: React.FC = () => {
           '@type': 'WebPage',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/calendario-trabalhista',
+          url: 'https://calculadorasalariobr.vercel.app/calendario-trabalhista',
           // Leva 2 (coordenador): dateModified no bloco próprio da view —
           // o Layout não emite um segundo WebPage para esta rota.
           dateModified: getRouteDate('/calendario-trabalhista')?.updatedAt,

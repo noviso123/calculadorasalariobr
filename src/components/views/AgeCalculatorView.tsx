@@ -62,7 +62,7 @@ const AgeCalculatorView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-idade" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/calculadora-idade" />
       </Helmet>
 
       <Schema
@@ -71,7 +71,7 @@ const AgeCalculatorView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/calculadora-idade',
+          url: 'https://calculadorasalariobr.vercel.app/calculadora-idade',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}
@@ -118,7 +118,7 @@ const AgeCalculatorView: React.FC = () => {
 
       <ShareResultActions
         summaryText={ageShare.summaryText}
-        shareUrl="https://calculadorasalariobr.com.br/calculadora-idade"
+        shareUrl="https://calculadorasalariobr.vercel.app/calculadora-idade"
       />
     </div>
   );
