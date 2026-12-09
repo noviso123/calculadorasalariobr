@@ -66,7 +66,7 @@ export default function WaterIntakeView() {
           name="description"
           content="Descubra quantos litros e copos de água você deve beber por dia de acordo com seu peso, idade, nível de atividade física e clima."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-agua" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/calculadora-agua" />
       </Helmet>
 
       <Schema
@@ -75,7 +75,7 @@ export default function WaterIntakeView() {
           '@type': 'WebApplication',
           name: `Calculadora de Água Diária ${ACTIVE_YEAR}: Litros Ideais por Dia`,
           description: 'Descubra quantos litros e copos de água você deve beber por dia de acordo com seu peso, idade, nível de atividade física e clima.',
-          url: 'https://calculadorasalariobr.com.br/calculadora-agua',
+          url: 'https://calculadorasalariobr.vercel.app/calculadora-agua',
           applicationCategory: 'HealthApplication',
           operatingSystem: 'All',
         }}

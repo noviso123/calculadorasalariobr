@@ -132,7 +132,7 @@ const UnemploymentView: React.FC = () => {
           name="description"
           content={`Estime de 3 a 5 parcelas e o valor do Seguro-Desemprego em ${ACTIVE_YEAR} conforme as regras do MTE (piso ${formatCurrency(UNEMPLOYMENT_MIN_VALUE)} e teto ${formatCurrency(UNEMPLOYMENT_MAX_VALUE)}).`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/seguro-desemprego" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/seguro-desemprego" />
       </Helmet>
 
       <Schema data={unemploymentSchema} />
@@ -310,7 +310,7 @@ const UnemploymentView: React.FC = () => {
                     <ShareResultActions
                       summaryText={`Seguro-Desemprego ${ACTIVE_YEAR}: ${result.parcelsCount} parcelas de ${formatCurrency(result.installmentValue)}
 Total: ${formatCurrency(result.totalBenefit)}`}
-                      shareUrl="https://calculadorasalariobr.com.br/seguro-desemprego"
+                      shareUrl="https://calculadorasalariobr.vercel.app/seguro-desemprego"
                     />
                   </div>
                 )}

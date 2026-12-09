@@ -158,7 +158,7 @@ export default function UnitConverterView() {
           name="description"
           content="Converta unidades de temperatura, comprimento, peso, volume, área, velocidade e dados digitais de forma rápida e precisa."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/conversor-medidas" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/conversor-medidas" />
       </Helmet>
 
       <Schema
@@ -167,7 +167,7 @@ export default function UnitConverterView() {
           '@type': 'WebApplication',
           name: `Conversor de Medidas ${ACTIVE_YEAR}: Peso, Comprimento e Volume`,
           description: 'Converta unidades de temperatura, comprimento, peso, volume, área, velocidade e dados digitais de forma rápida e precisa.',
-          url: 'https://calculadorasalariobr.com.br/conversor-medidas',
+          url: 'https://calculadorasalariobr.vercel.app/conversor-medidas',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}

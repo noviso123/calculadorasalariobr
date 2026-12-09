@@ -202,7 +202,7 @@ const WorkSchedule6x1View: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/escala-6x1" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/escala-6x1" />
       </Helmet>
 
       <Schema
@@ -211,7 +211,7 @@ const WorkSchedule6x1View: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/escala-6x1',
+          url: 'https://calculadorasalariobr.vercel.app/escala-6x1',
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'All',
         }}
@@ -399,7 +399,7 @@ const WorkSchedule6x1View: React.FC = () => {
               sim.extraHiringMonthlyCost,
               sim.monthlyOvertimeCost,
             )}
-            shareUrl="https://calculadorasalariobr.com.br/escala-6x1"
+            shareUrl="https://calculadorasalariobr.vercel.app/escala-6x1"
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

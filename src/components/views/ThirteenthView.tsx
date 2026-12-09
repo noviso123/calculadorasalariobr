@@ -143,7 +143,7 @@ const ThirteenthView: React.FC = () => {
           name="description"
           content={`Calcule seu décimo terceiro salário para ${ACTIVE_YEAR}. Simule a 1ª e 2ª parcela com descontos de INSS e IRPF atualizados (isenção até R$ 5.000). Grátis e preciso.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/decimo-terceiro" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/decimo-terceiro" />
       </Helmet>
 
       <Schema data={thirteenthSchema} />
