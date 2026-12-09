@@ -5,6 +5,7 @@ import {
   ROUTES_WITH_LAYOUT_FOOTER_DATE,
   ROUTES_WITH_OWN_WEBPAGE,
   LEVA2_REVIEW_DATE,
+  DOCS_REVIEW_DATE,
   formatDateBR,
   getRouteDate,
   getRouteDateForView,
@@ -47,17 +48,22 @@ describe('routeDates — cobertura das 91 rotas', () => {
     }
   });
 
-  it('toda data é ISO válida, entre 2026-12-03 (checkedAt) e 2026-12-08 (Leva 2)', () => {
+  it('toda data é ISO válida, entre 2026-12-03 (checkedAt) e 2026-12-09 (documentos 09/12)', () => {
     const dates = Object.values(ROUTE_DATES).map((d) => d.updatedAt);
-    expect(new Set(dates).size).toBe(2);
+    expect(new Set(dates).size).toBe(3);
     for (const iso of dates) {
       expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       const t = Date.parse(`${iso}T00:00:00-03:00`);
       expect(Number.isNaN(t), `data inválida: ${iso}`).toBe(false);
-      expect(iso >= '2026-12-03' && iso <= LEVA2_REVIEW_DATE, `data fora do intervalo: ${iso}`).toBe(true);
+      expect(iso >= '2026-12-03' && iso <= DOCS_REVIEW_DATE, `data fora do intervalo: ${iso}`).toBe(
+        true,
+      );
     }
     expect(dates.filter((d) => d === '2026-12-03').length).toBe(36);
-    expect(dates.filter((d) => d === LEVA2_REVIEW_DATE).length).toBe(55);
+    expect(dates.filter((d) => d === LEVA2_REVIEW_DATE).length).toBe(52);
+    // W2 (revisão 09/12/2026): os 3 documentos revisados em 09/12 — GA/GTM em
+    // Privacidade/Cookies e canônico da migração no §8 dos Termos.
+    expect(dates.filter((d) => d === DOCS_REVIEW_DATE).length).toBe(3);
   });
 
   it('toda rota tem fonte não vazia', () => {

@@ -173,7 +173,8 @@ describe('Guia Leva 4 — tipos-aposentadoria: valores-chave travados', () => {
     expect(text).toContain('98 pontos');
     expect(text).toContain('54 anos e 6 meses');
     expect(text).toContain('59 anos e 6 meses');
-    expect(text).toContain('25 e 30 anos de magistério');
+    expect(text).toContain('25 anos de magistério');
+    expect(text).toContain('30 anos');
   });
 
   it('rural: 55/60 anos e 15 anos de atividade; especial: 15, 20 ou 25 anos, sem idade mínima (ADI 6.309)', () => {
@@ -227,8 +228,12 @@ describe('Guia Leva 4 — tipos-aposentadoria: valores-chave travados', () => {
     expect(text).toContain('R$ 4.800,00');
     // Professora: 60% + 2% × 17 = 94% de R$ 5.000,00.
     expect(text).toContain('R$ 4.700,00');
-    // Idade RGPS: 60% + 2% × 3 = 66% de R$ 3.000,00.
-    expect(text).toContain('R$ 1.980,00');
+    // Idade RGPS (reescrita D-G3, 09/12/2026): mulher 65 anos, 22 anos,
+    // média R$ 4.500,00 — 60% + 2% × 7 = 74% → R$ 3.330,00; com 25 anos,
+    // 80% → R$ 3.600,00. Homem com os mesmos 22 anos: 64% → R$ 2.880,00.
+    expect(text).toContain('R$ 3.330,00');
+    expect(text).toContain('R$ 3.600,00');
+    expect(text).toContain('R$ 2.880,00');
     // Pedágio 100%: 100% de R$ 5.000,00 vs 94% (R$ 4.700,00).
     expect(text).toContain('R$ 5.000,00');
   });

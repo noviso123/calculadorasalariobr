@@ -76,6 +76,10 @@ describe('Guias Leva 4 (W5) — invalidez e PCD: dados dos artigos', () => {
       '/guia/aposentadoria-2026',
       '/aposentadoria',
       '/guia/aposentadoria-invalidez',
+      // W7 F5-2 (revisão 09/12/2026): /guia/loas-bpc e /loas-bpc tinham 1 só
+      // fonte de link de conteúdo; o BPC é tema natural do guia PCD.
+      '/guia/loas-bpc',
+      '/loas-bpc',
     ]);
     // Os links cruzados entre os dois guias existem nos dois sentidos.
     expect(INVALIDEZ.relatedLinks?.some((l) => l.to === '/guia/aposentadoria-pcd')).toBe(true);
