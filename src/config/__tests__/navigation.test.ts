@@ -72,6 +72,12 @@ describe('navegação — as 6 fontes de rotas fecham em 111', () => {
     };
     const covered = new Set<string>();
     for (const rule of vercel.rewrites) {
+      // FIX 2: o arquivo de verificação do Search Console tem rewrite próprio
+      // (serve 200 direto, fora do 301) — não é rota SPA e não vai para /index.html.
+      if (rule.source === '/googleece890db623bd239.html') {
+        expect(rule.destination).toBe('/googleece890db623bd239');
+        continue;
+      }
       expect(rule.destination).toBe('/index.html');
       const m = rule.source.match(/^\/?\((.+)\)$/);
       if (m) {
