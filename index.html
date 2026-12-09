@@ -34,7 +34,7 @@
             // (CONSENT_POLICY_VERSION em src/utils/cookieConsent.ts).
             // Versão antiga = sem consentimento: tudo fica 'denied' até
             // o visitante consentir novamente no banner.
-            if (parsed && typeof parsed === 'object' && parsed.version === '2026.4') {
+            if (parsed && typeof parsed === 'object' && parsed.version === '2026.5') {
               hasSaved = true;
               adStorage = parsed.advertising ? 'granted' : 'denied';
               adUserData = parsed.advertising ? 'granted' : 'denied';
@@ -74,6 +74,12 @@
 
     <!-- Configuração Google AdSense (tag oficial assíncrona no head) -->
     <meta name="google-adsense-account" content="ca-pub-9013233807727287">
+    <!-- Verificação do Search Console (SEGUNDO método) para a propriedade
+         https://calculadorasalariobr.vercel.app/ — o método principal
+         continua sendo o arquivo HTML googleece890db623bd239.html. A
+         metatag existe como proteção: a propriedade antiga perdeu a
+         verificação quando o redirect quebrou o método único dela. -->
+    <meta name="google-site-verification" content="sePUhlmU4j9uK_k7qVtgqEvtWiJvunr0kPAjBBdzyBk" />
     <meta name="yandex-verification" content="02fd9c0d623d32e8" />
     <!-- AdSense carregado SOMENTE após consentimento de publicidade
          (cookie_consent_2026_v4, categoria "advertising", lida de
@@ -93,7 +99,7 @@
             var parsed = JSON.parse(raw);
             // Só vale o consentimento dado na versão vigente da política
             // (CONSENT_POLICY_VERSION em src/utils/cookieConsent.ts).
-            return parsed && parsed.version === '2026.4' && parsed.advertising === true;
+            return parsed && parsed.version === '2026.5' && parsed.advertising === true;
           } catch (e) {
             return false;
           }
