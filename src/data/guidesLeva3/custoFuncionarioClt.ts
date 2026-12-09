@@ -26,6 +26,9 @@ export const ARTICLE: GuideArticleData = {
     { to: '/guia/rescisao-clt', label: 'Guia: Rescisão CLT' },
     { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026' },
     { to: '/fgts', label: 'Calculadora de FGTS' },
+    // W7 F5-1 (revisão 09/12/2026): /vale-refeicao-diario só tinha o chrome
+    // como link de conteúdo — o vale-refeição é item do custo do funcionário.
+    { to: '/vale-refeicao-diario', label: 'Vale-Refeição Diário' },
   ],
   faqs: [
     {
