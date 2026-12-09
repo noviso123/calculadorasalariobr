@@ -40,7 +40,21 @@ const COOKIES_INVENTORY = [
     provider: 'Google AdSense & DoubleClick (Google LLC)',
     category: 'Publicidade & Mensuração',
     purpose: 'Viabiliza a exibição de anúncios gratuitos, limite de frequência, combate a cliques inválidos e personalização quando autorizada via Google Consent Mode v2.',
-    retention: 'Conforme políticas do Google (até 13 meses)',
+    retention: 'IDE: até 13 meses; NID: até 6 meses; demais: conforme políticas do Google',
+  },
+  {
+    name: 'Google Analytics 4 — _ga / _ga_<id> / _gid / _gat',
+    provider: 'Google Analytics 4 (Google LLC)',
+    category: 'Desempenho e Análise',
+    purpose: 'Métricas agregadas de uso do portal (páginas visitadas, origem aproximada, dispositivo e Web Vitals) para melhorar as calculadoras. Só é carregado após o aceite de "Desempenho e Análise" — sem aceite, o script gtag.js nem é baixado.',
+    retention: 'Conforme políticas do Google',
+  },
+  {
+    name: 'Google Tag Manager — gtm.js (sem cookies próprios)',
+    provider: 'Google LLC',
+    category: 'Desempenho e Análise',
+    purpose: 'Gerencia as tags de medição do portal (inclui o Google Analytics 4). Só é carregado após o aceite de "Desempenho e Análise"; não define cookies próprios de rastreamento — as tags que ele dispara seguem esta política.',
+    retention: 'Sessão',
   },
   {
     name: 'Telemetria Vercel Analytics & Speed Insights',
@@ -89,7 +103,7 @@ const CookiesPolicyView: React.FC = () => {
         <div className="prose prose-slate prose-lg max-w-none text-slate-600">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
             <span className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em]">
-              Última atualização: 02 de dezembro de 2026 • Vigência {ACTIVE_YEAR}
+              Última atualização: 09 de dezembro de 2026 • Vigência {ACTIVE_YEAR} • Versão 2026.5
             </span>
             <span className="text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
               LGPD + ANPD + Google Consent Mode v2
@@ -153,7 +167,7 @@ const CookiesPolicyView: React.FC = () => {
               <strong>Estritamente Necessários:</strong> indispensáveis para registrar sua preferência de consentimento e manter a segurança básica da navegação. Não realizam rastreamento publicitário nem exigem consentimento opcional (Art. 7º, V e IX, LGPD).
             </li>
             <li>
-              <strong>Desempenho e Análise (<code>analytics_storage</code> — Vercel Analytics &amp; Speed Insights):</strong> fornecem métricas técnicas agregadas de velocidade (Web Vitals) e estabilidade de todas as calculadoras. Se recusados, permanecem desativados.
+              <strong>Desempenho e Análise (<code>analytics_storage</code> — Google Analytics 4, Google Tag Manager e Vercel Analytics &amp; Speed Insights):</strong> fornecem métricas agregadas de uso (páginas visitadas, origem aproximada, dispositivo) e de velocidade (Web Vitals) e estabilidade de todas as calculadoras. O Google Analytics 4 (gtag.js) e o Google Tag Manager (gtm.js) só são carregados após o aceite desta categoria — sem aceite, nenhum dos dois scripts é baixado. Se recusados, permanecem desativados.
             </li>
             <li>
               <strong>Publicidade e Mensuração (<code>ad_storage</code> e <code>ad_user_data</code> — Google AdSense):</strong> viabilizam a exibição gratuita do portal combatendo fraude/cliques inválidos e controlando limite de frequência de anúncios. Quando recusados, enviamos sinal <code>denied</code> e ativamos a redação de dados (<code>ads_data_redaction: true</code>).
@@ -162,6 +176,11 @@ const CookiesPolicyView: React.FC = () => {
               <strong>Personalização de Anúncios (<code>ad_personalization</code>):</strong> define se o Google pode adaptar anúncios com base em interesses. Quando desativada, apenas publicidade não personalizada ou contextual básica é elegível.
             </li>
           </ul>
+          <p className="mt-3">
+            Você pode fechar o aviso de cookies pelo botão X sem fazer uma escolha: nesse caso nenhum cookie não
+            essencial é ativado e você poderá escolher depois pelo link 'Gerenciar Preferências de Cookies' no rodapé.
+            Fechar o aviso não é o mesmo que recusar — é apenas adiar a escolha; o aviso reaparece na próxima visita.
+          </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
             3. Inventário Completo de Cookies e Tecnologias Locais
@@ -251,6 +270,9 @@ const CookiesPolicyView: React.FC = () => {
           </h2>
           <p>
             Esta Política de Cookies pode ser atualizada periodicamente. As alterações serão publicadas nesta página, com a respectiva data de revisão no cabeçalho, e passarão a vigorar 15 (quinze) dias após a publicação, salvo quando exigidas por lei ou por determinação de autoridade competente, hipótese em que vigorarão imediatamente.
+          </p>
+          <p>
+            <strong>Versão vigente desta política: 2026.5</strong> (09 de dezembro de 2026 — entrada do Google Analytics 4 e do Google Tag Manager na categoria "Desempenho e Análise"). Quando a política muda de forma material — novo fornecedor, nova finalidade ou mudança de retenção — a versão aumenta e os consentimentos dados em versões anteriores deixam de valer: o aviso de cookies reaparece e nada não-essencial é ativado até você consentir novamente na versão vigente.
           </p>
 
           <div className="mt-10 p-6 rounded-2xl bg-slate-50 border border-slate-200 not-prose flex flex-col sm:flex-row sm:items-center justify-between gap-4">
