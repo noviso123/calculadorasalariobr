@@ -223,7 +223,7 @@ const McmvSimulatorView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/minha-casa-minha-vida" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/minha-casa-minha-vida" />
       </Helmet>
 
       <Schema
@@ -232,7 +232,7 @@ const McmvSimulatorView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/minha-casa-minha-vida',
+          url: 'https://calculadorasalariobr.vercel.app/minha-casa-minha-vida',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -464,7 +464,7 @@ const McmvSimulatorView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5 print:hidden">
             <ShareResultActions
               summaryText={mcmvShare.summaryText}
-              shareUrl="https://calculadorasalariobr.com.br/minha-casa-minha-vida"
+              shareUrl="https://calculadorasalariobr.vercel.app/minha-casa-minha-vida"
             />
             <button
               type="button"

@@ -3,7 +3,7 @@
 # Gera a pasta .\auditoria-site com paginas.csv e problemas.txt
 
 $ErrorActionPreference = 'Continue'
-$base = 'https://calculadorasalariobr.com.br'
+$base = 'https://calculadorasalariobr.vercel.app'
 $out  = Join-Path (Get-Location) 'auditoria-site'
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $hdr  = @{ 'User-Agent' = 'Mozilla/5.0 (compatible; AuditoriaSEO/1.0)' }
@@ -42,8 +42,8 @@ if ($pgHome.StatusCode -ne 200) { Write-Host "Home retornou $($pgHome.StatusCode
 
 $paths = New-Object System.Collections.Generic.SortedSet[string]
 [void]$paths.Add('/')
-foreach ($m in [regex]::Matches($pgHome.Content, 'href=["'']((?:https?://(?:www\.)?calculadorasalariobr\.com\.br)?/[^"''#?\s]*)["'']', 'IgnoreCase')) {
-    $p = $m.Groups[1].Value -replace '^https?://(www\.)?calculadorasalariobr\.com\.br', ''
+foreach ($m in [regex]::Matches($pgHome.Content, 'href=["'']((?:https?://(?:www\.)?calculadorasalariobr\.vercel\.app)?/[^"''#?\s]*)["'']', 'IgnoreCase')) {
+    $p = $m.Groups[1].Value -replace '^https?://(www\.)?calculadorasalariobr\.vercel\.app', ''
     if ($p -eq '') { $p = '/' }
     if ($p -notmatch '\.(png|jpg|jpeg|webp|svg|ico|css|js|xml|txt|json|pdf)$') { [void]$paths.Add($p) }
 }
@@ -127,10 +127,10 @@ else {
 }
 $t404 = Get-Safe "$base/pagina-inexistente-teste-12345"
 if ($t404.StatusCode -eq 200) { $problemas.Add('soft 404: URL inexistente retorna 200') }
-$h = Get-Safe 'http://calculadorasalariobr.com.br'
+$h = Get-Safe 'http://calculadorasalariobr.vercel.app'
 $w = Get-Safe 'https://www.calculadorasalariobr.com.br'
-if ((FinalUrl $h '') -notmatch '^https://calculadorasalariobr\.com\.br') { $problemas.Add('http:// nao redireciona para https://calculadorasalariobr.com.br') }
-if ((FinalUrl $w '') -notmatch '^https://calculadorasalariobr\.com\.br') { $problemas.Add('www nao redireciona para o dominio canonico') }
+if ((FinalUrl $h '') -notmatch '^https://calculadorasalariobr\.vercel\.app') { $problemas.Add('http:// nao redireciona para https://calculadorasalariobr.vercel.app') }
+if ((FinalUrl $w '') -notmatch '^https://calculadorasalariobr\.vercel\.app') { $problemas.Add('www nao redireciona para o dominio canonico') }
 
 Write-Host '5/5 Gravando relatorios...' -ForegroundColor Cyan
 $rows | Export-Csv -Path (Join-Path $out 'paginas.csv') -NoTypeInformation -Encoding UTF8

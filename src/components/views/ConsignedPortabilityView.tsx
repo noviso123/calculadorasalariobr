@@ -101,7 +101,7 @@ const ConsignedPortabilityView: React.FC = () => {
           name="description"
           content={`Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}: compare juros, nova parcela e economia total por modalidade.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/portabilidade-consignado" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/portabilidade-consignado" />
       </Helmet>
 
       <Schema
@@ -110,7 +110,7 @@ const ConsignedPortabilityView: React.FC = () => {
           '@type': 'WebApplication',
           name: `Portabilidade de Consignado ${ACTIVE_YEAR} | Compare Juros e Parcela`,
           description: `Simule a portabilidade de crédito consignado e e-Consignado CLT em ${ACTIVE_YEAR}: compare juros, nova parcela e economia total por modalidade.`,
-          url: 'https://calculadorasalariobr.com.br/portabilidade-consignado',
+          url: 'https://calculadorasalariobr.vercel.app/portabilidade-consignado',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -395,7 +395,7 @@ const ConsignedPortabilityView: React.FC = () => {
                     currentInstallment,
                     newInstallment: analysis.newInstallment,
                     totalSavings: analysis.totalSavings,
-                    pageUrl: 'https://calculadorasalariobr.com.br/portabilidade-consignado',
+                    pageUrl: 'https://calculadorasalariobr.vercel.app/portabilidade-consignado',
                   })
                 )}`}
                 target="_blank"

@@ -65,7 +65,7 @@ export default function CalorieMacrosView() {
           name="description"
           content="Calcule sua Taxa Metabólica Basal (TMB), gasto calórico diário (TDEE) e divisão ideal de proteínas, carboidratos e gorduras para emagrecer ou ganhar massa."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-calorias" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/calculadora-calorias" />
       </Helmet>
 
       <Schema
@@ -74,7 +74,7 @@ export default function CalorieMacrosView() {
           '@type': 'WebApplication',
           name: `Calculadora de Calorias e Macronutrientes (TMB / TDEE) ${ACTIVE_YEAR}`,
           description: 'Calcule sua Taxa Metabólica Basal (TMB), gasto calórico diário (TDEE) e divisão ideal de proteínas, carboidratos e gorduras para emagrecer ou ganhar massa.',
-          url: 'https://calculadorasalariobr.com.br/calculadora-calorias',
+          url: 'https://calculadorasalariobr.vercel.app/calculadora-calorias',
           applicationCategory: 'HealthApplication',
           operatingSystem: 'All',
         }}

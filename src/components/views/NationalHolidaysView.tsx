@@ -568,7 +568,7 @@ const NationalHolidaysView: React.FC = () => {
       const dtStart = formatIcsDate(h.date);
       const dtEnd = formatIcsDate(addDays(h.date, 1));
       lines.push('BEGIN:VEVENT');
-      lines.push(`UID:feriado-${ACTIVE_YEAR}-${idx}-${h.id}@calculadorasalariobr.com.br`);
+      lines.push(`UID:feriado-${ACTIVE_YEAR}-${idx}-${h.id}@calculadorasalariobr.vercel.app`);
       lines.push(`DTSTART;VALUE=DATE:${dtStart}`);
       lines.push(`DTEND;VALUE=DATE:${dtEnd}`);
       lines.push(`SUMMARY:${h.name} (${h.typeLabel})`);
@@ -597,7 +597,7 @@ const NationalHolidaysView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/feriados-nacionais" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/feriados-nacionais" />
       </Helmet>
 
       <Schema
@@ -606,7 +606,7 @@ const NationalHolidaysView: React.FC = () => {
           '@type': 'WebPage',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/feriados-nacionais',
+          url: 'https://calculadorasalariobr.vercel.app/feriados-nacionais',
           // Leva 2 (coordenador): dateModified no bloco próprio da view —
           // o Layout não emite um segundo WebPage para esta rota.
           dateModified: getRouteDate('/feriados-nacionais')?.updatedAt,

@@ -186,7 +186,7 @@ const AirConditionerView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/ar-condicionado" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/ar-condicionado" />
       </Helmet>
 
       <Schema
@@ -195,7 +195,7 @@ const AirConditionerView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/ar-condicionado',
+          url: 'https://calculadorasalariobr.vercel.app/ar-condicionado',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}
@@ -333,7 +333,7 @@ const AirConditionerView: React.FC = () => {
               costPerHour: sim.costPerHour,
               monthlyCost: sim.monthlyCost,
             })}
-            shareUrl="https://calculadorasalariobr.com.br/ar-condicionado"
+            shareUrl="https://calculadorasalariobr.vercel.app/ar-condicionado"
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-3 shadow-sm">

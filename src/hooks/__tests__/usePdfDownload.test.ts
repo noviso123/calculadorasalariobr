@@ -185,7 +185,7 @@ describe('scrapeDomRows (I6 — endurecimento do scrape)', () => {
 describe('executePdfDownload (I11 — fluxo genérico/erro/duplo clique)', () => {
   beforeEach(() => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    vi.stubGlobal('window', { location: { href: 'https://calculadorasalariobr.com.br/teste' } });
+    vi.stubGlobal('window', { location: { href: 'https://calculadorasalariobr.vercel.app/teste' } });
     vi.stubGlobal('document', { title: 'Página de teste' });
   });
 
@@ -272,7 +272,7 @@ describe('executePdfDownload (I11 — fluxo genérico/erro/duplo clique)', () =>
     expect(generate).toHaveBeenCalledTimes(1);
     const [title, url, rows] = generate.mock.calls[0] as unknown as [string, string, [string, string][]];
     expect(title).toBe('Tabela INSS e IRRF');
-    expect(url).toBe('https://calculadorasalariobr.com.br/teste');
+    expect(url).toBe('https://calculadorasalariobr.vercel.app/teste');
     expect(rows[0]).toEqual(['Salário Bruto', brl(4500)]);
     expect(rows).toContainEqual(['FGTS mensal', brl(360)]);
   });

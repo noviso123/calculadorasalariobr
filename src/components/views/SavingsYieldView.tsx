@@ -63,7 +63,7 @@ const SavingsYieldView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/rendimento-poupanca" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/rendimento-poupanca" />
       </Helmet>
 
       <Schema
@@ -72,7 +72,7 @@ const SavingsYieldView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/rendimento-poupanca',
+          url: 'https://calculadorasalariobr.vercel.app/rendimento-poupanca',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -118,7 +118,7 @@ const SavingsYieldView: React.FC = () => {
 
           <ShareResultActions
             summaryText={`Rendimento da Poupança ${ACTIVE_YEAR} (${months} meses): Depositado ${formatCurrency(sim.totalInvested)}\nRendimento ${formatCurrency(sim.totalYield)}\nSaldo Final: ${formatCurrency(sim.finalBalance)}`}
-            shareUrl="https://calculadorasalariobr.com.br/rendimento-poupanca"
+            shareUrl="https://calculadorasalariobr.vercel.app/rendimento-poupanca"
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

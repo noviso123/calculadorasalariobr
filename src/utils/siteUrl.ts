@@ -1,6 +1,6 @@
 export const CANONICAL_ORIGIN =
   (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/+$/, '') ||
-  'https://calculadorasalariobr.com.br';
+  'https://calculadorasalariobr.vercel.app';
 
 /**
  * URL de compartilhamento de uma página do site — sempre na origem

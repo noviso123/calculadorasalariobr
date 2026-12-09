@@ -96,7 +96,7 @@ const AlimonyView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/pensao-alimenticia" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/pensao-alimenticia" />
       </Helmet>
 
       <Schema
@@ -105,7 +105,7 @@ const AlimonyView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/pensao-alimenticia',
+          url: 'https://calculadorasalariobr.vercel.app/pensao-alimenticia',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

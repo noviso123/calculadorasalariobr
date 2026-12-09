@@ -227,7 +227,7 @@ const TerminationView: React.FC = () => {
           name="description"
           content={`Simulador de Rescisão ${ACTIVE_YEAR} (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais e em dobro, multa de 40% do FGTS e Seguro-Desemprego.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/rescisao" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/rescisao" />
       </Helmet>
 
       <Schema data={terminationSchema} />

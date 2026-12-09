@@ -94,7 +94,7 @@ const PisPasepView: React.FC = () => {
           name="description"
           content={`Veja se tem direito ao PIS/PASEP ${ACTIVE_YEAR} (ano-base ${PIS_BASE_YEAR}, EC 135/2024) e calcule o valor proporcional e calendário oficial.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/pis-pasep" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/pis-pasep" />
       </Helmet>
 
       <Schema data={pisSchema} />

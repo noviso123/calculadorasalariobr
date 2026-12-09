@@ -166,9 +166,9 @@ describe('Guias Leva 3 — rotas, sitemap, prerender e dist', () => {
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toHaveLength(111);
     for (const slug of NEW_SLUGS) {
-      expect(locs).toContain(`https://calculadorasalariobr.com.br/guia/${slug}`);
+      expect(locs).toContain(`https://calculadorasalariobr.vercel.app/guia/${slug}`);
       expect(xml).toContain(
-        `<loc>https://calculadorasalariobr.com.br/guia/${slug}</loc>\n    <lastmod>2026-12-08</lastmod>`,
+        `<loc>https://calculadorasalariobr.vercel.app/guia/${slug}</loc>\n    <lastmod>2026-12-08</lastmod>`,
       );
     }
   });

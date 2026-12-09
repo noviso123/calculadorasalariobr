@@ -45,7 +45,7 @@ const SimpleInterestView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/juros-simples" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/juros-simples" />
       </Helmet>
 
       <Schema
@@ -54,7 +54,7 @@ const SimpleInterestView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/juros-simples',
+          url: 'https://calculadorasalariobr.vercel.app/juros-simples',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -101,7 +101,7 @@ const SimpleInterestView: React.FC = () => {
               interest: sim.interest,
               total: sim.total,
             })}
-            shareUrl="https://calculadorasalariobr.com.br/juros-simples"
+            shareUrl="https://calculadorasalariobr.vercel.app/juros-simples"
           />
         </section>
       </div>

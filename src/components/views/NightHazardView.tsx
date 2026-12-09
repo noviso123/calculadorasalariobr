@@ -88,7 +88,7 @@ const NightHazardView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/adicional-noturno-insalubridade" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/adicional-noturno-insalubridade" />
       </Helmet>
 
       <Schema
@@ -97,7 +97,7 @@ const NightHazardView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/adicional-noturno-insalubridade',
+          url: 'https://calculadorasalariobr.vercel.app/adicional-noturno-insalubridade',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

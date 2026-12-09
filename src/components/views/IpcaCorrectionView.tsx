@@ -44,7 +44,7 @@ const IpcaCorrectionView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/correcao-ipca" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/correcao-ipca" />
       </Helmet>
 
       <Schema
@@ -53,7 +53,7 @@ const IpcaCorrectionView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/correcao-ipca',
+          url: 'https://calculadorasalariobr.vercel.app/correcao-ipca',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -106,7 +106,7 @@ const IpcaCorrectionView: React.FC = () => {
           corrected: sim.corrected,
           adjustment: sim.adjustment,
         })}
-        shareUrl="https://calculadorasalariobr.com.br/correcao-ipca"
+        shareUrl="https://calculadorasalariobr.vercel.app/correcao-ipca"
       />
     </div>
   );

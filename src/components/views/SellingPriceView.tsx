@@ -48,7 +48,7 @@ const SellingPriceView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/preco-de-venda" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/preco-de-venda" />
       </Helmet>
 
       <Schema
@@ -57,7 +57,7 @@ const SellingPriceView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/preco-de-venda',
+          url: 'https://calculadorasalariobr.vercel.app/preco-de-venda',
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'All',
         }}
@@ -103,7 +103,7 @@ const SellingPriceView: React.FC = () => {
               profitValue: sim.profitValue,
               desiredMarginPercent,
             })}
-            shareUrl="https://calculadorasalariobr.com.br/preco-de-venda"
+            shareUrl="https://calculadorasalariobr.vercel.app/preco-de-venda"
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

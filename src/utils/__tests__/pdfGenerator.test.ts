@@ -605,7 +605,7 @@ describe('pdfGenerator — genérico e cabeçalho/rodapé compartilhados', () =>
       `Item ${String(i + 1).padStart(2, '0')}`,
       `Valor ${i + 1}`,
     ]);
-    const doc = buildGenericSimulationPdf('Simulação longa', 'https://calculadorasalariobr.com.br/teste', rows);
+    const doc = buildGenericSimulationPdf('Simulação longa', 'https://calculadorasalariobr.vercel.app/teste', rows);
     const text = pdfText(doc);
 
     expect(text).toContain('Item 35');
@@ -615,7 +615,7 @@ describe('pdfGenerator — genérico e cabeçalho/rodapé compartilhados', () =>
 
   it('título longo não é cortado no cabeçalho', () => {
     const longTitle = 'Simulação com um título bem longo para testar o corte do cabeçalho do PDF';
-    const doc = buildGenericSimulationPdf(longTitle, 'https://calculadorasalariobr.com.br/teste', [
+    const doc = buildGenericSimulationPdf(longTitle, 'https://calculadorasalariobr.vercel.app/teste', [
       ['Campo', 'Valor'],
     ]);
     const text = pdfText(doc);
@@ -631,7 +631,7 @@ describe('pdfGenerator — genérico e cabeçalho/rodapé compartilhados', () =>
       `Item ${String(i + 1).padStart(2, '0')}`,
       `Valor ${i + 1}`,
     ]);
-    const doc = buildGenericSimulationPdf('Simulação longa', 'https://calculadorasalariobr.com.br/teste', rows);
+    const doc = buildGenericSimulationPdf('Simulação longa', 'https://calculadorasalariobr.vercel.app/teste', rows);
     const text = pdfText(doc);
     const pages = pageCount(doc);
 
@@ -641,7 +641,7 @@ describe('pdfGenerator — genérico e cabeçalho/rodapé compartilhados', () =>
   });
 
   it('genérico de uma página traz "Página 1 de 1"', () => {
-    const doc = buildGenericSimulationPdf('Simulação curta', 'https://calculadorasalariobr.com.br/teste', [
+    const doc = buildGenericSimulationPdf('Simulação curta', 'https://calculadorasalariobr.vercel.app/teste', [
       ['Campo', 'Valor'],
     ]);
     expect(pageCount(doc)).toBe(1);
@@ -658,7 +658,7 @@ describe('pdfGenerator — genérico e cabeçalho/rodapé compartilhados', () =>
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
 
     expect(() =>
-      generateGenericSimulationPdf('Simulação curta', 'https://calculadorasalariobr.com.br/teste', [
+      generateGenericSimulationPdf('Simulação curta', 'https://calculadorasalariobr.vercel.app/teste', [
         ['Campo', 'Valor'],
       ])
     ).not.toThrow();
@@ -690,7 +690,7 @@ describe('pdfGenerator — "Imprimir / PDF" do financiamento e do MCMV (A4/A5)',
     ['Taxa', '5,50% a.a.'],
     ['Parcela', `${brl(1234.56)} (PRICE, 360x)`],
   ];
-  const pageUrl = 'https://calculadorasalariobr.com.br/financiamento-imobiliario';
+  const pageUrl = 'https://calculadorasalariobr.vercel.app/financiamento-imobiliario';
 
   it('genérico com as linhas do financiamento traz os valores da simulação', () => {
     const doc = buildGenericSimulationPdf(`Financiamento Imobiliário ${ACTIVE_YEAR}`, pageUrl, financingRows);
@@ -707,7 +707,7 @@ describe('pdfGenerator — "Imprimir / PDF" do financiamento e do MCMV (A4/A5)',
   it('genérico com as linhas do MCMV traz faixa, subsídio, taxa e parcela', () => {
     const doc = buildGenericSimulationPdf(
       `Minha Casa, Minha Vida ${ACTIVE_YEAR}`,
-      'https://calculadorasalariobr.com.br/minha-casa-minha-vida',
+      'https://calculadorasalariobr.vercel.app/minha-casa-minha-vida',
       mcmvRows
     );
     const text = pdfText(doc);
@@ -941,7 +941,7 @@ describe('pdfGenerator — Fase 2: guard contra NaN (A2)', () => {
 
   it('genérico com "NaN"/"undefined" nas linhas mostra "—" no lugar (Q-12)', () => {
     // Amostra 43 da auditoria: "Salário — NaN", "Outro — undefined".
-    const doc = buildGenericSimulationPdf('Simulação', 'https://calculadorasalariobr.com.br/teste', [
+    const doc = buildGenericSimulationPdf('Simulação', 'https://calculadorasalariobr.vercel.app/teste', [
       ['Salário', String(NaN)],
       ['Outro', String(undefined)],
     ]);
@@ -992,7 +992,7 @@ describe('pdfGenerator — Fase 2: rodapé e quebra de página (A1/M4/M7)', () =
       `Item ${String(i + 1).padStart(3, '0')}`,
       `R$ ${(i + 1) * 100},00`,
     ]);
-    const doc = buildGenericSimulationPdf('Simulação gigante', 'https://calculadorasalariobr.com.br/teste', rows);
+    const doc = buildGenericSimulationPdf('Simulação gigante', 'https://calculadorasalariobr.vercel.app/teste', rows);
     const pages = pageCount(doc);
 
     expect(pages).toBe(9);
@@ -1002,7 +1002,7 @@ describe('pdfGenerator — Fase 2: rodapé e quebra de página (A1/M4/M7)', () =
 });
 
 describe('pdfGenerator — Fase 2: título longo do genérico (A3)', () => {
-  const pageUrl = 'https://calculadorasalariobr.com.br/teste';
+  const pageUrl = 'https://calculadorasalariobr.vercel.app/teste';
 
   it('título de 73 caracteres (o do teste antigo) quebra em 2 linhas sem cortar nem sobrepor a logo', () => {
     // Antes: a 10 pt o título media ~174 mm e começava por trás da logo
@@ -1039,7 +1039,7 @@ describe('pdfGenerator — Fase 2: título longo do genérico (A3)', () => {
 describe('pdfGenerator — Fase 2: URL longa no genérico (M5)', () => {
   it('URL de ~250 caracteres é quebrada em linhas e aparece inteira', () => {
     // Amostra 45 da auditoria: a URL continuava além da borda direita e era cortada.
-    const longUrl = 'https://calculadorasalariobr.com.br/salario-liquido?s=' + 'x'.repeat(200);
+    const longUrl = 'https://calculadorasalariobr.vercel.app/salario-liquido?s=' + 'x'.repeat(200);
     const doc = buildGenericSimulationPdf('Simulação', longUrl, [['Salário bruto', 'R$ 5.000,00']]);
     const text = pdfText(doc);
 
@@ -1136,7 +1136,7 @@ describe('pdfGenerator — Fase 2: nomes de arquivo centralizados (I9)', () => {
   it('slug sem `_` duplo no fim quando o corte de 32 caracteres cai num separador (B6)', () => {
     // Antes: `Simulacao_simulacao_de_teste_longo__2026.pdf` (trim antes do corte).
     const name = captureDownloadName(() =>
-      generateGenericSimulationPdf('Simulação de teste longo demais para caber', 'https://calculadorasalariobr.com.br/teste', [
+      generateGenericSimulationPdf('Simulação de teste longo demais para caber', 'https://calculadorasalariobr.vercel.app/teste', [
         ['Campo', 'Valor'],
       ])
     );
@@ -1208,7 +1208,7 @@ describe('PDF genérico com campos canônicos (I2/M13)', () => {
       net: result.finalNetSalary,
       rows: [['FGTS mensal', brl(result.fgtsMonthly)]],
     });
-    const doc = buildGenericSimulationPdf(title, `https://calculadorasalariobr.com.br/${slug}`, rows);
+    const doc = buildGenericSimulationPdf(title, `https://calculadorasalariobr.vercel.app/${slug}`, rows);
     const text = pdfText(doc);
     expect(text).toContain('Salário Bruto');
     expect(text).toContain(brl(gross));
@@ -1368,7 +1368,7 @@ describe('PDF genérico com rows enriquecidas (I7)', () => {
   it.each(cases)('%s: rows enriquecidas aparecem no PDF', (_name, rows, needles) => {
     const doc = buildGenericSimulationPdf(
       'Simulação de teste',
-      'https://calculadorasalariobr.com.br/teste',
+      'https://calculadorasalariobr.vercel.app/teste',
       rows
     );
     const text = pdfText(doc);

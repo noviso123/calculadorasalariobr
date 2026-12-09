@@ -56,7 +56,7 @@ const AnnualSalaryView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/salario-anual" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/salario-anual" />
       </Helmet>
 
       <Schema
@@ -65,7 +65,7 @@ const AnnualSalaryView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/salario-anual',
+          url: 'https://calculadorasalariobr.vercel.app/salario-anual',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

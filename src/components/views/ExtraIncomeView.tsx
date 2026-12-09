@@ -31,7 +31,7 @@ export default function ExtraIncomeView() {
           name="description"
           content="Simule sua meta mensal de renda extra e descubra ideias práticas para complementar o salário nos fins de semana ou no tempo livre."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/como-ganhar-renda-extra" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/como-ganhar-renda-extra" />
       </Helmet>
 
       <Schema
@@ -40,7 +40,7 @@ export default function ExtraIncomeView() {
           '@type': 'WebApplication',
           name: `Como Ganhar Renda Extra ${ACTIVE_YEAR}: Ideias e Simulador de Meta`,
           description: 'Simule sua meta mensal de renda extra e descubra ideias práticas para complementar o salário nos fins de semana ou no tempo livre.',
-          url: 'https://calculadorasalariobr.com.br/como-ganhar-renda-extra',
+          url: 'https://calculadorasalariobr.vercel.app/como-ganhar-renda-extra',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

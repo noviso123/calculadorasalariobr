@@ -86,7 +86,7 @@ export default function PasswordGeneratorView() {
           name="description"
           content="Gere senhas aleatórias, fortes e seguras com letras maiúsculas, minúsculas, números e símbolos. Proteja suas contas com criptografia local."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/gerador-senhas" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/gerador-senhas" />
       </Helmet>
 
       <Schema
@@ -95,7 +95,7 @@ export default function PasswordGeneratorView() {
           '@type': 'WebApplication',
           name: `Gerador de Senhas Seguras e Fortes Online ${ACTIVE_YEAR}`,
           description: 'Gere senhas aleatórias, fortes e seguras com letras maiúsculas, minúsculas, números e símbolos. Proteja suas contas com criptografia local.',
-          url: 'https://calculadorasalariobr.com.br/gerador-senhas',
+          url: 'https://calculadorasalariobr.vercel.app/gerador-senhas',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}

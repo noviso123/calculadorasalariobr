@@ -90,7 +90,7 @@ const SalaryRaiseView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/reajuste-salarial" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/reajuste-salarial" />
       </Helmet>
 
       <Schema
@@ -99,7 +99,7 @@ const SalaryRaiseView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/reajuste-salarial',
+          url: 'https://calculadorasalariobr.vercel.app/reajuste-salarial',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

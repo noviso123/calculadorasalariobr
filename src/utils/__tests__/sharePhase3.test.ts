@@ -10,7 +10,7 @@ import {
 } from '../whatsappShare';
 import { CANONICAL_ORIGIN, getCanonicalPageUrl, getShareUrl } from '../siteUrl';
 
-const PAGE_URL = 'https://calculadorasalariobr.com.br/salario-liquido';
+const PAGE_URL = 'https://calculadorasalariobr.vercel.app/salario-liquido';
 const DISCLAIMER =
   '_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._';
 

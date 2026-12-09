@@ -69,7 +69,7 @@ const FixedIncomeView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/simulador-cdb-lci" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/simulador-cdb-lci" />
       </Helmet>
 
       <Schema
@@ -78,7 +78,7 @@ const FixedIncomeView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/simulador-cdb-lci',
+          url: 'https://calculadorasalariobr.vercel.app/simulador-cdb-lci',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -130,7 +130,7 @@ const FixedIncomeView: React.FC = () => {
               lciPctCdi,
               lciNetFinal: sim.lciNetFinal,
             })}
-            shareUrl="https://calculadorasalariobr.com.br/simulador-cdb-lci"
+            shareUrl="https://calculadorasalariobr.vercel.app/simulador-cdb-lci"
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

@@ -180,7 +180,7 @@ const VacationView: React.FC = () => {
           name="description"
           content={`Simule o valor estimado das suas férias em ${ACTIVE_YEAR}: abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/ferias" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/ferias" />
       </Helmet>
 
       <Schema data={vacationSchema} />

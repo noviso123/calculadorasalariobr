@@ -69,7 +69,7 @@ const FinancingView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/financiamento-price-sac" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/financiamento-price-sac" />
       </Helmet>
 
       <Schema
@@ -78,7 +78,7 @@ const FinancingView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/financiamento-price-sac',
+          url: 'https://calculadorasalariobr.vercel.app/financiamento-price-sac',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -127,7 +127,7 @@ const FinancingView: React.FC = () => {
 
           <ShareResultActions
             summaryText={financingShare.summaryText}
-            shareUrl="https://calculadorasalariobr.com.br/financiamento-price-sac"
+            shareUrl="https://calculadorasalariobr.vercel.app/financiamento-price-sac"
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

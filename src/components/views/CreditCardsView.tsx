@@ -96,7 +96,7 @@ const CreditCardsView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/melhores-cartoes-credito" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/melhores-cartoes-credito" />
       </Helmet>
 
       <Schema
@@ -105,7 +105,7 @@ const CreditCardsView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/melhores-cartoes-credito',
+          url: 'https://calculadorasalariobr.vercel.app/melhores-cartoes-credito',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -191,7 +191,7 @@ const CreditCardsView: React.FC = () => {
           bestBuyDay,
           cards: filtered.map((card) => ({ name: card.name, reward: card.reward })),
         })}
-        shareUrl="https://calculadorasalariobr.com.br/melhores-cartoes-credito"
+        shareUrl="https://calculadorasalariobr.vercel.app/melhores-cartoes-credito"
       />
     </div>
   );

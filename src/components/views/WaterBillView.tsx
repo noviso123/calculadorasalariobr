@@ -197,7 +197,7 @@ export default function WaterBillView() {
           name="description"
           content="Estime sua conta de água mensal em m³ por hábitos ou leitura do hidrômetro, compare tarifas (Sabesp, Copasa, Sanepar) e identifique vazamentos."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/consumo-agua" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/consumo-agua" />
       </Helmet>
 
       <Schema
@@ -206,7 +206,7 @@ export default function WaterBillView() {
           '@type': 'WebApplication',
           name: `Calculadora de Conta de Água ${ACTIVE_YEAR} | Consumo em m³`,
           description: 'Estime sua conta de água mensal em m³ por hábitos ou leitura do hidrômetro, compare tarifas (Sabesp, Copasa, Sanepar) e identifique vazamentos.',
-          url: 'https://calculadorasalariobr.com.br/consumo-agua',
+          url: 'https://calculadorasalariobr.vercel.app/consumo-agua',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}

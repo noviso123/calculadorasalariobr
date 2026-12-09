@@ -70,7 +70,7 @@ const EnergyCostView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/consumo-energia" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/consumo-energia" />
       </Helmet>
 
       <Schema
@@ -79,7 +79,7 @@ const EnergyCostView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/consumo-energia',
+          url: 'https://calculadorasalariobr.vercel.app/consumo-energia',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}
@@ -182,7 +182,7 @@ const EnergyCostView: React.FC = () => {
               monthlyCost: sim.monthlyCost,
               annualCost: sim.annualCost,
             })}
-            shareUrl="https://calculadorasalariobr.com.br/consumo-energia"
+            shareUrl="https://calculadorasalariobr.vercel.app/consumo-energia"
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

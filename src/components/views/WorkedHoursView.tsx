@@ -223,7 +223,7 @@ const WorkedHoursView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/horas-trabalhadas" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/horas-trabalhadas" />
       </Helmet>
 
       <Schema
@@ -232,7 +232,7 @@ const WorkedHoursView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/horas-trabalhadas',
+          url: 'https://calculadorasalariobr.vercel.app/horas-trabalhadas',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}
@@ -754,7 +754,7 @@ const WorkedHoursView: React.FC = () => {
           toleranceApplied: sim.toleranceApplied,
           rawDiffFormatted: formatDuration(sim.rawDiff, true),
         })}
-        shareUrl="https://calculadorasalariobr.com.br/horas-trabalhadas"
+        shareUrl="https://calculadorasalariobr.vercel.app/horas-trabalhadas"
       />
     </div>
   );

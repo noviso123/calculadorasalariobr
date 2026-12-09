@@ -122,7 +122,7 @@ const IrpfView: React.FC = () => {
           name="description"
           content={`Simulador de Imposto de Renda ${ACTIVE_YEAR}: isenção mensal até R$ 5.000, redutor até R$ 7.350 (Lei 15.270) e comparativo simplificado x legal.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/irpf-simulador" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/irpf-simulador" />
       </Helmet>
 
       <Schema data={irpfSchema} />
@@ -374,7 +374,7 @@ const IrpfView: React.FC = () => {
               <div className="flex flex-col items-center gap-3 mt-6">
                 <ShareResultActions
                   summaryText={irpfShare ? irpfShare.summaryText : ''}
-                  shareUrl="https://calculadorasalariobr.com.br/irpf-simulador"
+                  shareUrl="https://calculadorasalariobr.vercel.app/irpf-simulador"
                 />
               </div>
 

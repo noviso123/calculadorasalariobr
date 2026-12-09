@@ -55,7 +55,7 @@ const WeekdayCountdownView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/dia-da-semana" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/dia-da-semana" />
       </Helmet>
 
       <Schema
@@ -64,7 +64,7 @@ const WeekdayCountdownView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/dia-da-semana',
+          url: 'https://calculadorasalariobr.vercel.app/dia-da-semana',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}
@@ -109,7 +109,7 @@ const WeekdayCountdownView: React.FC = () => {
 
       <ShareResultActions
         summaryText={weekdayShare.summaryText}
-        shareUrl="https://calculadorasalariobr.com.br/dia-da-semana"
+        shareUrl="https://calculadorasalariobr.vercel.app/dia-da-semana"
       />
     </div>
   );

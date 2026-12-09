@@ -29,7 +29,7 @@ import { buildTerminationShare } from '../shareSummaries';
 
 const BRL = (v: number): string => formatCurrency(v);
 
-const URL = 'https://calculadorasalariobr.com.br/impressao-3d';
+const URL = 'https://calculadorasalariobr.vercel.app/impressao-3d';
 
 /** Bullets (`• ...`) da mensagem, na ordem. */
 const bullets = (message: string): string[] =>

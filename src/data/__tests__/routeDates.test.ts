@@ -131,7 +131,7 @@ describe('routeDates — WebPage JSON-LD com dateModified (Layout)', () => {
       expect(schema?.['@type']).toBe('WebPage');
       expect(schema?.dateModified).toBe(ROUTE_DATES[route].updatedAt);
       expect(schema?.url).toBe(
-        route === '/' ? 'https://calculadorasalariobr.com.br/' : `https://calculadorasalariobr.com.br${route}`,
+        route === '/' ? 'https://calculadorasalariobr.vercel.app/' : `https://calculadorasalariobr.vercel.app${route}`,
       );
     }
   });

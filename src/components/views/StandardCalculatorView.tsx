@@ -138,7 +138,7 @@ export default function StandardCalculatorView() {
           name="description"
           content="Calculadora online gratuita com modo padrão e científico, suporte a teclado, memória (M+, M-, MR) e histórico de operações."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-normal" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/calculadora-normal" />
       </Helmet>
 
       <Schema
@@ -147,7 +147,7 @@ export default function StandardCalculatorView() {
           '@type': 'WebApplication',
           name: `Calculadora Online Normal e Científica com Histórico ${ACTIVE_YEAR}`,
           description: 'Calculadora online gratuita com modo padrão e científico, suporte a teclado, memória (M+, M-, MR) e histórico de operações.',
-          url: 'https://calculadorasalariobr.com.br/calculadora-normal',
+          url: 'https://calculadorasalariobr.vercel.app/calculadora-normal',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}
