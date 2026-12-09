@@ -32,7 +32,6 @@ export const SENIOR_EXEMPTION_MONTHLY = 1903.98;
 /** Parcela isenta anual para 65 anos ou mais (12 meses + 13º). */
 export const SENIOR_EXEMPTION_ANNUAL = 24751.74;
 /** Idade a partir da qual vale a parcela isenta adicional. */
-export const SENIOR_MIN_AGE = 65;
 
 const round2 = (value: number): number => Math.round((value + 1e-9) * 100) / 100;
 const nonNegative = (value: number | undefined): number =>

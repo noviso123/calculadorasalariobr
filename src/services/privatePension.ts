@@ -28,14 +28,12 @@
  *   O imposto "economizado" na entrada é pago na saída, sobre o total.
  * - VGBL: aportes NÃO são dedutíveis; por isso o IR incide só sobre o rendimento.
  */
-import { IRPF_BRACKETS } from '../config/taxConstants';
 
 export type PrivatePensionPlan = 'pgbl' | 'vgbl';
 
 /** Limite de dedução do PGBL: 12% da renda tributável anual. */
 export const PGBL_DEDUCTION_LIMIT_RATE = 0.12;
 /** Retenção na fonte no resgate do regime progressivo (antecipação). */
-export const PROGRESSIVE_WITHHOLDING_RATE = 0.15;
 
 /**
  * Tabela regressiva definitiva da previdência (Lei nº 11.053/2004, art. 1º).
@@ -126,7 +124,6 @@ export const futureValueMonthlyContributions = (
 };
 
 /** Tabela mensal do IRPF (para referência na tela do regime compensável). */
-export const MONTHLY_IRPF_TOP_RATE = IRPF_BRACKETS[IRPF_BRACKETS.length - 1].rate;
 
 export interface PrivatePensionInput {
   /** Aporte mensal em R$. */

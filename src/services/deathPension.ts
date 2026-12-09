@@ -9,7 +9,7 @@
  *   100%. Exceção: morte por acidente de qualquer natureza ou doença
  *   profissional/do trabalho → 100%, independentemente dos dependentes.
  *   Dependente inválido ou com deficiência intelectual, mental ou grave
- *   também recebe 100% (não modelado aqui — sem campo para isso).
+ *   também recebe 100% (modelado via `hasDisabledDependent`).
  * - Piso: salário mínimo (CF, art. 201, § 2º). Teto: a base do cálculo é
  *   o benefício do falecido, já limitado ao teto do INSS.
  * - Duração para o cônjuge/companheiro(a): Lei nº 13.135/2015 + Portaria
@@ -33,8 +33,6 @@ export const FAMILY_QUOTA_RATE = 0.5;
 export const PER_DEPENDENT_QUOTA_RATE = 0.1;
 export const MAX_QUOTA_RATE = 1.0;
 /** Contribuições mínimas e tempo mínimo de união para fugir dos 4 meses. */
-export const MIN_CONTRIBUTIONS_MONTHS = 18;
-export const MIN_UNION_YEARS = 2;
 
 export interface DeathPensionInput {
   /** Valor do benefício do segurado falecido (ou a que ele teria direito). */
@@ -47,6 +45,9 @@ export interface DeathPensionInput {
   meetsMinimumRequirements: boolean;
   /** Morte por acidente de qualquer natureza ou doença profissional/do trabalho? */
   deathByAccident?: boolean;
+  /** Há dependente inválido ou com deficiência intelectual, mental ou grave?
+   *  EC 103/2019, art. 23, § 2º → pensão de 100% do benefício. */
+  hasDisabledDependent?: boolean;
 }
 
 export interface DeathPensionResult {
@@ -58,8 +59,9 @@ export interface DeathPensionResult {
   /** Cota familiar (50%). */
   familyQuota: number;
   /** Cota por dependente (10% × nº de dependentes). Em morte por acidente/
-   *  doença do trabalho, é o complemento até 100% (50% da base) — NÃO é
-   *  "N × 10%"; a view rotula esse caso de forma diferente. */
+   *  doença do trabalho ou com dependente inválido/deficiente, é o
+   *  complemento até 100% (50% da base) — NÃO é "N × 10%"; a view rotula
+   *  esses casos de forma diferente. */
   dependentsQuota: number;
   /** Valor mensal estimado da pensão (piso = salário mínimo). */
   monthlyValue: number;
@@ -102,12 +104,15 @@ export function calculateDeathPension(input: DeathPensionInput): DeathPensionRes
     Math.max(0, Math.floor(Number.isFinite(input.spouseAge) ? input.spouseAge : 0)),
   );
   const deathByAccident = input.deathByAccident === true;
+  const hasDisabledDependent = input.hasDisabledDependent === true;
+  // Acidente/doença do trabalho OU dependente inválido/deficiente → 100%.
+  const fullQuota = deathByAccident || hasDisabledDependent;
 
-  const quotaRate = deathByAccident
+  const quotaRate = fullQuota
     ? MAX_QUOTA_RATE
     : Math.min(MAX_QUOTA_RATE, FAMILY_QUOTA_RATE + PER_DEPENDENT_QUOTA_RATE * dependents);
   const familyQuota = baseBenefit * FAMILY_QUOTA_RATE;
-  const dependentsQuota = deathByAccident
+  const dependentsQuota = fullQuota
     ? baseBenefit * (MAX_QUOTA_RATE - FAMILY_QUOTA_RATE)
     : baseBenefit * Math.min(
         MAX_QUOTA_RATE - FAMILY_QUOTA_RATE,
