@@ -33,7 +33,7 @@ export const buildRetireeSalarySummaryText = (
 ): string =>
   `Salário de aposentado ${ACTIVE_YEAR}: benefício de ${formatCurrency(grossBenefit)}, IRRF de ${formatCurrency(
     irpf
-  )} e líquido de ${formatCurrency(netMonthly)}${is65OrOlder ? ' (com a isenção de 65 anos ou mais)' : ''}. Simule em calculadorasalariobr.com.br/salario-aposentado`;
+  )} e líquido de ${formatCurrency(netMonthly)}${is65OrOlder ? ' (com a isenção de 65 anos ou mais)' : ''}. Simule em calculadorasalariobr.vercel.app/salario-aposentado`;
 
 const RetireeSalaryView: React.FC = () => {
   const [grossBenefit, setGrossBenefit] = useState<number>(4000);

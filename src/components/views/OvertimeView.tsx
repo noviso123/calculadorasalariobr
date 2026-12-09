@@ -131,7 +131,7 @@ const OvertimeView: React.FC = () => {
           name="description"
           content={`Calcule horas extras 50% e 100%, adicional noturno (52m30s Art. 73 CLT), DSR e reflexos no FGTS, férias e 13º em ${ACTIVE_YEAR}.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/horas-extras" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/horas-extras" />
       </Helmet>
 
       <Schema data={overtimeSchema} />

@@ -71,7 +71,7 @@ export default function TextCaseConverterView() {
           name="description"
           content="Converta textos para maiúsculas, minúsculas, Primeira Letra Maiúscula, Título ou alternado com contador de palavras e caracteres."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/conversor-texto" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/conversor-texto" />
       </Helmet>
 
       <Schema
@@ -80,7 +80,7 @@ export default function TextCaseConverterView() {
           '@type': 'WebApplication',
           name: `Conversor de Texto: Maiúsculas, Minúsculas e Título ${ACTIVE_YEAR}`,
           description: 'Converta textos para maiúsculas, minúsculas, Primeira Letra Maiúscula, Título ou alternado com contador de palavras e caracteres.',
-          url: 'https://calculadorasalariobr.com.br/conversor-texto',
+          url: 'https://calculadorasalariobr.vercel.app/conversor-texto',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}

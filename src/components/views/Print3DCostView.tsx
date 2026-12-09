@@ -317,7 +317,7 @@ const Print3DCostView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/custo-impressao-3d" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/custo-impressao-3d" />
       </Helmet>
 
       <Schema
@@ -326,7 +326,7 @@ const Print3DCostView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/custo-impressao-3d',
+          url: 'https://calculadorasalariobr.vercel.app/custo-impressao-3d',
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'All',
         }}
@@ -369,7 +369,7 @@ const Print3DCostView: React.FC = () => {
               Equipamento: {PRINTER_CATALOG.find((p) => p.id === selectedPrinterId)?.name || 'Impressora 3D'} · Quantidade: {quantity} un. · Tempo est.: {printHours}h{String(printMinutes).padStart(2, '0')}m/un.
             </p>
             <p className="text-[10px] text-slate-500 mt-1 italic">
-              Documento experimental/educativo gerado em calculadorasalariobr.com.br para estudo de custos, formação de preço e análise de margem — não possui valor fiscal.
+              Documento experimental/educativo gerado em calculadorasalariobr.vercel.app para estudo de custos, formação de preço e análise de margem — não possui valor fiscal.
             </p>
           </div>
           <div className="text-right shrink-0">
@@ -621,7 +621,7 @@ const Print3DCostView: React.FC = () => {
                   ...sim,
                 }).summaryText
               }
-              shareUrl="https://calculadorasalariobr.com.br/custo-impressao-3d"
+              shareUrl="https://calculadorasalariobr.vercel.app/custo-impressao-3d"
             />
             <button
               type="button"

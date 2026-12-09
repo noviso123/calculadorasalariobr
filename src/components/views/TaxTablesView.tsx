@@ -82,7 +82,7 @@ const TaxTablesView: React.FC = () => {
         name: `Tabelas ${ACTIVE_YEAR} e Comparativo 2026 × 2027: INSS, IRRF, PIS e MEI`,
         description:
           `Consulte os parâmetros oficiais vigentes de ${ACTIVE_YEAR} (INSS, IRRF Lei 15.270/2025, Seguro-Desemprego, PIS/PASEP e DAS-MEI) e o comparativo completo 2026 × 2027.`,
-        url: 'https://calculadorasalariobr.com.br/tabela-inss-irrf',
+        url: 'https://calculadorasalariobr.vercel.app/tabela-inss-irrf',
         // Leva 2 (coordenador): dateModified no bloco próprio da view —
         // o Layout não emite um segundo WebPage para esta rota.
         dateModified: getRouteDate('/tabela-inss-irrf')?.updatedAt,
@@ -98,7 +98,7 @@ const TaxTablesView: React.FC = () => {
           name="description"
           content={`Consulte as tabelas oficiais de ${ACTIVE_YEAR} (INSS, IRRF Lei 15.270, PIS/PASEP e MEI) e veja o comparativo completo 2026 × 2027.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/tabela-inss-irrf" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/tabela-inss-irrf" />
       </Helmet>
 
       <Schema data={tablesSchema} />
@@ -155,7 +155,7 @@ const TaxTablesView: React.FC = () => {
         <div className="mt-5 pt-4 border-t border-slate-100 flex justify-end">
           <ShareResultActions
             summaryText={`Tabela INSS e IRRF ${ACTIVE_YEAR} (Bruto ${formatCurrency(quickGross)}): INSS ${formatCurrency(quickResult.inss)}\nIRRF ${formatCurrency(quickResult.irpf)}\nFGTS ${formatCurrency(quickResult.fgtsMonthly)}\nLíquido ${formatCurrency(quickResult.finalNetSalary)}`}
-            shareUrl="https://calculadorasalariobr.com.br/tabela-inss-irrf"
+            shareUrl="https://calculadorasalariobr.vercel.app/tabela-inss-irrf"
           />
         </div>
       </section>

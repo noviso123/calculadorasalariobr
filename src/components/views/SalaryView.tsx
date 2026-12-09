@@ -169,8 +169,8 @@ const SalaryView: React.FC = () => {
       {
         '@type': 'BreadcrumbList',
         itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.com.br/' },
-          { '@type': 'ListItem', position: 2, name: `Salário Líquido ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.com.br/' },
+          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.vercel.app/' },
+          { '@type': 'ListItem', position: 2, name: `Salário Líquido ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.vercel.app/' },
         ],
       },
     ],
@@ -184,7 +184,7 @@ const SalaryView: React.FC = () => {
           name="description"
           content={`Simule seu salário líquido CLT em ${ACTIVE_YEAR} com INSS, IRRF, dependentes e descontos. Veja os valores e entenda cada cálculo.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/" />
       </Helmet>
 
       <Schema data={salarySchema} />

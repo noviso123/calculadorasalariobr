@@ -41,7 +41,7 @@ const MealVoucherDailyView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/vale-refeicao-diario" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/vale-refeicao-diario" />
       </Helmet>
 
       <Schema
@@ -50,7 +50,7 @@ const MealVoucherDailyView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/vale-refeicao-diario',
+          url: 'https://calculadorasalariobr.vercel.app/vale-refeicao-diario',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -89,7 +89,7 @@ const MealVoucherDailyView: React.FC = () => {
 
       <ShareResultActions
         summaryText={`VR/VA (${formatCurrency(balance)} para ${businessDaysLeft} dias úteis): Posso gastar ${formatCurrency(sim.dailyLimit)}/dia (${formatCurrency(sim.weeklyLimit)}/semana)`}
-        shareUrl="https://calculadorasalariobr.com.br/vale-refeicao-diario"
+        shareUrl="https://calculadorasalariobr.vercel.app/vale-refeicao-diario"
       />
     </div>
   );

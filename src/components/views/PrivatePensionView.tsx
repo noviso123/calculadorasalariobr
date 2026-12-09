@@ -34,7 +34,7 @@ export const buildPrivatePensionSummaryText = (
     grossBalance
   )} e líquido de ${formatCurrency(
     regressiveNet
-  )} no regime regressivo. Simule em calculadorasalariobr.com.br/aposentadoria-privada`;
+  )} no regime regressivo. Simule em calculadorasalariobr.vercel.app/aposentadoria-privada`;
 
 const REGRESSIVE_LABELS = ['Até 2 anos', 'De 2 a 4 anos', 'De 4 a 6 anos', 'De 6 a 8 anos', 'De 8 a 10 anos', 'Acima de 10 anos'];
 
