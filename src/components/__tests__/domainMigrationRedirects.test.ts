@@ -8,9 +8,16 @@
 //  da forma sem extensão, o arquivo respondia 301 para o domínio novo e o
 //  Google deixou de reconhecer a verificação da propriedade antiga (perdida
 //  entre 15:35 e 18:37 de 09/12), travando a Mudança de endereço. A exceção
-//  é um negative lookahead no source (padrão suportado pelo roteamento da
-//  Vercel); um rewrite serve o arquivo direto (200) no lugar do 308 do
-//  cleanUrls.
+//  é um negative lookahead no source. ATENÇÃO (09/12 17:28 -03):
+//  o `source` do vercel.json segue a sintaxe path-to-regexp, NÃO RegExp
+//  puro — a Vercel REJEITOU o lookahead com grupo aninhado + `$`
+//  (`(?!googleece890db623bd239(\.html)?$)`) no deploy da PR #10
+//  ("invalid `source` pattern"). O lookahead válido é o de PREFIXO:
+//  `(?!googleece890db623bd239)` — as duas formas do arquivo (com e sem
+//  `.html`) começam com o mesmo prefixo, então uma só asserção exclui as
+//  duas; não há grupo aninhado nem `$`, e o formato é o mesmo do lookahead
+//  antigo (só `.html`), que a Vercel já aceitava no deploy da PR #9.
+//  Um rewrite serve o arquivo direto (200) no lugar do 308 do cleanUrls.
 //  Comportamento esperado após o deploy:
 //   - https://calculadorasalariobr.com.br/googleece890db623bd239.html → 308
 //     (cleanUrls, mesmo host) → /googleece890db623bd239 → 200
@@ -77,10 +84,12 @@ describe('FIX 2 — arquivo de verificação do Search Console fora do 301', () 
       expect(rule.destination).toBe(
         'https://calculadorasalariobr.vercel.app/$1',
       );
-      // Negative lookahead: o source não casa o arquivo de verificação,
-      // nem com .html nem sem extensão (forma do cleanUrls).
+      // Negative lookahead de PREFIXO: o source não casa o arquivo de
+      // verificação, nem com .html nem sem extensão (forma do cleanUrls) —
+      // as duas formas começam com o mesmo prefixo. Sem grupo aninhado
+      // nem `$`: a Vercel (path-to-regexp) rejeita `(?!...(\.html)?$)`.
       expect(rule.source).toContain(
-        `(?!${VERIFICATION_FILE.replace('.html', '')}(\\.html)?$`,
+        `(?!${VERIFICATION_FILE.replace('.html', '')})`,
       );
     }
   });
