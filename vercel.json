@@ -9,10 +9,10 @@
       "has": [
         {
           "type": "host",
-          "value": "calculadorasalariobr.vercel.app"
+          "value": "calculadorasalariobr.com.br"
         }
       ],
-      "destination": "https://calculadorasalariobr.com.br/$1",
+      "destination": "https://calculadorasalariobr.vercel.app/$1",
       "statusCode": 301
     },
     {
@@ -23,7 +23,7 @@
           "value": "www.calculadorasalariobr.com.br"
         }
       ],
-      "destination": "https://calculadorasalariobr.com.br/$1",
+      "destination": "https://calculadorasalariobr.vercel.app/$1",
       "statusCode": 301
     },
     {
