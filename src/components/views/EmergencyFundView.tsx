@@ -42,7 +42,7 @@ const EmergencyFundView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/reserva-emergencia" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/reserva-emergencia" />
       </Helmet>
 
       <Schema
@@ -51,7 +51,7 @@ const EmergencyFundView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/reserva-emergencia',
+          url: 'https://calculadorasalariobr.vercel.app/reserva-emergencia',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -107,7 +107,7 @@ const EmergencyFundView: React.FC = () => {
           monthlySavings,
           monthsToGoal: sim.monthsToGoal,
         })}
-            shareUrl="https://calculadorasalariobr.com.br/reserva-emergencia"
+            shareUrl="https://calculadorasalariobr.vercel.app/reserva-emergencia"
           />
         </section>
       </div>

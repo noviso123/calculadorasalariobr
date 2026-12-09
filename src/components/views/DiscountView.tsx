@@ -44,7 +44,7 @@ const DiscountView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/calculadora-desconto" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/calculadora-desconto" />
       </Helmet>
 
       <Schema
@@ -53,7 +53,7 @@ const DiscountView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/calculadora-desconto',
+          url: 'https://calculadorasalariobr.vercel.app/calculadora-desconto',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}
@@ -97,7 +97,7 @@ const DiscountView: React.FC = () => {
           finalPrice: sim.finalPrice,
           saved: sim.saved,
         })}
-        shareUrl="https://calculadorasalariobr.com.br/calculadora-desconto"
+        shareUrl="https://calculadorasalariobr.vercel.app/calculadora-desconto"
       />
     </div>
   );

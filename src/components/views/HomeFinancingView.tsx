@@ -126,7 +126,7 @@ const HomeFinancingView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/financiamento-imobiliario" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/financiamento-imobiliario" />
       </Helmet>
 
       <Schema
@@ -135,7 +135,7 @@ const HomeFinancingView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/financiamento-imobiliario',
+          url: 'https://calculadorasalariobr.vercel.app/financiamento-imobiliario',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -186,7 +186,7 @@ const HomeFinancingView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2.5 print:hidden">
             <ShareResultActions
               summaryText={homeFinancingShare.summaryText}
-              shareUrl="https://calculadorasalariobr.com.br/financiamento-imobiliario"
+              shareUrl="https://calculadorasalariobr.vercel.app/financiamento-imobiliario"
             />
             <button
               type="button"

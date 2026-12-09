@@ -49,7 +49,7 @@ const HourlyRateView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/salario-por-hora" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/salario-por-hora" />
       </Helmet>
 
       <Schema
@@ -58,7 +58,7 @@ const HourlyRateView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/salario-por-hora',
+          url: 'https://calculadorasalariobr.vercel.app/salario-por-hora',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

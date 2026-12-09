@@ -87,7 +87,7 @@ const EmployerCostView: React.FC = () => {
           name="description"
           content={`Estime quanto custa um funcionário CLT em ${ACTIVE_YEAR} no Simples Nacional ou Lucro Presumido (INSS, FGTS, 13º, férias e provisões).`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/custo-funcionario" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/custo-funcionario" />
       </Helmet>
 
       <Schema data={employerSchema} />
@@ -267,7 +267,7 @@ const EmployerCostView: React.FC = () => {
                       benefitsTotal: result.benefitsTotal,
                       totalMonthlyCost: result.totalMonthlyCost,
                     })}
-                    shareUrl="https://calculadorasalariobr.com.br/custo-funcionario"
+                    shareUrl="https://calculadorasalariobr.vercel.app/custo-funcionario"
                   />
                 </div>
               </div>

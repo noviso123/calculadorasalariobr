@@ -24,7 +24,7 @@ export default function MakeMoney2027View() {
           name="description"
           content="Descubra as principais tendências para ganhar dinheiro em 2027 com inteligência artificial, serviços digitais e planejamento financeiro."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/como-ganhar-dinheiro-2027" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/como-ganhar-dinheiro-2027" />
       </Helmet>
 
       <Schema
@@ -33,7 +33,7 @@ export default function MakeMoney2027View() {
           '@type': 'WebApplication',
           name: 'Como Ganhar Dinheiro em 2027: Tendências, IA e Renda Digital',
           description: 'Descubra as principais tendências para ganhar dinheiro em 2027 com inteligência artificial, serviços digitais e planejamento financeiro.',
-          url: 'https://calculadorasalariobr.com.br/como-ganhar-dinheiro-2027',
+          url: 'https://calculadorasalariobr.vercel.app/como-ganhar-dinheiro-2027',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

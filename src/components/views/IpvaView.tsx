@@ -52,7 +52,7 @@ const IpvaView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/simulador-ipva" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/simulador-ipva" />
       </Helmet>
 
       <Schema
@@ -61,7 +61,7 @@ const IpvaView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/simulador-ipva',
+          url: 'https://calculadorasalariobr.vercel.app/simulador-ipva',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -109,7 +109,7 @@ const IpvaView: React.FC = () => {
 
           <ShareResultActions
             summaryText={`Simulador IPVA ${ACTIVE_YEAR}: Veículo ${formatCurrency(fipeValue)} (${ratePercent}%)\nTotal: ${formatCurrency(sim.fullIpva)}\nÀ Vista: ${formatCurrency(sim.cashValue)}`}
-            shareUrl="https://calculadorasalariobr.com.br/simulador-ipva"
+            shareUrl="https://calculadorasalariobr.vercel.app/simulador-ipva"
           />
 
           <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

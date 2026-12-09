@@ -77,7 +77,7 @@ const InssAutonomousView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/inss-autonomo-mei" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/inss-autonomo-mei" />
       </Helmet>
 
       <Schema
@@ -86,7 +86,7 @@ const InssAutonomousView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/inss-autonomo-mei',
+          url: 'https://calculadorasalariobr.vercel.app/inss-autonomo-mei',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

@@ -31,7 +31,7 @@ export default function MakeMoneyOnlineView() {
           name="description"
           content="Simule sua meta de ganhos online por hora e veja caminhos reais para trabalhar pela internet com serviços, conteúdo e vendas."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/como-ganhar-dinheiro-na-internet" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/como-ganhar-dinheiro-na-internet" />
       </Helmet>
 
       <Schema
@@ -40,7 +40,7 @@ export default function MakeMoneyOnlineView() {
           '@type': 'WebApplication',
           name: `Como Ganhar Dinheiro na Internet ${ACTIVE_YEAR}: Guia e Simulador`,
           description: 'Simule sua meta de ganhos online por hora e veja caminhos reais para trabalhar pela internet com serviços, conteúdo e vendas.',
-          url: 'https://calculadorasalariobr.com.br/como-ganhar-dinheiro-na-internet',
+          url: 'https://calculadorasalariobr.vercel.app/como-ganhar-dinheiro-na-internet',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

@@ -106,7 +106,7 @@ const FgtsView: React.FC = () => {
           name="description"
           content={`Calcule quanto a empresa deposita no seu FGTS por mês (8%), projete seu saldo futuro, simule a multa de 40% e veja uma estimativa do Saque-Aniversário ${ACTIVE_YEAR}.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/fgts" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/fgts" />
       </Helmet>
 
       <Schema data={fgtsSchema} />
@@ -249,7 +249,7 @@ const FgtsView: React.FC = () => {
                 <div className="flex flex-col items-center gap-3 pt-4">
                   <ShareResultActions
                     summaryText={shareTexts?.summaryText ?? ''}
-                    shareUrl="https://calculadorasalariobr.com.br/fgts"
+                    shareUrl="https://calculadorasalariobr.vercel.app/fgts"
                   />
                 </div>
               </div>

@@ -112,7 +112,7 @@ const JobOfferCompareView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/trocar-emprego" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/trocar-emprego" />
       </Helmet>
 
       <Schema
@@ -121,7 +121,7 @@ const JobOfferCompareView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/trocar-emprego',
+          url: 'https://calculadorasalariobr.vercel.app/trocar-emprego',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}
@@ -168,7 +168,7 @@ const JobOfferCompareView: React.FC = () => {
           diffMonthlyCash: comp.diffMonthlyCash,
           diffMonthlyTotal: comp.diffMonthly,
         })}
-        shareUrl="https://calculadorasalariobr.com.br/trocar-emprego"
+        shareUrl="https://calculadorasalariobr.vercel.app/trocar-emprego"
       />
 
       <div className="bg-white rounded-3xl border border-slate-200 p-6 space-y-2 shadow-sm">

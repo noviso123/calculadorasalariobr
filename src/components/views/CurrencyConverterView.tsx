@@ -82,7 +82,7 @@ export default function CurrencyConverterView() {
           name="description"
           content="Converta Dólar, Euro, Libra, Iene, Peso e outras moedas para Real com simulação de IOF e taxa personalizada."
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/conversor-moedas" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/conversor-moedas" />
       </Helmet>
 
       <Schema
@@ -91,7 +91,7 @@ export default function CurrencyConverterView() {
           '@type': 'WebApplication',
           name: `Conversor de Moedas ${ACTIVE_YEAR}: Dólar, Euro, Libra e Bitcoin`,
           description: 'Converta Dólar, Euro, Libra, Iene, Peso e outras moedas para Real com simulação de IOF e taxa personalizada.',
-          url: 'https://calculadorasalariobr.com.br/conversor-moedas',
+          url: 'https://calculadorasalariobr.vercel.app/conversor-moedas',
           applicationCategory: 'FinanceApplication',
           operatingSystem: 'All',
         }}

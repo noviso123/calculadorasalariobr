@@ -91,7 +91,7 @@ const ConsignedView: React.FC = () => {
           name="description"
           content={`Descubra sua margem consignável CLT (35% empréstimo + 5% cartão sobre a renda líquida) de acordo com as tabelas de ${ACTIVE_YEAR}.`}
         />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/consignado" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/consignado" />
       </Helmet>
 
       <Schema data={consignedSchema} />

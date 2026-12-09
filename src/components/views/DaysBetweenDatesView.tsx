@@ -63,7 +63,7 @@ const DaysBetweenDatesView: React.FC = () => {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
-        <link rel="canonical" href="https://calculadorasalariobr.com.br/dias-entre-datas" />
+        <link rel="canonical" href="https://calculadorasalariobr.vercel.app/dias-entre-datas" />
       </Helmet>
 
       <Schema
@@ -72,7 +72,7 @@ const DaysBetweenDatesView: React.FC = () => {
           '@type': 'WebApplication',
           name: pageTitle,
           description: pageDesc,
-          url: 'https://calculadorasalariobr.com.br/dias-entre-datas',
+          url: 'https://calculadorasalariobr.vercel.app/dias-entre-datas',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'All',
         }}
@@ -129,7 +129,7 @@ const DaysBetweenDatesView: React.FC = () => {
 
       <ShareResultActions
         summaryText={daysShare.summaryText}
-        shareUrl="https://calculadorasalariobr.com.br/dias-entre-datas"
+        shareUrl="https://calculadorasalariobr.vercel.app/dias-entre-datas"
       />
     </div>
   );
