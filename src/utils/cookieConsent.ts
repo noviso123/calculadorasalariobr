@@ -7,8 +7,11 @@ export const LEGACY_CONSENT_KEY = 'cookie_consent_2026_v2';
 // null e o registro é apagado): o banner reaparece e nada não-essencial
 // é ativado até o visitante consentir novamente — inclusive quem já
 // tinha aceitado. O Consent Mode e o carregador do AdSense em index.html
-// espelham esta versão e devem ser atualizados juntos.
-export const CONSENT_POLICY_VERSION = '2026.4';
+// espelham esta versão e devem ser atualizados juntos. O carregador de
+// GA4/GTM (googleAnalytics.ts) lê a versão via readCookieConsent().
+// Histórico: 2026.5 (09/12/2026) — entrada do Google Analytics 4 e do
+// Google Tag Manager na categoria "Desempenho e Análise".
+export const CONSENT_POLICY_VERSION = '2026.5';
 export const CONSENT_CHANGE_EVENT = 'cookie-consent-change';
 export const OPEN_COOKIE_MODAL_EVENT = 'open-cookie-preferences';
 

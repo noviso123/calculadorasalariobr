@@ -48,6 +48,39 @@ describe('cota familiar (EC 103/2019, art. 23)', () => {
     expect(r.monthlyValue).toBe(3000);
   });
 
+  it('dependente inválido/deficiente → 100% (EC 103/2019, art. 23, § 2º)', () => {
+    // Caso do W5 (Frente 3): base R$ 4.000, 1 dependente inválido → R$ 4.000
+    // (antes o motor devolvia R$ 2.400, 60%, e a view só avisava em rodapé).
+    const r = calculateDeathPension({
+      deceasedBenefit: 4000,
+      dependents: 1,
+      spouseAge: 50,
+      meetsMinimumRequirements: true,
+      hasDisabledDependent: true,
+    });
+    expect(r.quotaRate).toBe(1);
+    expect(r.monthlyValue).toBe(4000);
+    expect(r.perDependentValue).toBe(4000);
+    // Sem o flag, o mesmo caso dá 60% (controle).
+    const control = calculateDeathPension({
+      deceasedBenefit: 4000,
+      dependents: 1,
+      spouseAge: 50,
+      meetsMinimumRequirements: true,
+    });
+    expect(control.monthlyValue).toBe(2400);
+  });
+
+  it('com dependente inválido, a "cota por dependente" é o complemento até 100% (50% da base), não N × 10%', () => {
+    const r = calculateDeathPension({ ...base, dependents: 1, hasDisabledDependent: true });
+    expect(r.familyQuota).toBe(1500);
+    expect(r.dependentsQuota).toBe(1500);
+    expect(r.familyQuota + r.dependentsQuota).toBe(r.monthlyValue);
+    const r3 = calculateDeathPension({ ...base, dependents: 3, hasDisabledDependent: true });
+    expect(r3.dependentsQuota).toBe(1500);
+    expect(r3.monthlyValue).toBe(3000);
+  });
+
   it('no acidente, a "cota por dependente" é o complemento até 100% (50% da base), não N × 10%', () => {
     // W3: a view rotulava essa linha como "1 × 10%" (R$ 300) quando o valor
     // exibido era R$ 1.500 — o rótulo foi corrigido na view; o motor trava
