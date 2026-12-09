@@ -46,7 +46,7 @@ describe('navegação — as 6 fontes de rotas fecham em 111', () => {
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toHaveLength(111);
     for (const loc of locs) {
-      expect(loc.startsWith('https://calculadorasalariobr.com.br')).toBe(true);
+      expect(loc.startsWith('https://calculadorasalariobr.vercel.app')).toBe(true);
     }
     const paths = locs.map((loc) => new URL(loc).pathname);
     expect(sorted(paths)).toEqual(sorted(ALL_ROUTE_SLUGS));
