@@ -454,6 +454,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     bullets: [
       'Fórmula: J = C × i × t (Juros = Capital × Taxa × Tempo).',
       'Comum em cálculos de atraso de boletos, multas contratuais curtas e operações de curto prazo.',
+'Em 3 anos a 1% ao mês, R$ 1.000,00 rendem R$ 360,00 em juros simples e R$ 430,77 em juros compostos.',
     ],
     faqs: [
       {
@@ -463,6 +464,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Juros simples rendem menos que juros compostos?',
         a: 'Para períodos maiores que 1 ciclo (ex.: acima de 1 mês em taxa mensal), os juros compostos sempre crescem mais rápido do que os juros simples.',
+      },
+      {
+        q: 'Quanto rendem R$ 1.000,00 a 1% ao mês em 3 anos: juros simples ou compostos?',
+        a: 'Em juros simples, R$ 360,00 de juros (montante de R$ 1.360,00); em juros compostos, R$ 430,77 (montante de R$ 1.430,77) — uma diferença de R$ 70,77 a favor dos compostos. Nos juros simples, a fórmula é J = C × i × t: o juro é sempre 1% do capital inicial, ou R$ 10,00 por mês, e em 36 meses são 36 × R$ 10,00 = R$ 360,00. Nos juros compostos, o juro de cada mês se soma ao saldo e passa a render também: o montante é R$ 1.000,00 × 1,01³⁶ = R$ 1.430,77, e o juro é R$ 1.430,77 − R$ 1.000,00 = R$ 430,77. No primeiro mês os dois rendem os mesmos R$ 10,00 — a diferença aparece com o tempo, porque nos compostos o juro rende juro.',
       },
     ],
     popularSearches: [
@@ -763,6 +768,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     bullets: [
       'Fórmula do preço final: Preço Original × (1 - Desconto% ÷ 100).',
       'Útil para compras à vista, negociação de dívidas, Black Friday e margem comercial.',
+'Dois descontos de 10% seguidos dão 19% de desconto, e não 20%: R$ 200,00 → R$ 180,00 → R$ 162,00.',
     ],
     faqs: [
       {
@@ -772,6 +778,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'Como saber o percentual de desconto que foi dado na loja?',
         a: 'Divida o valor economizado pelo preço original e multiplique por 100.',
+      },
+      {
+        q: 'Quanto pago por um produto de R$ 200,00 com 10% de desconto e mais 10% na segunda etiqueta?',
+        a: 'R$ 162,00 — e a economia é de R$ 38,00, ou 19%, e não 20%. A conta é passo a passo, porque o segundo desconto incide sobre o valor já reduzido. Passo 1: o primeiro desconto de 10% tira R$ 20,00 de R$ 200,00 (200 × 0,10 = 20), e o preço cai para R$ 180,00. Passo 2: o segundo desconto de 10% incide sobre os R$ 180,00, não sobre os R$ 200,00 originais — 10% de R$ 180,00 são R$ 18,00, e o preço final é R$ 180,00 − R$ 18,00 = R$ 162,00. No total, você economizou R$ 38,00 (R$ 20,00 + R$ 18,00), que são 19% de R$ 200,00. A fórmula é 200 × 0,90 × 0,90 = 200 × 0,81 = R$ 162,00. Descontos sucessivos sempre se multiplicam, nunca se somam.',
       },
     ],
     popularSearches: [
@@ -993,6 +1003,10 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       {
         q: 'A ferramenta funciona para datas muito antigas ou futuras?',
         a: 'Sim, funciona para qualquer data válida no calendário gregoriano.',
+      },
+      {
+        q: 'Como saber se uma data cai em dia útil?',
+        a: 'Descubra primeiro em qual dia da semana a data cai — é o que esta ferramenta faz — e depois confira se é feriado. Dia útil é, em regra, a segunda-feira a sexta-feira que não seja feriado; o sábado conta como dia útil para o pagamento do salário (IN MTE nº 2), mas não conta como dia útil para prazos bancários e processuais. E atenção ao vencimento: se um prazo vence em sábado, domingo ou feriado, ele se prorroga para o próximo dia útil (Código Civil, art. 132, § 1º). Na dúvida sobre um prazo específico, confira a regra do órgão ou do contrato — alguns prazos contam em dias corridos.',
       },
     ],
     popularSearches: [
@@ -1983,7 +1997,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
       {
         q: 'Quais são as faixas da tabela INSS 2027 (projeção)?',
-        a: '7,5% até R$ 1.741,00; 9% de R$ 1.741,01 a R$ 3.059,59; 12% de R$ 3.059,60 a R$ 4.589,40; e 14% de R$ 4.589,41 até o teto de R$ 8.933,23. Acima do teto, o desconto trava em R$ 1.040,96.',
+        a: 'São valores projetados (INPC estimado de 5,40%), aguardando a Portaria MPS/MF de janeiro de 2027: 7,5% até R$ 1.741,00; 9% de R$ 1.741,01 a R$ 3.059,59; 12% de R$ 3.059,60 a R$ 4.589,40; e 14% de R$ 4.589,41 até o teto projetado de R$ 8.933,23. Acima do teto, o desconto travaria em R$ 1.040,96. Se a portaria publicar valores diferentes, valem os oficiais — até lá, use a tabela de 2026.',
       },
       {
         q: 'Quanto desconta de INSS quem ganha R$ 3.000 em 2027 (projeção)?',
@@ -2008,7 +2022,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
     bullets: [
       'Sobre R$ 3.000,00: líquido estimado de 2027 é R$ 2.756,11 (INSS de R$ 243,89, IRRF R$ 0,00); em 2026, R$ 2.751,40 (INSS de R$ 248,60).',
       'O IRRF não muda de 2026 para 2027: a Lei nº 15.270/2025 (isenção até R$ 5.000,00 e redutor até R$ 7.350,00) tem vigência contínua.',
-      'O líquido de 2027 sobe levemente porque as faixas do INSS são reajustadas — o desconto cai um pouco em salários médios.',
+      'O líquido de 2027 subiria levemente porque as faixas do INSS seriam reajustadas pela projeção — o desconto cairia um pouco em salários médios.',
       'Todos os valores de 2027 são projeção (PLOA + INPC estimado de 5,40%) e aguardam decreto e portaria oficiais.',
     ],
     faqs: [
@@ -2022,7 +2036,7 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       },
       {
         q: 'Por que o líquido de 2027 é maior se o teto do INSS subiu?',
-        a: 'Porque as faixas do INSS são reajustadas pelo INPC: a primeira faixa (7,5%) passa a ir até R$ 1.741,00 e a segunda (9%) até R$ 3.059,59. Em salários médios, uma parte maior do salário cai nas faixas de alíquota menor, e o desconto total cai levemente — sobre R$ 3.000,00, de R$ 248,60 para R$ 243,89.',
+        a: 'Porque as faixas do INSS seriam reajustadas pela projeção (INPC estimado de 5,40%): a primeira faixa (7,5%) passaria a ir até R$ 1.741,00 e a segunda (9%) até R$ 3.059,59. Em salários médios, uma parte maior do salário cairia nas faixas de alíquota menor, e o desconto total cairia levemente — sobre R$ 3.000,00, de R$ 248,60 para R$ 243,89.',
       },
       {
         q: 'Posso confiar na simulação de 2027 para negociar salário?',
@@ -2034,6 +2048,186 @@ export const ROUTE_GUIDES: Record<string, RouteGuide> = {
       { to: '/tabela-inss-2027', label: 'Tabela INSS 2027 (Projeção)' },
       { to: '/salario-minimo-2027', label: 'Salário Mínimo 2027 (Projeção)' },
       { to: '/tabela-inss-irrf', label: 'Tabelas INSS e IRRF 2026' },
+    ],
+  },
+  'loas-bpc': {
+    title: 'LOAS/BPC 2026: Quem Tem Direito e Como Pedir o Benefício',
+    summary:
+      'O BPC garante 1 salário mínimo por mês (R$ 1.621,00 em 2026) ao idoso com 65 anos ou mais e à pessoa com deficiência de baixa renda, sem exigir contribuição ao INSS.',
+    bullets: [
+      'Renda familiar por pessoa de até 1/4 do salário mínimo: R$ 405,25 em 2026.',
+      'Não exige contribuição, carência nem tempo de serviço — é assistência social, não aposentadoria.',
+      'O BPC não paga 13º salário e não gera pensão por morte.',
+    ],
+    faqs: [
+      {
+        q: 'Quem tem direito ao BPC/LOAS?',
+        a: 'O idoso com 65 anos ou mais e a pessoa com deficiência de qualquer idade que comprovem não ter meios de se manter nem de ser mantidos pela família. Os dois precisam ter renda familiar por pessoa de até R$ 405,25 em 2026 (1/4 do salário mínimo de R$ 1.621,00) e estar inscritos no CadÚnico atualizado. Na deficiência, o impedimento precisa ser de longo prazo, com efeitos por no mínimo 2 anos.',
+      },
+      {
+        q: 'O BPC tem 13º salário e deixa pensão por morte?',
+        a: 'Não, nas duas perguntas. O BPC paga 12 parcelas por ano, de 1 salário mínimo cada (R$ 1.621,00 em 2026), sem abono anual — não há 13º salário. E o pagamento cessa com a morte do beneficiário (LOAS, art. 21, § 1º): o BPC não gera pensão por morte. É uma diferença central entre o BPC, que é assistência social, e a aposentadoria, que é benefício previdenciário e paga 13º e deixa pensão.',
+      },
+      {
+        q: 'Onde pedir o BPC e o que levar?',
+        a: 'Primeiro inscreva ou atualize a família no CadÚnico no CRAS do município — sem cadastro atualizado não há pedido. Depois faça o pedido gratuito no Meu INSS (aplicativo ou site meu.inss.gov.br), pela Central 135 ou em uma agência do INSS, com CPF e documento com biometria. Na deficiência, leve laudos e exames e o INSS agenda a perícia médica e a avaliação social. Se negado, cabe recurso em 30 dias.',
+      },
+    ],
+    popularSearches: [
+      { to: '/guia/loas-bpc', label: 'Guia: LOAS/BPC 2026' },
+      { to: '/simulador-aposentadoria', label: 'Simulador de Aposentadoria' },
+      { to: '/pensao-por-morte', label: 'Calculadora de Pensão por Morte' },
+      { to: '/', label: 'Calculadora de Salário Líquido' },
+    ],
+  },
+  'salario-aposentado': {
+    title: 'Salário de Aposentado 2026: Trabalhar Depois de Aposentar e o 13º do INSS',
+    summary:
+      'O aposentado pode voltar a trabalhar de carteira assinada e receber salário e benefício juntos. Entenda o desconto do INSS, o IRRF sobre os dois rendimentos e o 13º do aposentado.',
+    bullets: [
+      'Aposentado pode trabalhar de carteira assinada: o salário e o benefício são pagos juntos.',
+      'Não há desconto de INSS sobre a aposentadoria — a contribuição só incide sobre o salário do novo emprego.',
+      'O 13º do aposentado é pago pelo INSS em duas parcelas por ano, no valor do benefício.',
+    ],
+    faqs: [
+      {
+        q: 'Aposentado pode trabalhar de carteira assinada?',
+        a: 'Sim. Quem se aposenta pelo INSS pode voltar a trabalhar com carteira assinada e receber o salário e o benefício ao mesmo tempo. A contribuição ao INSS continua sendo descontada do salário do novo emprego — mas não gera uma nova aposentadoria nem aumenta o benefício: a desaposentação foi vedada pelo Supremo Tribunal Federal. A exceção é a aposentadoria por invalidez: quem se aposenta por incapacidade permanente não pode voltar a trabalhar, sob pena de cancelamento do benefício.',
+      },
+      {
+        q: 'Como funciona o 13º salário do aposentado?',
+        a: 'O aposentado do INSS recebe o 13º todos os anos, no valor do benefício, pago pelo INSS em duas parcelas. O governo costuma antecipar o pagamento, e o calendário varia a cada ano — não há meses fixos: valor e datas são informados pelo INSS no calendário oficial. Quem recebe o piso de R$ 1.621,00 recebe R$ 1.621,00 de 13º no ano, dividido nas duas parcelas. O 13º do benefício não se soma ao 13º do salário de quem continua trabalhando.',
+      },
+      {
+        q: 'O desconto do INSS muda depois de aposentar?',
+        a: 'Sobre a aposentadoria, não há desconto de INSS: a contribuição termina quando o benefício começa, e o valor que cai na conta é o benefício cheio — entre o piso de R$ 1.621,00 e o teto de R$ 8.475,55 em 2026. Sobre o salário de um novo emprego, o desconto continua normal, com a tabela progressiva (7,5% a 14%). O IRRF é calculado separadamente sobre cada rendimento, com isenção até R$ 5.000,00 e redutor até R$ 7.350,00 — e quem tem 65 anos ou mais tem a parcela isenta adicional de R$ 1.903,98 por mês sobre a aposentadoria.',
+      },
+    ],
+    popularSearches: [
+      { to: '/simulador-aposentadoria', label: 'Simulador de Aposentadoria' },
+      { to: '/guia/aposentadoria-2026', label: 'Guia: Aposentadoria 2026' },
+      { to: '/pensao-por-morte', label: 'Calculadora de Pensão por Morte' },
+      { to: '/', label: 'Calculadora de Salário Líquido' },
+    ],
+  },
+  'simulador-aposentadoria': {
+    title: 'Simulador de Aposentadoria 2026: Idade Mínima, Pontos e Valor do Benefício',
+    summary:
+      'Simule em qual regra você se aposenta em 2026 — pontos, idade progressiva ou pedágios — e estime a data e o valor do benefício com os requisitos oficiais do INSS.',
+    bullets: [
+      'Regra dos pontos 2026: 93 pontos (mulher) e 103 pontos (homem), com 30 e 35 anos de contribuição.',
+      'Idade mínima progressiva 2026: 59 anos e 6 meses (mulher) e 64 anos e 6 meses (homem).',
+      'O valor é 60% da média de todos os salários desde julho de 1994, mais 2% por ano acima de 15 ou 20 anos de contribuição.',
+    ],
+    faqs: [
+      {
+        q: 'Qual é a idade mínima para se aposentar em 2026?',
+        a: 'Depende da regra. Na idade mínima progressiva de 2026, são 59 anos e 6 meses para a mulher e 64 anos e 6 meses para o homem, com 30 e 35 anos de contribuição. Na regra permanente, são 62 anos (mulher) e 65 anos (homem), com 15 e 20 anos. No pedágio de 100%, são 57 anos (mulher) e 60 anos (homem); no pedágio de 50% não há idade mínima. Atenção: 59 e 64 anos exatos e 92 e 102 pontos são os valores de 2025, não de 2026.',
+      },
+      {
+        q: 'Como funciona a regra dos pontos em 2026?',
+        a: 'A regra dos pontos soma a idade com o tempo de contribuição, incluindo as frações: meses de idade e meses de contribuição contam proporcionalmente. Em 2026, são necessários 93 pontos para a mulher e 103 pontos para o homem, além de 30 anos de contribuição (mulher) ou 35 anos (homem). Exemplo: uma mulher de 62 anos com 31 anos de contribuição soma 62 + 31 = 93 pontos exatos e se aposenta por essa regra em 2026. A pontuação sobe um ponto por ano — em 2027, a projeção é de 94 e 104 pontos.',
+      },
+      {
+        q: 'Por que a simulação não garante o valor da aposentadoria?',
+        a: 'Porque a simulação é uma estimativa feita com os dados que você informa — idade, tempo de contribuição e média salarial — e não com o seu histórico oficial completo. O valor oficial só sai da simulação do Meu INSS, que lê o seu CNIS com todos os vínculos e salários desde julho de 1994. E mesmo ela não garante o benefício: a concessão depende da análise do requerimento e dos documentos. Antes de pedir, confira o CNIS: vínculos que faltam e salários abaixo do real reduzem o benefício ou derrubam o pedido.',
+      },
+    ],
+    popularSearches: [
+      { to: '/guia/aposentadoria-2026', label: 'Guia: Aposentadoria 2026' },
+      { to: '/guia/tipos-aposentadoria', label: 'Guia: Tipos de Aposentadoria' },
+      { to: '/salario-aposentado', label: 'Salário de Aposentado' },
+      { to: '/', label: 'Calculadora de Salário Líquido' },
+    ],
+  },
+  'pensao-por-morte': {
+    title: 'Pensão por Morte 2026: Quem Tem Direito, Valor e Duração do Benefício',
+    summary:
+      'A pensão por morte é o benefício do INSS pago aos dependentes do segurado que falece. O valor é 50% do benefício mais 10% por dependente, e a duração depende da idade do cônjuge.',
+    bullets: [
+      'Valor: 50% da aposentadoria do segurado mais 10% por dependente, até o limite de 100%.',
+      'Têm direito o cônjuge ou companheiro, os filhos menores de 21 anos (ou inválidos) e, na falta deles, os pais e os irmãos dependentes.',
+      'A duração para o cônjuge depende da idade dele e do tempo de união — pode ser temporária ou vitalícia.',
+    ],
+    faqs: [
+      {
+        q: 'Quem tem direito à pensão por morte?',
+        a: 'Os dependentes do segurado do INSS que falece, em ordem de prioridade: o cônjuge ou companheiro (inclusive em união estável) e os filhos menores de 21 anos ou inválidos de qualquer idade; na falta deles, os pais que comprovem dependência econômica; e, na falta dos pais, os irmãos menores de 21 anos ou inválidos dependentes. O segurado precisa ter qualidade de segurado na data do óbito e 18 contribuições mensais — salvo em acidente de trabalho, doença profissional ou morte por acidente, em que a carência é dispensada.',
+      },
+      {
+        q: 'Qual é o valor da pensão por morte em 2026?',
+        a: 'O valor é uma cota familiar de 50% da aposentadoria que o segurado recebia (ou teria direito a receber), mais 10% por dependente, até 100%. Com um dependente, a pensão é de 60%; com dois, 70%; com três, 80%; com quatro, 90%; com cinco ou mais, 100%. Exemplo: aposentadoria de R$ 3.000,00 com dois dependentes dá 70%, ou R$ 2.100,00 por mês. O valor fica entre o piso de R$ 1.621,00 e o teto de R$ 8.475,55 em 2026, e é dividido igualmente entre os dependentes.',
+      },
+      {
+        q: 'Por quanto tempo o cônjuge recebe a pensão por morte?',
+        a: 'Depende da idade do cônjuge e do tempo de união. Com menos de 2 anos de casamento ou união, ou menos de 18 contribuições do segurado, a pensão dura só 4 meses. Nos demais casos, pela idade do cônjuge: menos de 21 anos, 3 anos; 21 a 26, 6 anos; 27 a 29, 10 anos; 30 a 40, 15 anos; 41 a 43, 20 anos; a partir de 44 anos, vitalícia. Para os filhos, até os 21 anos (ou por toda a vida, se houver invalidez). O pedido é feito no Meu INSS, com a certidão de óbito.',
+      },
+    ],
+    popularSearches: [
+      { to: '/simulador-aposentadoria', label: 'Simulador de Aposentadoria' },
+      { to: '/guia/aposentadoria-2026', label: 'Guia: Aposentadoria 2026' },
+      { to: '/loas-bpc', label: 'LOAS/BPC 2026' },
+      { to: '/', label: 'Calculadora de Salário Líquido' },
+    ],
+  },
+  'aposentadoria-privada': {
+    title: 'Previdência Privada 2026: PGBL ou VGBL, Tabela Regressiva e Como Complementar o INSS',
+    summary:
+      'A previdência privada (PGBL e VGBL) complementa a aposentadoria do INSS com benefício fiscal no Imposto de Renda. A escolha entre os dois planos e entre as tabelas muda quanto você paga de imposto.',
+    bullets: [
+      'PGBL deduz até 12% da renda tributável no Imposto de Renda — mas o imposto no resgate incide sobre o valor total.',
+      'VGBL não deduz nada na declaração, mas o imposto no resgate incide só sobre o rendimento.',
+      'A previdência privada complementa o INSS — não substitui: ela não dá direito à aposentadoria do INSS.',
+    ],
+    faqs: [
+      {
+        q: 'Qual é a diferença entre PGBL e VGBL no Imposto de Renda?',
+        a: 'No PGBL, as contribuições de até 12% da renda tributável anual podem ser deduzidas na declaração completa — mas, no resgate, o Imposto de Renda incide sobre o valor total acumulado (contribuições mais rendimentos). No VGBL, não há dedução nenhuma — mas, no resgate, o imposto incide só sobre o rendimento, e o valor contribuído sai livre de imposto. Por isso o PGBL costuma valer para quem usa o modelo completo e contribui ao INSS, e o VGBL para quem usa o simplificado ou não contribui ao INSS.',
+      },
+      {
+        q: 'Tabela regressiva ou progressiva: qual escolher na previdência privada?',
+        a: 'Na regressiva, a alíquota cai com o tempo: 35% até 2 anos, 30% de 2 a 4, 25% de 4 a 6, 20% de 6 a 8, 15% de 8 a 10 e 10% acima de 10 anos — a melhor opção para quem vai deixar o dinheiro aplicado por muito tempo. Na progressiva, vale a tabela do IR (0% a 27,5% conforme o valor), melhor para resgates pequenos ou para quem se aposenta com renda baixa. A escolha é feita na contratação e, em regra, não pode ser mudada depois.',
+      },
+      {
+        q: 'A previdência privada substitui a aposentadoria do INSS?',
+        a: 'Não. A previdência privada é um complemento: ela paga uma renda extra por cima da aposentadoria do INSS, mas não dá direito a nenhum benefício previdenciário — não conta tempo de contribuição nem dá direito a aposentadoria por idade ou por tempo, nem a pensão por morte do INSS. Quem nunca contribuiu ao INSS e só tem previdência privada não se aposenta: no máximo, terá o BPC/LOAS se cumprir idade, renda e CadÚnico. Primeiro garanta o INSS (ao menos 15 anos para a aposentadoria por idade); depois use a previdência privada para elevar a renda.',
+      },
+    ],
+    popularSearches: [
+      { to: '/simulador-aposentadoria', label: 'Simulador de Aposentadoria' },
+      { to: '/guia/aposentadoria-2026', label: 'Guia: Aposentadoria 2026' },
+      { to: '/juros-compostos', label: 'Simulador de Juros Compostos' },
+      { to: '/irpf-simulador', label: 'Simulador IRPF 2026' },
+    ],
+  },
+  'consignado-aposentado': {
+    title: 'Empréstimo Consignado para Aposentado 2026: Margem de 45%, Taxas e Portabilidade',
+    summary:
+      'O consignado do aposentado do INSS desconta direto do benefício, com margem de 45% e teto de juros definido pelo INSS. Veja quanto você pode comprometer e como trocar de banco pagando menos.',
+    bullets: [
+      'Margem consignável do aposentado: 45% do benefício — 35% para empréstimos, 5% para o cartão consignado (RMC) e 5% para o cartão benefício (RCC).',
+      'A parcela é descontada direto do benefício, antes do valor cair na conta.',
+      'Dá para levar o empréstimo para outro banco com juros menores pela portabilidade, sem multa.',
+    ],
+    faqs: [
+      {
+        q: 'Qual é a margem do empréstimo consignado para aposentado do INSS?',
+        a: 'A margem do aposentado e do pensionista do INSS é de 45% do benefício, em três partes: 35% para empréstimos consignados, 5% para o cartão de crédito consignado (RMC) e 5% para o cartão consignado de benefício (RCC). Exemplo: com um benefício de R$ 3.000,00, a margem total é de R$ 1.350,00 por mês — R$ 1.050,00 para empréstimos, R$ 150,00 para o RMC e R$ 150,00 para o RCC. Não confunda com os 40% do consignado CLT: a do aposentado do INSS é de 45%, com essa composição de 35% + 5% + 5%.',
+      },
+      {
+        q: 'A taxa do consignado do aposentado é menor que a do consignado CLT?',
+        a: 'Em geral, sim. O consignado do INSS tem teto de juros definido pelo Conselho Nacional de Previdência Social (CNPS), e esse teto costuma ficar abaixo das taxas do consignado CLT e muito abaixo das do crédito pessoal sem garantia — porque o desconto é direto do benefício e o risco para o banco é baixo. Mas o teto é um limite máximo, não a taxa que todo banco cobra: cada banco pode oferecer menos, e as taxas variam. Antes de contratar, compare a taxa mensal e o CET em pelo menos três bancos.',
+      },
+      {
+        q: 'Posso levar meu consignado de aposentado para outro banco com juros menores?',
+        a: 'Sim, pela portabilidade de crédito (Resolução CMN/BACEN nº 4.292/2013): você pode transferir o saldo devedor para outro banco com juros menores, sem multa contratual nem cobrança de TAC. O banco novo quita a dívida com o banco antigo e assume o contrato, com a mesma margem consignável — a parcela não pode passar dos 45% do benefício. O pedido é feito no banco que vai receber o empréstimo, que cuida da transferência. Compare o CET total antes de trocar: a portabilidade só vale a pena se a taxa nova for de fato menor.',
+      },
+    ],
+    popularSearches: [
+      { to: '/simulador-aposentadoria', label: 'Simulador de Aposentadoria' },
+      { to: '/salario-aposentado', label: 'Salário de Aposentado' },
+      { to: '/portabilidade-consignado', label: 'Portabilidade de Consignado' },
+      { to: '/consignado', label: 'Consignado CLT' },
     ],
   },
 };

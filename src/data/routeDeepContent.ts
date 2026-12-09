@@ -876,6 +876,10 @@ export const ROUTE_DEEP_CONTENT: Record<string, RouteDeepContent> = {
         heading: 'Por que uma Mesma Data Muda de Dia da Semana a Cada Ano',
         body: 'Como 365 dias divididos por 7 deixam resto 1 (e 366 dias no ano bissexto deixam resto 2), qualquer data fixa avança 1 dia da semana em anos comuns e 2 dias da semana após o dia 29 de fevereiro dos anos bissextos.',
       },
+      {
+        heading: 'Dia da Semana e Prazos: Sábado, Feriado e Prorrogação do Vencimento',
+        body: 'Saber em qual dia da semana cai uma data é o primeiro passo para conferir um prazo — mas não é o único. O sábado conta como dia útil para o pagamento do salário, pela Instrução Normativa nº 2 do MTE: o 5º dia útil do mês inclui o sábado, salvo quando ele cai em feriado. Já para prazos bancários, processuais e da maioria dos contratos, o sábado não é dia útil: só contam segunda a sexta-feira, excluídos os feriados. E há a regra da prorrogação: quando um prazo vence em sábado, domingo ou feriado, o vencimento passa para o próximo dia útil (Código Civil, art. 132, § 1º). Exemplo: uma conta com vencimento no sábado pode ser paga na segunda-feira sem multa por atraso — mas confira o contrato, porque alguns prazos contam em dias corridos e não se prorrogam.',
+      },
     ],
     scenarios: [
       {

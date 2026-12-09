@@ -7,7 +7,10 @@
  *   (`src/config/taxParametersRegistry.ts`): usam o `checkedAt` do registro
  *   (`2026-12-03`), ou seja, a data em que os valores oficiais de 2026
  *   (ou as projeções de 2027) foram conferidos pela última vez.
- * - Demais páginas: `2026-12-08`, data desta revisão Leva 2.
+ * - Demais páginas: `2026-12-08`, data desta revisão Leva 2 — exceto as
+ *   3 rotas de documentos (`/termos`, `/politica-privacidade`,
+ *   `/politica-de-cookies`), revisadas em `2026-12-09` (divulgação GA/GTM
+ *   em Privacidade/Cookies e canônico da migração no §8 dos Termos).
  *
  * Cobertura: as 91 rotas de `routes.txt` SEM data própria. Os 20 guias
  * (`/guia/*`) NÃO entram aqui: cada um já exibe "Atualizado em" e emite
@@ -28,6 +31,9 @@ import { CANONICAL_ORIGIN } from '../utils/siteUrl';
 /** Data desta revisão Leva 2 (08/12/2026), usada nas rotas sem `checkedAt` no registry. */
 export const LEVA2_REVIEW_DATE = '2026-12-08';
 
+/** Data da revisão dos documentos do portal (09/12/2026): GA/GTM em Privacidade/Cookies, canônico da migração no §8 dos Termos. */
+export const DOCS_REVIEW_DATE = '2026-12-09';
+
 export interface RouteDate {
   /** Data ISO (AAAA-MM-DD) da última revisão/conferência do conteúdo. */
   updatedAt: string;
@@ -37,6 +43,7 @@ export interface RouteDate {
 
 const tax = (checkedAt: string, source: string): RouteDate => ({ updatedAt: checkedAt, source });
 const reviewed = (source: string): RouteDate => ({ updatedAt: LEVA2_REVIEW_DATE, source });
+const reviewedOn = (updatedAt: string, source: string): RouteDate => ({ updatedAt, source });
 
 /** As 91 rotas sem data própria (111 de `routes.txt` menos os 20 guias). */
 export const ROUTE_DATES: Record<string, RouteDate> = {
@@ -154,8 +161,8 @@ export const ROUTE_DATES: Record<string, RouteDate> = {
   '/melhores-cartoes-credito': reviewed('Revisão editorial do portal'),
   '/minha-casa-minha-vida': reviewed('Caixa e MCMV'),
   '/orcamento-pessoal': reviewed('Metodologia 50-30-20'),
-  '/politica-de-cookies': reviewed('Documentos do portal'),
-  '/politica-privacidade': reviewed('Documentos do portal'),
+  '/politica-de-cookies': reviewedOn(DOCS_REVIEW_DATE, 'Documentos do portal'),
+  '/politica-privacidade': reviewedOn(DOCS_REVIEW_DATE, 'Documentos do portal'),
   '/porcentagem': reviewed('Matemática comercial'),
   '/preco-de-venda': reviewed('Matemática comercial'),
   '/regra-de-tres': reviewed('Matemática comercial'),
@@ -165,7 +172,7 @@ export const ROUTE_DATES: Record<string, RouteDate> = {
   '/simulador-cdb-lci': reviewed('BACEN e Receita Federal'),
   '/simulador-ipva': reviewed('SEFAZ estaduais'),
   '/sobre': reviewed('Documentos do portal'),
-  '/termos': reviewed('Documentos do portal'),
+  '/termos': reviewedOn(DOCS_REVIEW_DATE, 'Documentos do portal'),
   '/vista-ou-parcelado': reviewed('BACEN e matemática financeira'),
 
   // --- Leva 4 (08/12/2026): universo aposentadoria/pensionista + LOAS/BPC ---
