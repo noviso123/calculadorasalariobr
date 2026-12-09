@@ -1,12 +1,4 @@
 const SALARY_STORAGE_KEY = 'calc_salario_br_saved_gross';
-const HISTORY_STORAGE_KEY = 'calc_salario_br_history_v1';
-
-export interface CalculationHistoryItem {
-  route: string;
-  label: string;
-  grossSalary: number;
-  timestamp: number;
-}
 
 export function getSavedSalary(): number {
   if (typeof window === 'undefined') return 0;
@@ -32,25 +24,3 @@ export function saveSalaryLocally(gross: number): void {
   }
 }
 
-export function getCalculationHistory(): CalculationHistoryItem[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw) as CalculationHistoryItem[];
-    return Array.isArray(parsed) ? parsed.slice(0, 5) : [];
-  } catch {
-    return [];
-  }
-}
-
-export function saveCalculationHistory(item: Omit<CalculationHistoryItem, 'timestamp'>): void {
-  if (typeof window === 'undefined' || !Number.isFinite(item.grossSalary) || item.grossSalary <= 0) return;
-  try {
-    const current = getCalculationHistory().filter((h) => h.route !== item.route || h.grossSalary !== item.grossSalary);
-    const updated: CalculationHistoryItem[] = [{ ...item, timestamp: Date.now() }, ...current].slice(0, 5);
-    window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(updated));
-  } catch {
-    // Ignore storage quota / privacy mode errors
-  }
-}
