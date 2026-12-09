@@ -417,7 +417,7 @@ export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ sum
   const getUrl = useCallback(() => {
     if (shareUrl) return shareUrl;
     if (typeof window !== 'undefined') return window.location.href;
-    return 'https://calculadorasalariobr.com.br/';
+    return 'https://calculadorasalariobr.vercel.app/';
   }, [shareUrl]);
 
   // Fase 3 (H3): registra o resumo in-view no contexto para a barra

@@ -329,7 +329,7 @@ const ROUTES_WITH_OWN_OG = new Set([
 // o Helmet não deduplica meta property entre Layout e view no SSR.
 const ROUTE_OG_IMAGE: Record<string, { image: string; alt: string }> = {
   '/ferias': {
-    image: 'https://calculadorasalariobr.com.br/marketing/feed-ferias.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/feed-ferias.png',
     alt: 'Férias 2026: vender 10 dias ou descansar 30 dias — descubra quanto você ganha a mais',
   },
 };
@@ -341,59 +341,59 @@ const ROUTE_OG_IMAGE: Record<string, { image: string; alt: string }> = {
 // (páginas fora do menu) > imagem padrão do portal.
 const OG_IMAGE_BY_GROUP: Record<NavEntry['group'] | 'institutional', { image: string; alt: string }> = {
   clt: {
-    image: 'https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/feed-clt-pj.png',
     alt: 'Calculadora Salário BR — Salário Líquido, INSS e IRRF',
   },
   benefits: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-beneficios.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-beneficios.png',
     alt: 'Calculadora Salário BR — FGTS, INSS, Seguro-Desemprego e benefícios',
   },
   business: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-financas.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-financas.png',
     alt: 'Calculadora Salário BR — Finanças, crédito e investimentos',
   },
   credit: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-financas.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-financas.png',
     alt: 'Calculadora Salário BR — Finanças, crédito e investimentos',
   },
   investments: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-financas.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-financas.png',
     alt: 'Calculadora Salário BR — Finanças, crédito e investimentos',
   },
   converters: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   math: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   daily: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   veiculos: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   dates: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   saude: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   guides: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-guias.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-guias.png',
     alt: 'Calculadora Salário BR — Guias CLT passo a passo',
   },
   guias: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-guias.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-guias.png',
     alt: 'Calculadora Salário BR — Guias CLT passo a passo',
   },
   institutional: {
-    image: 'https://calculadorasalariobr.com.br/marketing/og-institucional.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-institucional.png',
     alt: 'Calculadora Salário BR — Simuladores gratuitos, sem cadastro',
   },
 };
@@ -408,7 +408,7 @@ const INSTITUTIONAL_ROUTES = new Set([
 
 const DEFAULT_OG_TITLE = `Calculadora Salário BR ${ACTIVE_YEAR} | Salário Líquido, INSS e IRRF`;
 const DEFAULT_OG_DESCRIPTION = `Simule Salário Líquido ${ACTIVE_YEAR}, Férias, 13º, Rescisão, FGTS, PIS, Seguro-Desemprego e IRPF com tabelas oficiais e comparativo 2027.`;
-const OG_IMAGE_URL = 'https://calculadorasalariobr.com.br/marketing/feed-clt-pj.png';
+const OG_IMAGE_URL = 'https://calculadorasalariobr.vercel.app/marketing/feed-clt-pj.png';
 
 interface NavEntry {
   to: string;
@@ -597,10 +597,10 @@ const NavItem = ({
 
 const PERSON_SCHEMA = {
   '@type': 'Person',
-  '@id': 'https://calculadorasalariobr.com.br/sobre#autor',
+  '@id': 'https://calculadorasalariobr.vercel.app/sobre#autor',
   name: 'Jhonatan Satiro',
-  url: 'https://calculadorasalariobr.com.br/sobre',
-  image: 'https://calculadorasalariobr.com.br/images/jhonatan-satiro.jpg',
+  url: 'https://calculadorasalariobr.vercel.app/sobre',
+  image: 'https://calculadorasalariobr.vercel.app/images/jhonatan-satiro.jpg',
   jobTitle:
     'Consultor Credenciado Senior Sistemas | Gestão de Acesso e Segurança, HCM e Desenvolvimento LSP, Java e Javascript',
   description:
@@ -621,16 +621,16 @@ const buildGlobalOrgSchema = (pathname: string) => ({
     {
       '@type': 'WebSite',
       name: `Calculadora Salário BR ${ACTIVE_YEAR}`,
-      url: 'https://calculadorasalariobr.com.br/',
+      url: 'https://calculadorasalariobr.vercel.app/',
       inLanguage: 'pt-BR',
       description: `Portal completo de simuladores trabalhistas e tributários ${ACTIVE_YEAR}: Salário Líquido, INSS, IRRF Lei 15.270, Férias, 13º, Rescisão, FGTS, Horas Extras, PIS/PASEP e CLT vs PJ.`,
     },
     {
       '@type': 'Organization',
       name: 'Calculadora Salário BR',
-      url: 'https://calculadorasalariobr.com.br/',
-      logo: 'https://calculadorasalariobr.com.br/icon-512.png',
-      founder: { '@id': 'https://calculadorasalariobr.com.br/sobre#autor' },
+      url: 'https://calculadorasalariobr.vercel.app/',
+      logo: 'https://calculadorasalariobr.vercel.app/icon-512.png',
+      founder: { '@id': 'https://calculadorasalariobr.vercel.app/sobre#autor' },
     },
     ...(pathname === '/sobre' ? [PERSON_SCHEMA] : []),
   ],
@@ -831,13 +831,13 @@ const Layout: React.FC = () => {
                   '@type': 'ListItem',
                   position: 1,
                   name: 'Início',
-                  item: 'https://calculadorasalariobr.com.br/',
+                  item: 'https://calculadorasalariobr.vercel.app/',
                 },
                 {
                   '@type': 'ListItem',
                   position: 2,
                   name: ROUTE_BREADCRUMBS[location.pathname].title,
-                  item: `https://calculadorasalariobr.com.br${location.pathname}`,
+                  item: `https://calculadorasalariobr.vercel.app${location.pathname}`,
                 },
               ],
             })}
