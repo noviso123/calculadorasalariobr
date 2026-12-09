@@ -6,6 +6,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import App, { preloadViewForPath } from './App';
 import { isAnalyticsAllowed, subscribeCookieConsent } from './utils/cookieConsent';
+import GoogleAnalytics from './components/GoogleAnalytics';
 import './index.css';
 
 const ConsentAwareTelemetry: React.FC = () => {
@@ -67,6 +68,7 @@ const appTree = (
       <BrowserRouter>
         <App />
         <ConsentAwareTelemetry />
+        <GoogleAnalytics />
       </BrowserRouter>
     </HelmetProvider>
   </React.StrictMode>
