@@ -109,6 +109,15 @@ describe('conteúdo estático da página /pensao-por-morte (W3)', () => {
     expect(viewSource).toContain('100% do benefício do falecido');
   });
 
+  it('a exceção do dependente inválido/deficiente é modelada (checkbox + 100%), não só avisada em rodapé', () => {
+    // W5 (Frente 3): antes o motor ignorava o caso e a view dizia que "esta
+    // estimativa não cobre esse caso". Agora há checkbox e o motor aplica 100%.
+    expect(viewSource).toContain('hasDisabledDependent');
+    expect(viewSource).toContain('Há dependente inválido ou com deficiência intelectual, mental ou grave');
+    expect(viewSource).toContain('Dependente inválido/deficiente — complemento até 100%');
+    expect(viewSource).not.toContain('esta estimativa não cobre');
+  });
+
   it('a tabela de duração na página é a vigente (Portaria ME 424/2020): vitalícia aos 45, 3 anos até os 21', () => {
     expect(viewSource).toContain('Menos de 22 anos');
     expect(viewSource).toContain('45 anos ou mais');
