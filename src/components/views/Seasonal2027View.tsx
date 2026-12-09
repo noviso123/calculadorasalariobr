@@ -132,7 +132,7 @@ const Seasonal2027View: React.FC<Props> = ({ mode }) => {
         ['Desconto máx. INSS 2026', formatCurrency(PARAMS_2026.inssMaxContribution)],
         ['Desconto máx. INSS 2027 (projeção)', formatCurrency(PARAMS_2027.inssMaxContribution)],
         ['Isenção mensal IRRF 2026', formatCurrency(PARAMS_2026.irExemptionLimit)],
-        ['Isenção mensal IRRF 2027', formatCurrency(PARAMS_2027.irExemptionLimit)],
+        ['Isenção mensal IRRF 2027 (oficial, Lei nº 15.270/2025)', formatCurrency(PARAMS_2027.irExemptionLimit)],
         ['DAS-MEI serviços 2026', formatCurrency(PARAMS_2026.meiDas.services)],
         ['DAS-MEI serviços 2027 (projeção)', formatCurrency(PARAMS_2027.meiDas.services)],
       ],
@@ -149,6 +149,8 @@ const Seasonal2027View: React.FC<Props> = ({ mode }) => {
         <meta property="og:title" content={meta.title} />
         <meta property="og:description" content={meta.description} />
         <meta property="og:url" content={canonicalUrl} />
+        <meta name="twitter:title" content={meta.title} />
+        <meta name="twitter:description" content={meta.description} />
         <link rel="canonical" href={canonicalUrl} />
       </Helmet>
 

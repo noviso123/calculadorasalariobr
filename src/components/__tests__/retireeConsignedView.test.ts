@@ -52,8 +52,11 @@ describe('texto de compartilhamento (inline na view)', () => {
     const text = buildRetireeConsignedSummaryText(result);
     expect(text).toContain('R$ 3.000,00');
     expect(text).toContain('Margem empréstimo (35%): R$ 1.050,00');
-    expect(text).toContain('Margem cartão de crédito (5%): R$ 150,00');
-    expect(text).toContain('Margem cartão benefício (5%): R$ 150,00');
+    // W6 A5 (revisão 09/12/2026): RMC e RCC com novas averbações suspensas
+    // pelo TCU (Acórdãos 1.094/2026 e 2.799/2026) — só os 35% estão
+    // contratáveis; os rótulos do holerite mostram a suspensão.
+    expect(text).toContain('Margem cartão de crédito (5% — suspenso pelo TCU): R$ 150,00');
+    expect(text).toContain('Margem cartão benefício (5% — suspenso pelo TCU): R$ 150,00');
     expect(text).toContain('Parcela máxima: R$ 1.050,00');
     expect(text).toContain('Valor liberado estimado: R$ 10.000,00');
     expect(text).toContain('48x de');

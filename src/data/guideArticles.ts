@@ -70,7 +70,14 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     updatedIso: '2026-12-06',
     calculatorTo: '/',
     calculatorLabel: 'Abrir Calculadora de Salário Líquido 2026',
-    relatedLinks: [{ to: '/guia/jovem-aprendiz', label: 'Guia: Jovem Aprendiz' }],
+    relatedLinks: [
+      { to: '/guia/jovem-aprendiz', label: 'Guia: Jovem Aprendiz' },
+      // W7 F5-2 (revisão 09/12/2026): /guia/consignado-clt, /guia/pis-pasep-2026
+      // e /guia/salario-familia só tinham o índice /guias como link de conteúdo.
+      { to: '/guia/consignado-clt', label: 'Guia: Consignado CLT 2026' },
+      { to: '/guia/pis-pasep-2026', label: 'Guia: PIS/PASEP 2026' },
+      { to: '/guia/salario-familia', label: 'Guia: Salário-Família 2026' },
+    ],
   faqs: [
     {
       q: 'Qual é a ordem certa do cálculo do salário líquido?',
@@ -362,7 +369,15 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     updatedIso: '2026-12-06',
     calculatorTo: '/rescisao',
     calculatorLabel: 'Abrir Calculadora de Rescisão CLT',
-    relatedLinks: [{ to: '/guia/jovem-aprendiz', label: 'Guia: Jovem Aprendiz' }],
+    relatedLinks: [
+      { to: '/guia/jovem-aprendiz', label: 'Guia: Jovem Aprendiz' },
+      // W7 F5-1/F5-2 (revisão 09/12/2026): /pensao-alimenticia só tinha o
+      // chrome como link de conteúdo; /guia/aviso-previo só tinha o índice
+      // /guias; /aviso-previo só tinha o CTA do próprio guia.
+      { to: '/pensao-alimenticia', label: 'Pensão Alimentícia' },
+      { to: '/guia/aviso-previo', label: 'Guia: Aviso Prévio 2026' },
+      { to: '/aviso-previo', label: 'Aviso Prévio' },
+    ],
   faqs: [
     {
       q: 'O que recebo na dispensa sem justa causa?',
@@ -432,7 +447,7 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
       { label: 'Lei nº 12.506/2011 (Aviso Prévio Proporcional)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12506.htm' },
       { label: 'Lei nº 8.036/1990 (FGTS — multa de 40%/20% e saque, arts. 18 e 20)', url: 'https://www.planalto.gov.br/ccivil_03/leis/l8036consol.htm' },
       { label: 'Ministério do Trabalho e Emprego (Seguro-Desemprego)', url: 'https://www.gov.br/trabalho-e-emprego/pt-br' },
-      { label: 'IN RFB nº 1.500/2014 — normas gerais do IRPF (arts. 13 e 56)', url: 'http://normas.receita.fazenda.gov.br/sijut2consulta/link.action?visao=anotado&idAto=57670' },
+      { label: 'IN RFB nº 1.500/2014 — normas gerais do IRPF (arts. 13 e 56)', url: 'https://normas.receita.fazenda.gov.br/sijut2consulta/link.action?visao=anotado&idAto=57670' },
     ],
   },
   'horas-extras-dsr': {
@@ -762,6 +777,9 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
     relatedLinks: [
       { to: '/guia/salario-liquido-2026', label: 'Guia: Salário Líquido 2026' },
       { to: '/tabela-inss-irrf', label: 'Tabelas INSS e IRRF 2026' },
+      // W7 F5-2 (revisão 09/12/2026): /guia/plr só tinha o índice /guias
+      // como link de conteúdo — a tributação da PLR é tema do IRPF.
+      { to: '/guia/plr', label: 'Guia: PLR 2026' },
     ],
     faqs: [
       {
@@ -815,19 +833,10 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
         ],
       },
       {
-        heading: '5. Tabela por faixa salarial 2026: quanto sobra do bruto ao líquido',
+        heading: '5. Quanto sobra do bruto ao líquido: veja a tabela no guia de salário líquido',
         paragraphs: [
-          'A tabela considera um trabalhador sem dependentes, sem horas extras, sem adicionais e sem descontos opcionais, para isolar o efeito do INSS e do IRRF. Os valores são os mesmos do guia de salário líquido, conferidos com as tabelas oficiais de 2026: INSS com teto de R$ 8.475,55 e desconto máximo de R$ 988,09; IRRF com isenção até R$ 5.000,00 e redutor até R$ 7.350,00.',
-          'R$ 1.621,00 (salário mínimo) — INSS R$ 121,58 · IRRF R$ 0,00 · Líquido R$ 1.499,42.',
-          'R$ 2.000,00 — INSS R$ 155,69 · IRRF R$ 0,00 · Líquido R$ 1.844,31.',
-          'R$ 3.000,00 — INSS R$ 248,60 · IRRF R$ 0,00 · Líquido R$ 2.751,40.',
-          'R$ 4.000,00 — INSS R$ 368,60 · IRRF R$ 0,00 · Líquido R$ 3.631,40.',
-          'R$ 5.000,00 — INSS R$ 501,51 · IRRF R$ 0,00 · Líquido R$ 4.498,49.',
-          'R$ 6.000,00 — INSS R$ 641,51 · IRRF R$ 385,10 · Líquido R$ 4.973,39.',
-          'R$ 7.000,00 — INSS R$ 781,51 · IRRF R$ 754,74 · Líquido R$ 5.463,75.',
-          'R$ 8.000,00 — INSS R$ 921,51 · IRRF R$ 1.037,85 · Líquido R$ 6.040,64.',
-          'R$ 10.000,00 — INSS R$ 988,09 · IRRF R$ 1.569,55 · Líquido R$ 7.442,36.',
-          'Três leituras merecem atenção. O IRRF é zero até R$ 5.000,00, mas entre R$ 5.000,00 e R$ 6.000,00 o líquido cresce só R$ 474,90, porque o IRRF salta de zero para R$ 385,10. Acima de R$ 8.475,55, o INSS trava em R$ 988,09 e todo aumento do rendimento é tributado só pelo IRRF. A carga total (INSS + IRRF) é de 8,29% em R$ 3.000,00, 10,03% em R$ 5.000,00, 17,11% em R$ 6.000,00 e 25,58% em R$ 10.000,00.',
+          'A retenção mensal do IRRF só faz sentido junto com o INSS: o líquido é o bruto menos os dois descontos, e a tabela por faixa salarial mostra os três valores lado a lado para cada salário — de R$ 1.621,00 a R$ 10.000,00 — com um trabalhador sem dependentes, sem horas extras, sem adicionais e sem descontos opcionais. A tabela completa, com a leitura de cada faixa (o salto do IRRF entre R$ 5.000,00 e R$ 6.000,00, o travamento do INSS no teto de R$ 8.475,55 e a carga total por salário), está no guia /guia/salario-liquido-2026, seção 4. Um número para guardar: com R$ 5.000,00 de bruto, o líquido é R$ 4.498,49 — INSS de R$ 501,51 e IRRF de R$ 0,00, porque o redutor zera o imposto exatamente no limite da isenção.',
+          'Aqui, o que importa para o IRPF é o mecanismo: até R$ 5.000,00 de rendimento mensal não há IRRF na folha; entre R$ 5.000,01 e R$ 7.350,00 o redutor reduz o imposto gradualmente; acima de R$ 7.350,00 vale a tabela cheia. As seções 6 e 7 mostram esse mecanismo funcionando em dois exemplos resolvidos — R$ 6.000,00 sem dependentes e R$ 8.000,00 com 2 dependentes.',
         ],
       },
       {
@@ -919,7 +928,7 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
       },
       {
         q: 'Posso antecipar o saque-aniversário?',
-        a: 'Sim, é uma operação de crédito com os saques futuros como garantia. Até 31/10/2026 era possível antecipar até 5 saques; a partir de 01/11/2026, o limite é de até 3 saques, com cada parcela entre R$ 100,00 e R$ 500,00 e uma contratação por ano. Os juros são do banco e variam.',
+        a: 'Sim, é uma operação de crédito com os saques futuros como garantia. Até 31 de março de 2027, é possível antecipar até 5 saques; a partir de 1º de abril de 2027, o limite previsto é de até 3 saques — a Resolução CCFGTS nº 1.165/2026 adiou o corte, que estava previsto para 01/11/2026. Cada parcela fica entre R$ 100,00 e R$ 500,00 e só é permitida uma contratação por ano. Os juros são do banco e variam.',
       },
       {
         q: 'Como volto para o saque-rescisão?',
@@ -976,8 +985,8 @@ export const GUIDE_ARTICLES: Record<GuideArticleSlug, GuideArticleData> = {
         heading: '6. Antecipação do saque-aniversário: o empréstimo com os saques futuros como garantia',
         paragraphs: [
           'A antecipação é uma operação de crédito: o trabalhador contrata um empréstimo no banco usando como garantia o direito de receber os saques-aniversário dos próximos anos. O banco antecipa os valores e desconta os saques futuros quando eles forem liberados. É uma forma de transformar os saques dos próximos anos em dinheiro agora — pagando juros por isso.',
-          'As regras de 2026, definidas pela Resolução CCFGTS nº 1.130/2025 e operadas pela Caixa, são: até 31 de outubro de 2026, era possível antecipar até 5 saques-aniversário; a partir de 1º de novembro de 2026, o limite é de até 3 saques. Cada parcela antecipada deve ficar entre R$ 100,00 e R$ 500,00, e só é permitida uma contratação por ano, condicionada à quitação da antecipação vigente. Os juros são definidos por cada banco e variam — não há uma taxa única — por isso vale comparar antes de contratar.',
-          'Exemplo: com saldo de R$ 12.000,00, o saque anual é de R$ 2.950,00. Antecipar 3 saques daria R$ 8.850,00 brutos, antes dos juros do banco — mas cada parcela antecipada é limitada a R$ 500,00, então o valor efetivo antecipado segue o limite por parcela da operação contratada. O valor que chega na conta é o valor antecipado menos os juros e encargos do empréstimo. Como a garantia são os saques futuros, o trabalhador que antecipa fica sem os saques anuais até quitar a operação.',
+          'As regras de 2026, definidas pela Resolução CCFGTS nº 1.130/2025 e operadas pela Caixa, são: até 31 de março de 2027, é possível antecipar até 5 saques-aniversário; a partir de 1º de abril de 2027, o limite previsto é de até 3 saques — a Resolução CCFGTS nº 1.165/2026 (29/10/2026) adiou o corte, que estava previsto para 1º de novembro de 2026. Cada parcela antecipada deve ficar entre R$ 100,00 e R$ 500,00, e só é permitida uma contratação por ano, condicionada à quitação da antecipação vigente. Os juros são definidos por cada banco e variam — não há uma taxa única — por isso vale comparar antes de contratar.',
+          'Exemplo: com saldo de R$ 12.000,00, o saque anual é de R$ 2.950,00. Antecipar 3 saques daria, em tese, R$ 8.850,00 brutos — mas cada parcela antecipada é limitada a R$ 500,00, então o valor máximo efetivo é de 3 × R$ 500,00 = R$ 1.500,00 (e de 5 × R$ 500,00 = R$ 2.500,00 até 31 de março de 2027, enquanto o limite for de 5 saques). O valor que chega na conta é o valor antecipado menos os juros e encargos do empréstimo. Como a garantia são os saques futuros, o trabalhador que antecipa fica sem os saques anuais até quitar a operação.',
         ],
       },
       {

@@ -50,6 +50,7 @@ const DeathPensionView: React.FC = () => {
   const [spouseAge, setSpouseAge] = useState(0);
   const [meetsMinimumRequirements, setMeetsMinimumRequirements] = useState(true);
   const [deathByAccident, setDeathByAccident] = useState(false);
+  const [hasDisabledDependent, setHasDisabledDependent] = useState(false);
 
   const result = useMemo(() => {
     if (deceasedBenefit <= 0) return null;
@@ -59,8 +60,9 @@ const DeathPensionView: React.FC = () => {
       spouseAge,
       meetsMinimumRequirements,
       deathByAccident,
+      hasDisabledDependent,
     });
-  }, [deceasedBenefit, dependents, spouseAge, meetsMinimumRequirements, deathByAccident]);
+  }, [deceasedBenefit, dependents, spouseAge, meetsMinimumRequirements, deathByAccident, hasDisabledDependent]);
 
   const { registerSimulation, clearSimulation } = useSimulationShare();
 
@@ -101,6 +103,8 @@ const DeathPensionView: React.FC = () => {
         <meta property="og:type" content="website" />
         <meta property="og:title" content={DEATH_PENSION_PAGE_TITLE} />
         <meta property="og:description" content={DEATH_PENSION_PAGE_DESCRIPTION} />
+        <meta name="twitter:title" content={DEATH_PENSION_PAGE_TITLE} />
+        <meta name="twitter:description" content={DEATH_PENSION_PAGE_DESCRIPTION} />
         <meta property="og:url" content={canonicalUrl} />
         <link rel="canonical" href={canonicalUrl} />
       </Helmet>
@@ -126,8 +130,9 @@ const DeathPensionView: React.FC = () => {
         </h1>
         <p className="text-slate-600 text-sm sm:text-base max-w-3xl leading-relaxed">
           Quando um segurado do INSS falece, os dependentes têm direito à pensão por morte. O valor é uma cota
-          familiar de 50% do benefício do falecido, mais 10% por dependente — e a duração para o cônjuge depende da
-          idade. Todos os valores desta página são estimativas.
+          familiar de 50% do benefício do falecido, mais 10% por dependente — e 100% em caso de morte por
+          acidente/doença do trabalho ou de dependente inválido ou com deficiência. A duração para o cônjuge
+          depende da idade. Todos os valores desta página são estimativas.
         </p>
         <p className="text-xs text-slate-500">Atualizado em {DEATH_PENSION_UPDATED_AT}</p>
       </header>
@@ -190,6 +195,17 @@ const DeathPensionView: React.FC = () => {
                 Morte por acidente de qualquer natureza ou doença profissional/do trabalho (valor de 100%)
               </span>
             </label>
+            <label className="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-indigo-100 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={hasDisabledDependent}
+                onChange={(e) => setHasDisabledDependent(e.target.checked)}
+                className="h-4 w-4 accent-indigo-600 rounded mt-0.5"
+              />
+              <span className="text-xs font-bold text-slate-700 leading-snug">
+                Há dependente inválido ou com deficiência intelectual, mental ou grave (valor de 100%)
+              </span>
+            </label>
             <button
               type="submit"
               className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg transition-all text-lg"
@@ -238,7 +254,9 @@ const DeathPensionView: React.FC = () => {
                   label={
                     deathByAccident
                       ? 'Acidente/doença do trabalho — complemento até 100%'
-                      : `Cotas por dependente (${result.dependents} × ${Math.round(PER_DEPENDENT_QUOTA_RATE * 100)}%)`
+                      : hasDisabledDependent
+                        ? 'Dependente inválido/deficiente — complemento até 100%'
+                        : `Cotas por dependente (${result.dependents} × ${Math.round(PER_DEPENDENT_QUOTA_RATE * 100)}%)`
                   }
                   value={result.dependentsQuota}
                   informational
@@ -270,8 +288,8 @@ const DeathPensionView: React.FC = () => {
                 )}
                 <p className="text-xs text-slate-500 leading-relaxed pt-2">
                   Exceção: se houver dependente inválido ou com deficiência intelectual, mental ou grave, a pensão
-                  é de 100% do benefício do falecido (EC nº 103/2019, art. 23, § 2º) — esta estimativa não cobre
-                  esse caso; confirme o valor no INSS.
+                  é de 100% do benefício do falecido (EC nº 103/2019, art. 23, § 2º) — marque a opção acima para
+                  aplicar essa exceção à estimativa.
                 </p>
                 <p className="text-xs text-slate-500 leading-relaxed pt-2">
                   Estimativa informativa: o valor oficial é calculado pelo INSS com o histórico completo do

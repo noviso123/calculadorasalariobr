@@ -92,6 +92,8 @@ const PrivatePensionView: React.FC = () => {
         <meta property="og:type" content="website" />
         <meta property="og:title" content={pageTitle} />
         <meta property="og:description" content={pageDesc} />
+        <meta name="twitter:title" content={pageTitle} />
+        <meta name="twitter:description" content={pageDesc} />
         <meta property="og:url" content={canonicalUrl} />
         <link rel="canonical" href={canonicalUrl} />
       </Helmet>
@@ -357,7 +359,7 @@ const PrivatePensionView: React.FC = () => {
             Lei nº 11.053/2004, art. 1º — tabela regressiva definitiva (35% a 10% conforme o prazo de acumulação):{' '}
             <a
               className="text-blue-600 hover:underline break-all"
-              href="http://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11053.htm"
+              href="https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11053.htm"
               target="_blank"
               rel="noreferrer"
             >

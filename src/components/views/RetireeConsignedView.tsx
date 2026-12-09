@@ -30,8 +30,8 @@ export function buildRetireeConsignedSummaryText(result: RetireeConsignedResult)
     `Consignado INSS ${ACTIVE_YEAR} — simulação informativa`,
     `Benefício líquido: ${formatCurrency(result.netBenefit)}`,
     `Margem empréstimo (35%): ${formatCurrency(result.loanMargin)}`,
-    `Margem cartão de crédito (5%): ${formatCurrency(result.creditCardMargin)}`,
-    `Margem cartão benefício (5%): ${formatCurrency(result.benefitCardMargin)}`,
+    `Margem cartão de crédito (5% — suspenso pelo TCU): ${formatCurrency(result.creditCardMargin)}`,
+    `Margem cartão benefício (5% — suspenso pelo TCU): ${formatCurrency(result.benefitCardMargin)}`,
     `Parcela máxima: ${formatCurrency(result.maxInstallment)}`,
     `Valor liberado estimado: ${formatCurrency(result.releasedAmount)} em ${result.termMonths}x de ${formatCurrency(result.installment)}`,
     `Total estimado: ${formatCurrency(result.totalPaid)}`,
@@ -75,9 +75,9 @@ const RetireeConsignedView: React.FC = () => {
       net: result.netBenefit,
       rows: [
         ['Margem empréstimo (35%)', formatCurrency(result.loanMargin)],
-        ['Margem cartão de crédito (5%)', formatCurrency(result.creditCardMargin)],
-        ['Margem cartão benefício (5%)', formatCurrency(result.benefitCardMargin)],
-        ['Margem total (45%)', formatCurrency(result.totalMargin)],
+        ['Margem cartão de crédito (5% — suspenso pelo TCU)', formatCurrency(result.creditCardMargin)],
+        ['Margem cartão benefício (5% — suspenso pelo TCU)', formatCurrency(result.benefitCardMargin)],
+        ['Margem total (45% — 35% + 10% suspenso pelo TCU)', formatCurrency(result.totalMargin)],
         ...(result.committedInstallment > 0
           ? [['Parcela já comprometida', formatCurrency(result.committedInstallment)] as [string, string]]
           : []),
@@ -107,6 +107,8 @@ const RetireeConsignedView: React.FC = () => {
         <meta property="og:type" content="website" />
         <meta property="og:title" content={RETIREE_CONSIGNED_PAGE_TITLE} />
         <meta property="og:description" content={RETIREE_CONSIGNED_PAGE_DESCRIPTION} />
+        <meta name="twitter:title" content={RETIREE_CONSIGNED_PAGE_TITLE} />
+        <meta name="twitter:description" content={RETIREE_CONSIGNED_PAGE_DESCRIPTION} />
         <meta property="og:url" content={canonicalUrl} />
         <link rel="canonical" href={canonicalUrl} />
       </Helmet>
@@ -297,9 +299,11 @@ const RetireeConsignedView: React.FC = () => {
             Contratos assinados durante a vigência da MP mantêm as condições originais.
           </p>
           <p>
-            <strong>Cartão consignado suspenso.</strong> Mesmo com a margem dos cartões existindo, as novas
-            contratações de cartão de crédito consignado estão suspensas por decisão do Tribunal de Contas da União
-            (TCU). Antes de contratar qualquer cartão, confirme a situação no Meu INSS.
+            <strong>Cartões consignados suspensos.</strong> Mesmo com a margem dos cartões existindo, as novas
+            contratações de cartão de crédito consignado (RMC) e de cartão consignado de benefício (RCC) estão
+            suspensas por decisão do Tribunal de Contas da União (TCU) — Acórdãos 1.094/2026 e 2.799/2026.
+            Na prática, só os 35% do empréstimo estão contratáveis hoje. Antes de contratar qualquer cartão,
+            confirme a situação no Meu INSS.
           </p>
           <p>
             <strong>Prazo e juros têm teto.</strong> O prazo máximo do consignado do INSS é de {MAX_TERM_MONTHS}{' '}

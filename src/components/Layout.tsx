@@ -30,7 +30,7 @@ import AdUnit from './AdUnit';
 import { ADSENSE_SLOTS } from '../config/adSlots';
 import CookieConsent from './CookieConsent';
 import { useViewport } from '../hooks/useViewport';
-import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE, PIS_INCOME_LIMIT, PIS_MAX_VALUE } from '../config/taxConstants';
+import { ACTIVE_YEAR, INSS_CEILING, MINIMUM_WAGE, PIS_INCOME_LIMIT } from '../config/taxConstants';
 import { CANONICAL_ORIGIN } from '../utils/siteUrl';
 import { TOTAL_CALCULADORAS, TOTAL_GUIAS } from '../config/siteMetrics';
 import { useTaxRuntime } from '../context/TaxRuntimeContext';
@@ -133,6 +133,16 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
   '/guia/aposentadoria-invalidez': { category: 'Guias', title: 'Guia: Aposentadoria por Invalidez' },
   '/guia/aposentadoria-pcd': { category: 'Guias', title: 'Guia: Aposentadoria PCD' },
   '/guia/loas-bpc': { category: 'Guias', title: 'Guia: LOAS / BPC' },
+  '/guia/aposentadoria-2026': { category: 'Guias', title: 'Guia: Aposentadoria 2026' },
+  '/guia/aviso-previo': { category: 'Guias', title: 'Guia: Aviso Prévio 2026' },
+  '/guia/consignado-clt': { category: 'Guias', title: 'Guia: Consignado CLT 2026' },
+  '/guia/custo-funcionario-clt': { category: 'Guias', title: 'Guia: Custo de Funcionário CLT' },
+  '/guia/fgts-saque-aniversario': { category: 'Guias', title: 'Guia: FGTS Saque-Aniversário 2026' },
+  '/guia/irpf-2026': { category: 'Guias', title: 'Guia: IRPF 2026' },
+  '/guia/pis-pasep-2026': { category: 'Guias', title: 'Guia: PIS/PASEP 2026' },
+  '/guia/plr': { category: 'Guias', title: 'Guia: PLR 2026' },
+  '/guia/salario-familia': { category: 'Guias', title: 'Guia: Salário-Família 2026' },
+  '/guia/seguro-desemprego': { category: 'Guias', title: 'Guia: Seguro-Desemprego 2026' },
   '/aviso-previo': { category: 'Trabalhista', title: `Aviso Prévio ${ACTIVE_YEAR}` },
   '/salario-minimo': { category: 'Trabalhista', title: `Salário Mínimo ${ACTIVE_YEAR}` },
   '/salario-liquido/2000': { category: 'Trabalhista', title: `Salário Líquido de R$ 2.000 ${ACTIVE_YEAR}` },
@@ -152,58 +162,63 @@ const ROUTE_BREADCRUMBS: Record<string, { category: string; title: string }> = {
 // (`Simule ${title} grátis na Calculadora Salário BR.`), exceto as
 // institucionais, que usam a descrição padrão do portal. Extensível: basta
 // adicionar uma entrada para cada rota nova.
-const ROUTE_OG_META: Record<string, { ogTitle: string; ogDescription: string }> = {
+const ROUTE_OG_META: Record<string, { ogTitle?: string; ogDescription?: string }> = {
   '/': {
-    ogTitle: `Calculadora Salário Líquido ${ACTIVE_YEAR} | Simulação CLT, INSS e IRRF`,
-    ogDescription: `Simulação precisa de ganhos reais com a tabela INSS e IRRF ${ACTIVE_YEAR}. Grátis e rápida.`,
+    ogTitle: `Calculadora Salário Líquido ${ACTIVE_YEAR} | CLT, INSS e IRRF`,
+    ogDescription: `Simule seu salário líquido CLT em 2026 com INSS, IRRF, dependentes e descontos. Veja os valores e entenda cada cálculo.`,
   },
   '/ferias': {
     ogTitle: `Calculadora de Férias ${ACTIVE_YEAR} | Simule seu Recibo CLT`,
-    ogDescription: `Simulador completo de férias ${ACTIVE_YEAR} com abono e descontos estimados.`,
+    ogDescription: `Simule o valor estimado das suas férias em 2026: abono pecuniário, 1/3 constitucional, faltas Art. 130 CLT e adiantamento do 13º.`,
   },
   '/seguro-desemprego': {
     ogTitle: `Calculadora Seguro-Desemprego ${ACTIVE_YEAR} | Regras MTE`,
-    ogDescription: `Descubra elegibilidade, número de parcelas (3, 4 ou 5) e valor mensal do Seguro-Desemprego ${ACTIVE_YEAR}.`,
+    ogDescription: `Estime de 3 a 5 parcelas e o valor do Seguro-Desemprego em 2026 conforme as regras do MTE (piso R$ 1.621,00 e teto R$ 2.518,65).`,
   },
   '/decimo-terceiro': {
     ogTitle: `Calculadora Décimo Terceiro ${ACTIVE_YEAR} | Simular Parcelas`,
-    ogDescription: `Veja o valor da sua 1ª e 2ª parcela do 13º ${ACTIVE_YEAR} em segundos.`,
+    ogDescription: `Calcule seu décimo terceiro salário para 2026. Simule a 1ª e 2ª parcela com descontos de INSS e IRPF atualizados (isenção até R$ 5.000). Grátis e preciso.`,
   },
   '/rescisao': {
     ogTitle: `Calculadora de Rescisão ${ACTIVE_YEAR} | Simulação de Contrato CLT`,
-    ogDescription: `Simule o valor estimado da sua rescisão trabalhista ${ACTIVE_YEAR} com saldo de salário, férias, 13º e multa FGTS.`,
+    // W1 B2 (revisão 09/12/2026): ogDescription alinhada à description da view.
+    ogDescription: `Simulador de Rescisão ${ACTIVE_YEAR} (TRCT). Calcule saldo de salário, aviso prévio, férias proporcionais e em dobro, multa de 40% do FGTS e Seguro-Desemprego.`,
   },
   '/tabela-inss-irrf': {
     ogTitle: `Tabelas INSS, IRRF, PIS, FGTS e MEI ${ACTIVE_YEAR} | Base 2026 × 2027`,
-    ogDescription: `Hub completo de referência tributária e trabalhista de ${ACTIVE_YEAR} com comparativo detalhado 2026 × 2027 e simulador rápido.`,
+    // W1 B2 (revisão 09/12/2026): ogDescription alinhada à description da view.
+    ogDescription: `Consulte as tabelas oficiais de ${ACTIVE_YEAR} (INSS, IRRF Lei 15.270, PIS/PASEP e MEI) e veja o comparativo completo 2026 × 2027.`,
   },
   '/pis-pasep': {
     ogTitle: `Calculadora PIS/PASEP ${ACTIVE_YEAR} | Regra EC nº 135/2024`,
-    ogDescription: `Consulte elegibilidade, avos proporcionais (até ${formatCurrency(PIS_MAX_VALUE)}) e calendário do Abono Salarial ${ACTIVE_YEAR}.`,
+    ogDescription: `Veja se tem direito ao PIS/PASEP 2026 (ano-base 2024, EC 135/2024) e calcule o valor proporcional e calendário oficial.`,
   },
   '/horas-extras': {
     ogTitle: `Calculadora de Horas Extras e DSR ${ACTIVE_YEAR} | Simulador CLT`,
-    ogDescription: `Descubra quanto vale sua hora extra 50%, 100%, adicional noturno e DSR líquido após INSS e IRRF ${ACTIVE_YEAR}.`,
+    // W1 B2 (revisão 09/12/2026): ogDescription alinhada à description da view
+    // (a entrada pré-existente trazia outro texto, em faixa válida, mas diferente).
+    ogDescription: `Calcule horas extras 50% e 100%, adicional noturno (52m30s Art. 73 CLT), DSR e reflexos no FGTS, férias e 13º em ${ACTIVE_YEAR}.`,
   },
   '/irpf-simulador': {
     ogTitle: `Simulador IRPF ${ACTIVE_YEAR} | Alíquota Efetiva e Redutor`,
-    ogDescription: `Simule o IRPF ${ACTIVE_YEAR} com tabela progressiva, desconto simplificado (R$ 607,20) e redutor da Lei nº 15.270/2025.`,
+    // W1 B2 (revisão 09/12/2026): ogDescription alinhada à description da view.
+    ogDescription: `Simulador de Imposto de Renda ${ACTIVE_YEAR}: isenção mensal até R$ 5.000, redutor até R$ 7.350 (Lei 15.270) e comparativo simplificado x legal.`,
   },
   '/fgts': {
     ogTitle: `Calculadora de FGTS e Saque-Aniversário ${ACTIVE_YEAR}`,
-    ogDescription: `Compare Saque-Aniversário vs Saque-Rescisão (40% e 20%) e projete seu fundo de garantia em ${ACTIVE_YEAR}.`,
+    ogDescription: `Calcule quanto a empresa deposita no seu FGTS por mês (8%), projete seu saldo futuro, simule a multa de 40% e veja uma estimativa do Saque-Aniversário 2026.`,
   },
   '/custo-funcionario': {
-    ogTitle: `Calculadora de Custo de Funcionário CLT ${ACTIVE_YEAR} | Para Empresas e RH`,
-    ogDescription: `Simule todos os encargos patronais e provisões mensais antes de contratar em ${ACTIVE_YEAR}.`,
+    ogTitle: `Custo de Funcionário CLT ${ACTIVE_YEAR} | Encargos`,
+    ogDescription: `Estime quanto custa um funcionário CLT em 2026 no Simples Nacional ou Lucro Presumido (INSS, FGTS, 13º, férias e provisões).`,
   },
   '/consignado': {
     ogTitle: `Simulador Margem Consignável ${ACTIVE_YEAR} | Cálculo CLT`,
-    ogDescription: `Descubra quanto você pode comprometer com consignado e cartão em ${ACTIVE_YEAR}.`,
+    ogDescription: `Descubra sua margem consignável CLT (35% empréstimo + 5% cartão sobre a renda líquida) de acordo com as tabelas de 2026.`,
   },
   '/comparar': {
     ogTitle: `Comparador CLT vs PJ ${ACTIVE_YEAR} | Simulador Anual e Mensal`,
-    ogDescription: `Compare CLT e PJ com precisão incluindo férias, 13º, FGTS, MEI ${ACTIVE_YEAR} e Simples Nacional.`,
+    ogDescription: `Compare CLT e PJ em 2026 (MEI ou Simples Nacional com Fator R), incluindo 13º, férias, FGTS e benefícios.`,
   },
   '/sobre': {
     ogTitle: `Sobre Nós e Metodologia | Calculadora Salário ${ACTIVE_YEAR}`,
@@ -230,48 +245,182 @@ const ROUTE_OG_META: Record<string, { ogTitle: string; ogDescription: string }> 
   },
   '/calculadora-calorias': {
     ogTitle: 'Calculadora de Calorias e Macronutrientes (TMB / TDEE)',
-    ogDescription: 'Descubra seu gasto calórico diário e a divisão ideal de macronutrientes para seu objetivo.',
+    ogDescription: `Calcule sua Taxa Metabólica Basal (TMB), gasto calórico diário (TDEE) e divisão ideal de proteínas, carboidratos e gorduras para emagrecer ou ganhar massa.`,
   },
   '/conversor-moedas': {
     ogTitle: 'Conversor de Moedas Completo — Dólar, Euro, Libra e mais',
-    ogDescription: 'Simule conversões entre moedas internacionais e Real Brasileiro com cálculo de IOF.',
+    ogDescription: `Converta Dólar, Euro, Libra, Iene, Peso e outras moedas para Real com simulação de IOF e taxa personalizada.`,
   },
   '/como-ganhar-renda-extra': {
     ogTitle: 'Como Ganhar Renda Extra 2026: Simulador e Ideias Práticas',
-    ogDescription: 'Calcule quanto precisa faturar por dia para atingir sua meta de renda extra.',
+    ogDescription: `Simule sua meta mensal de renda extra e descubra ideias práticas para complementar o salário nos fins de semana ou no tempo livre.`,
   },
   '/como-ganhar-dinheiro-2027': {
     ogTitle: 'Como Ganhar Dinheiro em 2027: Tendências e Renda Digital',
-    ogDescription: 'Guia prático com oportunidades de renda digital, automação e serviços para 2027.',
+    ogDescription: `Descubra as principais tendências para ganhar dinheiro em 2027 com inteligência artificial, serviços digitais e planejamento financeiro.`,
   },
   '/como-ganhar-dinheiro-na-internet': {
     ogTitle: 'Como Ganhar Dinheiro na Internet 2026: Guia e Simulador',
-    ogDescription: 'Calcule quanto precisa gerar por hora para bater sua meta mensal trabalhando pela internet.',
+    ogDescription: `Simule sua meta de ganhos online por hora e veja caminhos reais para trabalhar pela internet com serviços, conteúdo e vendas.`,
   },
   '/gerador-senhas': {
     ogTitle: 'Gerador de Senhas Seguras e Fortes Online',
-    ogDescription: 'Crie senhas fortes instantaneamente no navegador sem enviar dados para servidores.',
+    ogDescription: `Gere senhas aleatórias, fortes e seguras com letras maiúsculas, minúsculas, números e símbolos. Proteja suas contas com criptografia local.`,
   },
   '/calculadora-normal': {
     ogTitle: 'Calculadora Online Normal e Científica',
-    ogDescription: 'Faça cálculos rápidos no modo padrão ou científico diretamente no navegador.',
+    ogDescription: `Calculadora online gratuita com modo padrão e científico, suporte a teclado, memória (M+, M-, MR) e histórico de operações.`,
   },
   '/conversor-texto': {
     ogTitle: 'Conversor de Texto — Maiúsculas, Minúsculas e Formatação',
-    ogDescription: 'Transforme a capitalização de qualquer texto em um clique e conte caracteres e palavras.',
+    ogDescription: `Converta textos para maiúsculas, minúsculas, Primeira Letra Maiúscula, Título ou alternado com contador de palavras e caracteres.`,
   },
   '/conversor-medidas': {
     ogTitle: 'Conversor de Medidas Completo Online',
-    ogDescription: 'Transforme medidas de comprimento, peso, temperatura, volume, área e dados em segundos.',
+    ogDescription: `Converta unidades de temperatura, comprimento, peso, volume, área, velocidade e dados digitais de forma rápida e precisa.`,
   },
   '/consumo-agua': {
     ogTitle: 'Calculadora de Consumo e Conta de Água 2026',
-    ogDescription: 'Simule o valor da sua conta de água por m³ e descubra quanto um vazamento custa no mês.',
+    ogDescription: `Estime sua conta de água mensal em m³ por hábitos ou leitura do hidrômetro, compare tarifas (Sabesp, Copasa, Sanepar) e identifique vazamentos.`,
   },
   '/calculadora-agua': {
     ogTitle: 'Calculadora de Água Diária — Hidratação Ideal',
-    ogDescription: 'Calcule sua meta diária de hidratação em litros e ml com base no seu peso e rotina.',
+    ogDescription: `Descubra quantos litros e copos de água você deve beber por dia de acordo com seu peso, idade, nível de atividade física e clima.`,
   },
+  '/adicional-noturno-insalubridade': {
+    ogTitle: `Adicional Noturno e Insalubridade ${ACTIVE_YEAR}`,
+    ogDescription: `Calcule adicional noturno (20% com hora reduzida de 52m30s), insalubridade (10%, 20%, 40%) e periculosidade (30%) atualizados em 2026.`,
+  },
+  '/alcool-ou-gasolina': {
+    ogDescription: `Descubra se compensa mais Álcool (Etanol) ou Gasolina em 2026 pela regra dos 70% ou pelo consumo real (km/L) do seu carro, com economia mensal e anual.`,
+  },
+  '/ar-condicionado': {
+    ogDescription: `Calcule quanto gasta o ar-condicionado na conta de luz em 2026 pela etiqueta do INMETRO (kWh/mês ou kWh/ano), BTU, Inverter e horas de uso.`,
+  },
+  '/calculadora-desconto': {
+    ogDescription: `Calcule desconto em % sobre qualquer produto em 2026 e veja quanto você economiza, o preço final e o valor de cada parcela.`,
+  },
+  '/calculadora-idade': {
+    ogDescription: `Descubra sua idade exata hoje em anos, meses e dias, com o total de dias vividos e a data do próximo aniversário — grátis e sem cadastro.`,
+  },
+  '/calculadora-imc': {
+    ogDescription: `Calcule seu IMC em 2026, veja sua faixa de peso de referência OMS e estime sua Taxa Metabólica Basal (TMB) e gasto calórico diário.`,
+  },
+  '/calendario-trabalhista': {
+    ogDescription: `Confira o calendário estimado de pagamento do 13º salário, PIS/PASEP, Saque-Aniversário FGTS e Restituição do IRPF em 2026.`,
+  },
+  '/cashback': {
+    ogDescription: `Calcule quanto você recebe de volta em dinheiro (cashback) e qual o preço final real da sua compra em 2026.`,
+  },
+  '/consumo-energia': {
+    ogDescription: `Calcule quanto um aparelho gasta na conta de luz por mês e por ano em 2026 com Bandeiras Tarifárias ANEEL (Verde, Amarela, Vermelha e Escassez Hídrica).`,
+  },
+  '/conversor-juros': {
+    ogDescription: `Converta taxa de juros mensal para anual e anual para mensal em 2026, compare juros compostos vs simples e simule montante em 12, 24 e 36 meses.`,
+  },
+  '/correcao-ipca': {
+    ogDescription: `Atualize valores, aluguéis e contratos pelo IPCA, INPC ou IGP-M acumulado em 2026: corrija qualquer valor pela inflação e veja o resultado atualizado.`,
+  },
+  '/custo-impressao-3d': {
+    ogDescription: `Calcule o custo real de impressão 3D em 2026: filamento/resina, energia, depreciação, manutenção, falhas, mão de obra e margem líquida.`,
+  },
+  '/dia-da-semana': {
+    ogDescription: `Descubra que dia da semana cai qualquer data em 2026 e quantos dias faltam (ou já passaram) até ela, com contagem regressiva exata.`,
+  },
+  '/dias-entre-datas': {
+    ogDescription: `Calcule quantos dias corridos, dias úteis (segunda a sexta) e fins de semana existem entre duas datas em 2026.`,
+  },
+  '/escala-6x1': {
+    ogDescription: `Simule a troca da escala 6x1 para 5x2 ou 4x3: calcule contratações, horas extras, intervalo e custo mensal com encargos em 2026.`,
+  },
+  '/feriados-nacionais': {
+    ogDescription: `Consulte feriados nacionais, pontos facultativos, estaduais (27 UFs) e municipais (5.570 cidades) em 2026. Exporte para agenda ou PDF.`,
+  },
+  '/financiamento-imobiliario': {
+    ogDescription: `Simule financiamento de imóvel em 2026 com entrada + FGTS, prazo de até 35 anos e comparação entre Tabela SAC e Price.`,
+  },
+  '/financiamento-price-sac': {
+    ogDescription: `Compare financiamento pela Tabela Price (parcela fixa) e Tabela SAC (parcela decrescente) em 2026: veja juros totais e economia.`,
+  },
+  '/financiamento-veiculo': {
+    ogDescription: `Simule o financiamento de carro ou moto em 2026 com entrada, taxa mensal e prazo de 12x a 60x e veja a parcela e o custo total.`,
+  },
+  '/ganhos-youtube-tiktok': {
+    ogDescription: `Simule quanto ganha no YouTube, TikTok, Kwai e Twitch em 2026 por visualizações (RPM), retenção W-8BEN nos EUA e impostos no Brasil (MEI, Simples e Carnê-Leão).`,
+  },
+  '/horas-trabalhadas': {
+    ogDescription: `Calcule horas trabalhadas, intervalo de almoço, turno noturno, tolerância de 10 min da CLT, saldo acumulado do banco de horas e valor em R$ em 2026.`,
+  },
+  '/inss-autonomo-mei': {
+    ogDescription: `Calcule a guia GPS do INSS para autônomo, contribuinte individual, facultativo e MEI em 2026 com alíquotas de 5%, 11% e 20%.`,
+  },
+  '/juros-compostos': {
+    ogDescription: `Simule juros compostos em 2026 com valor inicial, aporte mensal, taxa anual e prazo em anos. Veja quanto rende seu dinheiro.`,
+  },
+  '/juros-simples': {
+    ogDescription: `Calcule juros simples (J = C × i × t) e o montante final em 2026: simule capital, taxa e prazo e veja o resultado na hora, grátis.`,
+  },
+  '/lucro-motorista-app': {
+    ogDescription: `Calcule o lucro líquido real na Uber, 99 e iFood com carro alugado ou próprio em 2026: combustível, aluguel semanal, manutenção, MEI, lucro por hora e por km.`,
+  },
+  '/melhores-cartoes-credito': {
+    ogDescription: `Compare categorias de cartão de crédito em 2026 (sem anuidade, cashback, milhas) e calcule o melhor dia de compra pela data de vencimento.`,
+  },
+  '/minha-casa-minha-vida': {
+    ogDescription: `Simule o Minha Casa, Minha Vida em 2026: Faixas 1 a 4, subsídio, cotista FGTS, SAC e Price até 420 meses.`,
+  },
+  '/orcamento-pessoal': {
+    ogDescription: `Organize seu orçamento mensal em 2026: compare renda vs contas fixas, aplique as regras 50-30-20 ou 60-20-20 e simule quanto acumula em 1, 5 e 10 anos.`,
+  },
+  '/pensao-alimenticia': {
+    ogDescription: `Calcule o valor da pensão alimentícia em 2026 sobre o salário líquido após INSS e IRRF, com percentual e valor mensal detalhados.`,
+  },
+  '/porcentagem': {
+    ogDescription: `Calcule porcentagem online em 2026: X% de um valor, variação percentual entre dois valores, quanto X representa de Y e cálculo reverso.`,
+  },
+  '/portabilidade-consignado': {
+    ogDescription: `Simule a portabilidade de crédito consignado e e-Consignado CLT em 2026: compare juros, nova parcela e economia total por modalidade.`,
+  },
+  '/preco-de-venda': {
+    ogDescription: `Calcule o preço ideal de venda descontando taxas de maquininha/marketplace, impostos e margem de lucro líquida desejada.`,
+  },
+  '/reajuste-salarial': {
+    ogDescription: `Simule seu aumento salarial ou dissídio em 2026 em % ou R$ e descubra quanto realmente sobra no salário líquido após INSS e IRRF.`,
+  },
+  '/regra-de-tres': {
+    ogDescription: `Calcule regra de três simples diretamente e inversamente proporcional com passo a passo da fórmula e exemplos práticos em 2026.`,
+  },
+  '/rendimento-poupanca': {
+    ogDescription: `Calcule quanto rende a poupança hoje em 2026 por mês e por ano com base na taxa Selic vigente e compare com CDB e Tesouro Selic.`,
+  },
+  '/reserva-emergencia': {
+    ogDescription: `Calcule o valor ideal da sua reserva de emergência em 2026 e em quantos meses você atinge a meta, com plano mensal de aportes.`,
+  },
+  '/salario-anual': {
+    ogDescription: `Calcule seu salário anual total em 2026: 12 meses + 13º salário + 1/3 de férias + FGTS anual, com o valor líquido mês a mês.`,
+  },
+  '/salario-exterior-home-office': {
+    ogDescription: `Simule salário em dólar, euro ou libra trabalhando home office para o exterior em 2026. Compare PJ Simples Nacional (isenção exportação) vs Carnê-Leão PF.`,
+  },
+  '/salario-por-hora': {
+    ogDescription: `Descubra quanto vale sua hora trabalhada em 2026: calcule a diária e o valor da hora extra 50% e 100% a partir do salário bruto.`,
+  },
+  '/simulador-cdb-lci': {
+    ogDescription: `Compare CDB com IR regressivo e LCI/LCA isentos de IR em 2026: simule pelo % do CDI e prazo e veja qual rende mais líquido.`,
+  },
+  '/simulador-ipva': {
+    ogDescription: `Calcule o IPVA 2026 do seu carro ou moto pelo valor da Tabela FIPE, alíquota do estado (1% a 4%) e desconto à vista.`,
+  },
+  '/trocar-emprego': {
+    ogDescription: `Compare seu emprego atual com uma nova proposta CLT em 2026: salário líquido, benefícios (VR/VA), FGTS e ganho anual real.`,
+  },
+  '/vale-refeicao-diario': {
+    ogDescription: `Descubra quanto você pode gastar por dia útil no Vale-Refeição ou Vale-Alimentação sem zerar o saldo antes do próximo pagamento.`,
+  },
+  '/vista-ou-parcelado': {
+    ogDescription: `Descubra se compensa mais pagar à vista com desconto ou parcelar deixando o dinheiro rendendo no CDI em 2026.`,
+  },
+
 };
 
 // Rotas cujas views emitem o próprio Open Graph (guias com og:type article e
@@ -329,7 +478,7 @@ const ROUTES_WITH_OWN_OG = new Set([
 // o Helmet não deduplica meta property entre Layout e view no SSR.
 const ROUTE_OG_IMAGE: Record<string, { image: string; alt: string }> = {
   '/ferias': {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/feed-ferias.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/feed-ferias.webp',
     alt: 'Férias 2026: vender 10 dias ou descansar 30 dias — descubra quanto você ganha a mais',
   },
 };
@@ -341,59 +490,59 @@ const ROUTE_OG_IMAGE: Record<string, { image: string; alt: string }> = {
 // (páginas fora do menu) > imagem padrão do portal.
 const OG_IMAGE_BY_GROUP: Record<NavEntry['group'] | 'institutional', { image: string; alt: string }> = {
   clt: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/feed-clt-pj.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/feed-clt-pj.webp',
     alt: 'Calculadora Salário BR — Salário Líquido, INSS e IRRF',
   },
   benefits: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-beneficios.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-beneficios.webp',
     alt: 'Calculadora Salário BR — FGTS, INSS, Seguro-Desemprego e benefícios',
   },
   business: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-financas.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-financas.webp',
     alt: 'Calculadora Salário BR — Finanças, crédito e investimentos',
   },
   credit: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-financas.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-financas.webp',
     alt: 'Calculadora Salário BR — Finanças, crédito e investimentos',
   },
   investments: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-financas.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-financas.webp',
     alt: 'Calculadora Salário BR — Finanças, crédito e investimentos',
   },
   converters: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.webp',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   math: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.webp',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   daily: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.webp',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   veiculos: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.webp',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   dates: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.webp',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   saude: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-utilidades.webp',
     alt: 'Calculadora Salário BR — Utilidades, conversores e simuladores',
   },
   guides: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-guias.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-guias.webp',
     alt: 'Calculadora Salário BR — Guias CLT passo a passo',
   },
   guias: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-guias.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-guias.webp',
     alt: 'Calculadora Salário BR — Guias CLT passo a passo',
   },
   institutional: {
-    image: 'https://calculadorasalariobr.vercel.app/marketing/og-institucional.png',
+    image: 'https://calculadorasalariobr.vercel.app/marketing/og-institucional.webp',
     alt: 'Calculadora Salário BR — Simuladores gratuitos, sem cadastro',
   },
 };
@@ -408,7 +557,7 @@ const INSTITUTIONAL_ROUTES = new Set([
 
 const DEFAULT_OG_TITLE = `Calculadora Salário BR ${ACTIVE_YEAR} | Salário Líquido, INSS e IRRF`;
 const DEFAULT_OG_DESCRIPTION = `Simule Salário Líquido ${ACTIVE_YEAR}, Férias, 13º, Rescisão, FGTS, PIS, Seguro-Desemprego e IRPF com tabelas oficiais e comparativo 2027.`;
-const OG_IMAGE_URL = 'https://calculadorasalariobr.vercel.app/marketing/feed-clt-pj.png';
+const OG_IMAGE_URL = 'https://calculadorasalariobr.vercel.app/marketing/feed-clt-pj.webp';
 
 interface NavEntry {
   to: string;
@@ -654,6 +803,11 @@ const Layout: React.FC = () => {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // W8 F7-7 (revisão 09/12/2026): o drawer mobile não fechava com Escape.
+      if (e.key === 'Escape' && isMobileMenuOpen) {
+        setIsMobileMenuOpen(false);
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setIsSidebarCollapsed(false);
@@ -665,7 +819,7 @@ const Layout: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+  }, [isMobileMenuOpen]);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -690,7 +844,8 @@ const Layout: React.FC = () => {
   const routeBreadcrumb = ROUTE_BREADCRUMBS[location.pathname];
   // Sem anúncios na página de erro (NotFoundView): o AdSense não deve
   // exibir anúncios em páginas de erro/404. Toda rota válida (exceto "/")
-  // está em ROUTE_BREADCRUMBS, então qualquer outro pathname é 404.
+  // está em ROUTE_BREADCRUMBS (111 rotas no sitemap = "/" + 110 entradas),
+  // então qualquer outro pathname é 404.
   const isKnownRoute = location.pathname === '/' || Boolean(ROUTE_BREADCRUMBS[location.pathname]);
   // Leva 2, item 1: data de revisão desta rota (undefined nos guias e no 404).
   const routeDate = getRouteDate(location.pathname);
@@ -800,6 +955,14 @@ const Layout: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#F0F4F8] text-slate-800 font-sans flex flex-col lg:flex-row">
+      {/* W8 F7-8 (revisão 09/12/2026): skip link — visível só ao receber foco
+          por teclado; o alvo é o <main id="conteudo-principal"> abaixo. */}
+      <a
+        href="#conteudo-principal"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-[10001] focus:top-2 focus:left-2 focus:bg-blue-700 focus:text-white focus:font-bold focus:text-sm focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg"
+      >
+        Pular para o conteúdo
+      </a>
       <Helmet>
         <html lang="pt-BR" />
         <meta name="robots" content="index, follow" />
@@ -819,6 +982,8 @@ const Layout: React.FC = () => {
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@calc_salariobr" />
+        <meta name="twitter:title" content={ogTitle} />
+        <meta name="twitter:description" content={ogDescription} />
         <meta name="twitter:image" content={ogImage} />
         <script type="application/ld+json">{JSON.stringify(buildGlobalOrgSchema(location.pathname))}</script>
         {location.pathname !== '/' && ROUTE_BREADCRUMBS[location.pathname] && (
@@ -1111,7 +1276,7 @@ const Layout: React.FC = () => {
       </aside>
 
       {/* MAIN CONTENT FLUIDO AUTO-REDIMENSIONÁVEL */}
-      <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 lg:p-10 xl:p-14 w-full flex flex-col pb-24 relative z-0 overflow-x-clip">
+      <main id="conteudo-principal" className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 lg:p-10 xl:p-14 w-full flex flex-col pb-24 relative z-0 overflow-x-clip">
         <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto w-full min-w-0">
           <div className="mb-4 rounded-2xl border border-slate-200 bg-white/90 px-4 py-2.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-xs print:hidden">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -1149,7 +1314,14 @@ const Layout: React.FC = () => {
                 <Home size={13} /> Início
               </Link>
               <ChevronRight size={13} className="text-slate-400 shrink-0" />
-              <span className="text-slate-500">{ROUTE_BREADCRUMBS[location.pathname].category}</span>
+              {ROUTE_BREADCRUMBS[location.pathname].category === 'Guias' &&
+              location.pathname !== '/guias' ? (
+                <Link to="/guias" className="text-slate-500 hover:text-blue-700 transition-colors">
+                  {ROUTE_BREADCRUMBS[location.pathname].category}
+                </Link>
+              ) : (
+                <span className="text-slate-500">{ROUTE_BREADCRUMBS[location.pathname].category}</span>
+              )}
               <ChevronRight size={13} className="text-slate-400 shrink-0" />
               <span className="text-slate-800 font-bold truncate">{ROUTE_BREADCRUMBS[location.pathname].title}</span>
             </nav>

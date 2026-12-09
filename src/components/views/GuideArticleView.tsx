@@ -25,6 +25,8 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
         <meta property="og:title" content={article.title} />
         <meta property="og:description" content={article.description} />
         <meta property="og:url" content={canonicalUrl} />
+        <meta name="twitter:title" content={article.title} />
+        <meta name="twitter:description" content={article.description} />
         <link rel="canonical" href={canonicalUrl} />
       </Helmet>
 
@@ -34,6 +36,9 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
           '@type': 'Article',
           headline: article.h1,
           description: article.description,
+          // W7 F6-2 (revisão 09/12/2026): Article sem `image` em 20/20 guias —
+          // o Google exige imagem no Article. Mesma imagem OG dos guias.
+          image: `${CANONICAL_ORIGIN}/marketing/og-guias.webp`,
           datePublished: article.updatedIso,
           dateModified: article.updatedIso,
           mainEntityOfPage: canonicalUrl,

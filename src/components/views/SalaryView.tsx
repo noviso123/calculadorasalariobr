@@ -166,13 +166,10 @@ const SalaryView: React.FC = () => {
         description:
           `Cálculo preciso de salário líquido ${ACTIVE_YEAR} com descontos oficiais de INSS (teto ${formatCurrency(INSS_CEILING)} / SM ${formatCurrency(MINIMUM_WAGE)}), FGTS e IRPF (Lei nº 15.270/2025).`,
       },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Início', item: 'https://calculadorasalariobr.vercel.app/' },
-          { '@type': 'ListItem', position: 2, name: `Salário Líquido ${ACTIVE_YEAR}`, item: 'https://calculadorasalariobr.vercel.app/' },
-        ],
-      },
+      // W7 F6-1 (revisão 09/12/2026): sem BreadcrumbList na home — o grafo
+      // anterior tinha 2 itens com a MESMA URL (home), um breadcrumb
+      // degenerado. A home não precisa de breadcrumb (é a raiz); as 10
+      // rotas de guia têm BreadcrumbList próprio via ROUTE_BREADCRUMBS.
     ],
   };
 

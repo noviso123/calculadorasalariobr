@@ -18,7 +18,6 @@
 // - IOF de câmbio: Decretos nº 12.466/2025 e nº 12.499/2025, com
 //   eficácia restabelecida pelo STF em 16/07/2025.
 
-export const REFERENCE_UPDATED_AT = 'dez/2026';
 
 export const SELIC_REFERENCE = {
   /** Meta Selic (% a.a.) — 282ª reunião do Copom, 04/11/2026. */

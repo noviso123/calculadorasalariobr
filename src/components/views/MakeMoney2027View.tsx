@@ -77,7 +77,7 @@ export default function MakeMoney2027View() {
           <Cpu className="w-6 h-6" /> 1. Serviços Práticos com Inteligência Artificial (B2B para Pequenas Empresas)
         </div>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Em 2027, pequenas e médias empresas brasileiras (clínicas, escritórios de advocacia, imobiliárias, restaurantes, lojas) querem usar IA mas não têm tempo de configurar ferramentas. Quem entrega a solução pronta cobra de <strong>R$ 800 a R$ 4.000 por implantação</strong> + manutenção mensal recorrente.
+          Em 2027, pequenas e médias empresas brasileiras (clínicas, escritórios de advocacia, imobiliárias, restaurantes, lojas) querem usar IA mas não têm tempo de configurar ferramentas. Quem entrega a solução pronta cobra por implantação — os valores variam muito conforme o escopo, de algumas centenas a alguns milhares de reais — + manutenção mensal recorrente.
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-600">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">

@@ -111,7 +111,10 @@ const ContactView: React.FC = () => {
             <p className="leading-relaxed">
               Não enviamos mensagens diretamente pelo site (não há backend): o formulário abaixo monta o e-mail com
               destinatário, assunto e texto já preenchidos — basta clicar em enviar no seu aplicativo de e-mail. Se
-              preferir, clique no endereço para abrir o e-mail com o assunto já preenchido.
+              preferir, clique no endereço para abrir o e-mail com o assunto já preenchido. Ao enviar o e-mail, sua
+              mensagem é transmitida e armazenada pelo seu provedor de e-mail e pelo provedor do destinatário
+              (Microsoft, Hotmail) conforme as políticas desses serviços. Evite incluir qualquer dado pessoal além do
+              necessário para a sua solicitação.
             </p>
             <a
               href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Contato — Calculadora Salário BR')}`}

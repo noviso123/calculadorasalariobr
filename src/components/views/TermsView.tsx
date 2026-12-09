@@ -29,7 +29,7 @@ const TermsView: React.FC = () => {
         <div className="prose prose-slate prose-lg max-w-none text-slate-600">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
             <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] m-0">
-              Última atualização: 02 de dezembro de 2026 • Vigência {ACTIVE_YEAR}
+              Última atualização: 09 de dezembro de 2026 • Vigência {ACTIVE_YEAR}
             </p>
             <span className="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
               Portal Informativo Independente

@@ -37,7 +37,7 @@ const PrivacyView: React.FC = () => {
         <div className="prose prose-slate prose-lg max-w-none text-slate-600">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
             <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] m-0">
-              Atualizado em 02 de dezembro de 2026 • Exercício {ACTIVE_YEAR}
+              Atualizado em 09/12/2026 • Exercício {ACTIVE_YEAR}
             </p>
             <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
               Privacidade e Transparência (LGPD — Lei nº 13.709/2018)
@@ -52,7 +52,7 @@ const PrivacyView: React.FC = () => {
               Arquitetura de Minimização de Dados: Cálculos Processados Localmente
             </h2>
             <p className="text-emerald-800 font-medium leading-relaxed text-sm sm:text-base">
-              Nós <strong>não possuímos banco de dados próprio de usuários</strong>, <strong>não exigimos cadastro, login ou envio de documentos</strong> e <strong>não coletamos nem comercializamos</strong> dados pessoais identificados ou sensíveis (nome, CPF, RG, holerite, dados bancários ou senhas). Todas as calculadoras, conversores e utilitários do portal executam os cálculos matematicamente <strong>exclusivamente no navegador do usuário</strong>. Quando autorizado na Central de Cookies, provedores externos (Google AdSense e Vercel Analytics) podem tratar metadados técnicos de navegação conforme suas respectivas políticas.
+              Nós <strong>não possuímos banco de dados próprio de usuários</strong>, <strong>não exigimos cadastro, login ou envio de documentos</strong> e <strong>não coletamos nem comercializamos</strong> dados pessoais identificados ou sensíveis (nome, CPF, RG, holerite, dados bancários ou senhas). Todas as calculadoras, conversores e utilitários do portal executam os cálculos matematicamente <strong>exclusivamente no navegador do usuário</strong>. Quando autorizado na Central de Cookies, provedores externos (Google AdSense, Google Analytics 4, Google Tag Manager e Vercel Analytics) podem tratar metadados técnicos de navegação conforme suas respectivas políticas.
             </p>
             <div className="flex flex-wrap gap-2.5 mt-4">
               <button
@@ -90,6 +90,10 @@ const PrivacyView: React.FC = () => {
             <a href="mailto:jtsatiro@hotmail.com" className="text-blue-600 font-bold hover:underline">
               jtsatiro@hotmail.com
             </a>
+            {', ou pela '}
+            <Link to="/contato" className="text-blue-600 font-bold hover:underline">
+              página de contato
+            </Link>
             , com retorno em até 15 (quinze) dias, conforme a regulamentação da ANPD.
           </p>
           <p className="mt-3">
@@ -106,6 +110,12 @@ const PrivacyView: React.FC = () => {
             <strong>Proteção especial para dados sensíveis de saúde e credenciais:</strong> parâmetros corporais digitados nas calculadoras de IMC, Água Diária e Calorias (Art. 5º, II, LGPD), textos colados no Conversor de Texto e senhas geradas via <code>window.crypto.getRandomValues</code> no Gerador de Senhas <strong>nunca são transmitidos pela rede, registrados em logs ou armazenados em servidores</strong>.
           </p>
           <p className="mt-3">
+            <strong>Exceção por iniciativa do visitante:</strong> ao clicar em 'Compartilhar no WhatsApp' ou copiar o
+            resumo de uma simulação, você mesmo envia os valores e o resultado exibidos para o aplicativo escolhido
+            (WhatsApp/Meta) ou para a área de transferência. Esse envio só acontece por sua ação e não é feito
+            automaticamente pelo portal.
+          </p>
+          <p className="mt-3">
             Para sua conveniência, o portal salva automaticamente no localStorage do seu navegador o último salário bruto digitado e o histórico das últimas 5 simulações (rota, valor e data/hora), além dos feriados municipais personalizados e da sua escolha de consentimento. Esses dados ficam somente no seu dispositivo, não são enviados aos nossos servidores e podem ser apagados a qualquer momento pelo botão 'Apagar Dados Locais Deste Navegador' acima ou na Central de Cookies. Na tela de Feriados, o navegador realiza apenas consultas anônimas de leitura à API pública do IBGE (<code>servicodados.ibge.gov.br</code>) para listar municípios por UF, sem envio de informações pessoais.
           </p>
 
@@ -114,7 +124,7 @@ const PrivacyView: React.FC = () => {
           </h2>
           <ul>
             <li>
-              <strong>Consentimento do Titular (Art. 7º, I):</strong> habilitação opcional de cookies publicitários/personalização (Google AdSense) e métricas agregadas de desempenho (Vercel Analytics &amp; Speed Insights), configuráveis e revogáveis a qualquer momento na{' '}
+              <strong>Consentimento do Titular (Art. 7º, I):</strong> habilitação opcional de cookies publicitários/personalização (Google AdSense) e métricas agregadas de desempenho (Google Analytics 4, Google Tag Manager e Vercel Analytics &amp; Speed Insights), configuráveis e revogáveis a qualquer momento na{' '}
               <Link to="/politica-de-cookies" className="text-blue-600 font-bold hover:underline">
                 Política de Cookies
               </Link>
@@ -132,10 +142,10 @@ const PrivacyView: React.FC = () => {
           </p>
 
           <h2 className="text-2xl font-black text-slate-800 mb-4 mt-10 tracking-tight">
-            4. Google AdSense, Consent Mode v2, Vercel e Transferência Internacional (Art. 33)
+            4. Google AdSense, Google Analytics 4, Google Tag Manager, Consent Mode v2, Vercel e Transferência Internacional (Art. 33)
           </h2>
           <p>
-            Para financiar 100% gratuitamente todas as calculadoras, veiculamos publicidade pelo <strong>Google AdSense</strong> (Google LLC) e monitoramos Web Vitals via <strong>Vercel Analytics &amp; Speed Insights</strong> (Vercel Inc.). O Google respeita em tempo real os 4 sinais do padrão oficial <strong>Google Consent Mode v2</strong> (<code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code> e <code>analytics_storage</code>). Quando o visitante recusa publicidade ou personalização, os sinais são enviados como <code>denied</code> e ativamos a redação técnica de dados (<code>ads_data_redaction</code>).
+            Para financiar 100% gratuitamente todas as calculadoras, veiculamos publicidade pelo <strong>Google AdSense</strong> (Google LLC) e monitoramos Web Vitals via <strong>Vercel Analytics &amp; Speed Insights</strong> (Vercel Inc.). Medimos também o uso do portal com o <strong>Google Analytics 4</strong>, gerenciado pelo <strong>Google Tag Manager</strong> (Google LLC): páginas visitadas, origem aproximada, dispositivo e Web Vitals, de forma agregada. O Google Analytics 4 e o Google Tag Manager só são carregados após o aceite de "Desempenho e Análise" na Central de Cookies — sem aceite, nenhum dos dois scripts é baixado. O Google respeita em tempo real os 4 sinais do padrão oficial <strong>Google Consent Mode v2</strong> (<code>ad_storage</code>, <code>ad_user_data</code>, <code>ad_personalization</code> e <code>analytics_storage</code>). Quando o visitante recusa publicidade ou personalização, os sinais são enviados como <code>denied</code> e ativamos a redação técnica de dados (<code>ads_data_redaction</code>).
           </p>
           <p className="mt-3">
             Os fornecedores terceiros, incluindo o Google, usam cookies para exibir anúncios com base nas visitas anteriores do usuário a este site ou a outros sites. Saiba mais em{' '}
@@ -193,7 +203,7 @@ const PrivacyView: React.FC = () => {
             .
           </p>
           <p className="mt-3">
-            Retenção: não mantemos banco de dados de usuários e não armazenamos em nossos servidores os valores digitados nas calculadoras. Os dados mantidos no seu navegador (último salário bruto, histórico de até 5 simulações e feriados personalizados) permanecem ali até que você os apague pelo botão 'Apagar Dados Locais' ou limpe os dados do navegador. Sua escolha de consentimento permanece registrada até que você a altere na Central de Cookies ou limpe os dados do navegador; não há expiração automática. Os metadados técnicos tratados por terceiros seguem as retenções indicadas na Política de Cookies. E-mails que você nos enviar com solicitações LGPD serão mantidos apenas pelo tempo necessário para atender à solicitação e comprovar o atendimento, e depois eliminados.
+            Retenção: não mantemos banco de dados de usuários e não armazenamos em nossos servidores os valores digitados nas calculadoras. Os dados mantidos no seu navegador (último salário bruto, histórico de até 5 simulações e feriados personalizados) permanecem ali até que você os apague pelo botão 'Apagar Dados Locais' ou limpe os dados do navegador. Sua escolha de consentimento permanece registrada até que você a altere na Central de Cookies ou limpe os dados do navegador; não há expiração automática. Se a Política de Cookies mudar de forma material, a versão aumenta e o consentimento anterior deixa de valer: o aviso de cookies reaparece para novo consentimento. Os metadados técnicos tratados por terceiros seguem as retenções indicadas na Política de Cookies. E-mails que você nos enviar com solicitações LGPD serão mantidos apenas pelo tempo necessário para atender à solicitação e comprovar o atendimento, e depois eliminados.
           </p>
         </div>
       </div>

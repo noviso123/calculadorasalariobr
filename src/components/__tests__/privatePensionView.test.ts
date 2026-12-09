@@ -37,7 +37,7 @@ describe('PrivatePensionView — aposentadoria privada PGBL/VGBL', () => {
     expect(source).toContain('`${CANONICAL_ORIGIN}/aposentadoria-privada`');
     expect(source).toContain("'WebApplication'");
     expect(source).toContain('Lei nº 11.053/2004');
-    expect(source).toContain('http://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11053.htm');
+    expect(source).toContain('https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11053.htm');
     expect(source).toContain(
       'https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/tabelas/2026'
     );

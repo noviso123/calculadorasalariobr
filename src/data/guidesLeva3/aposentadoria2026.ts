@@ -25,6 +25,11 @@ export const ARTICLE: GuideArticleData = {
     { to: '/guia/irpf-2026', label: 'Guia: IRPF 2026' },
     { to: '/tabela-inss-irrf', label: 'Tabelas INSS e IRRF 2026' },
     { to: '/guia/fgts-saque-aniversario', label: 'Guia: FGTS Saque-Aniversário 2026' },
+    // W7 F5-1/F5-2 (revisão 09/12/2026): estas duas rotas só tinham o chrome
+    // (aposentadoria-privada) ou 1 fonte (consignado-aposentado, só a pensão
+    // por morte) como link de conteúdo.
+    { to: '/aposentadoria-privada', label: 'Aposentadoria Privada PGBL e VGBL' },
+    { to: '/consignado-aposentado', label: 'Consignado INSS para Aposentados' },
   ],
   faqs: [
     {

@@ -422,6 +422,197 @@ const CATEGORY_DEEP_DIVE: Record<
   },
 };
 
+// D-G1 — overrides de deep-dive por rota: quando a rota tem entrada aqui,
+// o bloco de referência/checklist/"como interpretar"/"erros comuns" usa o
+// texto da rota em vez do texto genérico da categoria. Rotas sem entrada
+// seguem com CATEGORY_DEEP_DIVE[getRouteCategory(view)].
+const ROUTE_DEEP_DIVE_OVERRIDE: Record<
+  string,
+  {
+    referenceLabel: string;
+    referenceText: string;
+    practicalTip: string;
+    checklist: string[];
+    howToInterpret: string;
+    commonMistakes: string[];
+  }
+> = {
+  'calculadora-desconto': {
+    referenceLabel: 'Matemática Comercial e Código de Defesa do Consumidor',
+    referenceText:
+      'Descontos sucessivos se multiplicam (CDC, art. 39: o preço anunciado deve ser o preço final praticado) e o valor original se recupera dividindo o preço pago por (1 − taxa).',
+    practicalTip:
+      'Antes de fechar, calcule o preço final com todos os descontos aplicados em sequência — e compare com o preço à vista em outra loja.',
+    checklist: [
+      'Aplicar os descontos um após o outro, multiplicando por (1 − taxa) a cada etapa.',
+      'Conferir se o desconto anunciado incide sobre o preço cheio ou sobre o valor já reduzido.',
+      'Calcular o valor original dividindo o preço pago por (1 − taxa) antes de avaliar a oferta.',
+    ],
+    howToInterpret:
+      'Leia o resultado como preço final e economia em reais, não só como percentual: 10% + 10% são 19% de desconto total (R$ 200,00 viram R$ 162,00), e não 20%. Um desconto grande sobre um preço inflado pode ser pior que um desconto pequeno sobre o preço normal — compare sempre o valor final entre lojas, e desconfie de "50% + 50%", que na prática são 75%, e não 100%.',
+    commonMistakes: [
+      'Somar descontos sucessivos diretamente (10% + 10% dá 19%, e não 20%).',
+      'Achar que o percentual anunciado incide sobre o preço original quando ele já foi aplicado sobre um valor reduzido.',
+      'Comparar percentuais de desconto sem comparar o preço final em reais entre as lojas.',
+    ],
+  },
+  'regra-de-tres': {
+    referenceLabel: 'Proporcionalidade Direta e Inversa (Matemática Básica)',
+    referenceText:
+      'Na proporção direta, as grandezas variam no mesmo sentido (mais quantidade, maior resultado); na inversa, em sentidos opostos (mais trabalhadores, menos dias). O produto cruzado só vale na direta.',
+    practicalTip:
+      'Antes de montar a conta, pergunte: "se esta grandeza dobrar, a outra dobra ou cai pela metade?" — a resposta decide entre direta e inversa.',
+    checklist: [
+      'Identificar se a relação é direta ou inversa antes de montar a proporção.',
+      'Manter as mesmas unidades dos dois lados (dias com dias, reais com reais).',
+      'Conferir o resultado com um caso extremo: dobrar a entrada deve dobrar (direta) ou dividir (inversa) a saída.',
+    ],
+    howToInterpret:
+      'Confira se o resultado faz sentido na prática: 4 trabalhadores levam 6 dias para uma obra; com 8 trabalhadores, a obra leva 3 dias (inversa), e não 12. Se o resultado cresceu quando deveria cair — ou o contrário — a proporção foi montada no sentido errado. Em receitas e comissões, a regra é quase sempre direta: dobrar a quantidade dobra o custo ou o ganho.',
+    commonMistakes: [
+      'Usar o produto cruzado da proporção direta num problema de proporção inversa.',
+      'Misturar unidades (horas com dias, kg com gramas) sem converter antes.',
+      'Aplicar regra de três a relações que não são proporcionais, como juros compostos ou descontos sucessivos.',
+    ],
+  },
+  'preco-de-venda': {
+    referenceLabel: 'Precificação: Markup, Margem e Taxas de Marketplace',
+    referenceText:
+      'Markup incide sobre o custo e margem incide sobre o preço de venda; as taxas de marketplace (12% a 18%) e os impostos incidem sobre o preço final, não sobre o lucro.',
+    practicalTip:
+      'Calcule o preço de trás para frente: custo + taxas + impostos + lucro desejado — e só depois confira se o mercado aceita esse preço.',
+    checklist: [
+      'Separar markup sobre o custo de margem real sobre o preço de venda.',
+      'Incluir taxas de marketplace, frete e impostos no preço, não no lucro.',
+      'Simular o lucro líquido por unidade antes de dar desconto ou entrar em promoção.',
+    ],
+    howToInterpret:
+      'Olhe o lucro líquido por unidade vendida, e não o faturamento: um produto de R$ 100,00 com custo de R$ 50,00 e taxa de 15% não lucra R$ 50,00 — lucra R$ 35,00 antes dos impostos. Se a margem líquida ficar abaixo de 10%, qualquer devolução ou atraso de entrega come o lucro do mês. Preço baixo com margem negativa é prejuízo com volume.',
+    commonMistakes: [
+      'Confundir markup sobre o custo com margem de lucro sobre o preço final de venda.',
+      'Esquecer taxas de marketplace, frete e impostos ao calcular o lucro.',
+      'Dar desconto sem recalcular a margem — 10% de desconto pode zerar 30% do lucro.',
+    ],
+  },
+  'custo-impressao-3d': {
+    referenceLabel: 'Custos de Impressão 3D: Filamento, Energia, Depreciação e Taxas',
+    referenceText:
+      'O custo real soma filamento (R$ 100–115/kg em PLA/PETG), energia (0,095 a 0,155 kWh/h), depreciação da máquina diluída em 2.500–4.500 horas, falhas (5% a 10%) e taxas de marketplace (12% a 18%).',
+    practicalTip:
+      'Precifique pela hora de máquina cheia (filamento + energia + depreciação + mão de obra), e não só pelo grama de filamento.',
+    checklist: [
+      'Pesar a peça com suportes e purga, não só o modelo limpo, ao calcular o filamento.',
+      'Incluir depreciação da máquina e reserva de falhas (5% a 10%) em todo orçamento.',
+      'Somar mão de obra de pós-processamento (lixa, cura, pintura, embalagem) ao custo.',
+    ],
+    howToInterpret:
+      'Compare o custo por hora de impressão com o preço cobrado: uma peça de 10 horas a R$ 0,83/h de depreciação mais filamento e energia custa bem mais que o filamento sozinho. Se o preço de venda não cobre a hora de máquina mais a sua hora de acabamento, o pedido dá prejuízo mesmo com a impressora "já paga" — porque a próxima máquina sai desse caixa.',
+    commonMistakes: [
+      'Precificar só pelo grama de filamento, ignorando energia, depreciação e falhas.',
+      'Esquecer a purga e a torre de limpeza em impressões multicoloridas (AMS/CFS/ACE).',
+      'Não reservar margem para reimpressão de peças com defeito ou descolamento.',
+    ],
+  },
+  'calculadora-agua': {
+    referenceLabel: 'Hidratação: Recomendação por Peso Corporal e Atividade Física',
+    referenceText:
+      'A referência usual é de 30 a 35 ml de água por quilo de peso corporal por dia, com acréscimo em dias de treino intenso, calor ou baixa umidade — sem substituir a orientação de um profissional de saúde.',
+    practicalTip:
+      'Distribua a meta ao longo do dia em copos de 200 ml: beber tudo de uma vez não hidrata melhor e sobrecarrega o organismo.',
+    checklist: [
+      'Calcular a meta com o peso atual (30–35 ml por quilo) e ajustar nos dias de treino.',
+      'Contar só água e líquidos sem açúcar; café e álcool não entram na meta de hidratação.',
+      'Repor líquido durante e após o treino, e não só quando a sede aparece.',
+    ],
+    howToInterpret:
+      'Use o resultado como meta diária total, e não como dose por hora: uma pessoa de 70 kg tem meta de cerca de 2,1 a 2,45 litros por dia, e quem treina forte no calor precisa de mais. Urina clara e sede eventual são sinais melhores que qualquer número fixo — a calculadora dá a referência, e o corpo dá o ajuste fino. Gestantes, idosos e quem tem doença renal devem seguir a orientação médica.',
+    commonMistakes: [
+      'Beber a meta inteira de uma vez em vez de distribuir ao longo do dia.',
+      'Contar refrigerante, café e bebida alcoólica como se fossem água.',
+      'Ignorar o acréscimo necessário em dias de treino intenso ou calor forte.',
+    ],
+  },
+  'melhores-cartoes-credito': {
+    referenceLabel: 'Cartões de Crédito: Anuidade, Rotativo, Milhas e Cashback',
+    referenceText:
+      'O rotativo é o juro mais caro do mercado e a anuidade só vale se os benefícios superarem o custo; milhas e cashback valem o que valem na hora do resgate, não na propaganda.',
+    practicalTip:
+      'Compare o ganho anual real (cashback ou milhas que você de fato usa) com a anuidade — e fuja do rotativo a qualquer custo.',
+    checklist: [
+      'Somar anuidade, cashback e milhas usados no ano antes de escolher o cartão.',
+      'Conferir a taxa do rotativo e do parcelamento da fatura antes de precisar deles.',
+      'Verificar se os pontos expiram e quanto valem em passagem ou produto na hora do resgate.',
+    ],
+    howToInterpret:
+      'Leia o cartão pelo custo total do ano, e não pelo benefício isolado: um cartão sem anuidade com 1% de cashback livre pode valer mais que um cartão de R$ 1.000,00 de anuidade com 2% em pontos que expiram. Se você paga a fatura em dia, o juro não importa; se atrasa, o rotativo vira o custo dominante — e nenhum programa de pontos compensa juro de rotativo.',
+    commonMistakes: [
+      'Escolher o cartão pela propaganda de milhas sem conferir anuidade e expiração dos pontos.',
+      'Pagar só o mínimo da fatura e cair no rotativo, o juro mais caro do mercado.',
+      'Concentrar gastos num cartão com cashback preso achando que é dinheiro livre.',
+    ],
+  },
+  cashback: {
+    referenceLabel: 'Cashback: Retorno Real, Teto, Prazo e Dinheiro Livre vs. Preso',
+    referenceText:
+      'Cashback é devolução comercial sobre compras de consumo próprio; o retorno real depende do teto por compra ou por mês, do prazo de expiração e de o saldo ser livre para saque ou preso na loja.',
+    practicalTip:
+      'Compare sempre o preço efetivo (preço − cashback) entre lojas — e prefira cashback livre a cashback preso com percentual maior.',
+    checklist: [
+      'Calcular o retorno real considerando o teto: 8% com teto de R$ 100 sobre R$ 1.500 são 6,67%, e não 8%.',
+      'Conferir se o saldo é livre para saque via Pix ou preso na loja ou carteira.',
+      'Verificar o prazo de expiração e o valor mínimo para resgate antes de acumular.',
+    ],
+    howToInterpret:
+      'Compare o preço efetivo, e não o percentual anunciado: pagar R$ 2.000,00 com 10% de cashback preso sai por R$ 1.800,00 efetivos, mas se outra loja vende o mesmo produto por R$ 1.840,00 no Pix, o Pix vence — e o dinheiro fica livre. Com R$ 3.000,00 de gastos por mês, 1% devolve R$ 30,00 por mês, ou R$ 360,00 em 12 meses — percentuais pequenos só pesam com gasto alto e constante.',
+    commonMistakes: [
+      'Comparar percentuais de cashback sem considerar o teto por compra ou por mês.',
+      'Tratar cashback preso na loja como se fosse dinheiro livre para qualquer uso.',
+      'Pagar mais caro numa loja só porque o cashback anunciado é maior.',
+    ],
+  },
+  'conversor-juros': {
+    referenceLabel: 'Equivalência de Taxas: Juros Compostos e Conversão Exponencial',
+    referenceText:
+      'Taxas equivalentes em juros compostos usam a fórmula exponencial: mensal para anual, (1 + taxa)^12 − 1; anual para mensal, (1 + taxa)^(1/12) − 1. Multiplicar por 12 só vale em juros simples.',
+    practicalTip:
+      'Converta sempre para a mesma base (mensal ou anual) antes de comparar dois contratos — e compare o CET, não só a taxa nominal.',
+    checklist: [
+      'Usar a equivalência exponencial, e nunca multiplicar ou dividir a taxa por 12.',
+      'Converter as duas taxas para a mesma base antes de comparar financiamentos.',
+      'Conferir se a taxa anunciada é nominal ou efetiva (com IOF e tarifas).',
+    ],
+    howToInterpret:
+      'Leia a taxa anual equivalente, e não a mensal multiplicada: 1% ao mês em juros compostos são 12,68% ao ano, e não 12%; 2% ao mês são 26,82% ao ano, e não 24%. A diferença cresce com a taxa e com o prazo — num financiamento longo, meio ponto por mês decide milhares de reais de juros totais. Se o contrato mostra só a taxa mensal, converta antes de assinar.',
+    commonMistakes: [
+      'Multiplicar a taxa mensal por 12 para achar a anual em juros compostos.',
+      'Comparar um contrato com taxa mensal com outro com taxa anual sem converter.',
+      'Confundir taxa nominal com CET (que inclui IOF, tarifas e seguros).',
+    ],
+  },
+  'lucro-motorista-app': {
+    referenceLabel: 'Motorista de App: Custos por Km, MEI e Carro Próprio vs. Alugado',
+    referenceText:
+      'O lucro real desconta combustível, manutenção, depreciação, IPVA, seguro e aluguel do carro da receita bruta; o MEI recolhe o DAS mensal e o motorista sem CNPJ paga Carnê-Leão sobre os ganhos.',
+    practicalTip:
+      'Calcule o ganho por hora rodada, e não por corrida: uma corrida longa com volta vazia pode pagar menos por hora que duas curtas.',
+    checklist: [
+      'Descontar combustível, manutenção, IPVA, seguro e depreciação antes de falar em lucro.',
+      'Comparar carro próprio (depreciação + manutenção) com alugado (aluguel fixo sem imprevisto).',
+      'Provisionar o DAS do MEI e o Imposto de Renda sobre os ganhos do mês.',
+    ],
+    howToInterpret:
+      'Olhe o lucro por hora e por km, e não o valor bruto do dia: R$ 300,00 de receita com R$ 120,00 de combustível, R$ 60,00 de aluguel e R$ 40,00 de manutenção e depreciação deixam R$ 80,00 líquidos — e o imposto ainda não entrou. Se o ganho por hora rodada ficar abaixo do valor da sua hora em outro trabalho, o app está pagando menos que a alternativa, mesmo com a agenda cheia.',
+    commonMistakes: [
+      'Contar a receita bruta do dia como lucro, sem descontar combustível e manutenção.',
+      'Esquecer depreciação, IPVA e seguro no custo por km do carro próprio.',
+      'Não provisionar MEI e Imposto de Renda, e descobrir o imposto só no fim do ano.',
+    ],
+  },
+};
+
+const getDeepDive = (view: string) =>
+  ROUTE_DEEP_DIVE_OVERRIDE[view] ?? CATEGORY_DEEP_DIVE[getRouteCategory(view)];
+
 // P0-2 — páginas-pilares (as 14 com contentMap próprio: salary, vacation, thirteenth,
 // termination, overtime, unemployment, fgts, pis, consigned, consigned_portability, compare,
 // irpf, employer_cost, tables). Rotas fora do contentMap não recebem mais o artigo completo
@@ -1237,6 +1428,56 @@ const SEOContent: React.FC<Props> = ({ view }) => {
         <p className="text-slate-600 leading-relaxed text-sm md:text-base">
           Informe o rendimento mensal, o desconto de INSS, o número de dependentes, a pensão alimentícia e outras deduções, e o simulador mostra a base de cálculo, o imposto retido na fonte e a alíquota efetiva, já aplicando a isenção para rendimentos até cinco mil reais e o redutor gradual previsto em lei. O resultado ajuda a conferir se o desconto no holerite está correto, a entender quanto cada dependente reduz o imposto e a planejar o impacto de um aumento salarial no valor retido todo mês. Lembre-se de que a simulação é mensal e não substitui a declaração anual de ajuste, na qual deduções como despesas médicas e educação também entram na conta.
         </p>
+        <div className="space-y-3">
+          <h3 className="text-base font-black text-slate-800">Quanto sobra por faixa em 2026 (sem dependentes)</h3>
+          <p className="text-sm text-slate-600 leading-relaxed">
+            Valores com a tabela oficial de 2026: INSS progressivo (7,5% até R$ 1.621,00; 9% até R$ 2.902,84; 12% até R$ 4.354,27; 14% até o teto de R$ 8.475,55) e IRRF com isenção até R$ 5.000,00 e redutor até R$ 7.350,00 (Lei nº 15.270/2025). Sem dependentes, sem horas extras e sem descontos opcionais.
+          </p>
+          <div className="responsive-table-wrap rounded-2xl border border-slate-200">
+            <table className="w-full text-xs md:text-sm text-left">
+              <thead className="bg-slate-50 text-slate-500 uppercase text-[11px]">
+                <tr>
+                  <th className="px-4 py-3">Salário bruto</th>
+                  <th className="px-4 py-3 text-right">INSS</th>
+                  <th className="px-4 py-3 text-right">IRRF</th>
+                  <th className="px-4 py-3 text-right">Líquido</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">R$ 3.000,00</td>
+                  <td className="px-4 py-2 text-right">R$ 248,60</td>
+                  <td className="px-4 py-2 text-right">R$ 0,00</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">R$ 2.751,40</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">R$ 5.000,00</td>
+                  <td className="px-4 py-2 text-right">R$ 501,51</td>
+                  <td className="px-4 py-2 text-right">R$ 0,00</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">R$ 4.498,49</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">R$ 7.350,00</td>
+                  <td className="px-4 py-2 text-right">R$ 830,51</td>
+                  <td className="px-4 py-2 text-right">R$ 884,13</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">R$ 5.635,36</td>
+                </tr>
+                <tr className="hover:bg-slate-50">
+                  <td className="px-4 py-2 font-bold">R$ 10.000,00</td>
+                  <td className="px-4 py-2 text-right">R$ 988,09</td>
+                  <td className="px-4 py-2 text-right">R$ 1.569,55</td>
+                  <td className="px-4 py-2 text-right font-black text-blue-700">R$ 7.442,36</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Leitura: até R$ 5.000,00 o IRRF é zero e só o INSS desconta; em R$ 7.350,00 o redutor já está praticamente zerado e o IRRF é de R$ 884,13; em R$ 10.000,00 o INSS trava no teto (R$ 988,09) e todo aumento do bruto passa a ser tributado só pelo IRRF, a 27,5%.
+          </p>
+        </div>
+        <p className="text-slate-600 leading-relaxed text-sm md:text-base">
+          Acima da faixa do redutor vale a tabela cheia — e, para as rendas mais altas, a Lei nº 15.270/2025 criou ainda o imposto mínimo: quem tem rendimentos anuais acima de R$ 600 mil paga uma alíquota mínima progressiva, de até 10%, no ajuste anual, mesmo que as deduções zerassem o imposto pela tabela comum. Na prática, é um piso de tributação para a alta renda, apurado na declaração anual e não no holerite mensal: o desconto na folha continua seguindo a tabela mensal e o redutor, e o acerto do mínimo acontece no ajuste anual. Quem está nessa faixa deve planejar o ano com o contador, porque o valor devido no ajuste pode ser maior do que a soma das retenções mensais.
+        </p>
       </article>
     ),
     employer_cost: (
@@ -1454,7 +1695,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
           (ROUTE_GUIDES[view] ? (
             (() => {
               const guide = ROUTE_GUIDES[view];
-              const deepDive = CATEGORY_DEEP_DIVE[getRouteCategory(view)];
+              const deepDive = getDeepDive(view);
               const deepContent = ROUTE_DEEP_CONTENT[view];
               return (
                 <article className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 md:p-10 space-y-6">
@@ -1581,7 +1822,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
               Como Interpretar os Resultados ({ACTIVE_YEAR})
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              {CATEGORY_DEEP_DIVE[getRouteCategory(view)].howToInterpret}
+              {getDeepDive(view).howToInterpret}
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/70 space-y-2">
@@ -1590,7 +1831,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
               Erros Comuns a Evitar
             </h3>
             <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
-              {CATEGORY_DEEP_DIVE[getRouteCategory(view)].commonMistakes.map((mistake) => (
+              {getDeepDive(view).commonMistakes.map((mistake) => (
                 <li key={mistake} className="flex items-start gap-2">
                   <span className="text-amber-600 font-black">•</span>
                   <span>{mistake}</span>

@@ -22,7 +22,6 @@ export type McmvCityTier = 'capital_rm' | 'media' | 'pequena';
 export type McmvPropertyCondition = 'novo' | 'usado';
 export type McmvAmortizationSystem = 'price' | 'sac';
 
-export const MCMV_SOURCE = 'Portaria MCID nº 333/2026 (DOU 01/04/2026)';
 export const MCMV_SUBSIDY_NOTE =
   'Subsídio estimado — valor aproximado. O valor exato depende de análise da Caixa e do orçamento do FGTS no ano; imóvel usado recebe 50% do subsídio.';
 
