@@ -3,7 +3,7 @@ import type { SimulationShareData } from '../../context/SimulationShareContext';
 import { formatCurrency } from '../formatters';
 import { buildGenericWhatsappMessage, GENERIC_WHATSAPP_MAX_LINES } from '../whatsappShare';
 
-const URL = 'https://calculadorasalariobr.com.br/comparar';
+const URL = 'https://calculadorasalariobr.vercel.app/comparar';
 const DISCLAIMER =
   '_Estimativa informativa sem valor oficial. Confirme com RH, contador ou instituição responsável._';
 

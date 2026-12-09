@@ -36,7 +36,7 @@ import {
  */
 
 const BRL = (v: number): string => formatCurrency(v);
-const URL = 'https://calculadorasalariobr.com.br/teste';
+const URL = 'https://calculadorasalariobr.vercel.app/teste';
 
 /** Bullets (`• ...`) da mensagem, na ordem. */
 const bullets = (message: string): string[] =>

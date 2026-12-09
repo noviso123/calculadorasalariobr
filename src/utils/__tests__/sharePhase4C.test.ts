@@ -45,9 +45,9 @@ import {
 } from '../sharePhase4C';
 
 const YEAR = String(ACTIVE_YEAR);
-const PAGE_URL = 'https://calculadorasalariobr.com.br/comparar';
-const DRIVER_URL = 'https://calculadorasalariobr.com.br/lucro-motorista-app';
-const CONSIGNED_URL = 'https://calculadorasalariobr.com.br/portabilidade-consignado';
+const PAGE_URL = 'https://calculadorasalariobr.vercel.app/comparar';
+const DRIVER_URL = 'https://calculadorasalariobr.vercel.app/lucro-motorista-app';
+const CONSIGNED_URL = 'https://calculadorasalariobr.vercel.app/portabilidade-consignado';
 
 function genericMessage(input: {
   simulation?: SimulationShareData | null;
