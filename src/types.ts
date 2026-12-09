@@ -303,12 +303,6 @@ export interface EmployerCostDetailedResult {
   overheadPercent: number;
 }
 
-export interface TaxBracket {
-  limit: number | null;
-  rate: number;
-  deduction: number;
-}
-
 export interface IrBreakdown {
   salary: number;
   thirteenth: number;
@@ -465,12 +459,6 @@ export interface VacationResult {
   // taxService — mesmo modelo do holerite (`alimonyDiscount` em
   // CalculationResult). O gerador de PDF a subtrai do total líquido.
   alimonyDiscount?: number;
-}
-
-export enum CalculationStatus {
-  IDLE = 'IDLE',
-  CALCULATING = 'CALCULATING',
-  SUCCESS = 'SUCCESS',
 }
 
 export interface AIContext {

@@ -156,8 +156,11 @@ import { ViewType } from './types';
 // simulação o do estado vazio DESMONTA (com o seu push) e o M1 MONTA do
 // zero com um novo push: 2 pushes do slot por pageview. A mitigação por
 // portal foi descartada (Leva 2, P1-1): mover o <ins> preenchido recarrega
-// o iframe do criativo e o AdSense proíbe reload programático. Novas views
-// com estado vazio entram aqui (e rendem o próprio AdUnit quando sem resultado).
+// o iframe do criativo e o AdSense proíbe reload programático. DECISÃO
+// REGISTRADA (W4 GAP-2, revisão 09/12/2026): os 2 pushes por pageview são
+// aceitos por desenho — o invariante que vale é no máximo 1 <ins> do slot
+// por vez (travado por leva2AdsP1.test.ts), não 1 push por pageview.
+// Novas views com estado vazio entram aqui (e rendem o próprio AdUnit quando sem resultado).
 const EMPTY_STATE_AD_VIEWS: ReadonlySet<string> = new Set([
   'salary',
   'vacation',
