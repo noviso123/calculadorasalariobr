@@ -29,7 +29,7 @@ const MaintenanceView: React.FC = () => {
         </div>
 
         <div className="mt-12 pt-8 border-t border-slate-100 flex flex-col items-center">
-          <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.3em] mb-4">Calculadora Salário {ACTIVE_YEAR}</p>
+          <p className="text-[10px] text-slate-500 uppercase font-black tracking-[0.3em] mb-4">Calculadora Salário {ACTIVE_YEAR}</p>
           <div className="flex gap-4">
             <div className="h-1.5 w-1.5 rounded-full bg-slate-200"></div>
             <div className="h-1.5 w-1.5 rounded-full bg-blue-400"></div>

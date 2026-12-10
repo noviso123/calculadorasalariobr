@@ -36,7 +36,7 @@ const PrivacyView: React.FC = () => {
       <div className="glass-card p-6 sm:p-8 md:p-12 rounded-[2.5rem] border-none shadow-2xl relative">
         <div className="prose prose-slate prose-lg max-w-none text-slate-600">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
-            <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] m-0">
+            <p className="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em] m-0">
               Atualizado em 10/12/2026 • Exercício {ACTIVE_YEAR}
             </p>
             <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">

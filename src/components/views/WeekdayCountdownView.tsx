@@ -100,7 +100,7 @@ const WeekdayCountdownView: React.FC = () => {
           <p className="text-2xl sm:text-3xl font-black mt-2">{sim.weekday}</p>
         </div>
         <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Contagem de Dias</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Contagem de Dias</span>
           <p className="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums mt-2">
             {sim.diffDays >= 0 ? `Faltam ${sim.diffDays} dias` : `Passaram ${Math.abs(sim.diffDays)} dias`}
           </p>

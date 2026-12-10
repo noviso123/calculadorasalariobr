@@ -115,7 +115,7 @@ const PisPasepView: React.FC = () => {
         <section className="lg:col-span-5 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] border-none shadow-2xl">
           <div className="mb-6">
             <h2 className="text-xl font-black text-slate-800">Critérios do Trabalhador</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Ano-Base {PIS_BASE_YEAR} → Saque {ACTIVE_YEAR}</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Ano-Base {PIS_BASE_YEAR} → Saque {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">
@@ -168,7 +168,7 @@ const PisPasepView: React.FC = () => {
             />
 
             <div>
-              <label htmlFor="pis-birth" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2 ml-1">
+              <label htmlFor="pis-birth" className="block text-xs font-black text-slate-500 uppercase tracking-[0.1em] mb-2 ml-1">
                 Mês de Nascimento
               </label>
               <select

@@ -127,7 +127,7 @@ const FgtsView: React.FC = () => {
         <section className="lg:col-span-5 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] border-none shadow-2xl">
           <div className="mb-6">
             <h2 className="text-xl font-black text-slate-800">Parâmetros da Conta FGTS</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Simulação {ACTIVE_YEAR}</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Simulação {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">

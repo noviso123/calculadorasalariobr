@@ -163,7 +163,7 @@ const RuleOfThreeView: React.FC = () => {
           <InputGroup label={`Equivale a B (${unitB})`} value={b} onChange={(v) => setB(Number(v))} isCurrency={false} />
           <InputGroup label={`Novo Valor C (${unitA})`} value={c} onChange={(v) => setC(Number(v))} isCurrency={false} />
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
               Incógnita X ({unitB})
             </span>
             <p className="text-xl font-black text-blue-700 tabular-nums mt-0.5">

@@ -131,7 +131,7 @@ const GuideArticleView: React.FC<Props> = ({ slug }) => {
 
         {article.relatedLinks && article.relatedLinks.length > 0 && (
           <div className="pt-4 border-t border-slate-100">
-            <p className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
+            <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-2">
               Veja também
             </p>
             <div className="flex flex-wrap gap-2">

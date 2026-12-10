@@ -152,7 +152,7 @@ const OvertimeView: React.FC = () => {
         <section className="lg:col-span-5 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] border-none shadow-2xl">
           <div className="mb-6">
             <h2 className="text-xl font-black text-slate-800">Jornada e Horas Trabalhadas</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Padrão {ACTIVE_YEAR}</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Padrão {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">
@@ -197,7 +197,7 @@ const OvertimeView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="ot-workload" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2 ml-1">
+                <label htmlFor="ot-workload" className="block text-xs font-black text-slate-500 uppercase tracking-[0.1em] mb-2 ml-1">
                   Divisor Mensal
                 </label>
                 <select
@@ -347,7 +347,7 @@ const OvertimeView: React.FC = () => {
                 <Row label="Ganho Líquido Real no Contracheque" value={netExtrasWithAlimony} highlight isPositive />
 
                 <div className="pt-4 mt-4 border-t border-slate-100">
-                  <p className="text-xs font-black uppercase tracking-wider text-slate-400 mb-2">
+                  <p className="text-xs font-black uppercase tracking-wider text-slate-500 mb-2">
                     Reflexos Trabalhistas Gerados no Mês
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -135,15 +135,15 @@ const TaxTablesView: React.FC = () => {
           </div>
           <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
             <div className="p-4 bg-white rounded-2xl border border-slate-200 min-w-0 overflow-hidden">
-              <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">INSS {ACTIVE_YEAR}</span>
+              <span className="text-[10px] font-bold uppercase text-slate-500 block mb-1">INSS {ACTIVE_YEAR}</span>
               <span className="text-base sm:text-lg font-black text-rose-600 tabular-nums break-words">{formatCurrency(quickResult.inss)}</span>
             </div>
             <div className="p-4 bg-white rounded-2xl border border-slate-200 min-w-0 overflow-hidden">
-              <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">IRRF {ACTIVE_YEAR}</span>
+              <span className="text-[10px] font-bold uppercase text-slate-500 block mb-1">IRRF {ACTIVE_YEAR}</span>
               <span className="text-base sm:text-lg font-black text-orange-600 tabular-nums break-words">{formatCurrency(quickResult.irpf)}</span>
             </div>
             <div className="p-4 bg-white rounded-2xl border border-slate-200 min-w-0 overflow-hidden">
-              <span className="text-[10px] font-bold uppercase text-slate-400 block mb-1">FGTS (8%)</span>
+              <span className="text-[10px] font-bold uppercase text-slate-500 block mb-1">FGTS (8%)</span>
               <span className="text-base sm:text-lg font-black text-emerald-700 tabular-nums break-words">{formatCurrency(quickResult.fgtsMonthly)}</span>
             </div>
             <div className="p-4 bg-blue-600 text-white rounded-2xl min-w-0 overflow-hidden">
