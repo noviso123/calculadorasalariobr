@@ -218,11 +218,11 @@ const BudgetPlannerView: React.FC = () => {
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Em 1 Ano</span>
+                <span className="text-[10px] font-black uppercase text-slate-500 block">Em 1 Ano</span>
                 <span className="text-lg font-black text-slate-900 tabular-nums">{formatCurrency(sim.proj1y)}</span>
               </div>
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] font-black uppercase text-slate-400 block">Em 5 Anos</span>
+                <span className="text-[10px] font-black uppercase text-slate-500 block">Em 5 Anos</span>
                 <span className="text-lg font-black text-blue-700 tabular-nums">{formatCurrency(sim.proj5y)}</span>
               </div>
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">

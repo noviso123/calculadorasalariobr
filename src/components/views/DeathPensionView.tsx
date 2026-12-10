@@ -222,13 +222,13 @@ const DeathPensionView: React.FC = () => {
                 <ResultCard label="Valor Mensal Estimado" value={result.monthlyValue} isMain />
                 <ResultCard label="Cota por Dependente" value={result.perDependentValue} />
                 <div className="bg-white border-2 border-slate-100 p-5 sm:p-6 rounded-2xl min-w-0 overflow-hidden">
-                  <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">
+                  <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">
                     Duração Estimada (Cônjuge)
                   </p>
                   <p className="text-xl sm:text-2xl font-bold text-slate-700 mt-2 tabular-nums break-words">
                     {result.durationLabel}
                   </p>
-                  <p className="text-xs text-slate-400 mt-2">
+                  <p className="text-xs text-slate-500 mt-2">
                     {result.durationMonths === null
                       ? 'Sem prazo de encerramento'
                       : `${result.durationMonths} meses de pensão`}

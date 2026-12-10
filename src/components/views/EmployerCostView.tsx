@@ -108,7 +108,7 @@ const EmployerCostView: React.FC = () => {
         <section className="lg:col-span-5 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] border-none shadow-2xl">
           <div className="mb-6">
             <h2 className="text-xl font-black text-slate-800">Regime, Salário e Benefícios</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Simulação Empresarial {ACTIVE_YEAR}</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Simulação Empresarial {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">
@@ -150,7 +150,7 @@ const EmployerCostView: React.FC = () => {
             />
 
             <div>
-              <label htmlFor="emp-regime" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2 ml-1">
+              <label htmlFor="emp-regime" className="block text-xs font-black text-slate-500 uppercase tracking-[0.1em] mb-2 ml-1">
                 Regime Tributário da Empresa
               </label>
               <select
@@ -167,7 +167,7 @@ const EmployerCostView: React.FC = () => {
 
             {data.regime !== 'simples_i_iii_v' && (
               <div>
-                <label htmlFor="emp-rat" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2 ml-1">
+                <label htmlFor="emp-rat" className="block text-xs font-black text-slate-500 uppercase tracking-[0.1em] mb-2 ml-1">
                   Alíquota RAT / SAT (Risco de Acidente)
                 </label>
                 <select

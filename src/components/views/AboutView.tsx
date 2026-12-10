@@ -56,7 +56,7 @@ const AboutView: React.FC = () => {
 
         <div className="prose prose-slate prose-lg max-w-none text-slate-600 relative z-10">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
-            <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] m-0">
+            <p className="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em] m-0">
               Última atualização: 02 de dezembro de 2026
             </p>
           </div>

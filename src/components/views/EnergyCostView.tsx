@@ -168,7 +168,7 @@ const EnergyCostView: React.FC = () => {
             <ResultCard label="Custo Mensal na Conta" value={sim.monthlyCost} isMain />
             <ResultCard label="Custo Anual (12 meses)" value={sim.annualCost} />
             <div className="p-5 sm:p-6 rounded-[1.75rem] border bg-white/80 border-slate-200/80 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 text-slate-400">Consumo Mensal</span>
+              <span className="text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 text-slate-500">Consumo Mensal</span>
               <span className="text-lg sm:text-xl xl:text-2xl font-black text-slate-900 tabular-nums">{sim.monthlyKwh.toFixed(1)} kWh</span>
             </div>
           </div>

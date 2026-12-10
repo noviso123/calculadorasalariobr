@@ -213,7 +213,7 @@ const BmiCalculatorView: React.FC = () => {
         </div>
 
         <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Gasto Calórico Estimado</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Gasto Calórico Estimado</span>
           <p className="text-2xl font-black text-slate-900 tabular-nums mt-2">
             {Math.round(sim.tdee).toLocaleString('pt-BR')} kcal/dia
           </p>
@@ -239,7 +239,7 @@ const BmiCalculatorView: React.FC = () => {
             style={{ left: `calc(${sim.scalePercent}% - 3px)` }}
           />
         </div>
-        <div className="flex justify-between text-[10px] text-slate-400 font-bold">
+        <div className="flex justify-between text-[10px] text-slate-500 font-bold">
           <span>&lt;18,5</span>
           <span>18,5 – 24,9</span>
           <span>25 – 29,9</span>
@@ -247,7 +247,7 @@ const BmiCalculatorView: React.FC = () => {
           <span>&ge; 35</span>
         </div>
         <p className="text-[11px] text-slate-500 flex items-start gap-1.5 pt-2">
-          <Info size={14} className="shrink-0 mt-0.5 text-slate-400" />
+          <Info size={14} className="shrink-0 mt-0.5 text-slate-500" />
           <span>
             Nota informativa: o IMC não diferencia massa muscular de gordura corporal (atletas e idosos exigem avaliação individual). Esta ferramenta não substitui diagnóstico médico ou nutricional.
           </span>

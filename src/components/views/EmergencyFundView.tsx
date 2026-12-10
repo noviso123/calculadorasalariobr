@@ -93,7 +93,7 @@ const EmergencyFundView: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <ResultCard label={`Reserva Ideal (${targetMonths} meses)`} value={sim.targetAmount} isMain />
             <div className="p-5 sm:p-6 rounded-[1.75rem] border bg-white/80 border-slate-200/80 shadow-sm flex flex-col justify-between">
-              <span className="text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 text-slate-400">Tempo para Atingir</span>
+              <span className="text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 text-slate-500">Tempo para Atingir</span>
               <span className="text-lg sm:text-xl xl:text-2xl font-black text-slate-900 tabular-nums">
                 {sim.monthsToGoal > 0 ? `${sim.monthsToGoal} meses` : '—'}
               </span>
