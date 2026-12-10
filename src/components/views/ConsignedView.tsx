@@ -186,14 +186,14 @@ const ConsignedView: React.FC = () => {
                 </p>
               </div>
               <div className="bg-white border-2 border-slate-100 p-5 sm:p-6 rounded-2xl min-w-0 overflow-hidden">
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Margem Cartão Consignado (5%)</p>
+                <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">Margem Cartão Consignado (5%)</p>
                 <p className="text-xl sm:text-2xl font-bold text-slate-700 mt-2 tabular-nums break-words">{formatCurrency(result.cardMargin)}</p>
-                <p className="text-xs text-slate-400 mt-2">Exclusiva para cartão consignado</p>
+                <p className="text-xs text-slate-500 mt-2">Exclusiva para cartão consignado</p>
               </div>
               <div className="bg-white border-2 border-slate-100 p-5 sm:p-6 rounded-2xl min-w-0 overflow-hidden">
-                <p className="text-slate-400 text-xs font-bold uppercase tracking-wider">Renda Líquida Base</p>
+                <p className="text-slate-500 text-xs font-bold uppercase tracking-wider">Renda Líquida Base</p>
                 <p className="text-xl sm:text-2xl font-bold text-slate-700 mt-2 tabular-nums break-words">{formatCurrency(result.netSalary)}</p>
-                <p className="text-xs text-slate-400 mt-2">Bruto menos INSS ({formatCurrency(result.inss)}) e IRRF ({formatCurrency(result.irpf)})</p>
+                <p className="text-xs text-slate-500 mt-2">Bruto menos INSS ({formatCurrency(result.inss)}) e IRRF ({formatCurrency(result.irpf)})</p>
               </div>
             </div>
           </div>

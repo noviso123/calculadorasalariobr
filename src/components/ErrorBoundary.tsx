@@ -40,7 +40,7 @@ class ErrorBoundary extends Component<Props, State> {
             >
               Voltar para o Início
             </button>
-            <p className="text-[10px] text-slate-400 mt-6 font-bold uppercase tracking-widest">Erro de Instabilidade de Sistema</p>
+            <p className="text-[10px] text-slate-500 mt-6 font-bold uppercase tracking-widest">Erro de Instabilidade de Sistema</p>
           </div>
         </div>
       );

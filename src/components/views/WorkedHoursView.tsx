@@ -370,7 +370,7 @@ const WorkedHoursView: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <span className="text-[11px] font-black uppercase text-slate-400">Ajuste rápido na Saída Final:</span>
+          <span className="text-[11px] font-black uppercase text-slate-500">Ajuste rápido na Saída Final:</span>
           {[-15, 15, 30, 60].map((delta) => (
             <button
               key={delta}
@@ -411,7 +411,7 @@ const WorkedHoursView: React.FC = () => {
         </div>
 
         <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Saldo do Dia</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Saldo do Dia</span>
           <p className={`text-3xl font-black tabular-nums mt-1.5 ${sim.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
             {sim.balanceFormatted}
           </p>
@@ -421,7 +421,7 @@ const WorkedHoursView: React.FC = () => {
         </div>
 
         <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Saldo Acumulado do Banco</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Saldo Acumulado do Banco</span>
           <p className={`text-3xl font-black tabular-nums mt-1.5 ${bankSummary.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
             {bankSummary.accumulatedFormatted}
           </p>
@@ -522,7 +522,7 @@ const WorkedHoursView: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-400 uppercase font-black">
+                  <tr className="border-b border-slate-200 text-slate-500 uppercase font-black">
                     <th className="py-2 pr-3">Dia / Descrição</th>
                     <th className="py-2 px-3">Tipo</th>
                     <th className="py-2 px-3">Trabalhado</th>
@@ -546,7 +546,7 @@ const WorkedHoursView: React.FC = () => {
                           type="button"
                           onClick={() => handleRemoveEntry(item.id)}
                           aria-label={`Remover ${item.label}`}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -711,7 +711,7 @@ const WorkedHoursView: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
               Saldo Projetado ({periodMonths} {periodMonths === 1 ? 'mês' : 'meses'})
             </span>
             <p className={`text-2xl font-black tabular-nums mt-1 ${periodSim.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
@@ -721,7 +721,7 @@ const WorkedHoursView: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
               Equivalente em Folgas
             </span>
             <p className="text-2xl font-black tabular-nums text-indigo-700 mt-1">
@@ -731,7 +731,7 @@ const WorkedHoursView: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-            <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+            <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
               Quitação em Dinheiro (R$)
             </span>
             <p className={`text-2xl font-black tabular-nums mt-1 ${periodSim.estimatedPayout >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>

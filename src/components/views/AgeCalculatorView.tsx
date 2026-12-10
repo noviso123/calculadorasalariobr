@@ -109,7 +109,7 @@ const AgeCalculatorView: React.FC = () => {
           </p>
         </div>
         <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
-          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total de Dias Vividos</span>
+          <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Total de Dias Vividos</span>
           <p className="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums mt-2">
             {sim.totalDays.toLocaleString('pt-BR')} dias
           </p>

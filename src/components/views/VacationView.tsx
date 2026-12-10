@@ -199,7 +199,7 @@ const VacationView: React.FC = () => {
         <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Parâmetros das Férias</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Regras CLT {ACTIVE_YEAR}</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Regras CLT {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-6">
@@ -462,7 +462,7 @@ const VacationView: React.FC = () => {
                 <div className="p-5 sm:p-7 rounded-[2rem] bg-white border border-slate-200/80 shadow-sm flex flex-col justify-between min-w-0 overflow-hidden">
                   <div className="space-y-3">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Total Bruto (Férias + 1/3{result.allowanceGross > 0 || result.allowanceThird > 0 ? ' + Abono' : ''}{result.advanceThirteenth > 0 ? ' + Adiant. 13º' : ''})</p>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Total Bruto (Férias + 1/3{result.allowanceGross > 0 || result.allowanceThird > 0 ? ' + Abono' : ''}{result.advanceThirteenth > 0 ? ' + Adiant. 13º' : ''})</p>
                       <p className="text-xl font-black text-slate-800 tabular-nums mt-0.5">
                         {formatCurrency(result.totalGross)}
                       </p>
@@ -474,7 +474,7 @@ const VacationView: React.FC = () => {
                       </p>
                     </div>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-3">
+                  <p className="text-[11px] text-slate-500 mt-3">
                     INSS + IRRF {effectiveAlimony > 0 ? '+ Pensão ' : ''}(Regras CLT {ACTIVE_YEAR})
                   </p>
                 </div>

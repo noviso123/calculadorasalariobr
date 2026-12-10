@@ -248,7 +248,7 @@ const TerminationView: React.FC = () => {
         <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Dados do Contrato</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Simulação Rescisória</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Simulação Rescisória</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">
@@ -866,7 +866,7 @@ const TerminationView: React.FC = () => {
           <div className="responsive-table-wrap">
             <table className="w-full text-xs sm:text-sm">
               <thead>
-                <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+                <tr className="bg-slate-50/80 text-slate-500 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
                   <th className="px-4 sm:px-6 py-4 text-left">Motivo</th>
                   <th className="px-4 sm:px-6 py-4 text-right">TRCT líquido</th>
                   <th className="px-4 sm:px-6 py-4 text-right">FGTS a sacar</th>
@@ -879,7 +879,7 @@ const TerminationView: React.FC = () => {
                   <tr key={row.key} className="hover:bg-slate-50">
                     <td className="px-4 sm:px-6 py-4">
                       <p className="font-bold text-slate-800">{row.label}</p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">{row.legalBasis}</p>
+                      <p className="text-[10px] text-slate-500 mt-0.5">{row.legalBasis}</p>
                     </td>
                     <td className="px-4 sm:px-6 py-4 text-right font-black text-slate-800 tabular-nums whitespace-nowrap">
                       {formatCurrency(row.trctNet)}
@@ -913,7 +913,7 @@ const TerminationView: React.FC = () => {
           <div className="responsive-table-wrap">
             <table className="w-full text-xs sm:text-sm">
               <thead>
-                <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+                <tr className="bg-slate-50/80 text-slate-500 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
                   <th className="px-4 sm:px-6 py-4 text-left">Verba</th>
                   {TERMINATION_COMPARISON_MOTIVES.map((m) => (
                     <th key={m} className="px-4 sm:px-6 py-4 text-center">
@@ -930,7 +930,7 @@ const TerminationView: React.FC = () => {
                       <td
                         key={`${line.verba}-${TERMINATION_COMPARISON_MOTIVES[i]}`}
                         className={`px-4 sm:px-6 py-4 text-center whitespace-nowrap ${
-                          v === 'Não' ? 'text-slate-400' : v === 'Sim' ? 'text-emerald-700 font-bold' : ''
+                          v === 'Não' ? 'text-slate-500' : v === 'Sim' ? 'text-emerald-700 font-bold' : ''
                         }`}
                       >
                         {v}

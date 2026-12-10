@@ -164,7 +164,7 @@ const ThirteenthView: React.FC = () => {
         <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 animate-fade-in-up border-none shadow-2xl">
           <div className="mb-8 pl-1">
             <h2 className="text-xl font-black text-slate-800">Configurar Gratificação</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Base {ACTIVE_YEAR}</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Base {ACTIVE_YEAR}</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-6">
@@ -328,7 +328,7 @@ const ThirteenthView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex justify-center -my-2 opacity-30 text-slate-400 rotate-90 md:rotate-0">
+              <div className="flex justify-center -my-2 opacity-30 text-slate-500 rotate-90 md:rotate-0">
                 <ArrowIcon />
               </div>
 

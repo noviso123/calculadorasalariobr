@@ -381,7 +381,7 @@ const CompareView: React.FC = () => {
 
               <div className="mt-6 space-y-5">
                 <div>
-                  <label htmlFor="pjRegime" className="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">
+                  <label htmlFor="pjRegime" className="block text-[10px] font-black text-slate-500 uppercase mb-2 ml-1 tracking-widest">
                     Regime Tributário {ACTIVE_YEAR}
                   </label>
                   <select
@@ -430,7 +430,7 @@ const CompareView: React.FC = () => {
                 </div>
 
                 <div className="pt-2">
-                  <label htmlFor="vacationDaysTarget" className="block text-[10px] font-black text-slate-400 uppercase mb-2 ml-1 tracking-widest">
+                  <label htmlFor="vacationDaysTarget" className="block text-[10px] font-black text-slate-500 uppercase mb-2 ml-1 tracking-widest">
                     Dias Sem Faturar (Férias/Ano)
                   </label>
                   <input
@@ -481,7 +481,7 @@ const CompareView: React.FC = () => {
                       {formatCurrency(showAnnual ? cltAnnualTotal : cltMonthlyAverage)}
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-3 leading-relaxed font-bold uppercase tracking-tight">
+                  <p className="text-[10px] text-slate-500 mt-3 leading-relaxed font-bold uppercase tracking-tight">
                     {showAnnual ? 'Total Acumulado em 1 Ano' : 'Média Mensal Real (c/ 13º, 1/3 e FGTS)'}
                   </p>
                 </div>
@@ -543,7 +543,7 @@ const CompareView: React.FC = () => {
                       <TrendingUp className="text-indigo-500" />
                       Projeção de Acúmulo Anual
                     </h3>
-                    <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">
+                    <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">
                       Comparativo de liquidez ao longo de 12 meses
                     </p>
                   </div>
@@ -647,7 +647,7 @@ const CompareView: React.FC = () => {
                 <div className="responsive-table-wrap">
                   <table className="w-full text-xs sm:text-sm">
                     <thead>
-                      <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+                      <tr className="bg-slate-50/80 text-slate-500 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
                         <th className="px-4 sm:px-6 py-4 text-left">Rubrica / Item</th>
                         <th className="px-4 sm:px-6 py-4 text-center bg-blue-50/30 text-blue-600">CLT Total</th>
                         <th className="px-4 sm:px-6 py-4 text-center bg-indigo-50/30 text-indigo-600">PJ Total</th>
@@ -657,7 +657,7 @@ const CompareView: React.FC = () => {
                       <tr>
                         <td className="px-4 sm:px-6 py-4">
                           <p className="font-bold text-slate-800">{showAnnual ? 'Faturamento / Salário Bruto' : 'Base Mensal'}</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">Valor antes de impostos ou despesas.</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">Valor antes de impostos ou despesas.</p>
                         </td>
                         <td className="px-4 sm:px-6 py-4 text-center bg-blue-50/10 tabular-nums whitespace-nowrap">
                           {formatCurrency(showAnnual ? cltData.grossSalary * 13 + cltData.grossSalary / 3 : cltData.grossSalary)}
@@ -669,7 +669,7 @@ const CompareView: React.FC = () => {
                       <tr>
                         <td className="px-4 sm:px-6 py-4">
                           <p className="font-bold text-slate-800">Carga Tributária (Impostos)</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">CLT: INSS+IRPF | PJ: DAS/Simples/Pró-Labore.</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">CLT: INSS+IRPF | PJ: DAS/Simples/Pró-Labore.</p>
                         </td>
                         <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-blue-50/10 tabular-nums whitespace-nowrap">
                           -{formatCurrency(showAnnual ? (resultClt.inss + resultClt.irpf) * 13 : resultClt.inss + resultClt.irpf)}
@@ -681,7 +681,7 @@ const CompareView: React.FC = () => {
                       <tr>
                         <td className="px-4 sm:px-6 py-4">
                           <p className="font-bold text-slate-800">Gastos Operacionais PJ</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">Contador e custos mensais da empresa PJ.</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">Contador e custos mensais da empresa PJ.</p>
                         </td>
                         <td className="px-4 sm:px-6 py-4 text-center bg-blue-50/10 opacity-30">—</td>
                         <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-indigo-50/10 tabular-nums whitespace-nowrap">
@@ -692,7 +692,7 @@ const CompareView: React.FC = () => {
                         <tr>
                           <td className="px-4 sm:px-6 py-4">
                             <p className="font-bold text-slate-800">IRRF Marginal do 1/3 de Férias</p>
-                            <p className="text-[10px] text-slate-400 mt-0.5">O 1/3 entra no bruto acima, mas é tributado à alíquota marginal.</p>
+                            <p className="text-[10px] text-slate-500 mt-0.5">O 1/3 entra no bruto acima, mas é tributado à alíquota marginal.</p>
                           </td>
                           <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-blue-50/10 tabular-nums whitespace-nowrap">
                             -{formatCurrency(cltData.grossSalary / 3 - cltAnnual.vacationThirdNet)}
@@ -703,7 +703,7 @@ const CompareView: React.FC = () => {
                       <tr>
                         <td className="px-4 sm:px-6 py-4">
                           <p className="font-bold text-slate-800">Benefícios & FGTS</p>
-                          <p className="text-[10px] text-slate-400 mt-0.5">FGTS (8%) + VR/VA/Auxílios informados.</p>
+                          <p className="text-[10px] text-slate-500 mt-0.5">FGTS (8%) + VR/VA/Auxílios informados.</p>
                         </td>
                         <td className="px-4 sm:px-6 py-4 text-center text-emerald-600 bg-blue-50/10 font-bold tabular-nums whitespace-nowrap">
                           +{formatCurrency(showAnnual ? (resultClt.fgtsMonthly * (13 + 1 / 3) + cltBenefits * 12) : resultClt.fgtsMonthly + cltBenefits)}
@@ -713,7 +713,7 @@ const CompareView: React.FC = () => {
                       <tr className="bg-slate-50 font-black text-base sm:text-lg text-slate-900 border-t-2 border-slate-200">
                         <td className="px-4 sm:px-6 py-5">
                           <p className="tracking-tight italic">
-                            DINHEIRO NO BOLSO <span className="text-xs font-bold text-slate-400 not-italic">(LÍQUIDO REAL)</span>
+                            DINHEIRO NO BOLSO <span className="text-xs font-bold text-slate-500 not-italic">(LÍQUIDO REAL)</span>
                           </p>
                         </td>
                         <td className="px-4 sm:px-6 py-5 text-center text-blue-700 bg-blue-50/20 shadow-inner tabular-nums whitespace-nowrap">
@@ -776,7 +776,7 @@ const CompareView: React.FC = () => {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           <div className="bg-white/70 p-5 rounded-2xl border border-white shadow-sm">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-1 tracking-widest">
+                            <p className="text-[10px] font-black text-slate-500 uppercase mb-1 tracking-widest">
                               Ponto de Equilíbrio (Break-even)
                             </p>
                             <p className="text-slate-700 font-medium">
@@ -802,7 +802,7 @@ const CompareView: React.FC = () => {
               })()}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center p-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200 text-slate-400 group">
+            <div className="flex flex-col items-center justify-center p-20 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200 text-slate-500 group">
               <div className="bg-white p-6 rounded-full shadow-inner mb-6 transition-transform group-hover:scale-110 duration-500">
                 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" className="opacity-20"><circle cx="12" cy="12" r="10" /><path d="M12 8v4" /><path d="M12 16h.01" /></svg>
               </div>
@@ -832,7 +832,7 @@ const CompareView: React.FC = () => {
           <div className="responsive-table-wrap">
             <table className="w-full text-xs sm:text-sm">
               <thead>
-                <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+                <tr className="bg-slate-50/80 text-slate-500 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
                   <th className="px-4 sm:px-6 py-4 text-left">Salário bruto CLT</th>
                   <th className="px-4 sm:px-6 py-4 text-right">Total anual CLT (líq. + FGTS)</th>
                   <th className="px-4 sm:px-6 py-4 text-right">PJ mensal p/ empatar</th>

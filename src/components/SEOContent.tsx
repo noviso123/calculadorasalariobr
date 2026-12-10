@@ -53,7 +53,7 @@ const FaqDetails = ({
         <HelpCircle size={18} className="text-blue-500 shrink-0" />
         {title}
       </span>
-      <span className="text-slate-400 text-xs font-black group-open:rotate-180 transition-transform shrink-0">▼</span>
+      <span className="text-slate-500 text-xs font-black group-open:rotate-180 transition-transform shrink-0">▼</span>
     </summary>
     <div className="mt-3 pl-7 text-sm text-slate-600 leading-relaxed space-y-2">{children}</div>
   </details>
@@ -1958,7 +1958,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
                 >
                   <p className="text-sm font-black text-slate-800 group-hover:text-blue-700 flex items-center justify-between">
                     <span>{tool.title}</span>
-                    <ChevronRight size={14} className="text-slate-400 group-hover:text-blue-600" />
+                    <ChevronRight size={14} className="text-slate-500 group-hover:text-blue-600" />
                   </p>
                   <p className="text-xs text-slate-500 mt-0.5">{tool.desc}</p>
                 </Link>

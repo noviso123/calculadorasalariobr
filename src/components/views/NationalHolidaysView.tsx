@@ -630,7 +630,7 @@ const NationalHolidaysView: React.FC = () => {
                   IBGE, "Brasil | Cidades e Estados": 5.568 municípios +
                   Distrito Federal e Fernando de Noronha = 5.570 unidades
                   para fins estatísticos. */}
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Fonte do total de municípios: IBGE — 5.568 municípios, mais o Distrito Federal e Fernando de
                 Noronha, totalizando 5.570 unidades para fins estatísticos.
               </p>
@@ -709,7 +709,7 @@ const NationalHolidaysView: React.FC = () => {
                   setCustomCityName(`${val}/${selectedUf}`);
                 }
               }}
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 outline-none focus:border-blue-600 disabled:bg-slate-100 disabled:text-slate-400"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-bold text-slate-800 outline-none focus:border-blue-600 disabled:bg-slate-100 disabled:text-slate-500"
             >
               <option value="ALL_CITIES">
                 {selectedUf === 'ALL_STATES'
@@ -736,7 +736,7 @@ const NationalHolidaysView: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Ex: São Jorge, Tiradentes, Santos..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-600"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-semibold text-slate-800 placeholder:text-slate-500 outline-none focus:border-blue-600"
             />
           </div>
         </div>

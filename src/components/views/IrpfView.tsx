@@ -320,22 +320,22 @@ const IrpfView: React.FC = () => {
                   <div>
                     <p className="text-slate-500 text-xs uppercase font-bold mb-1">Base de Cálculo</p>
                     <p className="text-xl font-bold text-slate-800">{formatCurrency(result.appliedBase)}</p>
-                    <p className="text-[10px] text-slate-400 leading-tight mt-1">Valor tributável final.</p>
+                    <p className="text-[10px] text-slate-500 leading-tight mt-1">Valor tributável final.</p>
                   </div>
                   <div className="md:border-x md:border-slate-100 md:px-6">
                     <p className="text-slate-500 text-xs uppercase font-bold mb-1">Parcela a Deduzir</p>
                     <p className="text-xl font-bold text-emerald-600">-{formatCurrency(result.deductibleAmount)}</p>
-                    <p className="text-[10px] text-slate-400 leading-tight mt-1">Abatimento da faixa ({result.nominalRate}%).</p>
+                    <p className="text-[10px] text-slate-500 leading-tight mt-1">Abatimento da faixa ({result.nominalRate}%).</p>
                   </div>
                   <div>
                     <p className="text-slate-500 text-xs uppercase font-bold mb-1">Alíquota Efetiva</p>
                     <p className="text-xl font-bold text-indigo-600">{result.effectiveRate}%</p>
-                    <p className="text-[10px] text-slate-400 leading-tight mt-1">Peso real sobre o bruto.</p>
+                    <p className="text-[10px] text-slate-500 leading-tight mt-1">Peso real sobre o bruto.</p>
                   </div>
                 </div>
 
                 <div className="px-6 pb-6">
-                  <h4 className="text-xs font-bold uppercase text-slate-400 tracking-wider mb-3">Detalhamento por Faixa Progressiva</h4>
+                  <h4 className="text-xs font-bold uppercase text-slate-500 tracking-wider mb-3">Detalhamento por Faixa Progressiva</h4>
                   <div className="overflow-x-auto rounded-xl border border-slate-100">
                     <table className="w-full text-xs text-left">
                       <thead className="bg-slate-50 text-slate-500 uppercase">
@@ -411,7 +411,7 @@ const IrpfView: React.FC = () => {
         <div className="responsive-table-wrap">
           <table className="w-full text-xs sm:text-sm">
             <thead>
-              <tr className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
+              <tr className="bg-slate-50/80 text-slate-500 uppercase text-[10px] font-black tracking-[0.15em] border-b border-slate-100">
                 <th className="px-4 sm:px-6 py-4 text-left">Rendimento mensal</th>
                 <th className="px-4 sm:px-6 py-4 text-right">INSS</th>
                 <th className="px-4 sm:px-6 py-4 text-right">IR preliminar</th>

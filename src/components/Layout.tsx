@@ -1300,7 +1300,7 @@ const Layout: React.FC = () => {
               <Link to="/" className="inline-flex items-center gap-1 hover:text-blue-700 transition-colors">
                 <Home size={13} /> Início
               </Link>
-              <ChevronRight size={13} className="text-slate-400 shrink-0" />
+              <ChevronRight size={13} className="text-slate-500 shrink-0" />
               {ROUTE_BREADCRUMBS[location.pathname].category === 'Guias' &&
               location.pathname !== '/guias' ? (
                 <Link to="/guias" className="text-slate-500 hover:text-blue-700 transition-colors">
@@ -1309,7 +1309,7 @@ const Layout: React.FC = () => {
               ) : (
                 <span className="text-slate-500">{ROUTE_BREADCRUMBS[location.pathname].category}</span>
               )}
-              <ChevronRight size={13} className="text-slate-400 shrink-0" />
+              <ChevronRight size={13} className="text-slate-500 shrink-0" />
               <span className="text-slate-800 font-bold truncate">{ROUTE_BREADCRUMBS[location.pathname].title}</span>
             </nav>
           )}

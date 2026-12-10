@@ -209,7 +209,7 @@ const SalaryView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleReset}
-                className="text-xs font-bold text-slate-400 hover:text-red-500 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 transition-colors"
+                className="text-xs font-bold text-slate-600 hover:text-red-500 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 transition-colors"
               >
                 Limpar
               </button>
@@ -344,7 +344,7 @@ const SalaryView: React.FC = () => {
               {showHazardAndAlimony && (
                 <div className="p-5 pt-0 space-y-4 border-t border-indigo-100/50 mt-1 animate-fade-in">
                   <div className="pt-3">
-                    <label htmlFor="insalubrityGrade" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2">
+                    <label htmlFor="insalubrityGrade" className="block text-xs font-black text-slate-500 uppercase tracking-[0.1em] mb-2">
                       Insalubridade (sobre Mínimo {formatCurrency(MINIMUM_WAGE)})
                     </label>
                     <select

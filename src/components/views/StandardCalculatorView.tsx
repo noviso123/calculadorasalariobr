@@ -256,7 +256,7 @@ export default function StandardCalculatorView() {
         </div>
 
         {history.length === 0 ? (
-          <p className="text-xs text-slate-400">Nenhum cálculo realizado ainda.</p>
+          <p className="text-xs text-slate-500">Nenhum cálculo realizado ainda.</p>
         ) : (
           <div className="space-y-2 overflow-y-auto max-h-96">
             {history.map((item, idx) => (

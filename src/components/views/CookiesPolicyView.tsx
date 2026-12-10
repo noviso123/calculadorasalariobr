@@ -102,7 +102,7 @@ const CookiesPolicyView: React.FC = () => {
       <div className="glass-card p-6 sm:p-8 md:p-12 rounded-[2.5rem] border-none shadow-2xl relative">
         <div className="prose prose-slate prose-lg max-w-none text-slate-600">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
-            <span className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em]">
+            <span className="text-[10px] text-slate-500 uppercase font-black tracking-[0.2em]">
               Última atualização: 09 de dezembro de 2026 • Vigência {ACTIVE_YEAR} • Versão 2026.5
             </span>
             <span className="text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">

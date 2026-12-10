@@ -150,7 +150,7 @@ const UnemploymentView: React.FC = () => {
         <section className="w-full lg:w-5/12 calc-shell-card glass-card p-5 sm:p-8 rounded-[2rem] relative z-10 border-none shadow-2xl min-w-0">
           <div className="mb-6 pl-1">
             <h2 className="text-xl font-black text-slate-800">Dados para Análise MTE</h2>
-            <p className="text-xs text-slate-400 font-bold uppercase tracking-widest mt-1">Tabela {ACTIVE_YEAR} (Piso {formatCurrency(UNEMPLOYMENT_MIN_VALUE)})</p>
+            <p className="text-xs text-slate-500 font-bold uppercase tracking-widest mt-1">Tabela {ACTIVE_YEAR} (Piso {formatCurrency(UNEMPLOYMENT_MIN_VALUE)})</p>
           </div>
 
           <form onSubmit={handleCalc} className="space-y-5">
@@ -239,7 +239,7 @@ const UnemploymentView: React.FC = () => {
             </div>
 
             <div>
-              <label htmlFor="requestNumber" className="block text-xs font-black text-slate-400 uppercase tracking-[0.1em] mb-2 ml-1">
+              <label htmlFor="requestNumber" className="block text-xs font-black text-slate-500 uppercase tracking-[0.1em] mb-2 ml-1">
                 Qual solicitação é esta?
               </label>
               <select
