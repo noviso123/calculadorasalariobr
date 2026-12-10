@@ -277,6 +277,15 @@ describe('GA4/GTM — versão da política e textos legais', () => {
     expect(privacy).toContain('só são carregados após o aceite de "Desempenho e Análise"');
   });
 
+  it('a Política de Privacidade fixa em 5 anos a retenção de e-mails LGPD (GAP-06, decisão do dono 10/12/2026)', () => {
+    const privacy = read('src/components/views/PrivacyView.tsx');
+    expect(privacy).toContain(
+      'serão mantidos por até 5 (cinco) anos para atender à solicitação e comprovar o atendimento, e depois eliminados',
+    );
+    expect(privacy).not.toContain('apenas pelo tempo necessário para atender à solicitação');
+    expect(privacy).not.toContain('por até 1 (um) ano');
+  });
+
   it('o componente é montado no entry-client e condiciona ao consentimento', () => {
     const entry = read('src/entry-client.tsx');
     expect(entry).toContain('<GoogleAnalytics />');
