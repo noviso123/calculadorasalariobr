@@ -193,7 +193,7 @@ export const InputGroup: React.FC<InputGroupProps> = memo(({
               : isSmall
                 ? 'px-4 py-3 text-sm'
                 : 'px-4 py-3.5 text-base sm:text-lg'
-          } rounded-2xl sm:rounded-3xl glass-input outline-none text-slate-800 font-black placeholder:text-slate-400`}
+          } rounded-2xl sm:rounded-3xl glass-input outline-none text-slate-800 font-black placeholder:text-slate-500`}
           required={required}
         />
       </div>

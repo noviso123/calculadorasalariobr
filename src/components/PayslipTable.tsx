@@ -37,7 +37,7 @@ const PayslipTable: React.FC<PayslipProps> = React.memo(({ earnings, discounts, 
               <div key={`earn-${idx}`} className={`flex justify-between items-center p-3 border-b border-slate-50 hover:bg-slate-50 transition-colors gap-3 ${item.isTotal ? 'font-bold bg-slate-50' : ''}`}>
                 <div className="flex flex-col min-w-0">
                   <span className="text-slate-700 break-words leading-tight">{item.label}</span>
-                  {item.reference && <span className="text-[10px] text-slate-400 mt-0.5">{item.reference}</span>}
+                  {item.reference && <span className="text-[10px] text-slate-500 mt-0.5">{item.reference}</span>}
                 </div>
                 <span className="text-emerald-700 font-medium whitespace-nowrap shrink-0">{formatCurrency(item.value)}</span>
               </div>
@@ -55,7 +55,7 @@ const PayslipTable: React.FC<PayslipProps> = React.memo(({ earnings, discounts, 
               <div key={`disc-${idx}`} className="flex justify-between items-center p-3 border-b border-slate-50 hover:bg-slate-50 transition-colors gap-3">
                 <div className="flex flex-col min-w-0">
                   <span className="text-slate-700 break-words leading-tight">{item.label}</span>
-                  {item.reference && <span className="text-[10px] text-slate-400 mt-0.5">{item.reference}</span>}
+                  {item.reference && <span className="text-[10px] text-slate-500 mt-0.5">{item.reference}</span>}
                 </div>
                 <span className="text-red-600 font-medium whitespace-nowrap shrink-0">{formatCurrency(Math.abs(item.value))}</span>
               </div>
@@ -68,11 +68,11 @@ const PayslipTable: React.FC<PayslipProps> = React.memo(({ earnings, discounts, 
       <div className="bg-slate-50 border-t border-slate-200 p-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
           <div className="flex justify-between items-center sm:block sm:text-center p-3 rounded-xl border border-slate-200 bg-white min-w-0 overflow-hidden">
-            <span className="block text-[10px] font-bold text-slate-400 uppercase sm:mb-1">Total Proventos</span>
+            <span className="block text-[10px] font-bold text-slate-500 uppercase sm:mb-1">Total Proventos</span>
             <span className="block font-bold text-emerald-700 text-base sm:text-lg tabular-nums break-words">{formatCurrency(totalGross)}</span>
           </div>
           <div className="flex justify-between items-center sm:block sm:text-center p-3 rounded-xl border border-slate-200 bg-white min-w-0 overflow-hidden">
-            <span className="block text-[10px] font-bold text-slate-400 uppercase sm:mb-1">Total Descontos</span>
+            <span className="block text-[10px] font-bold text-slate-500 uppercase sm:mb-1">Total Descontos</span>
             <span className="block font-bold text-red-600 text-base sm:text-lg tabular-nums break-words">{formatCurrency(totalDiscounts)}</span>
           </div>
           <div className="flex justify-between items-center sm:block sm:text-center p-3 rounded-xl border border-blue-200 bg-blue-50 min-w-0 overflow-hidden">
