@@ -37,7 +37,7 @@ const PrivacyView: React.FC = () => {
         <div className="prose prose-slate prose-lg max-w-none text-slate-600">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-8">
             <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.2em] m-0">
-              Atualizado em 09/12/2026 • Exercício {ACTIVE_YEAR}
+              Atualizado em 10/12/2026 • Exercício {ACTIVE_YEAR}
             </p>
             <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full font-black uppercase tracking-wider">
               Privacidade e Transparência (LGPD — Lei nº 13.709/2018)
@@ -203,7 +203,7 @@ const PrivacyView: React.FC = () => {
             .
           </p>
           <p className="mt-3">
-            Retenção: não mantemos banco de dados de usuários e não armazenamos em nossos servidores os valores digitados nas calculadoras. Os dados mantidos no seu navegador (último salário bruto, histórico de até 5 simulações e feriados personalizados) permanecem ali até que você os apague pelo botão 'Apagar Dados Locais' ou limpe os dados do navegador. Sua escolha de consentimento permanece registrada até que você a altere na Central de Cookies ou limpe os dados do navegador; não há expiração automática. Se a Política de Cookies mudar de forma material, a versão aumenta e o consentimento anterior deixa de valer: o aviso de cookies reaparece para novo consentimento. Os metadados técnicos tratados por terceiros seguem as retenções indicadas na Política de Cookies. E-mails que você nos enviar com solicitações LGPD serão mantidos apenas pelo tempo necessário para atender à solicitação e comprovar o atendimento, e depois eliminados.
+            Retenção: não mantemos banco de dados de usuários e não armazenamos em nossos servidores os valores digitados nas calculadoras. Os dados mantidos no seu navegador (último salário bruto, histórico de até 5 simulações e feriados personalizados) permanecem ali até que você os apague pelo botão 'Apagar Dados Locais' ou limpe os dados do navegador. Sua escolha de consentimento permanece registrada até que você a altere na Central de Cookies ou limpe os dados do navegador; não há expiração automática. Se a Política de Cookies mudar de forma material, a versão aumenta e o consentimento anterior deixa de valer: o aviso de cookies reaparece para novo consentimento. Os metadados técnicos tratados por terceiros seguem as retenções indicadas na Política de Cookies. E-mails que você nos enviar com solicitações LGPD serão mantidos por até 5 (cinco) anos para atender à solicitação e comprovar o atendimento, e depois eliminados.
           </p>
         </div>
       </div>
