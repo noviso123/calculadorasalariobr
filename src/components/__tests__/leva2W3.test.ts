@@ -23,13 +23,32 @@ const sitemapEntries = () => {
 };
 
 describe('Leva 2 W3 — item 10: Person JSON-LD só em /sobre', () => {
-  it('Layout emite o Person só quando pathname é /sobre', () => {
+  it('GAP-08 (versão estrita): o nome do autor NÃO aparece no Layout nem no grafo global', () => {
     const layout = read('src/components/Layout.tsx');
     expect(layout).not.toContain('GLOBAL_ORG_SCHEMA');
-    expect(layout).toContain('buildGlobalOrgSchema(location.pathname)');
-    expect(layout).toContain("pathname === '/sobre' ? [PERSON_SCHEMA] : []");
-    // O nome do autor aparece uma única vez no Layout, dentro do PERSON_SCHEMA.
-    expect(layout.split(AUTHOR_NAME).length - 1).toBe(1);
+    expect(layout).not.toContain('PERSON_SCHEMA');
+    expect(layout).not.toContain(AUTHOR_NAME);
+    // O grafo global não recebe mais pathname nem Person condicional.
+    expect(layout).toContain('buildGlobalOrgSchema()');
+    expect(layout).not.toContain("pathname === '/sobre'");
+    // A Organization mantém o founder como referência @id, sem nome.
+    expect(layout).toContain("founder: { '@id': 'https://calculadorasalariobr.vercel.app/sobre#autor' }");
+  });
+
+  it('GAP-08: o nome do autor existe em exatamente 1 arquivo-fonte (AboutView)', () => {
+    const hits: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          if (entry.name !== '__tests__' && entry.name !== 'node_modules') walk(full);
+        } else if (/\.(ts|tsx)$/.test(entry.name)) {
+          if (read(path.relative(ROOT, full)).includes(AUTHOR_NAME)) hits.push(path.relative(ROOT, full));
+        }
+      }
+    };
+    walk(path.join(ROOT, 'src'));
+    expect(hits).toEqual(['src/components/views/AboutView.tsx']);
   });
 
   it('as páginas legais não trazem o nome do autor no código renderizado', () => {
@@ -38,11 +57,49 @@ describe('Leva 2 W3 — item 10: Person JSON-LD só em /sobre', () => {
     }
   });
 
-  it('/sobre mantém o nome do autor na bio', () => {
+  it('/sobre mantém o nome do autor na bio e emite o Person JSON-LD', () => {
     const about = read('src/components/views/AboutView.tsx');
     expect(about).toContain(AUTHOR_NAME);
     expect(about).toContain('Foto de Jhonatan Satiro');
+    // O PERSON_SCHEMA vive no chunk do AboutView e é emitido como script próprio.
+    expect(about).toContain('const PERSON_SCHEMA = {');
+    expect(about).toContain("'@type': 'Person'");
+    expect(about).toContain('<script type="application/ld+json">');
+    expect(about).toContain("JSON.stringify({ '@context': 'https://schema.org', ...PERSON_SCHEMA })");
   });
+
+  it.skipIf(!fs.existsSync(path.join(ROOT, 'dist', 'sobre', 'index.html')))(
+    'GAP-08 (dist): o nome aparece só no chunk do AboutView e no HTML de /sobre',
+    () => {
+      const assetsDir = path.join(ROOT, 'dist', 'assets');
+      const jsFiles = fs.readdirSync(assetsDir).filter((f) => f.endsWith('.js'));
+      expect(jsFiles.length).toBeGreaterThan(0);
+      const withName = jsFiles.filter((f) =>
+        fs.readFileSync(path.join(assetsDir, f), 'utf-8').includes(AUTHOR_NAME),
+      );
+      // Exatamente 1 chunk JS contém o nome: o do AboutView (lazy).
+      expect(withName).toHaveLength(1);
+      const chunk = fs.readFileSync(path.join(assetsDir, withName[0]), 'utf-8');
+      expect(chunk).toContain('Sobre Nós e Metodologia');
+      // /sobre pré-renderizado continua emitindo o Person JSON-LD.
+      const sobre = read('dist/sobre/index.html');
+      expect(sobre).toContain('"@type":"Person"');
+      expect(sobre).toContain(AUTHOR_NAME);
+      // Nenhum outro HTML pré-renderizado carrega o Person.
+      const otherPerson: string[] = [];
+      const walkHtml = (dir: string) => {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) walkHtml(full);
+          else if (entry.name === 'index.html' && full !== path.join(ROOT, 'dist', 'sobre', 'index.html')) {
+            if (fs.readFileSync(full, 'utf-8').includes('"@type":"Person"')) otherPerson.push(full);
+          }
+        }
+      };
+      walkHtml(path.join(ROOT, 'dist'));
+      expect(otherPerson).toEqual([]);
+    },
+  );
 });
 
 describe('Leva 2 W3 — item 11: lastmod por página no sitemap', () => {
