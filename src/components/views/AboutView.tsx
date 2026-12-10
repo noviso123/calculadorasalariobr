@@ -6,6 +6,26 @@ import { TOTAL_CALCULADORAS, TOTAL_GUIAS } from '../../config/siteMetrics';
 import { CANONICAL_ORIGIN } from '../../utils/siteUrl';
 import { formatCurrency } from '../../utils/formatters';
 
+// GAP-08 (versão estrita, 10/12/2026): o PERSON_SCHEMA vive aqui, no chunk
+// lazy do AboutView — e em nenhum outro lugar do código. É o único módulo
+// que carrega o nome do autor, então ele não aparece no bundle JS
+// compartilhado. O bloco Person continua publicado em /sobre (E-E-A-T),
+// agora como script JSON-LD próprio dentro do Helmet desta view.
+const PERSON_SCHEMA = {
+  '@type': 'Person',
+  '@id': 'https://calculadorasalariobr.vercel.app/sobre#autor',
+  name: 'Jhonatan Satiro',
+  url: 'https://calculadorasalariobr.vercel.app/sobre',
+  image: 'https://calculadorasalariobr.vercel.app/images/jhonatan-satiro.jpg',
+  jobTitle:
+    'Consultor Credenciado Senior Sistemas | Gestão de Acesso e Segurança, HCM e Desenvolvimento LSP, Java e Javascript',
+  description:
+    'Criador e responsável pela Calculadora Salário BR. Especialista em Senior Sistemas (HCM, GRS e Gestão de Acesso), consultor de implementação na Service Core, bacharel em Sistemas de Informação pela UBM — Centro Universitário de Barra Mansa.',
+  worksFor: { '@type': 'Organization', name: 'Service Core' },
+  alumniOf: { '@type': 'EducationalOrganization', name: 'UBM — Centro Universitário de Barra Mansa' },
+  sameAs: ['https://www.linkedin.com/in/jhonatan-satiro-008379148'],
+};
+
 const AboutView: React.FC = () => {
   const pageTitle = `Sobre Nós e Metodologia | Calculadora Salário ${ACTIVE_YEAR}`;
   const pageDesc = `Conheça a missão, metodologia, fontes oficiais e independência editorial do Calculadora Salário BR ${ACTIVE_YEAR}.`;
@@ -16,6 +36,10 @@ const AboutView: React.FC = () => {
         <title>{pageTitle}</title>
         <meta name="description" content={pageDesc} />
         <link rel="canonical" href={`${CANONICAL_ORIGIN}/sobre`} />
+        {/* GAP-08: Person JSON-LD próprio de /sobre (E-E-A-T). */}
+        <script type="application/ld+json">
+          {JSON.stringify({ '@context': 'https://schema.org', ...PERSON_SCHEMA })}
+        </script>
       </Helmet>
 
       <header className="mb-10 md:mb-14">

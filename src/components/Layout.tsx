@@ -744,27 +744,15 @@ const NavItem = ({
   );
 };
 
-const PERSON_SCHEMA = {
-  '@type': 'Person',
-  '@id': 'https://calculadorasalariobr.vercel.app/sobre#autor',
-  name: 'Jhonatan Satiro',
-  url: 'https://calculadorasalariobr.vercel.app/sobre',
-  image: 'https://calculadorasalariobr.vercel.app/images/jhonatan-satiro.jpg',
-  jobTitle:
-    'Consultor Credenciado Senior Sistemas | Gestão de Acesso e Segurança, HCM e Desenvolvimento LSP, Java e Javascript',
-  description:
-    'Criador e responsável pela Calculadora Salário BR. Especialista em Senior Sistemas (HCM, GRS e Gestão de Acesso), consultor de implementação na Service Core, bacharel em Sistemas de Informação pela UBM — Centro Universitário de Barra Mansa.',
-  worksFor: { '@type': 'Organization', name: 'Service Core' },
-  alumniOf: { '@type': 'EducationalOrganization', name: 'UBM — Centro Universitário de Barra Mansa' },
-  sameAs: ['https://www.linkedin.com/in/jhonatan-satiro-008379148'],
-};
-
-// Leva 2 W3 (item 10 / P2-1): o bloco Person só existe em /sobre. As
-// páginas legais (Termos, Privacidade, Cookies, Contato) não carregam
-// identificação pessoal no HTML renderizado — decisão do usuário de
-// 08/12/2026. A Organization mantém o `founder` como referência @id
+// GAP-08 (versão estrita, 10/12/2026): o bloco Person NÃO vive mais aqui.
+// O esquema do autor foi movido para o chunk do AboutView (lazy), que é o
+// único lugar que carrega o nome do autor — ele não aparece no bundle JS
+// compartilhado. A Organization mantém o `founder` como referência @id
 // para /sobre#autor (sem nome), onde o Person continua publicado.
-const buildGlobalOrgSchema = (pathname: string) => ({
+// As páginas legais (Termos, Privacidade, Cookies, Contato) não carregam
+// identificação pessoal no HTML renderizado — decisão do usuário de
+// 08/12/2026.
+const buildGlobalOrgSchema = () => ({
   '@context': 'https://schema.org',
   '@graph': [
     {
@@ -781,7 +769,6 @@ const buildGlobalOrgSchema = (pathname: string) => ({
       logo: 'https://calculadorasalariobr.vercel.app/icon-512.png',
       founder: { '@id': 'https://calculadorasalariobr.vercel.app/sobre#autor' },
     },
-    ...(pathname === '/sobre' ? [PERSON_SCHEMA] : []),
   ],
 });
 
@@ -985,7 +972,7 @@ const Layout: React.FC = () => {
         <meta name="twitter:title" content={ogTitle} />
         <meta name="twitter:description" content={ogDescription} />
         <meta name="twitter:image" content={ogImage} />
-        <script type="application/ld+json">{JSON.stringify(buildGlobalOrgSchema(location.pathname))}</script>
+        <script type="application/ld+json">{JSON.stringify(buildGlobalOrgSchema())}</script>
         {location.pathname !== '/' && ROUTE_BREADCRUMBS[location.pathname] && (
           <script type="application/ld+json">
             {JSON.stringify({
