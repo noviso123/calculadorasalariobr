@@ -209,7 +209,7 @@ const SalaryView: React.FC = () => {
               <button
                 type="button"
                 onClick={handleReset}
-                className="text-xs font-bold text-slate-600 hover:text-red-500 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 transition-colors"
+                className="text-xs font-bold text-slate-600 hover:text-red-700 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-red-50 transition-colors"
               >
                 Limpar
               </button>
@@ -552,7 +552,7 @@ const SalaryView: React.FC = () => {
               </div>
 
               <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-100 flex justify-center h-fit min-h-[280px] min-w-0 overflow-hidden">
-                <React.Suspense fallback={<div className="h-[300px] w-full bg-slate-50 animate-pulse rounded-full flex items-center justify-center text-slate-300">Carregando visualização...</div>}>
+                <React.Suspense fallback={<div className="h-[300px] w-full bg-slate-50 animate-pulse rounded-full flex items-center justify-center text-slate-500">Carregando visualização...</div>}>
                   <PieChartVisual data={result} />
                 </React.Suspense>
               </div>

@@ -206,7 +206,7 @@ const Seasonal2027View: React.FC<Props> = ({ mode }) => {
               type="button"
               onClick={() => setSelectedYear(2027)}
               className={`px-3 py-1.5 rounded-lg text-xs font-black transition-colors cursor-pointer ${
-                selectedYear === 2027 ? 'bg-amber-600 text-white' : 'text-slate-700 hover:bg-slate-200'
+                selectedYear === 2027 ? 'bg-amber-700 text-white' : 'text-slate-700 hover:bg-slate-200'
               }`}
             >
               Ano-base 2027 (Projeção)
@@ -250,13 +250,13 @@ const Seasonal2027View: React.FC<Props> = ({ mode }) => {
           <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3" aria-live="polite">
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
               <span className="block text-[10px] font-black uppercase text-slate-500">INSS ({selectedYear})</span>
-              <span className="text-lg font-black text-rose-600 tabular-nums">{formatCurrency(activeSim.inss)}</span>
+              <span className="text-lg font-black text-rose-700 tabular-nums">{formatCurrency(activeSim.inss)}</span>
             </div>
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
               <span className="block text-[10px] font-black uppercase text-slate-500">IRRF ({selectedYear})</span>
               <span className="text-lg font-black text-orange-700 tabular-nums">{formatCurrency(activeSim.irpf)}</span>
             </div>
-            <div className="p-4 rounded-2xl bg-blue-600 text-white">
+            <div className="p-4 rounded-2xl bg-blue-700 text-white">
               <span className="block text-[10px] font-black uppercase text-blue-100">Líquido ({selectedYear})</span>
               <span className="text-lg font-black tabular-nums">{formatCurrency(activeSim.finalNetSalary)}</span>
             </div>

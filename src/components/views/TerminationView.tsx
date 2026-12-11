@@ -239,7 +239,7 @@ const TerminationView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Rescisão de <span className="text-blue-600">Contrato {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Simulação completa de valores para desligamento trabalhista com base nas regras e tabelas de {ACTIVE_YEAR}.
         </p>
       </header>
@@ -652,13 +652,13 @@ const TerminationView: React.FC = () => {
                   </p>
                 </div>
 
-                <div className={`p-5 sm:p-7 rounded-[2rem] shadow-2xl flex flex-col justify-between transition-all animate-scale-in duration-500 min-w-0 overflow-hidden ${result.canWithdrawFgts ? 'bg-gradient-to-br from-emerald-600 to-emerald-800 text-white shadow-emerald-500/20' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
-                  <p className={`${result.canWithdrawFgts ? 'text-emerald-100/70' : 'text-slate-500'} text-[10px] font-black uppercase tracking-[0.2em] mb-3`}>
+                <div className={`p-5 sm:p-7 rounded-[2rem] shadow-2xl flex flex-col justify-between transition-all animate-scale-in duration-500 min-w-0 overflow-hidden ${result.canWithdrawFgts ? 'bg-gradient-to-br from-emerald-700 to-emerald-800 text-white shadow-emerald-500/20' : 'bg-slate-100 text-slate-700 border border-slate-200'}`}>
+                  <p className={`${result.canWithdrawFgts ? 'text-emerald-100' : 'text-slate-500'} text-[10px] font-black uppercase tracking-[0.2em] mb-3`}>
                     Líquido FGTS a Sacar
                   </p>
                   <p className="fluid-metric font-black tracking-tight tabular-nums break-words">{formatCurrency(result.finalFgtsToWithdraw)}</p>
                   <div className="flex justify-between items-center mt-4">
-                    <p className={`text-[10px] ${result.canWithdrawFgts ? 'text-emerald-200' : 'text-slate-500'}`}>{fgtsCardSubtitle}</p>
+                    <p className={`text-[10px] ${result.canWithdrawFgts ? 'text-emerald-100' : 'text-slate-500'}`}>{fgtsCardSubtitle}</p>
                   </div>
                 </div>
               </div>
@@ -742,7 +742,7 @@ const TerminationView: React.FC = () => {
 
                     {result.totalFgtsDeduction > 0 && (
                       <div className="bg-white/60 p-2 rounded border border-indigo-200 mt-2">
-                        <p className="text-[10px] font-bold text-indigo-500 uppercase mb-1">Garantia FGTS Executada</p>
+                        <p className="text-[10px] font-bold text-indigo-600 uppercase mb-1">Garantia FGTS Executada</p>
                         {result.warrantyUsed > 0 && <Row label="(-) Uso da Garantia (10%)" value={-result.warrantyUsed} />}
                         {result.fineUsed > 0 && <Row label="(-) Uso da Multa Rescisória" value={-result.fineUsed} />}
                       </div>
@@ -753,7 +753,7 @@ const TerminationView: React.FC = () => {
                       <span>{formatCurrency(result.remainingLoanBalance)}</span>
                     </div>
                     {result.remainingLoanBalance > 0 && (
-                      <p className="text-[10px] text-red-500 text-right mt-1">*O valor restante deverá ser renegociado com o banco.</p>
+                      <p className="text-[10px] text-red-700 text-right mt-1">*O valor restante deverá ser renegociado com o banco.</p>
                     )}
                   </div>
                 </div>
@@ -786,7 +786,7 @@ const TerminationView: React.FC = () => {
 
                     {result.totalFgtsDeduction > 0 && (
                       <div className="bg-red-50/80 p-3 rounded-lg border border-red-100 mt-2 backdrop-blur-sm">
-                        <div className="flex justify-between text-red-600 font-medium text-xs md:text-sm">
+                        <div className="flex justify-between text-red-700 font-medium text-xs md:text-sm">
                           <span>(-) Amortização Empréstimo</span>
                           <span>{formatCurrency(-result.totalFgtsDeduction)}</span>
                         </div>

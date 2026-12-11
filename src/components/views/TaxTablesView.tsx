@@ -110,7 +110,7 @@ const TaxTablesView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Tabelas INSS, IRRF e <span className="text-blue-600">Salário Mínimo {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-3xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-3xl">
           Todas as faixas progressivas, teto previdenciário ({formatCurrency(INSS_CEILING)}), isenção do IR até R$ 5.000 (Lei nº 15.270/2025), PIS/PASEP (EC nº 135/2024) e DAS-MEI vigentes em {ACTIVE_YEAR}, além do comparativo estruturado 2026 × 2027.
         </p>
       </header>
@@ -140,13 +140,13 @@ const TaxTablesView: React.FC = () => {
             </div>
             <div className="p-4 bg-white rounded-2xl border border-slate-200 min-w-0 overflow-hidden">
               <span className="text-[10px] font-bold uppercase text-slate-500 block mb-1">IRRF {ACTIVE_YEAR}</span>
-              <span className="text-base sm:text-lg font-black text-orange-600 tabular-nums break-words">{formatCurrency(quickResult.irpf)}</span>
+              <span className="text-base sm:text-lg font-black text-orange-700 tabular-nums break-words">{formatCurrency(quickResult.irpf)}</span>
             </div>
             <div className="p-4 bg-white rounded-2xl border border-slate-200 min-w-0 overflow-hidden">
               <span className="text-[10px] font-bold uppercase text-slate-500 block mb-1">FGTS (8%)</span>
               <span className="text-base sm:text-lg font-black text-emerald-700 tabular-nums break-words">{formatCurrency(quickResult.fgtsMonthly)}</span>
             </div>
-            <div className="p-4 bg-blue-600 text-white rounded-2xl min-w-0 overflow-hidden">
+            <div className="p-4 bg-blue-700 text-white rounded-2xl min-w-0 overflow-hidden">
               <span className="text-[10px] font-bold uppercase text-blue-100 block mb-1">Líquido {ACTIVE_YEAR}</span>
               <span className="text-base sm:text-lg font-black tabular-nums break-words">{formatCurrency(quickResult.finalNetSalary)}</span>
             </div>

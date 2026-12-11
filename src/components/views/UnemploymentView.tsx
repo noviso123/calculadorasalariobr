@@ -141,7 +141,7 @@ const UnemploymentView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Seguro-Desemprego <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           O trabalhador formal recebe de <strong>3 a 5 parcelas</strong> conforme os meses trabalhados nos últimos 36 meses (nº de parcelas) e a carência do período recente — 12 meses nos últimos 18 (1ª solicitação), 9 nos últimos 12 (2ª) ou 6 imediatamente anteriores (3ª+) — conforme o número da solicitação (MTE / Gov.br).
         </p>
       </header>

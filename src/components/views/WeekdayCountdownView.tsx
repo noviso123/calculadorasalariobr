@@ -95,7 +95,7 @@ const WeekdayCountdownView: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="p-6 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl">
+        <div className="p-6 rounded-3xl bg-gradient-to-br from-blue-700 to-indigo-700 text-white shadow-xl">
           <span className="text-[10px] font-black uppercase tracking-widest text-blue-100">Dia da Semana</span>
           <p className="text-2xl sm:text-3xl font-black mt-2">{sim.weekday}</p>
         </div>

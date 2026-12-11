@@ -434,7 +434,7 @@ const WorkSchedule6x1View: React.FC = () => {
                           <span
                             className={`inline-block px-2 py-1 rounded-lg font-bold text-[10px] tabular-nums ${
                               cell === 'Folga'
-                                ? 'bg-slate-100 text-slate-500'
+                                ? 'bg-slate-100 text-slate-600'
                                 : 'bg-indigo-50 text-indigo-700'
                             }`}
                           >

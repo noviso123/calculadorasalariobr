@@ -148,7 +148,7 @@ export default function WaterIntakeView() {
                 className="w-4 h-4 accent-sky-600"
               />
               <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <Sun className="w-4 h-4 text-amber-500" /> Clima Quente (+300 mL)
+                <Sun className="w-4 h-4 text-amber-600" /> Clima Quente (+300 mL)
               </span>
             </label>
           </div>
