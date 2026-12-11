@@ -396,7 +396,7 @@ interface RowProps {
 export const Row: React.FC<RowProps> = memo(({ label, value, isPositive, isNegative, highlight, informational }) => (
   <div className={`flex justify-between items-center py-2 gap-3 min-w-0 ${highlight ? 'font-black text-blue-600' : ''} ${informational ? 'text-slate-600 text-xs' : ''}`}>
     <span className={`${informational ? '' : 'text-slate-700 font-bold'} break-words text-xs sm:text-sm min-w-0`}>{label}</span>
-    <span className={`font-black whitespace-nowrap shrink-0 tabular-nums text-xs sm:text-sm ${isPositive ? 'text-emerald-600' : isNegative || value < 0 ? 'text-red-500' : informational ? '' : 'text-slate-800'}`}>
+    <span className={`font-black whitespace-nowrap shrink-0 tabular-nums text-xs sm:text-sm ${isPositive ? 'text-emerald-700' : isNegative || value < 0 ? 'text-red-500' : informational ? '' : 'text-slate-800'}`}>
       {value === 0 ? 'R$ 0,00' : formatCurrency(value)}
     </span>
   </div>
