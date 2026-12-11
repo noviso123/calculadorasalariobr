@@ -161,7 +161,7 @@ export default function ExtraIncomeView() {
             <strong>• Regra de precificação:</strong> some ingredientes + embalagem + 15% de energia/gás + taxas de maquininha/iFood (até 27% no iFood com entrega) e só então defina a margem líquida desejada (mínimo 25% a 35%).
           </li>
         </ul>
-        <Link to="/preco-de-venda" className="inline-flex items-center gap-1.5 text-xs font-black text-rose-600 hover:text-rose-700">
+        <Link to="/preco-de-venda" className="inline-flex items-center gap-1.5 text-xs font-black text-rose-700 hover:text-rose-800">
           Usar Calculadora de Preço de Venda e Margem Real <ArrowRight className="w-3.5 h-3.5" />
         </Link>
       </article>

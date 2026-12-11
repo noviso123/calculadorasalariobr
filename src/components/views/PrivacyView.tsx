@@ -28,7 +28,7 @@ const PrivacyView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Privacidade e <span className="text-blue-600">Dados (LGPD)</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Sua privacidade e autodeterminação informativa são prioridades absolutas. Entenda em detalhes como operamos sob Privacy by Design, sem cadastro, sem banco de dados de usuários e com controle granular de cookies.
         </p>
       </header>

@@ -87,7 +87,7 @@ const ContactView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Fale <span className="text-blue-600">Conosco</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Correção de cálculo, sugestão de nova calculadora, dúvida sobre uma simulação ou solicitação de direitos
           (LGPD): escreva para o nosso canal oficial de contato.
         </p>

@@ -118,7 +118,7 @@ const FgtsView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           FGTS e <span className="text-emerald-700">Saque-Aniversário {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Projete o crescimento do seu FGTS, calcule a parcela anual liberada no mês de aniversário e compare com o Saque-Rescisão na demissão.
         </p>
       </header>
@@ -201,7 +201,7 @@ const FgtsView: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full touch-target bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition-all text-base sm:text-lg"
+              className="w-full touch-target bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-800 hover:to-teal-800 text-white font-bold py-4 rounded-2xl shadow-xl shadow-emerald-500/20 transition-all text-base sm:text-lg"
             >
               Simular Saldo e Saques
             </button>
@@ -212,7 +212,7 @@ const FgtsView: React.FC = () => {
           {result && (
             <div className="space-y-6 animate-fade-in">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="bg-gradient-to-br from-emerald-700 to-teal-800 text-white p-6 rounded-[2rem] shadow-xl">
+                <div className="bg-gradient-to-br from-emerald-800 to-teal-800 text-white p-6 rounded-[2rem] shadow-xl">
                   <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-white/15 px-3 py-1 rounded-full">
                     Saldo Projetado em {data.months} meses
                   </span>

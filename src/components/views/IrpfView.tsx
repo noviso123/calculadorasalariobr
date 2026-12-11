@@ -131,7 +131,7 @@ const IrpfView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Simulador de <span className="text-blue-600">IRPF {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Compare o Modelo Legal vs Desconto Simplificado (R$ 607,20) com o redutor oficial da Lei nº 15.270/2025.
         </p>
       </header>
@@ -256,13 +256,13 @@ const IrpfView: React.FC = () => {
                   </div>
 
                   <div className="space-y-1 text-sm">
-                    <div className="flex justify-between text-red-500">
+                    <div className="flex justify-between text-red-600">
                       <span>INSS:</span> <span>- {formatCurrency(result.inssDeduction)}</span>
                     </div>
-                    <div className="flex justify-between text-red-500">
+                    <div className="flex justify-between text-red-600">
                       <span>Dependentes:</span> <span>- {formatCurrency(result.dependentsDeduction)}</span>
                     </div>
-                    <div className="flex justify-between text-red-500">
+                    <div className="flex justify-between text-red-600">
                       <span>Outras (Pensão/Prev.):</span> <span>- {formatCurrency(result.otherDeductionsTotal)}</span>
                     </div>
                     <div className="border-t border-slate-200 my-2"></div>
@@ -276,7 +276,7 @@ const IrpfView: React.FC = () => {
               {result.redutor2026 > 0 && (
                 <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-widest bg-emerald-600 text-white px-2.5 py-1 rounded-full">
+                    <span className="text-[10px] font-black uppercase tracking-widest bg-emerald-700 text-white px-2.5 py-1 rounded-full">
                       Redutor Lei nº 15.270/2025 aplicado
                     </span>
                     <p className="text-sm text-emerald-900 mt-2">
@@ -289,7 +289,7 @@ const IrpfView: React.FC = () => {
 
               {(result.highIncomeMinimumTaxAnnual ?? 0) > 0 && (
                 <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-widest bg-amber-600 text-white px-2.5 py-1 rounded-full">
+                  <span className="text-[10px] font-black uppercase tracking-widest bg-amber-700 text-white px-2.5 py-1 rounded-full">
                     IRPF Mínimo Alta Renda (Lei nº 15.270/2025)
                   </span>
                   <p className="text-sm text-amber-950 pt-1">

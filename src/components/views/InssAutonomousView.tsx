@@ -122,7 +122,7 @@ const InssAutonomousView: React.FC = () => {
                   onClick={() => setPlan(opt.id as 'mei' | 'simplified' | 'normal')}
                   className={`py-2.5 px-3.5 rounded-xl text-xs font-bold border text-left transition-all ${
                     plan === opt.id
-                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      ? 'bg-emerald-700 text-white border-emerald-700'
                       : 'bg-white text-slate-700 border-slate-200'
                   }`}
                 >

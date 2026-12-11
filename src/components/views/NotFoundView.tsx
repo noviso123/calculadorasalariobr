@@ -35,7 +35,7 @@ const NotFoundView: React.FC = () => (
 
     <p className="text-xs font-black uppercase tracking-[0.2em] text-blue-600">Erro 404</p>
     <h1 className="fluid-h1 font-black text-slate-800 tracking-tight mt-2">Página não encontrada</h1>
-    <p className="fluid-subtitle text-slate-500 mt-3 max-w-xl mx-auto">
+    <p className="fluid-subtitle text-slate-600 mt-3 max-w-xl mx-auto">
       O endereço não existe ou foi movido. Escolha uma das calculadoras mais acessadas abaixo ou use a busca do menu
       (<kbd className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-bold">Ctrl</kbd>+
       <kbd className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-xs font-bold">K</kbd>).

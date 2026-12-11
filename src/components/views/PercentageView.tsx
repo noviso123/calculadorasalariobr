@@ -152,7 +152,7 @@ const PercentageView: React.FC = () => {
               onClick={() => setMode(item.id)}
               className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
                 active
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-md'
+                  ? 'bg-blue-700 text-white border-blue-700 shadow-md'
                   : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
               }`}
             >
@@ -233,7 +233,7 @@ const PercentageView: React.FC = () => {
             <InputGroup label="Parte (X)" value={valueA} onChange={(v) => setValueA(Math.max(0, Number(v)))} isCurrency={false} />
             <InputGroup label="Total (Y)" value={valueB} onChange={(v) => setValueB(Math.max(0, Number(v)))} isCurrency={false} />
           </div>
-          <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl space-y-3">
+          <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-blue-700 to-indigo-700 text-white shadow-xl space-y-3">
             <span className="text-xs font-black uppercase tracking-widest text-blue-100">Participação Percentual</span>
             <p className="text-3xl sm:text-4xl font-black tabular-nums">{sim.proportionPct.toFixed(2)}%</p>
             <div className="w-full h-3 rounded-full bg-white/20 overflow-hidden">
