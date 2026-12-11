@@ -22,7 +22,7 @@ interface PayslipProps {
 const PayslipTable: React.FC<PayslipProps> = React.memo(({ earnings, discounts, totalGross, totalDiscounts, netValue, footerNote }) => {
   return (
     <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden font-mono text-sm min-w-0">
-      <div className="bg-slate-100 p-3 border-b border-slate-200 flex justify-between items-center text-xs font-bold text-slate-500 uppercase tracking-wider">
+      <div className="bg-slate-100 p-3 border-b border-slate-200 flex justify-between items-center text-xs font-bold text-slate-600 uppercase tracking-wider">
         <span>Demonstrativo de Pagamento</span>
         <span>Ref: {TAX_YEAR}</span>
       </div>
@@ -42,7 +42,7 @@ const PayslipTable: React.FC<PayslipProps> = React.memo(({ earnings, discounts, 
                 <span className="text-emerald-700 font-medium whitespace-nowrap shrink-0">{formatCurrency(item.value)}</span>
               </div>
             ))}
-            {earnings.length === 0 && <div className="p-4 text-center text-slate-300 italic">Sem proventos adicionais</div>}
+            {earnings.length === 0 && <div className="p-4 text-center text-slate-500 italic">Sem proventos adicionais</div>}
           </div>
         </div>
 
@@ -60,7 +60,7 @@ const PayslipTable: React.FC<PayslipProps> = React.memo(({ earnings, discounts, 
                 <span className="text-red-600 font-medium whitespace-nowrap shrink-0">{formatCurrency(Math.abs(item.value))}</span>
               </div>
             ))}
-            {discounts.length === 0 && <div className="p-4 text-center text-slate-300 italic">Sem descontos</div>}
+            {discounts.length === 0 && <div className="p-4 text-center text-slate-500 italic">Sem descontos</div>}
           </div>
         </div>
       </div>
@@ -76,7 +76,7 @@ const PayslipTable: React.FC<PayslipProps> = React.memo(({ earnings, discounts, 
             <span className="block font-bold text-red-600 text-base sm:text-lg tabular-nums break-words">{formatCurrency(totalDiscounts)}</span>
           </div>
           <div className="flex justify-between items-center sm:block sm:text-center p-3 rounded-xl border border-blue-200 bg-blue-50 min-w-0 overflow-hidden">
-            <span className="block text-[10px] font-bold text-blue-500 uppercase sm:mb-1">Valor Líquido</span>
+            <span className="block text-[10px] font-bold text-blue-600 uppercase sm:mb-1">Valor Líquido</span>
             <span className="block font-bold text-blue-800 text-base sm:text-lg tabular-nums break-words">{formatCurrency(netValue)}</span>
           </div>
         </div>

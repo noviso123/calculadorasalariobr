@@ -114,7 +114,7 @@ const CashVsInstallmentsView: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <ResultCard label="Total Parcelado" value={sim.totalInstallments} />
         <ResultCard label="Valor Presente (Com CDI)" value={sim.presentValue} />
-        <div className="p-5 sm:p-6 rounded-[1.75rem] border bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl flex flex-col justify-between">
+        <div className="p-5 sm:p-6 rounded-[1.75rem] border bg-gradient-to-br from-blue-700 to-indigo-700 text-white shadow-xl flex flex-col justify-between">
           <span className="text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 text-blue-100">Melhor Opção</span>
           <span className="text-lg sm:text-xl font-black">{sim.bestLabel}</span>
         </div>

@@ -109,7 +109,7 @@ const RetireeSalaryView: React.FC = () => {
           rendimentos tributáveis de até R$ 5.000,00 por mês ficam com o imposto zerado. Simule o seu benefício e
           veja o líquido.
         </p>
-        <p className="text-xs text-slate-500">Atualizado em {UPDATED_AT} · Cálculo sobre as tabelas de {ACTIVE_YEAR}.</p>
+        <p className="text-xs text-slate-600">Atualizado em {UPDATED_AT} · Cálculo sobre as tabelas de {ACTIVE_YEAR}.</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">

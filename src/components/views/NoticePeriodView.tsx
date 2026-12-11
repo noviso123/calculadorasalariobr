@@ -196,7 +196,7 @@ const NoticePeriodView: React.FC = () => {
 
         <section className="w-full lg:w-7/12 space-y-6 min-w-0">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-5 sm:p-6 rounded-[1.75rem] border bg-gradient-to-br from-blue-600 to-indigo-700 text-white border-transparent shadow-xl shadow-blue-500/20 flex flex-col justify-between animate-scale-in min-w-0 overflow-hidden">
+            <div className="p-5 sm:p-6 rounded-[1.75rem] border bg-gradient-to-br from-blue-700 to-indigo-700 text-white border-transparent shadow-xl shadow-blue-500/20 flex flex-col justify-between animate-scale-in min-w-0 overflow-hidden">
               <span className="text-[10px] font-black uppercase tracking-[0.16em] mb-2.5 text-blue-100">
                 Dias de Aviso Prévio
               </span>

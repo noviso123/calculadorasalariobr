@@ -112,7 +112,7 @@ const DaysBetweenDatesView: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-6 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl">
+        <div className="p-6 rounded-3xl bg-gradient-to-br from-blue-700 to-indigo-700 text-white shadow-xl">
           <span className="text-[10px] font-black uppercase tracking-widest text-blue-100">Dias Corridos</span>
           <p className="text-3xl font-black tabular-nums mt-2">{sim.totalDays} dias</p>
         </div>

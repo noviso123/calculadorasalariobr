@@ -224,11 +224,11 @@ const ACCENT_MAP = {
     idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-blue-400 hover:text-blue-700',
   },
   emerald: {
-    active: 'bg-emerald-600 text-white border-emerald-600 shadow-sm',
+    active: 'bg-emerald-700 text-white border-emerald-700 shadow-sm',
     idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-emerald-400 hover:text-emerald-700',
   },
   orange: {
-    active: 'bg-orange-600 text-white border-orange-600 shadow-sm',
+    active: 'bg-orange-700 text-white border-orange-700 shadow-sm',
     idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-orange-400 hover:text-orange-700',
   },
   indigo: {
@@ -236,7 +236,7 @@ const ACCENT_MAP = {
     idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-indigo-400 hover:text-indigo-700',
   },
   sky: {
-    active: 'bg-sky-600 text-white border-sky-600 shadow-sm',
+    active: 'bg-sky-700 text-white border-sky-700 shadow-sm',
     idle: 'bg-white/90 text-slate-600 border-slate-200 hover:border-sky-400 hover:text-sky-700',
   },
 };
@@ -361,7 +361,7 @@ export const ResultCard: React.FC<ResultCardProps> = memo(({ label, value, isMai
   let valueClass = 'text-slate-900';
 
   if (isMain) {
-    bgClass = 'bg-gradient-to-br from-blue-600 to-indigo-700 text-white border-transparent shadow-xl shadow-blue-500/20';
+    bgClass = 'bg-gradient-to-br from-blue-700 to-indigo-700 text-white border-transparent shadow-xl shadow-blue-500/20';
     labelClass = 'text-blue-100';
     valueClass = 'text-white drop-shadow-md';
   } else if (isDanger) {
@@ -369,7 +369,7 @@ export const ResultCard: React.FC<ResultCardProps> = memo(({ label, value, isMai
     labelClass = 'text-red-600';
     valueClass = 'text-red-600';
   } else if (isConsigned) {
-    bgClass = 'bg-gradient-to-br from-indigo-500 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/20';
+    bgClass = 'bg-gradient-to-br from-indigo-600 to-purple-600 text-white border-transparent shadow-lg shadow-indigo-500/20';
     labelClass = 'text-indigo-100';
     valueClass = 'text-white';
   }
@@ -396,7 +396,7 @@ interface RowProps {
 export const Row: React.FC<RowProps> = memo(({ label, value, isPositive, isNegative, highlight, informational }) => (
   <div className={`flex justify-between items-center py-2 gap-3 min-w-0 ${highlight ? 'font-black text-blue-600' : ''} ${informational ? 'text-slate-600 text-xs' : ''}`}>
     <span className={`${informational ? '' : 'text-slate-700 font-bold'} break-words text-xs sm:text-sm min-w-0`}>{label}</span>
-    <span className={`font-black whitespace-nowrap shrink-0 tabular-nums text-xs sm:text-sm ${isPositive ? 'text-emerald-700' : isNegative || value < 0 ? 'text-red-500' : informational ? '' : 'text-slate-800'}`}>
+    <span className={`font-black whitespace-nowrap shrink-0 tabular-nums text-xs sm:text-sm ${isPositive ? 'text-emerald-700' : isNegative || value < 0 ? 'text-red-600' : informational ? '' : 'text-slate-800'}`}>
       {value === 0 ? 'R$ 0,00' : formatCurrency(value)}
     </span>
   </div>
@@ -483,7 +483,7 @@ export const ShareResultActions: React.FC<ShareResultActionsProps> = memo(({ sum
           target="_blank"
           rel="noopener noreferrer"
           onClick={handleWhatsappClick}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all active:scale-95 shadow-sm shadow-emerald-600/20"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-all active:scale-95 shadow-sm shadow-emerald-600/20"
         >
           <Share2 size={14} />
           Compartilhar no WhatsApp

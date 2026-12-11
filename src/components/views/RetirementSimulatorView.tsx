@@ -283,7 +283,7 @@ const RetirementSimulatorView: React.FC = () => {
           permanente, pedágios de 50% e 100%, aposentadoria especial, rural, professor, pessoa com deficiência e
           incapacidade permanente — com a data estimada e o valor estimado do benefício em cada uma.
         </p>
-        <p className="text-xs text-slate-500">Atualizado em 08/12/2026.</p>
+        <p className="text-xs text-slate-600">Atualizado em 08/12/2026.</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">

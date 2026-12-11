@@ -134,7 +134,7 @@ const DeathPensionView: React.FC = () => {
           acidente/doença do trabalho ou de dependente inválido ou com deficiência. A duração para o cônjuge
           depende da idade. Todos os valores desta página são estimativas.
         </p>
-        <p className="text-xs text-slate-500">Atualizado em {DEATH_PENSION_UPDATED_AT}</p>
+        <p className="text-xs text-slate-600">Atualizado em {DEATH_PENSION_UPDATED_AT}</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">

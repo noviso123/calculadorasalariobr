@@ -143,7 +143,7 @@ const OvertimeView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Horas Extras e <span className="text-orange-600">DSR {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Calcule uma estimativa do valor da sua hora trabalhada, adicionais de 50%, 100%, adicional noturno (52m30s), DSR e os reflexos no 13º, férias e FGTS.
         </p>
       </header>
@@ -294,7 +294,7 @@ const OvertimeView: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full touch-target bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-bold py-4 rounded-2xl shadow-xl shadow-orange-500/20 transition-all text-base sm:text-lg"
+              className="w-full touch-target bg-gradient-to-r from-orange-700 to-amber-700 hover:from-orange-800 hover:to-amber-800 text-white font-bold py-4 rounded-2xl shadow-xl shadow-orange-500/20 transition-all text-base sm:text-lg"
             >
               Calcular Horas Extras
             </button>
@@ -304,7 +304,7 @@ const OvertimeView: React.FC = () => {
         <section className="lg:col-span-7 min-w-0 space-y-6" ref={resultsRef} aria-live="polite">
           {result ? (
             <div className="space-y-6 animate-fade-in">
-              <div className="bg-gradient-to-br from-orange-600 to-amber-700 text-white p-6 sm:p-8 rounded-[2rem] shadow-2xl">
+              <div className="bg-gradient-to-br from-orange-800 to-amber-800 text-white p-6 sm:p-8 rounded-[2rem] shadow-2xl">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
                   <div>
                     <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-white/15 px-3 py-1 rounded-full">

@@ -99,7 +99,7 @@ const EmployerCostView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Custo de <span className="text-blue-600">Funcionário CLT {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Calcule o investimento real da empresa por colaborador considerando regime tributário, encargos sociais, provisões mensais e benefícios.
         </p>
       </header>

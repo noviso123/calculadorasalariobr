@@ -192,7 +192,7 @@ const VacationView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Calculadora de <span className="text-blue-600">Férias {ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-2">Simule o valor estimado a receber nas suas férias CLT {ACTIVE_YEAR}, incluindo redução por faltas (Art. 130) e INSS vigente.</p>
+        <p className="fluid-subtitle text-slate-600 mt-2">Simule o valor estimado a receber nas suas férias CLT {ACTIVE_YEAR}, incluindo redução por faltas (Art. 130) e INSS vigente.</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-6 xl:gap-10 items-start w-full relative">
@@ -468,7 +468,7 @@ const VacationView: React.FC = () => {
                       </p>
                     </div>
                     <div className="pt-2 border-t border-slate-100">
-                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-rose-500">Total de Descontos</p>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] text-rose-600">Total de Descontos</p>
                       <p className="text-xl font-black text-rose-600 tabular-nums mt-0.5">
                         - {formatCurrency(totalDiscountsWithAlimony)}
                       </p>

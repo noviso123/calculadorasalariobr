@@ -122,7 +122,7 @@ const PrivatePensionView: React.FC = () => {
           compensável e veja a economia fiscal do PGBL. A rentabilidade é uma projeção editável — não é garantia de
           retorno.
         </p>
-        <p className="text-xs text-slate-500">Atualizado em {UPDATED_AT} · Cálculo sobre as tabelas de {ACTIVE_YEAR}.</p>
+        <p className="text-xs text-slate-600">Atualizado em {UPDATED_AT} · Cálculo sobre as tabelas de {ACTIVE_YEAR}.</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">

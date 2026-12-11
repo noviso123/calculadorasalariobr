@@ -46,7 +46,7 @@ const AboutView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Sobre o <span className="text-blue-600">Projeto</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Nossa missão é democratizar a educação financeira, trabalhista, tributária e prática no Brasil com {TOTAL_CALCULADORAS} calculadoras, conversores e ferramentas gratuitos e transparentes, além de {TOTAL_GUIAS} guias.
         </p>
       </header>
@@ -131,7 +131,7 @@ const AboutView: React.FC = () => {
             </p>
           </section>
 
-          <section className="bg-gradient-to-br from-blue-600 to-indigo-700 p-8 md:p-10 rounded-[2rem] not-prose mb-12 shadow-xl shadow-blue-500/10">
+          <section className="bg-gradient-to-br from-blue-700 to-indigo-700 p-8 md:p-10 rounded-[2rem] not-prose mb-12 shadow-xl shadow-blue-500/10">
             <h3 className="font-black text-white text-xl mb-4 tracking-tight">
               Blindagem de Transparência e Documentos Legais
             </h3>
@@ -139,13 +139,13 @@ const AboutView: React.FC = () => {
               Este portal <strong>não possui vínculo com órgãos governamentais, bancos, sindicatos ou plataformas privadas</strong>. Os resultados têm finalidade estritamente educativa e não substituem contadores, advogados ou profissionais habilitados. Conheça todos os detalhes nos nossos documentos oficiais:
             </p>
             <div className="flex flex-wrap gap-3 mt-5 text-xs font-bold">
-              <Link to="/politica-privacidade" className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors">
+              <Link to="/politica-privacidade" className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white transition-colors">
                 Política de Privacidade (LGPD)
               </Link>
-              <Link to="/politica-de-cookies" className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors">
+              <Link to="/politica-de-cookies" className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white transition-colors">
                 Política de Cookies
               </Link>
-              <Link to="/termos" className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white transition-colors">
+              <Link to="/termos" className="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white transition-colors">
                 Termos de Uso &amp; Isenções
               </Link>
             </div>

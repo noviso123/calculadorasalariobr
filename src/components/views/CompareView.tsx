@@ -271,7 +271,7 @@ const CompareView: React.FC = () => {
           CLT vs <span className="text-indigo-600">PJ {ACTIVE_YEAR}</span>
         </h1>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mt-3">
-          <p className="fluid-subtitle text-slate-500 max-w-2xl">
+          <p className="fluid-subtitle text-slate-600 max-w-2xl">
             Simulação comparativa profunda considerando faturamento, impostos, pró-labore (Fator R), FGTS e benefícios anuais em {ACTIVE_YEAR}.
           </p>
 
@@ -279,14 +279,14 @@ const CompareView: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAnnual(false)}
-              className={`px-6 py-2 rounded-xl text-sm font-bold transition-all ${!showAnnual ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`px-6 py-2 rounded-xl text-sm font-bold transition-all ${!showAnnual ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-700'}`}
             >
               Mensal
             </button>
             <button
               type="button"
               onClick={() => setShowAnnual(true)}
-              className={`px-6 py-2 rounded-xl text-sm font-bold transition-all ${showAnnual ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}
+              className={`px-6 py-2 rounded-xl text-sm font-bold transition-all ${showAnnual ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-600 hover:text-slate-700'}`}
             >
               Anual
             </button>
@@ -475,7 +475,7 @@ const CompareView: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                 <div className="bg-white p-5 sm:p-6 rounded-[1.75rem] border border-blue-100 shadow-lg relative overflow-hidden group transition-all min-w-0">
                   <div className="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-full -mr-10 -mt-10 group-hover:bg-blue-100 transition-colors"></div>
-                  <span className="text-[10px] font-black text-blue-500 uppercase tracking-[0.16em] block mb-2 relative">Equivalente Real CLT</span>
+                  <span className="text-[10px] font-black text-blue-600 uppercase tracking-[0.16em] block mb-2 relative">Equivalente Real CLT</span>
                   <div className="flex items-baseline gap-1 relative min-w-0">
                     <span className="text-lg sm:text-xl font-black text-slate-800 leading-tight tabular-nums break-words">
                       {formatCurrency(showAnnual ? cltAnnualTotal : cltMonthlyAverage)}
@@ -488,13 +488,13 @@ const CompareView: React.FC = () => {
 
                 <div className="bg-gradient-to-br from-indigo-600 to-indigo-800 p-5 sm:p-6 rounded-[1.75rem] shadow-xl shadow-indigo-500/20 relative overflow-hidden group transition-all text-white min-w-0">
                   <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full -mr-10 -mt-10 group-hover:bg-white/20 transition-colors"></div>
-                  <span className="text-[10px] font-black text-indigo-200 uppercase tracking-[0.16em] block mb-2 relative">PJ Líquido Real</span>
+                  <span className="text-[10px] font-black text-indigo-100 uppercase tracking-[0.16em] block mb-2 relative">PJ Líquido Real</span>
                   <div className="flex items-baseline gap-1 relative min-w-0">
                     <span className="text-lg sm:text-xl font-black leading-tight tabular-nums break-words">
                       {formatCurrency(showAnnual ? resultPj.annualNet : resultPj.monthlyAverageReal)}
                     </span>
                   </div>
-                  <p className="text-[10px] text-indigo-200/80 mt-3 leading-relaxed font-bold uppercase tracking-tight">
+                  <p className="text-[10px] text-indigo-100 mt-3 leading-relaxed font-bold uppercase tracking-tight">
                     {showAnnual ? 'Líquido de Impostos e Despesas' : 'Média Mensal (Com Férias)'}
                   </p>
                 </div>
@@ -507,11 +507,11 @@ const CompareView: React.FC = () => {
 
                   return (
                     <div className={`p-5 sm:p-6 rounded-[1.75rem] border shadow-lg relative overflow-hidden group transition-all min-w-0 ${pjIsBetter ? 'bg-emerald-50 border-emerald-100' : 'bg-red-50 border-red-100'}`}>
-                      <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.16em] block mb-2">
+                      <span className="text-[10px] font-black text-slate-600 uppercase tracking-[0.16em] block mb-2">
                         Vantagem {pjIsBetter ? 'PJ' : 'CLT'}
                       </span>
                       <div className="flex items-baseline gap-1 min-w-0">
-                        <span className={`text-lg sm:text-xl font-black ${pjIsBetter ? 'text-emerald-700' : 'text-red-600'} leading-tight tabular-nums break-words`}>
+                        <span className={`text-lg sm:text-xl font-black ${pjIsBetter ? 'text-emerald-700' : 'text-red-700'} leading-tight tabular-nums break-words`}>
                           {formatCurrency(Math.abs(diff))}
                         </span>
                       </div>
@@ -671,10 +671,10 @@ const CompareView: React.FC = () => {
                           <p className="font-bold text-slate-800">Carga Tributária (Impostos)</p>
                           <p className="text-[10px] text-slate-500 mt-0.5">CLT: INSS+IRPF | PJ: DAS/Simples/Pró-Labore.</p>
                         </td>
-                        <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-blue-50/10 tabular-nums whitespace-nowrap">
+                        <td className="px-4 sm:px-6 py-4 text-center text-red-600 bg-blue-50/10 tabular-nums whitespace-nowrap">
                           -{formatCurrency(showAnnual ? (resultClt.inss + resultClt.irpf) * 13 : resultClt.inss + resultClt.irpf)}
                         </td>
-                        <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-indigo-50/10 tabular-nums whitespace-nowrap">
+                        <td className="px-4 sm:px-6 py-4 text-center text-red-600 bg-indigo-50/10 tabular-nums whitespace-nowrap">
                           -{formatCurrency(showAnnual ? resultPj.annualTax : resultPj.taxValue)}
                         </td>
                       </tr>
@@ -684,7 +684,7 @@ const CompareView: React.FC = () => {
                           <p className="text-[10px] text-slate-500 mt-0.5">Contador e custos mensais da empresa PJ.</p>
                         </td>
                         <td className="px-4 sm:px-6 py-4 text-center bg-blue-50/10 opacity-30">—</td>
-                        <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-indigo-50/10 tabular-nums whitespace-nowrap">
+                        <td className="px-4 sm:px-6 py-4 text-center text-red-600 bg-indigo-50/10 tabular-nums whitespace-nowrap">
                           -{formatCurrency(showAnnual ? resultPj.annualExpenses : resultPj.totalMonthlyExpenses)}
                         </td>
                       </tr>
@@ -694,7 +694,7 @@ const CompareView: React.FC = () => {
                             <p className="font-bold text-slate-800">IRRF Marginal do 1/3 de Férias</p>
                             <p className="text-[10px] text-slate-500 mt-0.5">O 1/3 entra no bruto acima, mas é tributado à alíquota marginal.</p>
                           </td>
-                          <td className="px-4 sm:px-6 py-4 text-center text-red-500 bg-blue-50/10 tabular-nums whitespace-nowrap">
+                          <td className="px-4 sm:px-6 py-4 text-center text-red-600 bg-blue-50/10 tabular-nums whitespace-nowrap">
                             -{formatCurrency(cltData.grossSalary / 3 - cltAnnual.vacationThirdNet)}
                           </td>
                           <td className="px-4 sm:px-6 py-4 text-center bg-indigo-50/10 opacity-30">—</td>
@@ -881,7 +881,7 @@ const CompareView: React.FC = () => {
               <p className="text-xl font-black text-slate-800 mt-2 tabular-nums">
                 {formatCurrency(annualExample.cltAnnualTotal)}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Média mensal de {formatCurrency(annualExample.cltMonthlyAverage)} (líquido + 13º + 1/3 + FGTS +
                 benefícios de {formatCurrency(annualExample.cltBenefitsMonthly)}/mês)
               </p>
@@ -891,7 +891,7 @@ const CompareView: React.FC = () => {
               <p className="text-xl font-black text-slate-800 mt-2 tabular-nums">
                 {formatCurrency(annualExample.pjAnnualNet)}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 Média mensal de {formatCurrency(annualExample.pjMonthlyAverage)} sobre faturamento de{' '}
                 {formatCurrency(annualExample.pjGrossMonthly)}/mês
               </p>
@@ -903,7 +903,7 @@ const CompareView: React.FC = () => {
                   : 'bg-red-50/60 border-red-100'
               }`}
             >
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-500">Diferença anual</p>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-600">Diferença anual</p>
               <p
                 className={`text-xl font-black mt-2 tabular-nums ${
                   annualExample.differenceAnnual >= 0 ? 'text-emerald-700' : 'text-red-700'
@@ -912,7 +912,7 @@ const CompareView: React.FC = () => {
                 {annualExample.differenceAnnual >= 0 ? '+' : ''}
                 {formatCurrency(annualExample.differenceAnnual)}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-600 mt-1">
                 {annualExample.differenceAnnual >= 0
                   ? 'Neste exemplo o PJ fica à frente no ano — sem contar estabilidade, plano de saúde e seguro-desemprego, que só o CLT tem.'
                   : 'Neste exemplo o pacote CLT fica à frente no ano — o PJ precisaria de faturamento maior para empatar.'}

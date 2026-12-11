@@ -160,7 +160,7 @@ const BudgetPlannerView: React.FC = () => {
             onClick={() => setRuleId(rule.id)}
             className={`px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition-colors ${
               ruleId === rule.id
-                ? 'bg-emerald-600 text-white border-emerald-600'
+                ? 'bg-emerald-700 text-white border-emerald-700'
                 : 'bg-white text-slate-700 border-slate-200 hover:bg-emerald-50'
             }`}
           >

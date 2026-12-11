@@ -184,7 +184,7 @@ const RuleOfThreeView: React.FC = () => {
         </div>
       </div>
 
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-xl">
+      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-blue-700 to-indigo-700 text-white shadow-xl">
         <span className="text-xs font-black uppercase tracking-widest text-blue-100">
           Resultado Final ({mode === 'direct' ? 'Proporção Direta' : 'Proporção Inversa'})
         </span>

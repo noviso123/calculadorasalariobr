@@ -145,7 +145,7 @@ const EnergyCostView: React.FC = () => {
                       type="button"
                       onClick={() => setFlag(k)}
                       className={`py-2 px-3 rounded-xl text-xs font-bold border text-left ${
-                        flag === k ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-slate-700 border-slate-200'
+                        flag === k ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-700 border-slate-200'
                       }`}
                     >
                       {FLAG_OPTIONS[k].label}

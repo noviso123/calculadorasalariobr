@@ -155,7 +155,7 @@ const ThirteenthView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Décimo Terceiro <span className="text-blue-600">{ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Simule a Gratificação Natalina {ACTIVE_YEAR} com o cálculo exato das parcelas e descontos de fim de ano.
         </p>
       </header>

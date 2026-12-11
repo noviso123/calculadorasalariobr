@@ -94,7 +94,7 @@ const CookiesPolicyView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Política de <span className="text-blue-600">Cookies</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Transparência absoluta sobre cookies, armazenamento local (<code>localStorage</code>), Google Consent Mode v2 e controles granulares em conformidade com a LGPD e o Guia Orientativo da ANPD.
         </p>
       </header>

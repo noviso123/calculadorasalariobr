@@ -137,7 +137,7 @@ const RetireeConsignedView: React.FC = () => {
           35% para empréstimo, 5% para cartão de crédito e 5% para cartão benefício. Simule a parcela máxima e o
           valor liberado estimado.
         </p>
-        <p className="text-xs text-slate-500">Atualizado em {RETIREE_CONSIGNED_UPDATED_AT}</p>
+        <p className="text-xs text-slate-600">Atualizado em {RETIREE_CONSIGNED_UPDATED_AT}</p>
       </header>
 
       <div className="flex flex-col lg:flex-row gap-8 items-start">

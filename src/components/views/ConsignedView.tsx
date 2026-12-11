@@ -100,7 +100,7 @@ const ConsignedView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           Simulador de <span className="text-indigo-600">Margem Consignável {ACTIVE_YEAR}</span>
         </h1>
-        <p className="text-slate-500 text-sm md:text-base mt-2">
+        <p className="text-slate-600 text-sm md:text-base mt-2">
           Descubra exatamente quanto do seu salário líquido pode ser comprometido pela Lei nº 14.431/2022.
         </p>
       </header>
@@ -174,11 +174,11 @@ const ConsignedView: React.FC = () => {
           <div ref={resultsRef} className="mt-8 space-y-6 animate-fade-in scroll-mt-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-indigo-600 text-white p-5 sm:p-6 rounded-2xl shadow-lg min-w-0 overflow-hidden">
-                <p className="text-indigo-200 text-xs font-bold uppercase tracking-wider">Margem Empréstimo (35%)</p>
+                <p className="text-indigo-100 text-xs font-bold uppercase tracking-wider">Margem Empréstimo (35%)</p>
                 <p className="fluid-metric font-extrabold mt-2 tabular-nums break-words">{formatCurrency(result.totalConsignableMargin)}</p>
-                <p className="text-xs text-indigo-200 mt-2">Limite mensal para parcelas</p>
+                <p className="text-xs text-indigo-100 mt-2">Limite mensal para parcelas</p>
               </div>
-              <div className="bg-emerald-600 text-white p-5 sm:p-6 rounded-2xl shadow-lg min-w-0 overflow-hidden">
+              <div className="bg-emerald-700 text-white p-5 sm:p-6 rounded-2xl shadow-lg min-w-0 overflow-hidden">
                 <p className="text-emerald-100 text-xs font-bold uppercase tracking-wider">Margem Disponível Livre</p>
                 <p className="fluid-metric font-extrabold mt-2 tabular-nums break-words">{formatCurrency(result.availableConsignableMargin)}</p>
                 <p className="text-xs text-emerald-100 mt-2">

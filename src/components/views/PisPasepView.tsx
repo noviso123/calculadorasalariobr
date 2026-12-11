@@ -106,7 +106,7 @@ const PisPasepView: React.FC = () => {
         <h1 className="fluid-h1 font-black text-slate-800 tracking-tight">
           PIS / PASEP <span className="text-sky-600">{ACTIVE_YEAR}</span>
         </h1>
-        <p className="fluid-subtitle text-slate-500 mt-3 max-w-2xl">
+        <p className="fluid-subtitle text-slate-600 mt-3 max-w-2xl">
           Simule seu direito ao Abono Salarial {ACTIVE_YEAR} (ano-base {PIS_BASE_YEAR}) com o limite oficial de {formatCurrency(PIS_INCOME_LIMIT)} e valor de até {formatCurrency(PIS_MAX_VALUE)}.
         </p>
       </header>
@@ -195,7 +195,7 @@ const PisPasepView: React.FC = () => {
 
             <button
               type="submit"
-              className="w-full touch-target bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white font-bold py-4 rounded-2xl shadow-xl shadow-sky-500/20 transition-all text-base sm:text-lg"
+              className="w-full touch-target bg-gradient-to-r from-sky-700 to-blue-700 hover:from-sky-800 hover:to-blue-800 text-white font-bold py-4 rounded-2xl shadow-xl shadow-sky-500/20 transition-all text-base sm:text-lg"
             >
               Verificar Direito e Valor
             </button>
@@ -205,12 +205,12 @@ const PisPasepView: React.FC = () => {
         <section className="lg:col-span-7 min-w-0 space-y-6" ref={resultsRef} aria-live="polite">
           <div
             className={`p-6 sm:p-8 rounded-[2rem] text-white shadow-2xl ${
-              result.eligible ? 'bg-gradient-to-br from-sky-600 to-blue-800' : 'bg-gradient-to-br from-slate-700 to-slate-900'
+              result.eligible ? 'bg-gradient-to-br from-sky-700 to-blue-800' : 'bg-gradient-to-br from-slate-700 to-slate-900'
             }`}
           >
             <div className="flex items-center gap-2">
               {result.eligible ? <CheckCircle2 size={20} className="text-emerald-300" /> : <XCircle size={20} className="text-rose-300" />}
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-white/15 px-3 py-1 rounded-full">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] bg-white/10 px-3 py-1 rounded-full">
                 {result.eligible ? `Elegível ao Abono ${ACTIVE_YEAR} (${result.parcelsRatioLabel})` : 'Não Elegível no Critério Atual'}
               </span>
             </div>
