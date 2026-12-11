@@ -329,7 +329,7 @@ const ConsignedPortabilityView: React.FC = () => {
                 <p className="text-xs font-bold text-slate-500">Economia Mensal</p>
                 <p
                   className={`text-2xl font-black mt-1 ${
-                    analysis.monthlySavings >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                    analysis.monthlySavings >= 0 ? 'text-emerald-700' : 'text-rose-600'
                   }`}
                 >
                   {analysis.monthlySavings >= 0 ? '+' : ''}
@@ -342,7 +342,7 @@ const ConsignedPortabilityView: React.FC = () => {
                 <p className="text-xs font-bold text-slate-500">Economia Total no Contrato</p>
                 <p
                   className={`text-2xl font-black mt-1 ${
-                    analysis.totalSavings >= 0 ? 'text-emerald-600' : 'text-rose-600'
+                    analysis.totalSavings >= 0 ? 'text-emerald-700' : 'text-rose-600'
                   }`}
                 >
                   {analysis.totalSavings >= 0 ? '+' : ''}

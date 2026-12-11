@@ -183,7 +183,7 @@ const InterestRateConverterView: React.FC = () => {
           <span className="text-3xl font-black text-blue-950 tabular-nums">{sim.monthlyCompoundPct.toFixed(3)}% a.m.</span>
         </div>
         <div className="p-6 rounded-3xl bg-emerald-50 border border-emerald-200">
-          <span className="text-[10px] font-black uppercase text-emerald-600 block">Equivalente Anual (Composto)</span>
+          <span className="text-[10px] font-black uppercase text-emerald-700 block">Equivalente Anual (Composto)</span>
           <span className="text-3xl font-black text-emerald-950 tabular-nums">{sim.annualCompoundPct.toFixed(2)}% a.a.</span>
         </div>
       </div>

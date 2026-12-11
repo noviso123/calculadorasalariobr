@@ -324,7 +324,7 @@ const IrpfView: React.FC = () => {
                   </div>
                   <div className="md:border-x md:border-slate-100 md:px-6">
                     <p className="text-slate-500 text-xs uppercase font-bold mb-1">Parcela a Deduzir</p>
-                    <p className="text-xl font-bold text-emerald-600">-{formatCurrency(result.deductibleAmount)}</p>
+                    <p className="text-xl font-bold text-emerald-700">-{formatCurrency(result.deductibleAmount)}</p>
                     <p className="text-[10px] text-slate-500 leading-tight mt-1">Abatimento da faixa ({result.nominalRate}%).</p>
                   </div>
                   <div>

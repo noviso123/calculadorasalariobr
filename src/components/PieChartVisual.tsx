@@ -98,7 +98,7 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
         <div className="relative h-52 w-52 sm:h-56 sm:w-56 shrink-0 min-w-0">
           <div className="absolute inset-0 z-0 flex flex-col items-center justify-center pointer-events-none px-5 text-center">
             <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Líquido</span>
-            <span className="text-base sm:text-lg font-extrabold text-emerald-600 tabular-nums leading-tight mt-0.5">
+            <span className="text-base sm:text-lg font-extrabold text-emerald-700 tabular-nums leading-tight mt-0.5">
               {formatDecimal(data.finalNetSalary)}
             </span>
             <span className="text-[10px] text-emerald-700 font-bold">{pctOfGross(data.finalNetSalary)} do bruto</span>
@@ -140,7 +140,7 @@ const PieChartVisual: React.FC<Props> = React.memo(({ data }) => {
               </div>
               <span className="text-sm font-black text-emerald-700 whitespace-nowrap shrink-0 tabular-nums ml-auto">
                 {formatCurrency(data.finalNetSalary)}{' '}
-                <span className="text-[11px] font-bold text-emerald-700/80">({pctOfGross(data.finalNetSalary)})</span>
+                <span className="text-[11px] font-bold text-emerald-700">({pctOfGross(data.finalNetSalary)})</span>
               </span>
             </div>
             <div className="w-full h-1.5 rounded-full bg-emerald-200/70 overflow-hidden">
