@@ -715,7 +715,7 @@ const TerminationView: React.FC = () => {
                 <div className="border-t border-slate-100 my-3"></div>
                 <div className="flex justify-between font-bold text-lg text-slate-700">
                   <span>Total Proventos</span>
-                  <span className="text-emerald-600">{formatCurrency(result.totalGross)}</span>
+                  <span className="text-emerald-700">{formatCurrency(result.totalGross)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-lg text-slate-700">
                   <span>Total Descontos</span>

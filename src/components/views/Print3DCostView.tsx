@@ -596,7 +596,7 @@ const Print3DCostView: React.FC = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Margem Líquida Real</span>
-              <p className="text-xl font-black text-emerald-600 tabular-nums mt-1">{sim.realNetMarginPct.toFixed(1)}%</p>
+              <p className="text-xl font-black text-emerald-700 tabular-nums mt-1">{sim.realNetMarginPct.toFixed(1)}%</p>
             </div>
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
               <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">Markup Multiplicador</span>

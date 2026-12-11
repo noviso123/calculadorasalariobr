@@ -118,7 +118,7 @@ const DaysBetweenDatesView: React.FC = () => {
         </div>
         <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">
           <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Dias Úteis (Seg–Sex, sem descontar feriados)</span>
-          <p className="text-3xl font-black text-emerald-600 tabular-nums mt-2">{sim.businessDays} dias</p>
+          <p className="text-3xl font-black text-emerald-700 tabular-nums mt-2">{sim.businessDays} dias</p>
           <p className="text-[11px] text-slate-500 mt-1">Contagem de segunda a sexta; feriados nacionais, estaduais e municipais não são abatidos automaticamente.</p>
         </div>
         <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm">

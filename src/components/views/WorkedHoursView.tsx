@@ -412,7 +412,7 @@ const WorkedHoursView: React.FC = () => {
 
         <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm">
           <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Saldo do Dia</span>
-          <p className={`text-3xl font-black tabular-nums mt-1.5 ${sim.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
+          <p className={`text-3xl font-black tabular-nums mt-1.5 ${sim.isPositive ? 'text-emerald-700' : 'text-rose-600'}`}>
             {sim.balanceFormatted}
           </p>
           <p className="text-xs text-slate-500 mt-1">
@@ -422,7 +422,7 @@ const WorkedHoursView: React.FC = () => {
 
         <div className="p-5 rounded-3xl bg-white border border-slate-200 shadow-sm">
           <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Saldo Acumulado do Banco</span>
-          <p className={`text-3xl font-black tabular-nums mt-1.5 ${bankSummary.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
+          <p className={`text-3xl font-black tabular-nums mt-1.5 ${bankSummary.isPositive ? 'text-emerald-700' : 'text-rose-600'}`}>
             {bankSummary.accumulatedFormatted}
           </p>
           <p className="text-xs text-slate-500 mt-1">
@@ -538,7 +538,7 @@ const WorkedHoursView: React.FC = () => {
                         {item.dayType === 'normal' ? 'Útil (1:1)' : item.dayType === 'holiday' ? 'Feriado (2:1)' : 'Folga'}
                       </td>
                       <td className="py-2.5 px-3 tabular-nums">{formatDuration(item.workedMinutes)}</td>
-                      <td className={`py-2.5 px-3 tabular-nums font-black ${item.balanceMinutes >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                      <td className={`py-2.5 px-3 tabular-nums font-black ${item.balanceMinutes >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
                         {formatDuration(item.balanceMinutes, true)}
                       </td>
                       <td className="py-2.5 pl-3 text-right">
@@ -714,7 +714,7 @@ const WorkedHoursView: React.FC = () => {
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
               Saldo Projetado ({periodMonths} {periodMonths === 1 ? 'mês' : 'meses'})
             </span>
-            <p className={`text-2xl font-black tabular-nums mt-1 ${periodSim.isPositive ? 'text-emerald-600' : 'text-rose-600'}`}>
+            <p className={`text-2xl font-black tabular-nums mt-1 ${periodSim.isPositive ? 'text-emerald-700' : 'text-rose-600'}`}>
               {periodSim.netPeriodFormatted}
             </p>
             <p className="text-xs text-slate-500 mt-0.5">{periodSim.totalWorkDays} dias úteis estimados</p>
@@ -734,7 +734,7 @@ const WorkedHoursView: React.FC = () => {
             <span className="text-[10px] font-black uppercase tracking-wider text-slate-500">
               Quitação em Dinheiro (R$)
             </span>
-            <p className={`text-2xl font-black tabular-nums mt-1 ${periodSim.estimatedPayout >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+            <p className={`text-2xl font-black tabular-nums mt-1 ${periodSim.estimatedPayout >= 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
               {formatBRL(periodSim.estimatedPayout)}
             </p>
             <p className="text-xs text-slate-500 mt-0.5">Se vencer sem compensação</p>

@@ -511,7 +511,7 @@ const CompareView: React.FC = () => {
                         Vantagem {pjIsBetter ? 'PJ' : 'CLT'}
                       </span>
                       <div className="flex items-baseline gap-1 min-w-0">
-                        <span className={`text-lg sm:text-xl font-black ${pjIsBetter ? 'text-emerald-600' : 'text-red-600'} leading-tight tabular-nums break-words`}>
+                        <span className={`text-lg sm:text-xl font-black ${pjIsBetter ? 'text-emerald-700' : 'text-red-600'} leading-tight tabular-nums break-words`}>
                           {formatCurrency(Math.abs(diff))}
                         </span>
                       </div>
@@ -705,7 +705,7 @@ const CompareView: React.FC = () => {
                           <p className="font-bold text-slate-800">Benefícios & FGTS</p>
                           <p className="text-[10px] text-slate-500 mt-0.5">FGTS (8%) + VR/VA/Auxílios informados.</p>
                         </td>
-                        <td className="px-4 sm:px-6 py-4 text-center text-emerald-600 bg-blue-50/10 font-bold tabular-nums whitespace-nowrap">
+                        <td className="px-4 sm:px-6 py-4 text-center text-emerald-700 bg-blue-50/10 font-bold tabular-nums whitespace-nowrap">
                           +{formatCurrency(showAnnual ? (resultClt.fgtsMonthly * (13 + 1 / 3) + cltBenefits * 12) : resultClt.fgtsMonthly + cltBenefits)}
                         </td>
                         <td className="px-4 sm:px-6 py-4 text-center bg-indigo-50/10 opacity-30">—</td>
