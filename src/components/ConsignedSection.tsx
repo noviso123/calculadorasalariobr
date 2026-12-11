@@ -24,7 +24,7 @@ const ConsignedSection: React.FC<Props> = React.memo(({ isActive, onToggle, data
           <div className="col-span-1">
              <label className="block text-[10px] font-bold text-indigo-700 mb-1 uppercase">Valor da Parcela Mensal</label>
              <div className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-indigo-400 font-bold text-xs">R$</span>
+                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-indigo-600 font-bold text-xs">R$</span>
                 <input
                   type="number"
                   value={data.monthlyInstallment || ''}
@@ -38,7 +38,7 @@ const ConsignedSection: React.FC<Props> = React.memo(({ isActive, onToggle, data
           <div className="col-span-1">
              <label className="block text-[10px] font-bold text-indigo-700 mb-1 uppercase">Saldo Devedor Total</label>
              <div className="relative">
-                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-indigo-400 font-bold text-xs">R$</span>
+                <span className="absolute left-2 top-1/2 -translate-y-1/2 text-indigo-600 font-bold text-xs">R$</span>
                 <input
                   type="number"
                   value={data.outstandingBalance || ''}
@@ -47,7 +47,7 @@ const ConsignedSection: React.FC<Props> = React.memo(({ isActive, onToggle, data
                   placeholder="0,00"
                 />
              </div>
-             {isTermination && <p className="text-[9px] text-indigo-500 mt-1">*Essencial para cálculo de rescisão</p>}
+             {isTermination && <p className="text-[9px] text-indigo-600 mt-1">*Essencial para cálculo de rescisão</p>}
           </div>
 
           {isTermination && (
@@ -63,16 +63,16 @@ const ConsignedSection: React.FC<Props> = React.memo(({ isActive, onToggle, data
                  <div className="col-span-1 sm:col-span-2 bg-white/60 p-3 rounded-lg border border-indigo-200">
                     <label className="block text-[10px] font-bold text-indigo-700 mb-1 uppercase">Saldo TOTAL Atual do FGTS (Para cálculo de garantia)</label>
                     <div className="relative">
-                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-indigo-400 font-bold text-xs">R$</span>
+                        <span className="absolute left-2 top-1/2 -translate-y-1/2 text-indigo-600 font-bold text-xs">R$</span>
                         <input
                           type="number"
                           value={data.fgtsBalance || ''}
                           onChange={e => onChange({...data, fgtsBalance: Number(e.target.value)})}
-                          className="w-full p-2 pl-7 text-sm rounded-lg border border-indigo-200 focus:ring-2 focus:ring-indigo-400 outline-none placeholder:text-indigo-300"
+                          className="w-full p-2 pl-7 text-sm rounded-lg border border-indigo-200 focus:ring-2 focus:ring-indigo-400 outline-none placeholder:text-slate-500"
                           placeholder="Deixe vazio para usar o cálculo automático"
                         />
                     </div>
-                    <p className="text-[9px] text-indigo-500 mt-1">
+                    <p className="text-[9px] text-indigo-600 mt-1">
                       (Se deixado em branco, usaremos o saldo estimado do tempo de casa automaticamente)
                     </p>
                  </div>
@@ -81,7 +81,7 @@ const ConsignedSection: React.FC<Props> = React.memo(({ isActive, onToggle, data
           )}
 
           <div className="col-span-1 sm:col-span-2">
-             <p className="text-[10px] text-indigo-500 italic">
+             <p className="text-[10px] text-indigo-600 italic">
                O desconto mensal é limitado a 35% da renda. Na rescisão, a garantia (10%) e multa (40%) podem ser usadas para quitação dependendo do tipo de demissão.
              </p>
           </div>

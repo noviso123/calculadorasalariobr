@@ -1141,7 +1141,7 @@ const Layout: React.FC = () => {
                   onChange={(e) => setMenuSearch(e.target.value)}
                   placeholder="Buscar calculadora... (Ctrl+K)"
                   aria-label="Buscar calculadora"
-                  className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-blue-200/70 outline-none focus:bg-white/15 focus:border-blue-300"
+                  className="w-full pl-8 pr-8 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white placeholder:text-blue-200 outline-none focus:bg-white/15 focus:border-blue-300"
                 />
                 {menuSearch && (
                   <button
@@ -1190,7 +1190,7 @@ const Layout: React.FC = () => {
                       className="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-left text-xs font-black uppercase tracking-[0.14em] text-blue-100 transition-colors cursor-pointer"
                     >
                       <span>{grp.title} ({grp.visibleItems.length})</span>
-                      <span className="text-blue-300 text-sm leading-none">{isGroupExpanded ? '−' : '+'}</span>
+                      <span className="text-blue-200 text-sm leading-none">{isGroupExpanded ? '−' : '+'}</span>
                     </button>
                   )}
                   {isGroupExpanded && (
@@ -1303,11 +1303,11 @@ const Layout: React.FC = () => {
               <ChevronRight size={13} className="text-slate-500 shrink-0" />
               {ROUTE_BREADCRUMBS[location.pathname].category === 'Guias' &&
               location.pathname !== '/guias' ? (
-                <Link to="/guias" className="text-slate-500 hover:text-blue-700 transition-colors">
+                <Link to="/guias" className="text-slate-600 hover:text-blue-700 transition-colors">
                   {ROUTE_BREADCRUMBS[location.pathname].category}
                 </Link>
               ) : (
-                <span className="text-slate-500">{ROUTE_BREADCRUMBS[location.pathname].category}</span>
+                <span className="text-slate-600">{ROUTE_BREADCRUMBS[location.pathname].category}</span>
               )}
               <ChevronRight size={13} className="text-slate-500 shrink-0" />
               <span className="text-slate-800 font-bold truncate">{ROUTE_BREADCRUMBS[location.pathname].title}</span>
@@ -1391,7 +1391,7 @@ const Layout: React.FC = () => {
           {/* Leva 2, item 1: data visível só nas rotas sem SEOContent
               (as 79 de calculadora já a exibem no rodapé de metodologia). */}
           {ROUTES_WITH_LAYOUT_FOOTER_DATE.has(location.pathname) && routeDate && (
-            <p className="mt-3 text-[11px] text-slate-500">
+            <p className="mt-3 text-[11px] text-slate-600">
               Página atualizada em {formatDateBR(routeDate.updatedAt)} · Fonte: {routeDate.source}
             </p>
           )}
@@ -1436,7 +1436,7 @@ const Layout: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowIosInstallHelp(false)}
-              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-black cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-black cursor-pointer"
             >
               Entendi
             </button>

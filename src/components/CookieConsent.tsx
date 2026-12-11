@@ -228,7 +228,7 @@ const CookieConsent: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleAcceptAll}
-                      className="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all active:scale-95 cursor-pointer"
+                      className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-3 rounded-xl text-xs transition-all active:scale-95 cursor-pointer"
                     >
                       Aceitar Todos
                     </button>
@@ -409,14 +409,14 @@ const CookieConsent: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleSaveCustom}
-                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Salvar Preferências
                 </button>
                 <button
                   type="button"
                   onClick={handleAcceptAll}
-                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Aceitar Todos
                 </button>

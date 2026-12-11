@@ -1276,7 +1276,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
               {referenceRows.map((row) => (
                 <tr key={row.grossSalary} className="hover:bg-slate-50">
                   <td className="px-4 py-2 font-bold">{formatCurrency(row.grossSalary)}</td>
-                  <td className="px-4 py-2 text-right text-rose-600">{formatCurrency(row.inss)}</td>
+                  <td className="px-4 py-2 text-right text-rose-700">{formatCurrency(row.inss)}</td>
                   <td className="px-4 py-2 text-right text-orange-700">{formatCurrency(row.irpf)}</td>
                   <td className="px-4 py-2 text-right text-emerald-700">{formatCurrency(row.fgtsMonthly)}</td>
                   <td className="px-4 py-2 text-right font-black text-blue-700">{formatCurrency(row.finalNetSalary)}</td>
@@ -1833,7 +1833,7 @@ const SEOContent: React.FC<Props> = ({ view }) => {
             <ul className="space-y-1.5 text-xs sm:text-sm text-slate-700">
               {getDeepDive(view).commonMistakes.map((mistake) => (
                 <li key={mistake} className="flex items-start gap-2">
-                  <span className="text-amber-600 font-black">•</span>
+                  <span className="text-amber-700 font-black">•</span>
                   <span>{mistake}</span>
                 </li>
               ))}
